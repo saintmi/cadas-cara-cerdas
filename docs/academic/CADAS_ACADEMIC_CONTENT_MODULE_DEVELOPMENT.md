@@ -1,15 +1,348 @@
-# CADAS — ACADEMIC CONTENT & MODULE DEVELOPMENT
-## Dokumen 2 — Peta Materi Matematika Reguler dan TKA
-**Discussion Draft 0.2 — Mapping Baseline**
+# CADAS
+## ACADEMIC CONTENT & MODULE DEVELOPMENT
+### RAW CONCEPT + MAPPING — Discussion Draft 0.2
 
 **Brand:** CADAS — Cara Cerdas  
-**Lokasi acuan kalender:** Kota Balikpapan, Kalimantan Timur  
-**Kalender kerja:** Tahun Ajaran 2026/2027  
-**Status:** Draft pemetaan akademik awal; belum menjadi silabus final atau persetujuan produksi modul.
+**Initial Subject:** CADAS Matematika  
+**Future Direction:** Multi-subject  
+**Document Status:** Discussion Draft 0.2 — Raw Concept dipertahankan; mapping ditambahkan  
+**Related Master Document:** CADAS Application & HTML Learning Platform Blueprint v1.0
 
 ---
 
-# 1. TUJUAN DAN BATAS DOKUMEN
+# 1. LATAR BELAKANG
+
+CADAS tidak hanya ingin menyediakan kumpulan materi dan soal latihan. CADAS ingin membangun sistem pembelajaran dengan identitas akademik, metode yang konsisten, standar penguasaan yang jelas, dan hasil belajar yang dapat diukur.
+
+Setiap materi harus mempunyai tujuan akademik yang jelas. Setiap metode harus dapat dipertanggungjawabkan. Setiap latihan harus mempunyai alasan mengapa diberikan. Setiap asesmen harus menghasilkan bukti kemampuan siswa.
+
+Materi CADAS akan disampaikan melalui paket HTML terpadu sesuai arsitektur platform.
+
+Dokumen ini membahas bagaimana CADAS merancang, mengembangkan, memeriksa, dan mengelola konten akademik yang nantinya dimasukkan ke dalam paket HTML tersebut.
+
+# 2. TUJUAN PENGEMBANGAN KONTEN
+
+Tujuan pengembangan konten CADAS:
+
+1. Membentuk pemahaman konsep yang benar.
+2. Mengajarkan metode penyelesaian yang sistematis.
+3. Memperkenalkan metode resmi CADAS yang valid dan efisien.
+4. Mengembangkan kemampuan berpikir dan pemecahan masalah.
+5. Membangun ketepatan dan kecepatan sesuai kebutuhan.
+6. Memastikan siswa benar-benar menguasai kompetensi.
+7. Menyediakan bukti perkembangan yang dapat dianalisis oleh sistem asesmen.
+
+CADAS tidak boleh hanya mengejar banyaknya materi, jumlah soal, atau cepatnya siswa menyelesaikan latihan.
+
+Kualitas dan penguasaan harus menjadi dasar.
+
+# 3. STRUKTUR AKADEMIK
+
+Sebagai konsep awal, struktur akademik dapat disusun bertingkat:
+
+- Subject
+- Level / Grade
+- Program
+- Learning Domain
+- Competency
+- Sub-competency
+- Learning Objective
+- Learning Package
+- Learning Activity
+- Assessment
+
+Hubungan antarbagian harus memungkinkan satu kompetensi dipelajari melalui beberapa aktivitas dan diukur melalui beberapa jenis asesmen.
+
+Struktur ini perlu dibahas lebih lanjut agar tidak terlalu rumit untuk operasional, tetapi cukup fleksibel untuk pengembangan multi-subject.
+
+# 4. SISTEM METODE RESMI CADAS
+
+Salah satu pembeda utama CADAS adalah metode pembelajaran yang dikembangkan dan distandardisasi oleh tim akademik.
+
+Metode tidak boleh sekadar berupa trik cepat yang tidak dapat dijelaskan dasar kebenarannya.
+
+Sebagai konsep awal, metode dapat dikelompokkan menjadi:
+
+## 4.1 Conceptual Method
+Metode untuk memahami konsep, alasan, hubungan, dan prinsip dasar.
+
+## 4.2 Standard Method
+Prosedur penyelesaian yang benar, sistematis, dan dapat dipertanggungjawabkan.
+
+## 4.3 Fast Method
+Metode yang membuat penyelesaian lebih efisien tanpa mengorbankan validitas.
+
+## 4.4 Formula Mastery
+Penguasaan rumus, termasuk pemahaman kapan dan mengapa rumus digunakan.
+
+## 4.5 Memory Technique
+Teknik mengingat informasi, pola, rumus, atau konsep yang relevan.
+
+## 4.6 Exam Strategy
+Strategi menghadapi soal dan kondisi ujian, termasuk pengaturan waktu dan pemilihan pendekatan.
+
+Pengelompokan ini masih berupa usulan. Kita perlu menentukan apakah kategori tersebut sudah tepat, perlu digabung, atau perlu diperluas.
+
+Tidak semua kompetensi harus mempunyai metode cepat. Jika tidak ada teknik cepat yang valid, CADAS harus mengajarkan metode paling efisien yang dapat dipertanggungjawabkan.
+
+# 5. STANDAR SATU KOMPETENSI
+
+Sebagai konsep, setiap kompetensi sebaiknya memiliki spesifikasi akademik yang mencakup:
+
+- Identitas kompetensi.
+- Tujuan pembelajaran.
+- Prasyarat.
+- Konsep inti.
+- Metode standar.
+- Metode resmi CADAS yang relevan.
+- Batasan penggunaan metode.
+- Contoh dan variasi soal.
+- Kesalahan umum.
+- Aktivitas latihan.
+- Instrumen asesmen.
+- Kriteria penguasaan.
+
+Satu kompetensi dapat memiliki lebih dari satu paket HTML apabila diperlukan tahapan pembelajaran yang berbeda.
+
+Namun, satu paket HTML tetap merupakan satu pengalaman belajar terpadu, bukan kumpulan materi terpisah.
+
+# 6. STRUKTUR PAKET HTML AKADEMIK
+
+Setiap paket pembelajaran harus mengikuti ketentuan platform CADAS:
+
+**HTML adalah format tunggal penyampaian pembelajaran siswa.**
+
+Komponen yang dapat diintegrasikan:
+
+1. Identitas dan tujuan pembelajaran.
+2. Pengantar atau aktivasi pengetahuan awal.
+3. Materi bacaan.
+4. Penjelasan konsep.
+5. Video YouTube embed.
+6. Demonstrasi metode.
+7. Contoh penyelesaian.
+8. Latihan terbimbing.
+9. Latihan mandiri.
+10. Aktivitas interaktif.
+11. Asesmen.
+12. Pembuktian penguasaan.
+
+Komposisi setiap paket tidak harus sama. Paket harus dirancang berdasarkan karakteristik kompetensi.
+
+Materi bacaan, video, latihan, dan asesmen tidak boleh menjadi pengalaman belajar terpisah di luar HTML.
+
+# 7. DESAIN PENGALAMAN BELAJAR
+
+Beberapa pendekatan yang perlu dipertimbangkan:
+
+- Explanation and demonstration.
+- Worked examples.
+- Guided practice.
+- Independent practice.
+- Retrieval practice.
+- Timed practice.
+- Interactive exploration.
+- Problem solving.
+- Reflection and self-check.
+
+Urutan dan komposisinya perlu disesuaikan dengan usia, tingkat kemampuan, karakteristik kompetensi, dan tujuan pembelajaran.
+
+Satu pendekatan tidak harus digunakan untuk semua mata pelajaran.
+
+# 8. STANDAR LATIHAN DAN ASESMEN
+
+CADAS perlu membedakan latihan untuk membangun kemampuan dan asesmen untuk membuktikan kemampuan.
+
+## 8.1 Learning Practice
+Digunakan untuk:
+- Membangun pemahaman.
+- Melatih prosedur.
+- Memperkuat metode.
+- Mengidentifikasi kesalahan.
+- Meningkatkan kelancaran.
+
+## 8.2 Mastery Assessment
+Digunakan untuk:
+- Mengukur penguasaan kompetensi.
+- Memeriksa kebenaran proses.
+- Mengukur kemampuan mandiri.
+- Memeriksa penguasaan metode.
+- Menentukan kebutuhan tindak lanjut.
+
+## 8.3 Assessment Formats
+
+Jenis instrumen yang dapat digunakan:
+- Pilihan ganda.
+- Pilihan lebih dari satu.
+- Benar atau salah.
+- Menjodohkan.
+- Isian.
+- Jawaban numerik.
+- Jawaban singkat.
+- Esai terstruktur.
+- Tugas lisan.
+- Aktivitas interaktif.
+- Tugas dengan batas waktu.
+
+Esai terstruktur penting untuk melihat proses berpikir, tetapi tidak harus digunakan pada setiap kompetensi.
+
+# 9. STANDAR PENILAIAN AKADEMIK
+
+Penilaian sebaiknya tidak hanya melihat jawaban akhir.
+
+Dimensi yang perlu dipertimbangkan:
+
+1. Ketepatan jawaban.
+2. Validitas langkah penyelesaian.
+3. Pemahaman konsep.
+4. Pemilihan metode.
+5. Penguasaan metode resmi CADAS.
+6. Efisiensi penyelesaian.
+7. Kemandirian.
+8. Retensi.
+
+Metode alternatif yang valid harus tetap diterima.
+
+Namun, sistem perlu membedakan siswa yang:
+- Menguasai metode resmi CADAS.
+- Menggunakan metode alternatif yang valid.
+- Mendapat jawaban benar tetapi prosesnya tidak valid.
+- Belum dapat menunjukkan proses yang cukup untuk dinilai.
+
+Jika validitas suatu metode belum dapat dipastikan, hasilnya perlu ditinjau, bukan otomatis dinyatakan salah.
+
+# 10. CADAS REGULAR DAN TKA INTENSIVE
+
+Kedua program dapat menggunakan kompetensi dasar yang saling terhubung.
+
+## CADAS Regular
+Fokus pada:
+- Pemahaman jangka panjang.
+- Penguatan konsep.
+- Penguasaan kompetensi.
+- Penalaran.
+- Latihan bertahap.
+- Retensi.
+
+## CADAS TKA Intensive
+Fokus pada:
+- Diagnosis kemampuan.
+- Kesesuaian dengan blueprint TKA.
+- Penguatan prasyarat.
+- Latihan berorientasi ujian.
+- Strategi penyelesaian.
+- Akurasi dan kecepatan.
+- Simulasi.
+
+Program TKA tidak boleh hanya menjadi kumpulan latihan soal. Kompetensi prasyarat yang belum dikuasai tetap harus ditangani.
+
+# 11. PERAN GURU DAN TIM AKADEMIK
+
+Guru dan tim akademik merupakan pemilik keputusan akademik.
+
+Peran yang perlu dibedakan:
+
+**Academic Team**
+- Menetapkan kerangka kompetensi.
+- Menetapkan standar materi.
+- Mengembangkan dan menyetujui metode resmi.
+- Menentukan standar asesmen.
+- Meninjau hasil audit.
+- Menyetujui publikasi.
+
+**Subject Specialist**
+- Memeriksa ketepatan konsep.
+- Memeriksa validitas metode.
+- Memeriksa contoh dan latihan.
+- Memastikan kesesuaian tingkat kesulitan.
+
+**Teacher**
+- Menggunakan materi dalam pembelajaran.
+- Memberikan masukan berdasarkan pengalaman siswa.
+- Mengidentifikasi bagian yang sulit dipahami.
+- Mengusulkan perbaikan.
+
+Kewenangan final untuk menerbitkan materi harus ditetapkan secara eksplisit.
+
+# 12. PERAN AI DALAM PENGEMBANGAN KONTEN
+
+AI dapat membantu tim akademik dalam:
+
+- Menyusun draft materi.
+- Mengembangkan variasi soal.
+- Memeriksa konsistensi.
+- Memeriksa perhitungan.
+- Mengidentifikasi potensi kesalahan.
+- Membandingkan metode.
+- Menyusun rubrik awal.
+- Melakukan simulasi jawaban siswa.
+- Melakukan audit dan backtesting.
+
+AI tidak boleh:
+- Mengubah metode resmi tanpa persetujuan.
+- Mengklaim validitas tanpa bukti.
+- Menerbitkan materi secara mandiri.
+- Menggantikan pemeriksaan ahli pada bagian yang membutuhkan penilaian akademik manusia.
+
+AI untuk pengembangan konten merupakan alat internal tim akademik, bukan pengajar langsung bagi siswa.
+
+# 13. CONTENT DEVELOPMENT & QUALITY GATE
+
+Alur awal yang diusulkan:
+
+1. Penetapan kompetensi dan tujuan.
+2. Penyusunan rancangan materi.
+3. Pengembangan metode dan contoh.
+4. Pembuatan latihan dan asesmen.
+5. Penyusunan paket HTML.
+6. Audit akademik.
+7. Audit teknis HTML.
+8. Backtesting.
+9. Review manusia.
+10. Persetujuan dan publikasi.
+
+Setiap tahap harus memiliki bukti dan status yang dapat diperiksa.
+
+Status yang diusulkan:
+- DRAFT.
+- IN REVIEW.
+- REVISION REQUIRED.
+- ACADEMIC APPROVED.
+- TECHNICAL APPROVED.
+- READY TO PUBLISH.
+- PUBLISHED.
+- RETIRED.
+
+Tidak boleh ada paket yang dipublikasikan jika pemeriksaan wajib belum selesai.
+
+# 14. VERSIONING DAN PEMELIHARAAN MATERI
+
+Setiap materi harus memiliki identitas dan versi.
+
+Perubahan pada materi, metode, soal, atau rubrik perlu dicatat.
+
+Paket yang sudah diberikan kepada siswa harus tetap dapat ditelusuri versinya.
+
+Perubahan baru tidak boleh diam-diam mengubah hasil belajar atau riwayat asesmen dari versi sebelumnya.
+
+# 15. PERTANYAAN PEMBUKA DISKUSI
+
+Dokumen ini belum menetapkan jawaban final. Diskusi berikut akan menentukan arah pengembangan sistem akademik CADAS.
+
+1. Apakah struktur kompetensi harus menjadi fondasi utama seluruh materi CADAS, atau kita ingin memulai dari struktur kurikulum per kelas?
+2. Apakah setiap kompetensi wajib mempunyai metode resmi CADAS, atau hanya kompetensi yang memang membutuhkan metode khusus?
+3. Bagaimana kita membedakan metode standar, metode cepat, teknik hafalan, dan strategi ujian agar tidak tumpang tindih?
+4. Apakah satu kompetensi idealnya diselesaikan dalam satu paket HTML atau dapat terdiri dari beberapa paket HTML bertahap?
+5. Seberapa besar porsi penjelasan, demonstrasi, latihan terbimbing, dan latihan mandiri?
+6. Bagaimana standar kesulitan dan jumlah soal ditentukan?
+7. Kapan siswa dinyatakan menguasai kompetensi?
+8. Apakah semua materi yang dibuat guru wajib melewati audit akademik sebelum dipublikasikan?
+9. Siapa yang berwenang menyetujui metode resmi dan perubahan materi?
+10. Bagaimana kita memastikan materi CADAS tetap konsisten ketika berkembang ke banyak mata pelajaran?
+
+---
+
+# 17. PETA MATERI DAN PROGRAM MATEMATIKA
 
 Dokumen ini menjadi peta awal untuk mengembangkan materi Matematika CADAS pada dua program yang berbeda:
 
@@ -27,7 +360,7 @@ Kelas Reguler dan Kelas TKA adalah kelas/program yang berbeda. Karena itu, masin
 
 Pemetaan per kelas dalam dokumen ini merupakan rancangan distribusi CADAS. Capaian Pembelajaran nasional disusun per fase, bukan sebagai daftar urutan bulanan yang wajib sama untuk semua lembaga.
 
-# 2. DASAR PEMETAAN DAN SUMBER
+# 18. DASAR PEMETAAN DAN SUMBER
 
 ## 2.1 Kalender pendidikan Balikpapan
 
@@ -70,7 +403,7 @@ Pada kedua jenjang, kompetensi kognitif mencakup Pengetahuan dan Pemahaman, Apli
 
 Jadwal TKA untuk tahun pelaksanaan berikutnya harus diperbarui setelah pengumuman resmi diterbitkan. Jadwal TKA tahun 2026 tidak boleh dianggap sebagai jadwal resmi TKA 2027.
 
-# 3. PROGRAM A — KELAS REGULER MATEMATIKA
+# 19. PROGRAM A — KELAS REGULER MATEMATIKA
 
 ## 3.1 Tujuan program reguler
 
@@ -218,7 +551,7 @@ Estimasi di bawah menggunakan satu siklus Juli–Juni. Materi inti ditempatkan p
 
 Bulan lebih ringan tetap berisi aktivitas akademik terencana: spaced retrieval, permainan matematika, tantangan penguasaan, proyek, remediasi dan pengayaan. Tidak ada bulan yang dibiarkan tanpa tujuan belajar.
 
-# 4. PROGRAM B — KELAS TKA MATEMATIKA SD
+# 20. PROGRAM B — KELAS TKA MATEMATIKA SD
 
 ## 4.1 Tujuan kelas TKA SD
 
@@ -282,7 +615,7 @@ Rancangan ini adalah estimasi untuk satu angkatan yang menargetkan TKA sekitar p
 
 Jika jadwal resmi TKA 2027 berbeda, urutan dan intensitas bulan Februari–Mei harus disesuaikan. Jangan mengunci tanggal ujian dari kalender tahun sebelumnya.
 
-# 5. PROGRAM C — KELAS TKA MATEMATIKA SMP
+# 21. PROGRAM C — KELAS TKA MATEMATIKA SMP
 
 ## 5.1 Tujuan kelas TKA SMP
 
@@ -346,7 +679,7 @@ Rancangan ini adalah estimasi program persiapan satu angkatan dengan target TKA 
 
 Jika TKA SMP berlangsung lebih awal atau lebih lambat dari perkiraan, modul integrasi dan simulasi dipindahkan mengikuti tanggal resmi. Urutan kompetensi inti tidak dihapus hanya untuk mengejar tanggal.
 
-# 6. PERBEDAAN DESAIN REGULER DAN TKA
+# 22. PERBEDAAN DESAIN REGULER DAN TKA
 
 | Aspek | Kelas Reguler | Kelas TKA |
 |---|---|---|
@@ -362,7 +695,7 @@ Jika TKA SMP berlangsung lebih awal atau lebih lambat dari perkiraan, modul inte
 
 Materi yang sama secara konseptual tidak berarti modulnya sama. Contoh: pecahan di kelas reguler dibangun sesuai urutan belajar kelas; pecahan pada TKA SD ditata berdasarkan cakupan, tuntutan representasi, aplikasi dan penalaran pada kerangka TKA.
 
-# 7. KALENDER OPERASIONAL BALIKPAPAN 2026/2027
+# 23. KALENDER OPERASIONAL BALIKPAPAN 2026/2027
 
 ## 7.1 Prinsip penggunaan kalender
 
@@ -377,7 +710,7 @@ Materi yang sama secara konseptual tidak berarti modulnya sama. Contoh: pecahan 
 
 Angka pertemuan bulanan belum dikunci dalam dokumen ini karena perlu ditentukan dari frekuensi sesi CADAS per minggu, durasi sesi, dan tanggal operasional kelas. Kalender resmi hanya menyediakan dasar tanggal/hari efektif sekolah; kalender tersebut tidak otomatis menentukan frekuensi pertemuan CADAS.
 
-# 8. ATURAN PENYUSUNAN MODUL BERDASARKAN MAPPING
+# 24. ATURAN PENYUSUNAN MODUL BERDASARKAN MAPPING
 
 Setiap materi pada ketiga jalur harus diturunkan ke unit kompetensi yang dapat diaudit.
 
@@ -400,7 +733,7 @@ Metadata minimum:
 
 Satu paket pembelajaran siswa disajikan sebagai pengalaman HTML terpadu sesuai Application & HTML Learning Platform Blueprint. Detail isi modul siswa/guru, standar metode, rubrik, prompt produksi dan audit akan dikembangkan setelah mapping kompetensi disetujui.
 
-# 9. VALIDASI SEBELUM MAPPING MENJADI BASELINE FINAL
+# 25. VALIDASI SEBELUM MAPPING MENJADI BASELINE FINAL
 
 Mapping ini belum boleh dianggap final sebelum:
 1. CP Matematika terbaru untuk Fase B, C dan D diperiksa per elemen.
@@ -412,7 +745,7 @@ Mapping ini belum boleh dianggap final sebelum:
 7. Estimasi bulan diuji terhadap beban materi dan hasil diagnosis.
 8. Setiap jalur memiliki silabus, modul, bank soal dan asesmen sendiri.
 
-# 10. REGISTER ASUMSI DAN HAL YANG BELUM DIKUNCI
+# 26. REGISTER ASUMSI DAN HAL YANG BELUM DIKUNCI
 
 | ID | Asumsi/hal terbuka | Status |
 |---|---|---|
@@ -425,7 +758,7 @@ Mapping ini belum boleh dianggap final sebelum:
 | M-07 | Buku/ATP sekolah sasaran untuk validasi distribusi kelas reguler | Belum dikumpulkan |
 | M-08 | Bobot dan alokasi sesi per subkompetensi TKA | Perlu analisis lanjutan |
 
-# 11. SUMBER RUJUKAN
+# 27. SUMBER RUJUKAN
 
 1. Dinas Pendidikan dan Kebudayaan Kota Balikpapan, **Kalender Pendidikan Tahun Ajaran 2026/2027**: https://disdikbud.balikpapan.go.id/kalender-pendidikan-tahun-ajaran-2026-2027
    - Kalender 5 hari belajar efektif: https://disdikbud.balikpapan.go.id/assets/uploads/2026/07/kalender-pendidikan-tahhun-ajaran-2026-2027-6a5f0dcaaf4a5.png
@@ -441,3 +774,7 @@ Mapping ini belum boleh dianggap final sebelum:
 **Status dokumen:** Discussion Draft 0.2 — Mapping Baseline  
 **Cakupan:** Kelas Reguler Matematika 4–9; Kelas TKA Matematika SD; Kelas TKA Matematika SMP  
 **Catatan:** Ini adalah pemetaan awal yang perlu divalidasi. Bukan silabus final, bukan kalender ujian resmi, dan belum menjadi persetujuan produksi modul.
+
+---
+
+**Status dokumen:** Discussion Draft 0.2 — Raw Concept 0.1 dipertahankan dan dilengkapi mapping materi.
