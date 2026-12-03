@@ -1,11 +1,11 @@
 # CADAS
 ## ACADEMIC CONTENT & MODULE DEVELOPMENT
-### RAW CONCEPT + MAPPING — Discussion Draft 0.2
+### RAW CONCEPT + MAPPING — Discussion Draft 0.3
 
 **Brand:** CADAS — Cara Cerdas  
 **Initial Subject:** CADAS Matematika  
 **Future Direction:** Multi-subject  
-**Document Status:** Discussion Draft 0.2 — Raw Concept dipertahankan; mapping ditambahkan  
+**Document Status:** Discussion Draft 0.3 — Raw Concept dan mapping dipertahankan; keputusan operasional owner ditambahkan  
 **Related Master Document:** CADAS Application & HTML Learning Platform Blueprint v1.0
 
 ---
@@ -771,10 +771,202 @@ Mapping ini belum boleh dianggap final sebelum:
 
 ---
 
-**Status dokumen:** Discussion Draft 0.2 — Mapping Baseline  
+**Status dokumen:** Discussion Draft 0.3 — Mapping Baseline + Keputusan Operasional Owner  
 **Cakupan:** Kelas Reguler Matematika 4–9; Kelas TKA Matematika SD; Kelas TKA Matematika SMP  
 **Catatan:** Ini adalah pemetaan awal yang perlu divalidasi. Bukan silabus final, bukan kalender ujian resmi, dan belum menjadi persetujuan produksi modul.
 
 ---
 
-**Status dokumen:** Discussion Draft 0.2 — Raw Concept 0.1 dipertahankan dan dilengkapi mapping materi.
+**Status dokumen:** Discussion Draft 0.3 — Raw Concept 0.1 dipertahankan; mapping dan keputusan operasional owner ditambahkan.
+
+
+# 28. KEPUTUSAN OPERASIONAL AKADEMIK CADAS — 3 DESEMBER 2026
+
+Bagian ini mencatat keputusan owner setelah pembahasan Pertanyaan Pembuka Diskusi pada Bagian 15. Keputusan pada bagian ini menjadi acuan operasional dan mengesampingkan usulan awal pada bagian sebelumnya apabila terdapat perbedaan. Catatan konsep awal tetap dipertahankan sebagai riwayat pemikiran, bukan berarti seluruh usulan lamanya masih berlaku.
+
+## 28.1 Struktur akademik: semester dan bab
+
+Struktur pengembangan materi disusun berdasarkan:
+
+**Tahun ajaran → Semester → Mata pelajaran/kelas/program → Bab → Kompetensi dan subkompetensi → Metode inti CADAS → Paket HTML dan asesmen.**
+
+Setiap bab harus dipetakan secara khusus untuk menentukan:
+- kompetensi yang dilatih;
+- prasyarat yang diperlukan;
+- apakah bab tersebut membutuhkan cara cepat atau teknik khusus;
+- metode inti CADAS yang sahih dan relevan;
+- jenis latihan dan gradasi kesulitan;
+- cara menguji penguasaan siswa.
+
+Dengan demikian, pemetaan tidak berhenti pada daftar topik kurikulum per kelas. Setiap bab harus mempunyai keputusan akademik tentang nilai tambah yang diberikan CADAS.
+
+## 28.2 Fokus pembelajaran CADAS: penguasaan cara cepat yang sahih
+
+Fokus utama les CADAS adalah melatih siswa menguasai cara cepat atau teknik efisien yang sahih.
+
+Metode standar dan penalaran dasar diasumsikan telah diajarkan di sekolah. Keduanya tetap menjadi dasar analisis AI untuk memahami jawaban, langkah, kesalahan, dan kesiapan prasyarat siswa, tetapi bukan fokus utama pengajaran CADAS.
+
+Apabila penerapan metode cepat membutuhkan dasar penalaran atau prasyarat tertentu yang ternyata belum dikuasai siswa, CADAS dapat menyediakan materi jembatan yang terbatas sebagaimana diatur pada Bagian 28.5. Materi jembatan tidak dimaksudkan untuk mengubah CADAS menjadi pengulangan seluruh pembelajaran standar sekolah.
+
+## 28.3 Metode inti CADAS: sederhana, terpilih, dan tervalidasi
+
+CADAS tidak menggunakan banyak kategori metode yang tumpang tindih. Untuk setiap bab, tim akademik memetakan dan memilih metode inti CADAS yang paling relevan.
+
+Prinsipnya:
+1. Satu metode inti yang sahih dipilih sebagai target utama penguasaan pada bab tersebut.
+2. Metode dapat berupa cara cepat untuk hitungan maupun teknik mengingat/hafalan apabila memang sesuai dengan karakter materi.
+3. Tidak boleh membuat atau memaksakan trik cepat apabila tidak ada metode yang terbukti benar dan sesuai.
+4. Metode harus mempunyai batas penggunaan yang jelas dan telah diuji pada variasi soal yang representatif.
+5. Latihan HTML digunakan untuk mengasah siswa hingga menguasai metode tersebut.
+
+Usulan enam kategori metode pada Bagian 4.1–4.6 tidak lagi menjadi taksonomi operasional yang wajib digunakan. Penentuan dilakukan langsung per bab berdasarkan metode konkret yang akan diajarkan.
+
+Jawaban benar dengan cara lain yang valid tetap harus diakui sebagai jawaban benar. Namun, ketepatan jawaban tidak otomatis membuktikan bahwa siswa telah menguasai metode inti CADAS. Kedua hal tersebut harus dapat dianalisis secara terpisah.
+
+## 28.4 Materi mingguan dan keseragaman pembelajaran inti
+
+Materi inti yang diberikan setiap minggu berlaku seragam bagi seluruh siswa dalam kelas/program yang sama.
+
+Core Learning HTML wajib memuat penjelasan pada bagian awal, kemudian pengenalan/demonstrasi metode inti CADAS dan latihan sesuai rancangan bab.
+
+Penjelasan guru secara langsung atau manual tidak harus selalu sama atau selalu diberikan. Guru menentukan kebutuhan penjelasan tambahan berdasarkan situasi kelas, hasil pengamatan, dan kesulitan siswa.
+
+Guru dapat menambahkan materi atau latihan secara manual sesuai kebutuhan siswa tanpa mengubah paket inti mingguan yang berlaku bagi seluruh kelas.
+
+## 28.5 Diferensiasi: Mastery HTML dan materi jembatan
+
+Diferensiasi dilakukan melalui paket HTML tambahan yang terpisah dari HTML inti.
+
+### A. Mastery Exercise HTML
+
+- Mastery Exercise HTML merupakan paket terpisah dari Core Learning HTML.
+- Setiap bab harus mempunyai paket Mastery Exercise HTML yang disiapkan untuk siswa dengan kecepatan belajar tinggi atau yang telah cepat menguasai latihan inti.
+- AI memberikan rekomendasi siswa yang layak memperoleh latihan Mastery berdasarkan data latihan, akurasi, kecepatan, pola kesalahan, dan bukti penguasaan.
+- Guru juga dapat menetapkan siswa secara mandiri berdasarkan pengamatan dan pertimbangan profesionalnya.
+- AI tidak menetapkan penugasan secara sepihak. Rekomendasi AI dan keputusan guru digunakan bersama; guru tetap dapat menerima, mengubah, atau menetapkan penugasan secara mandiri.
+
+### B. Reinforcement dan Bridge HTML
+
+- Siswa yang belum menguasai materi dapat memperoleh HTML latihan tambahan.
+- Jika masalahnya adalah prasyarat yang belum dikuasai, CADAS menyediakan materi jembatan (Bridge) yang terbatas dan langsung terkait dengan prasyarat yang diperlukan untuk mempelajari metode inti.
+- Materi jembatan tidak boleh berkembang menjadi pengulangan luas seluruh materi standar sekolah.
+- Setelah prasyarat cukup, siswa kembali diarahkan ke pembelajaran dan latihan metode inti CADAS.
+
+Penugasan Core, Mastery, Reinforcement, dan Bridge harus tercatat sebagai jenis penugasan yang berbeda agar hasilnya tidak tercampur dalam pengukuran penguasaan target bab.
+
+## 28.6 Gradasi kesulitan dan jumlah latihan
+
+Setiap bab wajib mempunyai gradasi tingkat kesulitan yang meningkat.
+
+Jumlah soal, komposisi, variasi, dan tingkat kesulitan ditentukan pada saat perancangan masing-masing bab, dengan mempertimbangkan:
+- karakter kompetensi;
+- kompleksitas metode inti CADAS;
+- variasi bentuk dan konteks soal;
+- kebutuhan latihan akurasi;
+- kebutuhan latihan kecepatan;
+- bukti yang diperlukan untuk menyatakan penguasaan.
+
+Mastery Exercise menyediakan tantangan lanjutan bagi siswa yang cepat belajar atau telah menguasai target latihan inti. Tidak ada satu jumlah soal atau distribusi kesulitan yang dipaksakan sama untuk semua bab.
+
+## 28.7 HTML Test dan keputusan penguasaan
+
+Pengujian penguasaan dilakukan melalui HTML Test pada pertemuan langsung dengan guru.
+
+HTML Test harus dirancang untuk memberikan bukti apakah siswa:
+- memperoleh jawaban yang benar;
+- dapat menerapkan metode inti CADAS;
+- dapat menggunakan metode pada variasi soal;
+- mampu menjaga akurasi dan, apabila relevan, kecepatan;
+- menunjukkan konsistensi penguasaan, bukan sekadar berhasil pada satu contoh.
+
+AI dapat menganalisis hasil, langkah, kesalahan, akurasi, waktu, dan pola jawaban sebagai informasi pendukung. Guru menilai hasil tes dan pengamatannya untuk menentukan apakah siswa telah menguasai materi atau memerlukan tindak lanjut.
+
+Jika belum menguasai, guru dapat memberikan HTML latihan tambahan, materi jembatan, atau pengulangan latihan yang sesuai dengan kesenjangan siswa.
+
+## 28.8 Audit akademik dan metode
+
+Audit materi CADAS wajib mencakup setidaknya tiga ranah yang saling terkait:
+
+1. **Audit materi dan soal:** ketepatan konsep, relevansi, kesesuaian tingkat, kejelasan stimulus, kunci jawaban, pembahasan, variasi, dan potensi ambiguitas.
+2. **Audit metode inti CADAS:** dasar kebenaran, kondisi penggunaan, batasan, kasus pengecualian, ketepatan hasil, potensi kesalahan, serta pengujian pada variasi soal.
+3. **Audit paket HTML:** kesesuaian implementasi dengan rancangan akademik, fungsi latihan/asesmen, pencatatan hasil, dan persyaratan teknis pada Application & HTML Learning Platform Blueprint.
+
+Metode tidak boleh disahkan hanya karena berhasil pada beberapa contoh sederhana. Bukti validasi harus memadai untuk ruang lingkup penggunaan metode yang dinyatakan.
+
+## 28.9 Otoritas dan delegasi persetujuan
+
+Owner sekaligus Manager Les CADAS memegang otoritas kebijakan akademik dan tata kelola pengembangan materi.
+
+Owner dapat mendelegasikan pemeriksaan dan persetujuan metode atau materi kepada reviewer akademik yang ditunjuk. Delegasi perlu mempunyai ruang lingkup yang jelas, misalnya mata pelajaran, jenjang, bab, jenis materi, atau jenis perubahan yang boleh disetujui reviewer.
+
+Delegasi tidak berarti setiap pihak dapat mengubah metode atau standar CADAS tanpa kewenangan. Metode inti, standar, atau perubahan di luar ruang lingkup delegasi harus dikembalikan kepada owner untuk keputusan.
+
+Nama reviewer, lingkup delegasi, dan matriks kewenangannya ditetapkan dalam tata kelola operasional sebelum proses persetujuan dijalankan.
+
+## 28.10 Penerapan pada mata pelajaran baru
+
+Kerangka kerja akademik CADAS diterapkan kembali ketika mengembangkan mata pelajaran baru, dengan penyesuaian sesuai karakteristik mata pelajaran tersebut.
+
+Urutan umum tetap sama:
+- pemetaan semester dan bab;
+- pemetaan kompetensi serta prasyarat;
+- identifikasi nilai tambah CADAS dan metode inti yang sahih;
+- validasi metode;
+- pengembangan Core Learning HTML;
+- penyusunan latihan dengan gradasi kesulitan;
+- pengembangan Mastery, Reinforcement, atau Bridge HTML sesuai kebutuhan;
+- HTML Test dan analisis penguasaan;
+- audit dan persetujuan sebelum publikasi.
+
+Standar tata kelola dan quality gate dapat digunakan lintas mata pelajaran, tetapi metode, bentuk latihan, indikator validitas, serta cara mengukur penguasaan harus disesuaikan dengan sifat masing-masing mata pelajaran.
+
+# 29. ALUR PRODUKSI AKADEMIK PER BAB
+
+Alur berikut menjadi urutan kerja standar dalam pengembangan materi CADAS:
+
+1. **Mapping:** tentukan semester, bab, kompetensi, subkompetensi, dan hubungan prasyarat.
+2. **Analisis nilai tambah CADAS:** tentukan apakah bab membutuhkan cara cepat, teknik hitung, atau teknik mengingat tertentu.
+3. **Penetapan metode inti:** pilih metode yang relevan dan sahih; jangan memaksakan metode yang tidak terbukti.
+4. **Validasi metode:** uji dasar kebenaran, batas penggunaan, pengecualian, serta variasi soal.
+5. **Produksi Core Learning HTML:** buat materi mingguan yang seragam untuk kelas, dengan penjelasan di bagian awal dan demonstrasi metode inti.
+6. **Produksi latihan inti:** susun latihan dengan gradasi kesulitan yang meningkat.
+7. **Produksi Mastery Exercise HTML:** siapkan paket terpisah untuk siswa yang cepat menguasai materi.
+8. **Produksi Reinforcement/Bridge HTML:** siapkan latihan atau materi prasyarat terbatas untuk siswa yang memerlukan dukungan.
+9. **HTML Test:** siapkan tes untuk pertemuan langsung dengan guru.
+10. **Audit:** audit materi, soal, metode, dan implementasi HTML.
+11. **Review dan approval:** reviewer yang mendapat delegasi dapat menyetujui dalam ruang lingkup kewenangannya; hal di luar ruang lingkup diajukan kepada owner.
+12. **Publikasi dan pencatatan versi:** paket yang disetujui diterbitkan dengan identitas versi yang dapat ditelusuri.
+
+# 30. STATUS PERTANYAAN PEMBUKA DISKUSI
+
+Status di bawah merekam jawaban owner dan keputusan operasional yang berlaku. Status ini menggantikan ketidakpastian pada pertanyaan pembuka Bagian 15, tanpa menghapus teks pertanyaan awal.
+
+| No. | Pertanyaan | Kesimpulan/status |
+|---:|---|---|
+| 1 | Fondasi struktur kompetensi atau kurikulum per kelas? | **Terjawab:** mapping disusun per semester dan bab. Setiap bab dipetakan kompetensi, prasyarat, kebutuhan cara cepat, dan metode inti CADAS. Mapping per kelas/program tetap menjadi kerangka distribusi. |
+| 2 | Apakah setiap kompetensi wajib mempunyai metode resmi CADAS? | **Terjawab:** tidak perlu memaksakan metode khusus pada setiap kompetensi. Metode inti dipilih ketika ada cara cepat/teknik yang relevan dan sahih. |
+| 3 | Bagaimana membedakan kategori metode? | **Terjawab dan disederhanakan:** tidak menggunakan banyak kategori metode. Setiap bab memilih metode inti CADAS yang sahih, termasuk teknik hitung atau teknik mengingat bila relevan. |
+| 4 | Satu kompetensi satu HTML atau beberapa HTML? | **Terjawab:** satu kompetensi dapat memerlukan beberapa paket HTML bertahap. Mastery HTML merupakan paket terpisah dari Core Learning HTML. |
+| 5 | Bagaimana porsi penjelasan, demonstrasi, dan latihan? | **Terjawab pada tingkat kebijakan:** penjelasan selalu tersedia di awal HTML inti; penjelasan guru langsung sesuai situasi; materi inti mingguan seragam; guru dapat menambah materi/latihan manual; Mastery HTML tersedia terpisah. |
+| 6 | Bagaimana standar kesulitan dan jumlah soal? | **Terjawab pada tingkat kebijakan:** ditentukan per bab, dengan gradasi kesulitan meningkat yang wajib. Latihan Mastery disiapkan untuk siswa yang cepat belajar atau telah menguasai materi inti. |
+| 7 | Kapan siswa dinyatakan menguasai kompetensi? | **Terjawab pada mekanisme:** melalui HTML Test pada pertemuan langsung dan penilaian guru. AI membantu analisis; guru memutuskan penguasaan dan tindak lanjut. |
+| 8 | Apakah materi guru wajib melalui audit akademik? | **Terjawab:** audit wajib mencakup materi, soal, dan metode; implementasi HTML juga mengikuti quality gate teknis. |
+| 9 | Siapa yang menyetujui metode dan perubahan materi? | **Terjawab:** owner/Manager Les CADAS memegang otoritas dan dapat mendelegasikan persetujuan kepada reviewer yang ditunjuk dengan ruang lingkup kewenangan yang jelas. |
+| 10 | Bagaimana menjaga konsistensi lintas mata pelajaran? | **Terjawab pada tingkat kerangka:** proses pemetaan, metode, latihan, asesmen, audit, dan approval diulang untuk setiap mata pelajaran baru, dengan penyesuaian karakteristik mata pelajaran. |
+
+# 31. HAL OPERASIONAL YANG MASIH PERLU DIRINCI
+
+Keputusan kebijakan utama sudah diberikan owner. Hal berikut bukan pembukaan ulang keputusan tersebut, melainkan rincian yang harus ditentukan saat menyusun spesifikasi produksi:
+
+1. **Matriks delegasi reviewer:** nama/peran reviewer, mata pelajaran atau jenjang yang ditangani, jenis keputusan yang boleh disetujui, dan perubahan yang tetap memerlukan owner.
+2. **Rubrik HTML Test:** bukti minimum penguasaan metode, variasi soal, pencatatan akurasi/kecepatan bila relevan, serta bagaimana hasil tes dan pengamatan guru digunakan bersama.
+3. **Kriteria rekomendasi Mastery oleh AI:** indikator dan ambang yang akan diuji melalui data; AI memberi rekomendasi, guru tetap dapat menetapkan keputusan secara mandiri.
+4. **Aturan Bridge:** cara mendeteksi prasyarat yang belum dikuasai, ruang lingkup materi jembatan, dan kapan siswa kembali ke latihan metode inti.
+5. **Spesifikasi latihan per bab:** jumlah soal, variasi, level kesulitan, dan standar kelulusan latihan ditentukan ketika bab tersebut dirancang, bukan dipaksakan sama untuk semua bab.
+6. **Bukti validasi metode:** format test case, variasi soal, kasus batas, dan kriteria kelulusan audit metode.
+
+Hal-hal ini dapat dikerjakan bertahap pada saat masing-masing bab diproduksi. Tidak perlu menunda penyusunan seluruh mapping hanya karena semua parameter rinci belum tersedia.
+
+---
+
+**Status dokumen:** Discussion Draft 0.3 — Raw Concept, Mapping Baseline, dan Keputusan Operasional Owner telah dikonsolidasikan. Mapping tetap memerlukan validasi kurikulum/kerangka resmi; keputusan operasional pada Bagian 28 menjadi acuan pengembangan selanjutnya.
