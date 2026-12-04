@@ -60,6 +60,22 @@ export const auth = betterAuth({
         }
       }
     }),
+    after: createAuthMiddleware(async (ctx) => {
+      if (ctx.path === "/change-password") {
+        const authUserId = ctx.context.session?.user.id;
+        if (authUserId) {
+          await pool.query(
+            `UPDATE cadas.student_profiles sp
+                SET must_change_password=false
+               FROM cadas.app_users au
+              WHERE sp.user_id=au.id
+                AND au.auth_provider='better-auth'
+                AND au.auth_subject=$1`,
+            [authUserId],
+          );
+        }
+      }
+    }),
   },
   advanced: {
     defaultCookieAttributes: {
