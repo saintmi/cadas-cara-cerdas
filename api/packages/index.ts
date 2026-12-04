@@ -53,16 +53,33 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const client = await pool.connect();
     try {
       await client.query("BEGIN");
-      const packageResult = await client.query(
-        `INSERT INTO cadas.learning_packages(package_code,subject_id,academic_level_id,title)
-         VALUES($1,$2,$3,$4) RETURNING *`,
-        [parsed.data.packageCode, parsed.data.subjectId, parsed.data.academicLevelId, parsed.data.title],
+      const existingPackage = await client.query(
+        "SELECT * FROM cadas.learning_packages WHERE package_code=$1 FOR UPDATE",
+        [parsed.data.packageCode],
       );
+      let packageRow;
+      if (existingPackage.rowCount) {
+        packageRow = existingPackage.rows[0];
+        if (
+          packageRow.subject_id !== parsed.data.subjectId ||
+          packageRow.academic_level_id !== parsed.data.academicLevelId ||
+          packageRow.title !== parsed.data.title
+        ) {
+          throw new Error("package_metadata_mismatch");
+        }
+      } else {
+        const packageResult = await client.query(
+          `INSERT INTO cadas.learning_packages(package_code,subject_id,academic_level_id,title)
+           VALUES($1,$2,$3,$4) RETURNING *`,
+          [parsed.data.packageCode, parsed.data.subjectId, parsed.data.academicLevelId, parsed.data.title],
+        );
+        packageRow = packageResult.rows[0];
+      }
       const versionResult = await client.query(
         `INSERT INTO cadas.package_versions
            (package_id,version,package_type,manifest,content_uri,content_sha256,publication_status)
          VALUES($1,$2,$3,$4::jsonb,$5,$6,'draft') RETURNING *`,
-        [packageResult.rows[0].id, parsed.data.version, parsed.data.packageType,
+        [packageRow.id, parsed.data.version, parsed.data.packageType,
          JSON.stringify(parsed.data.manifest), parsed.data.contentUri ?? null, parsed.data.contentSha256 ?? null],
       );
       await client.query(
@@ -71,7 +88,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         [actor.appUserId, versionResult.rows[0].id, JSON.stringify({ packageCode: parsed.data.packageCode, version: parsed.data.version })],
       );
       await client.query("COMMIT");
-      return res.status(201).json({ package: packageResult.rows[0], version: versionResult.rows[0] });
+      return res.status(201).json({ package: packageRow, version: versionResult.rows[0] });
     } catch (error) {
       await client.query("ROLLBACK").catch(() => undefined);
       const message = error instanceof Error ? error.message : "";
