@@ -1,4 +1,4 @@
-import type { VercelRequest, VercelResponse } from "@vercel/node";
+import type { VercelRequest, VercelResponse } from "../../src/lib/vercel-types";
 import { createHash } from "node:crypto";
 import { put } from "@vercel/blob";
 import { z } from "zod";
