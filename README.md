@@ -57,7 +57,7 @@ Every business endpoint requires a Better Auth session and checks the CADAS role
 
 ## Verification boundary
 
-The Neon schema has been applied and structurally verified. GitHub Actions runs TypeScript checks, Better Auth schema generation, unit tests, and a production build. A green CI run does not replace live authentication/API tests with configured secrets and seeded test accounts. Vercel deployment remains pending. Vercel Blob package uploads require `BLOB_READ_WRITE_TOKEN`. A real student-to-teacher end-to-end pilot remains a separate gate.
+The Neon schema has been applied and structurally verified. Latest GitHub Actions run #183 passed: TypeScript checks, Better Auth schema generation, all migrations on a clean PostgreSQL database, transactional learning-to-mastery flow, student username/adult email authentication smoke tests, production and full dependency audits, unit tests, and production build. A green CI run does not replace a live deployment test with real owner-created accounts and student/teacher pilot data. Vercel deployment remains pending. Vercel Blob package uploads require `BLOB_READ_WRITE_TOKEN`. A real student-to-teacher end-to-end pilot remains a separate gate.
 
 
 ## HTML5 Learning Player bridge contract
