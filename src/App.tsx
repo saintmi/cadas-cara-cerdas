@@ -175,7 +175,7 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
   const [teacherLink, setTeacherLink] = useState({classId:"",teacherUserId:""});
   const [guardianLink, setGuardianLink] = useState({guardianUserId:"",studentUserId:"",relationship:"Orang tua"});
   const [students, setStudents] = useState<Array<{id:string;display_name:string;student_code:string}>>([]);
-  const [progress, setProgress] = useState<Array<{student_user_id:string;student_name:string;student_code:string;competency_name:string;subject_name:string;education_level?:string;grade?:number;status:string;evidence_count:number}>>([]);
+  const [progress, setProgress] = useState<Array<{student_user_id:string;competency_id:string;student_name:string;student_code:string;competency_name:string;subject_name:string;education_level?:string;grade?:number;status:string;evidence_count:number}>>([]);
   const [children, setChildren] = useState<Array<{id:string;display_name:string;student_code:string;class_name?:string;relationship:string}>>([]);
   const [pending, setPending] = useState<Array<{submission_id:string;student_name:string;student_code:string;question_id:string;assignment_title:string}>>([]);
   const [staff, setStaff] = useState<Array<{id:string;display_name:string;email:string;role:string}>>([]);
@@ -313,6 +313,20 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
       setAssignmentForm({classId:"",packageVersionId:"",title:""});
       await refresh();
     } catch { setNotice("Tugas gagal dibuat. Periksa kelas, paket published, dan kewenangan."); }
+  }
+
+  async function decideMastery(studentUserId: string, competencyId: string, decision: "teacher_confirmed" | "developing") {
+    const key = studentUserId + competencyId;
+    setBusyId(key); setNotice("");
+    try {
+      await api("/api/teacher/mastery", {
+        method:"POST",
+        body:JSON.stringify({studentUserId,competencyId,decision}),
+      });
+      setNotice(decision === "teacher_confirmed" ? "Kompetensi dikonfirmasi oleh guru." : "Kompetensi ditandai masih perlu penguatan.");
+      await refresh();
+    } catch { setNotice("Keputusan kompetensi tidak dapat disimpan."); }
+    finally { setBusyId(""); }
   }
 
   async function reviewSubmission(submissionId: string, decision: "confirmed" | "needs_follow_up") {
@@ -460,7 +474,7 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
           </section>}
           <section className="dashboard-panel">
             <div className="panel-heading"><h2>{profile.role === "student" ? "Perkembangan kompetensi" : "Ringkasan progres kompetensi"}</h2><span>{progress.length}</span></div>
-            {progress.length ? progress.map((x,i)=><article className="data-row" key={x.student_user_id+"-"+x.competency_name+"-"+i}><div><strong>{profile.role==="student" ? x.competency_name : x.student_name+" · "+x.competency_name}</strong><small>{x.subject_name} · {x.status.replaceAll("_"," ")} · {x.evidence_count} bukti</small></div></article>) : <p className="empty-state">Belum ada kompetensi yang masuk tahap review guru.</p>}
+            {progress.length ? progress.map((x,i)=><article className="data-row" key={x.student_user_id+"-"+x.competency_id+"-"+i}><div><strong>{profile.role==="student" ? x.competency_name : x.student_name+" · "+x.competency_name}</strong><small>{x.subject_name} · {x.status.replaceAll("_"," ")} · {x.evidence_count} bukti</small></div>{profile.role==="teacher" && (x.status==="ready_for_review" || x.status==="developing") && <div className="row-actions"><button className="small-button" disabled={busyId===x.student_user_id+x.competency_id} onClick={()=>decideMastery(x.student_user_id,x.competency_id,"teacher_confirmed")}>Konfirmasi mastery</button><button className="small-button secondary" disabled={busyId===x.student_user_id+x.competency_id} onClick={()=>decideMastery(x.student_user_id,x.competency_id,"developing")}>Perlu penguatan</button></div>}</article>) : <p className="empty-state">Belum ada kompetensi yang masuk tahap review guru.</p>}
           </section>
           {profile.role === "guardian" && <section className="dashboard-panel">
             <div className="panel-heading"><h2>Anak yang terhubung</h2><span>{children.length}</span></div>
