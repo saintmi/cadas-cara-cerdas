@@ -58,6 +58,12 @@ jobs:
           if-no-files-found: error
       - name: Generate temporary lockfile for audit
         run: npm install --package-lock-only --ignore-scripts
+      - name: Archive resolved dependency lockfile
+        uses: actions/upload-artifact@v5
+        with:
+          name: package-lock
+          path: ./package-lock.json
+          if-no-files-found: error
       - name: Production dependency security audit
         run: npm audit --omit=dev --audit-level=high
       - name: Unit tests
