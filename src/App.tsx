@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { authClient } from "./lib/auth-client";
 
@@ -70,6 +70,101 @@ function ChangePassword({ onComplete }: { onComplete: () => void }) {
   );
 }
 
+function LearningPlayer({ sessionId, onExit }: { sessionId: string; onExit: () => void }) {
+  const frame = useRef<HTMLIFrameElement>(null);
+  const [resource, setResource] = useState<{content_uri:string;assignment_title:string;manifest:Record<string,unknown>} | null>(null);
+  const [status, setStatus] = useState("Memuat materi…");
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    api<{session:{content_uri:string;assignment_title:string;manifest:Record<string,unknown>}}>(
+      `/api/learning/session?sessionId=${encodeURIComponent(sessionId)}`,
+    ).then(result => {
+      if (active) { setResource(result.session); setStatus("Materi siap."); }
+    }).catch(() => {
+      if (active) setError("Materi belum tersedia atau sesi tidak dapat dibuka.");
+    });
+    return () => { active = false; };
+  }, [sessionId]);
+
+  useEffect(() => {
+    async function receive(event: MessageEvent) {
+      if (event.source !== frame.current?.contentWindow) return;
+      if (!event.data || typeof event.data !== "object") return;
+      const message = event.data as Record<string, unknown>;
+      try {
+        if (message.type === "CADAS_EVENT") {
+          const eventType = message.eventType;
+          const allowed = ["question.viewed","hint.shown","explanation.shown","game.completed","test.started","test.submitted"];
+          if (typeof eventType !== "string" || !allowed.includes(eventType)) return;
+          await api("/api/learning/events", {
+            method:"POST",
+            body:JSON.stringify({
+              sessionId,
+              eventId: typeof message.eventId === "string" ? message.eventId : crypto.randomUUID(),
+              eventType,
+              occurredAt: new Date().toISOString(),
+              payload: message.payload && typeof message.payload === "object" ? message.payload : {},
+            }),
+          });
+          setStatus("Aktivitas belajar tersimpan.");
+        } else if (message.type === "CADAS_SUBMISSION") {
+          if (typeof message.questionId !== "string" || !message.response || typeof message.response !== "object") return;
+          await api("/api/learning/submissions", {
+            method:"POST",
+            body:JSON.stringify({
+              sessionId,
+              questionId:message.questionId,
+              idempotencyKey:crypto.randomUUID(),
+              response:message.response,
+            }),
+          });
+          setStatus("Jawaban tersimpan.");
+        } else if (message.type === "CADAS_COMPLETE") {
+          await api("/api/learning/events", {
+            method:"POST",
+            body:JSON.stringify({
+              sessionId,
+              eventId:crypto.randomUUID(),
+              eventType:"session.completed",
+              occurredAt:new Date().toISOString(),
+              payload:{source:"learning_player"},
+            }),
+          });
+          setStatus("Materi selesai dan sudah dikirim untuk proses penilaian.");
+        }
+      } catch {
+        setStatus("Aktivitas belum tersimpan. Periksa koneksi sebelum meninggalkan materi.");
+      }
+    }
+    window.addEventListener("message", receive);
+    return () => window.removeEventListener("message", receive);
+  }, [sessionId]);
+
+  if (error) return <main className="player-shell"><p>{error}</p><button className="submit-button" onClick={onExit}>Kembali</button></main>;
+  if (!resource) return <main className="loading-screen">{status}</main>;
+
+  return (
+    <main className="player-shell">
+      <header className="player-header">
+        <button className="text-button" onClick={onExit}>← Kembali ke dashboard</button>
+        <strong>{resource.assignment_title}</strong>
+        <span>{status}</span>
+      </header>
+      <iframe
+        ref={frame}
+        className="learning-frame"
+        src={resource.content_uri}
+        title={resource.assignment_title}
+        sandbox="allow-scripts allow-forms"
+        referrerPolicy="no-referrer"
+      />
+      <p className="player-note">Progres dan jawaban dikirim ke CADAS melalui jembatan komunikasi yang tervalidasi.</p>
+    </main>
+  );
+}
+
 function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => void }) {
   const [classes, setClasses] = useState<ClassItem[]>([]);
   const [assignments, setAssignments] = useState<Assignment[]>([]);
@@ -81,6 +176,7 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
   const [notice, setNotice] = useState("");
   const [oneTimePassword, setOneTimePassword] = useState("");
   const [busyId, setBusyId] = useState("");
+  const [activeSessionId, setActiveSessionId] = useState("");
   const [staffForm, setStaffForm] = useState({name:"",email:"",role:"teacher"});
   const [studentForm, setStudentForm] = useState({name:"",studentCode:"",classId:""});
   const [classForm, setClassForm] = useState({code:"",name:"",programId:"",subjectId:"",academicLevelId:""});
@@ -114,7 +210,7 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
     setBusyId(id); setNotice("");
     try {
       const result = await api<{session:{id:string};resumed:boolean}>("/api/learning/sessions", {method:"POST",body:JSON.stringify({assignmentId:id})});
-      setNotice((result.resumed ? "Sesi sebelumnya dipulihkan. " : "Sesi baru dimulai. ") + "ID sesi: " + result.session.id);
+      setActiveSessionId(result.session.id);
     } catch { setNotice("Tugas belum tersedia atau sesi tidak dapat dimulai."); }
     finally { setBusyId(""); }
   }
@@ -160,6 +256,10 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
       await refresh();
     } catch { setNotice("Review tidak dapat disimpan."); }
     finally { setBusyId(""); }
+  }
+
+  if (activeSessionId) {
+    return <LearningPlayer sessionId={activeSessionId} onExit={() => { setActiveSessionId(""); void refresh(); }} />;
   }
 
   return (
