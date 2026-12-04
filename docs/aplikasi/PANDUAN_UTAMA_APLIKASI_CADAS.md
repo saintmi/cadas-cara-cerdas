@@ -1253,3 +1253,23 @@ Status saat penetapan blueprint:
 - Schema baseline: akan diterapkan melalui migration versioned dan diverifikasi.
 - Authentication provider: belum diputuskan; jangan menyimpan password sendiri atau mengarang konfigurasi provider.
 - AI assessment routing: PROVISIONAL / UNDER VALIDATION; tidak menjadi blocker untuk membangun event/evidence dan teacher review contracts.
+
+
+## 23.9 Execution log — 4 December 2026
+
+The first implementation slice has been created and checked:
+- Repository runtime scaffold created: React 18, TypeScript, Vite, Vercel Node API entry point, and Neon serverless driver.
+- Initial migration committed at `database/migrations/0001_initial_learning_core.sql`.
+- Neon project reused: `cadas-matematika`, project ID `dark-silence-00178421`, default branch `main` (`br-misty-snow-bicc290w`), database `neondb`.
+- Migration `0001_initial_learning_core` applied and recorded in `cadas.schema_migrations`.
+- Verification returned 27 tables in schema `cadas`, including identity mapping, academic structure, classes, package versions, assignments, learning sessions/events, answer submissions, assessment results, teacher reviews, progress, audit log, and migration ledger.
+- Frontend starter screen and `GET /api/health` database connectivity check added.
+
+Not yet completed or verified:
+- Authentication provider and server-side role/ownership authorization.
+- Local dependency installation, TypeScript/build/test execution, and CI.
+- Vercel project linkage, environment variable configuration, and deployment.
+- CRUD/API for academic data, classes, assignments, learning sessions, events, submissions, and teacher review.
+- Learning Player sandbox and end-to-end student-to-teacher workflow.
+
+Therefore the current status is **FOUNDATION SCAFFOLD + DATABASE BASELINE APPLIED**, not FOUNDATION_FROZEN, VERTICAL_SLICE_PASS, or MVLA complete. Do not claim production readiness until the outstanding tests and gates pass.
