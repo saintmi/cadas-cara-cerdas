@@ -46,6 +46,8 @@ jobs:
           node --input-type=module -e "import {Pool} from 'pg'; const p=new Pool({connectionString:process.env.DATABASE_URL}); await p.query('CREATE SCHEMA IF NOT EXISTS auth'); await p.end();"
           npm run auth:generate -- --yes --output ./tmp-better-auth-schema.sql
           node -e "const fs=require('fs'); const p='./tmp-better-auth-schema.sql'; if(!fs.existsSync(p) || fs.statSync(p).size < 100) process.exit(1); console.log('Better Auth schema generated:', fs.statSync(p).size, 'bytes')"
+      - name: Generate temporary lockfile for audit
+        run: npm install --package-lock-only --ignore-scripts
       - name: Production dependency security audit
         run: npm audit --omit=dev --audit-level=high
       - name: Unit tests
