@@ -46,7 +46,7 @@ The repository contains the first React/Vite runtime scaffold, the initial CADAS
 - `GET/POST /api/staff`, `GET/POST /api/students`
 - `GET/POST /api/classes`, `POST /api/classes/teachers`
 - `GET /api/catalog`, `POST /api/guardians/link`, `GET /api/guardians/students`
-- `GET/POST /api/packages`, `POST /api/packages/publish`
+- `GET/POST /api/packages`, `POST /api/packages/upload`, `POST /api/packages/publish`
 - `GET/POST /api/assignments`
 - `GET/POST /api/learning/sessions`, `GET /api/learning/session`
 - `POST /api/learning/submissions`, `POST /api/learning/events`
@@ -57,4 +57,4 @@ Every business endpoint requires a Better Auth session and checks the CADAS role
 
 ## Verification boundary
 
-The Neon schema has been applied and structurally verified. GitHub Actions runs TypeScript checks, Better Auth schema generation, unit tests, and a production build. A green CI run does not replace live authentication/API tests with configured secrets and seeded test accounts. Vercel deployment, object storage for published HTML packages, and a real student-to-teacher end-to-end pilot remain separate gates.
+The Neon schema has been applied and structurally verified. GitHub Actions runs TypeScript checks, Better Auth schema generation, unit tests, and a production build. A green CI run does not replace live authentication/API tests with configured secrets and seeded test accounts. Vercel deployment, Vercel Blob requires `BLOB_READ_WRITE_TOKEN` for package uploads. A real student-to-teacher end-to-end pilot remains a separate gate.
