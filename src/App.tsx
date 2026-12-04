@@ -75,38 +75,92 @@ function ChangePassword({ onComplete }: { onComplete: () => void }) {
 function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => void }) {
   const [classes, setClasses] = useState<ClassItem[]>([]);
   const [assignments, setAssignments] = useState<Assignment[]>([]);
+  const [students, setStudents] = useState<Array<{id:string;display_name:string;student_code:string}>>([]);
+  const [children, setChildren] = useState<Array<{id:string;display_name:string;student_code:string;class_name?:string;relationship:string}>>([]);
+  const [pending, setPending] = useState<Array<{submission_id:string;student_name:string;student_code:string;question_id:string;assignment_title:string}>>([]);
+  const [staff, setStaff] = useState<Array<{id:string;display_name:string;email:string;role:string}>>([]);
+  const [catalog, setCatalog] = useState<{subjects:Array<{id:string;name:string}>;programs:Array<{id:string;name:string}>;academicLevels:Array<{id:string;education_level:string;grade:number}>}>({subjects:[],programs:[],academicLevels:[]});
   const [notice, setNotice] = useState("");
+  const [oneTimePassword, setOneTimePassword] = useState("");
   const [busyId, setBusyId] = useState("");
+  const [staffForm, setStaffForm] = useState({name:"",email:"",role:"teacher"});
+  const [studentForm, setStudentForm] = useState({name:"",studentCode:"",classId:""});
+  const [classForm, setClassForm] = useState({code:"",name:"",programId:"",subjectId:"",academicLevelId:""});
+
+  async function refresh() {
+    const tasks: Promise<void>[] = [
+      api<{classes:ClassItem[]}>("/api/classes").then(v => setClasses(v.classes)),
+      api<{assignments:Assignment[]}>("/api/assignments").then(v => setAssignments(v.assignments)),
+    ];
+    if (profile.role === "super_admin" || profile.role === "admin") {
+      tasks.push(api<{students:Array<{id:string;display_name:string;student_code:string}>}>("/api/students").then(v => setStudents(v.students)));
+      tasks.push(api<{accounts:Array<{id:string;display_name:string;email:string;role:string}>}>("/api/staff").then(v => setStaff(v.accounts)));
+      tasks.push(api<typeof catalog>("/api/catalog").then(setCatalog));
+    } else if (profile.role === "teacher") {
+      tasks.push(api<{students:Array<{id:string;display_name:string;student_code:string}>}>("/api/students").then(v => setStudents(v.students)));
+      tasks.push(api<{submissions:Array<{submission_id:string;student_name:string;student_code:string;question_id:string;assignment_title:string}>}>("/api/teacher/submissions").then(v => setPending(v.submissions)));
+    } else if (profile.role === "guardian") {
+      tasks.push(api<{children:Array<{id:string;display_name:string;student_code:string;class_name?:string;relationship:string}>}>("/api/guardians/students").then(v => setChildren(v.children)));
+    }
+    await Promise.all(tasks);
+  }
 
   useEffect(() => {
     let active = true;
-    Promise.all([
-      api<{ classes: ClassItem[] }>("/api/classes"),
-      api<{ assignments: Assignment[] }>("/api/assignments"),
-    ]).then(([c, a]) => {
-      if (!active) return;
-      setClasses(c.classes);
-      setAssignments(a.assignments);
-    }).catch(() => {
-      if (active) setNotice("Data belum dapat dimuat. Periksa koneksi dan hak akses akun.");
-    });
+    refresh().catch(() => { if (active) setNotice("Sebagian data belum dapat dimuat. Periksa hak akses dan koneksi."); });
     return () => { active = false; };
-  }, []);
+  }, [profile.role]);
 
   async function startAssignment(id: string) {
-    setBusyId(id);
-    setNotice("");
+    setBusyId(id); setNotice("");
     try {
-      const result = await api<{ session: { id: string }; resumed: boolean }>("/api/learning/sessions", {
-        method: "POST",
-        body: JSON.stringify({ assignmentId: id }),
-      });
-      setNotice(result.resumed ? "Sesi belajar sebelumnya berhasil dipulihkan." : "Sesi belajar berhasil dimulai.") ;
-    } catch {
-      setNotice("Tugas belum tersedia atau sesi tidak dapat dimulai.");
-    } finally {
-      setBusyId("");
-    }
+      const result = await api<{session:{id:string};resumed:boolean}>("/api/learning/sessions", {method:"POST",body:JSON.stringify({assignmentId:id})});
+      setNotice((result.resumed ? "Sesi sebelumnya dipulihkan. " : "Sesi baru dimulai. ") + "ID sesi: " + result.session.id);
+    } catch { setNotice("Tugas belum tersedia atau sesi tidak dapat dimulai."); }
+    finally { setBusyId(""); }
+  }
+
+  async function createStaff(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setNotice(""); setOneTimePassword("");
+    try {
+      const result = await api<{initialPassword:string;account:{display_name?:string;name?:string}}>(
+        "/api/staff",{method:"POST",body:JSON.stringify(staffForm)});
+      setOneTimePassword(result.initialPassword);
+      setNotice("Akun staf dibuat. Password awal hanya ditampilkan sekarang.");
+      setStaffForm({name:"",email:"",role:"teacher"});
+      await refresh();
+    } catch { setNotice("Akun staf gagal dibuat. Periksa email dan kewenangan."); }
+  }
+
+  async function createStudent(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setNotice(""); setOneTimePassword("");
+    try {
+      const result = await api<{initialPassword:string}>("/api/students",{method:"POST",body:JSON.stringify(studentForm)});
+      setOneTimePassword(result.initialPassword);
+      setNotice("Akun siswa dibuat. Catat password awal sebelum meninggalkan halaman.");
+      setStudentForm({name:"",studentCode:"",classId:""});
+      await refresh();
+    } catch { setNotice("Akun siswa gagal dibuat. Periksa kode siswa, kelas, dan kewenangan."); }
+  }
+
+  async function createClass(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setNotice("");
+    try {
+      await api("/api/classes",{method:"POST",body:JSON.stringify(classForm)});
+      setNotice("Kelas berhasil dibuat.");
+      setClassForm({code:"",name:"",programId:"",subjectId:"",academicLevelId:""});
+      await refresh();
+    } catch { setNotice("Kelas gagal dibuat. Pastikan kode kelas unik dan data akademik valid."); }
+  }
+
+  async function reviewSubmission(submissionId: string, decision: "confirmed" | "needs_follow_up") {
+    setBusyId(submissionId); setNotice("");
+    try {
+      await api("/api/teacher/reviews",{method:"POST",body:JSON.stringify({submissionId,decision})});
+      setNotice("Review guru tersimpan.");
+      await refresh();
+    } catch { setNotice("Review tidak dapat disimpan."); }
+    finally { setBusyId(""); }
   }
 
   return (
@@ -120,28 +174,77 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
         <h1 className="dashboard-title">Halo, {profile.display_name.split(" ")[0]}.</h1>
         <p className="intro dashboard-intro">
           {profile.role === "student" ? "Lanjutkan latihan dan pantau perjalanan belajarmu." :
-           profile.role === "teacher" ? "Kelola kelas, tugas, dan tinjau pekerjaan siswa." :
-           "Kelola pengguna, kelas, materi, dan kegiatan belajar."}
+           profile.role === "teacher" ? "Kelola kelas dan tinjau pekerjaan siswa." :
+           profile.role === "guardian" ? "Pantau kelas dan perkembangan belajar anak." :
+           "Kelola pengguna, kelas, paket materi, dan kegiatan belajar."}
         </p>
         {notice && <p className="form-message success">{notice}</p>}
+        {oneTimePassword && <div className="credential-reveal"><strong>Password awal (ditampilkan sekali)</strong><code>{oneTimePassword}</code><button className="text-button" onClick={() => navigator.clipboard?.writeText(oneTimePassword)}>Salin password</button></div>}
+
+        {(profile.role === "super_admin" || profile.role === "admin") && (
+          <div className="dashboard-grid">
+            <section className="dashboard-panel">
+              <h2>Buat kelas</h2>
+              <form onSubmit={createClass}>
+                <label>Kode kelas</label><input required value={classForm.code} onChange={e=>setClassForm({...classForm,code:e.target.value})} placeholder="SD4-MAT-A"/>
+                <label>Nama kelas</label><input required value={classForm.name} onChange={e=>setClassForm({...classForm,name:e.target.value})} placeholder="Matematika Kelas 4A"/>
+                <label>Program</label><select required value={classForm.programId} onChange={e=>setClassForm({...classForm,programId:e.target.value})}><option value="">Pilih program</option>{catalog.programs.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select>
+                <label>Mata pelajaran</label><select required value={classForm.subjectId} onChange={e=>setClassForm({...classForm,subjectId:e.target.value})}><option value="">Pilih mata pelajaran</option>{catalog.subjects.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select>
+                <label>Jenjang / kelas</label><select required value={classForm.academicLevelId} onChange={e=>setClassForm({...classForm,academicLevelId:e.target.value})}><option value="">Pilih jenjang</option>{catalog.academicLevels.map(x=><option key={x.id} value={x.id}>{x.education_level} Kelas {x.grade}</option>)}</select>
+                <button className="submit-button">Simpan kelas</button>
+              </form>
+            </section>
+            <section className="dashboard-panel">
+              <h2>Buat akun staf</h2>
+              <form onSubmit={createStaff}>
+                <label>Nama lengkap</label><input required value={staffForm.name} onChange={e=>setStaffForm({...staffForm,name:e.target.value})}/>
+                <label>Email aktif</label><input type="email" required value={staffForm.email} onChange={e=>setStaffForm({...staffForm,email:e.target.value})}/>
+                <label>Peran</label><select value={staffForm.role} onChange={e=>setStaffForm({...staffForm,role:e.target.value})}><option value="teacher">Guru</option><option value="guardian">Orang tua</option>{profile.role==="super_admin"&&<option value="admin">Admin</option>}</select>
+                <button className="submit-button">Buat akun staf</button>
+              </form>
+            </section>
+          </div>
+        )}
+
+        {(profile.role === "super_admin" || profile.role === "admin" || profile.role === "teacher") && (
+          <div className="dashboard-grid">
+            <section className="dashboard-panel">
+              <h2>Buat akun siswa</h2>
+              <form onSubmit={createStudent}>
+                <label>Nama siswa</label><input required value={studentForm.name} onChange={e=>setStudentForm({...studentForm,name:e.target.value})}/>
+                <label>Kode siswa / username</label><input required value={studentForm.studentCode} onChange={e=>setStudentForm({...studentForm,studentCode:e.target.value})} placeholder="CAD-G04-00125"/>
+                <label>Masukkan ke kelas</label><select required value={studentForm.classId} onChange={e=>setStudentForm({...studentForm,classId:e.target.value})}><option value="">Pilih kelas</option>{classes.map(x=><option key={x.id} value={x.id}>{x.name} ({x.code})</option>)}</select>
+                <button className="submit-button">Buat akun siswa</button>
+              </form>
+            </section>
+            <section className="dashboard-panel">
+              <h2>{profile.role==="teacher"?"Siswa di kelas":"Daftar siswa"}</h2>
+              {students.length ? students.map(x=><article className="data-row" key={x.id}><div><strong>{x.display_name}</strong><small>{x.student_code}</small></div></article>) : <p className="empty-state">Belum ada siswa.</p>}
+            </section>
+          </div>
+        )}
+
         <div className="dashboard-grid">
-          <section className="dashboard-panel">
+          {profile.role !== "guardian" && <section className="dashboard-panel">
             <div className="panel-heading"><h2>Kelas</h2><span>{classes.length}</span></div>
-            {classes.length ? classes.map(item => (
-              <article className="data-row" key={item.id}>
-                <div><strong>{item.name}</strong><small>{item.code} · {item.subject_name ?? "Mata pelajaran"}</small></div>
-              </article>
-            )) : <p className="empty-state">Belum ada kelas yang terhubung dengan akun ini.</p>}
-          </section>
-          <section className="dashboard-panel">
+            {classes.length ? classes.map(item => <article className="data-row" key={item.id}><div><strong>{item.name}</strong><small>{item.code} · {item.subject_name ?? "Mata pelajaran"}</small></div></article>) : <p className="empty-state">Belum ada kelas yang terhubung dengan akun ini.</p>}
+          </section>}
+          {profile.role !== "guardian" && <section className="dashboard-panel">
             <div className="panel-heading"><h2>{profile.role === "student" ? "Tugas belajar" : "Tugas kelas"}</h2><span>{assignments.length}</span></div>
-            {assignments.length ? assignments.map(item => (
-              <article className="data-row" key={item.id}>
-                <div><strong>{item.title}</strong><small>{item.package_title ?? "Paket belajar"} · {item.status}</small></div>
-                {profile.role === "student" && <button className="small-button" disabled={busyId === item.id} onClick={() => startAssignment(item.id)}>{busyId === item.id ? "Memuat…" : "Mulai"}</button>}
-              </article>
-            )) : <p className="empty-state">Belum ada tugas yang tersedia.</p>}
-          </section>
+            {assignments.length ? assignments.map(item => <article className="data-row" key={item.id}><div><strong>{item.title}</strong><small>{item.package_title ?? "Paket belajar"} · {item.status}</small></div>{profile.role === "student" && <button className="small-button" disabled={busyId === item.id} onClick={() => startAssignment(item.id)}>{busyId === item.id ? "Memuat…" : "Mulai"}</button>}</article>) : <p className="empty-state">Belum ada tugas yang tersedia.</p>}
+          </section>}
+          {profile.role === "teacher" && <section className="dashboard-panel">
+            <div className="panel-heading"><h2>Jawaban menunggu review</h2><span>{pending.length}</span></div>
+            {pending.length ? pending.map(x=><article className="data-row" key={x.submission_id}><div><strong>{x.student_name} · {x.student_code}</strong><small>{x.assignment_title} · {x.question_id}</small></div><div className="row-actions"><button className="small-button" disabled={busyId===x.submission_id} onClick={()=>reviewSubmission(x.submission_id,"confirmed")}>Konfirmasi</button><button className="small-button secondary" disabled={busyId===x.submission_id} onClick={()=>reviewSubmission(x.submission_id,"needs_follow_up")}>Tindak lanjut</button></div></article>) : <p className="empty-state">Tidak ada jawaban yang menunggu review.</p>}
+          </section>}
+          {profile.role === "guardian" && <section className="dashboard-panel">
+            <div className="panel-heading"><h2>Anak yang terhubung</h2><span>{children.length}</span></div>
+            {children.length ? children.map(x=><article className="data-row" key={x.id}><div><strong>{x.display_name}</strong><small>{x.student_code} · {x.relationship} · {x.class_name ?? "Belum masuk kelas"}</small></div></article>) : <p className="empty-state">Belum ada hubungan orang tua–siswa yang terdaftar.</p>}
+          </section>}
+          {(profile.role === "super_admin" || profile.role === "admin") && <section className="dashboard-panel">
+            <div className="panel-heading"><h2>Akun staf</h2><span>{staff.length}</span></div>
+            {staff.map(x=><article className="data-row" key={x.id}><div><strong>{x.display_name}</strong><small>{x.role} · {x.email}</small></div></article>)}
+          </section>}
         </div>
       </section>
       <footer>CADAS · Belajar terarah. Progres tercatat. Guru tetap mendampingi.</footer>
