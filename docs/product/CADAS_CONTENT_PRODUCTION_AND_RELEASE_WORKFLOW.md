@@ -542,7 +542,7 @@ The Material Builder team must:
 
 ## 21. Material Builder handoff deliverables and prompt library
 
-The prompt library is a required production artifact, not an optional appendix. Each prompt must declare its purpose, inputs, required source documents, output contract, prohibitions, and pass/fail conditions. Prompts must be versioned and tested against the accepted pilot package before handoff.
+The prompt library is a required production artifact, not an optional appendix. The current draft is maintained separately at [CADAS_MATERIAL_BUILDER_PROMPT_LIBRARY.md](../production/CADAS_MATERIAL_BUILDER_PROMPT_LIBRARY.md). Each prompt must declare its purpose, inputs, required source documents, output contract, prohibitions, and pass/fail conditions. Prompts must be versioned and tested against the accepted pilot package before handoff.
 
 The controlled prompt sequence must include:
 
