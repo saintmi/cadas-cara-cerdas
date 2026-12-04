@@ -168,6 +168,10 @@ function LearningPlayer({ sessionId, onExit }: { sessionId: string; onExit: () =
 function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => void }) {
   const [classes, setClasses] = useState<ClassItem[]>([]);
   const [assignments, setAssignments] = useState<Assignment[]>([]);
+  const [packageVersions, setPackageVersions] = useState<Array<{package_version_id:string;version:string;package_type:string;publication_status:string;title:string}>>([]);
+  const [packageForm, setPackageForm] = useState({packageCode:"",title:"",version:"1.0.0",packageType:"core_learning",subjectId:"",academicLevelId:""});
+  const [packageFile, setPackageFile] = useState<File | null>(null);
+  const [assignmentForm, setAssignmentForm] = useState({classId:"",packageVersionId:"",title:""});
   const [students, setStudents] = useState<Array<{id:string;display_name:string;student_code:string}>>([]);
   const [children, setChildren] = useState<Array<{id:string;display_name:string;student_code:string;class_name?:string;relationship:string}>>([]);
   const [pending, setPending] = useState<Array<{submission_id:string;student_name:string;student_code:string;question_id:string;assignment_title:string}>>([]);
@@ -188,10 +192,12 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
       tasks.push(api<{assignments:Assignment[]}>("/api/assignments").then(v => setAssignments(v.assignments)));
     }
     if (profile.role === "super_admin" || profile.role === "admin") {
+      tasks.push(api<{packages:Array<{package_version_id:string;version:string;package_type:string;publication_status:string;title:string}>}>("/api/packages").then(v => setPackageVersions(v.packages)));
       tasks.push(api<{students:Array<{id:string;display_name:string;student_code:string}>}>("/api/students").then(v => setStudents(v.students)));
       tasks.push(api<{accounts:Array<{id:string;display_name:string;email:string;role:string}>}>("/api/staff").then(v => setStaff(v.accounts)));
       tasks.push(api<typeof catalog>("/api/catalog").then(setCatalog));
     } else if (profile.role === "teacher") {
+      tasks.push(api<{packages:Array<{package_version_id:string;version:string;package_type:string;publication_status:string;title:string}>}>("/api/packages").then(v => setPackageVersions(v.packages)));
       tasks.push(api<{students:Array<{id:string;display_name:string;student_code:string}>}>("/api/students").then(v => setStudents(v.students)));
       tasks.push(api<{submissions:Array<{submission_id:string;student_name:string;student_code:string;question_id:string;assignment_title:string}>}>("/api/teacher/submissions").then(v => setPending(v.submissions)));
     } else if (profile.role === "guardian") {
@@ -246,6 +252,44 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
       setClassForm({code:"",name:"",programId:"",subjectId:"",academicLevelId:""});
       await refresh();
     } catch { setNotice("Kelas gagal dibuat. Pastikan kode kelas unik dan data akademik valid."); }
+  }
+
+  async function createPackage(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setNotice(""); setOneTimePassword("");
+    if (!packageFile) { setNotice("Pilih satu file HTML materi terlebih dahulu."); return; }
+    try {
+      const html = await packageFile.text();
+      const uploaded = await api<{contentUri:string;contentSha256:string}>("/api/packages/upload", {
+        method:"POST",
+        body:JSON.stringify({packageCode:packageForm.packageCode,version:packageForm.version,html}),
+      });
+      const created = await api<{version:{id:string}}>("/api/packages", {
+        method:"POST",
+        body:JSON.stringify({
+          ...packageForm,
+          manifest:{filename:packageFile.name,format:"html5",bridgeVersion:"1"},
+          contentUri:uploaded.contentUri,
+          contentSha256:uploaded.contentSha256,
+        }),
+      });
+      await api("/api/packages/publish",{method:"POST",body:JSON.stringify({packageVersionId:created.version.id})});
+      setNotice("Paket HTML berhasil diunggah, dicatat, dan dipublikasikan.");
+      setPackageFile(null);
+      setPackageForm({...packageForm,packageCode:"",title:""});
+      await refresh();
+    } catch {
+      setNotice("Paket gagal dibuat. Periksa konfigurasi storage, kode paket, dan versi.");
+    }
+  }
+
+  async function createAssignment(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setNotice("");
+    try {
+      await api("/api/assignments",{method:"POST",body:JSON.stringify(assignmentForm)});
+      setNotice("Tugas berhasil diterbitkan untuk kelas.");
+      setAssignmentForm({classId:"",packageVersionId:"",title:""});
+      await refresh();
+    } catch { setNotice("Tugas gagal dibuat. Periksa kelas, paket published, dan kewenangan."); }
   }
 
   async function reviewSubmission(submissionId: string, decision: "confirmed" | "needs_follow_up") {
@@ -321,6 +365,39 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
               {students.length ? students.map(x=><article className="data-row" key={x.id}><div><strong>{x.display_name}</strong><small>{x.student_code}</small></div></article>) : <p className="empty-state">Belum ada siswa.</p>}
             </section>
           </div>
+        )}
+
+        {(profile.role === "super_admin" || profile.role === "admin") && (
+          <section className="dashboard-panel package-panel">
+            <h2>Unggah paket materi HTML5</h2>
+            <form onSubmit={createPackage}>
+              <div className="form-grid">
+                <div><label>Kode paket</label><input required value={packageForm.packageCode} onChange={e=>setPackageForm({...packageForm,packageCode:e.target.value})} placeholder="CADAS-MATH-G04-S1-C01"/></div>
+                <div><label>Judul paket</label><input required value={packageForm.title} onChange={e=>setPackageForm({...packageForm,title:e.target.value})} placeholder="Misi Kurir Angka"/></div>
+                <div><label>Versi</label><input required value={packageForm.version} onChange={e=>setPackageForm({...packageForm,version:e.target.value})}/></div>
+                <div><label>Jenis paket</label><select value={packageForm.packageType} onChange={e=>setPackageForm({...packageForm,packageType:e.target.value})}><option value="core_learning">Core Learning</option><option value="game_practice">Game Practice</option><option value="teacher_test">Teacher Test</option><option value="mastery">Mastery</option><option value="reinforcement_bridge">Reinforcement / Bridge</option></select></div>
+                <div><label>Mata pelajaran</label><select required value={packageForm.subjectId} onChange={e=>setPackageForm({...packageForm,subjectId:e.target.value})}><option value="">Pilih mata pelajaran</option>{catalog.subjects.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></div>
+                <div><label>Jenjang / kelas</label><select required value={packageForm.academicLevelId} onChange={e=>setPackageForm({...packageForm,academicLevelId:e.target.value})}><option value="">Pilih jenjang</option>{catalog.academicLevels.map(x=><option key={x.id} value={x.id}>{x.education_level} Kelas {x.grade}</option>)}</select></div>
+              </div>
+              <label>File HTML</label><input type="file" accept=".html,text/html" onChange={e=>setPackageFile(e.target.files?.[0] ?? null)} required/>
+              <button className="submit-button">Unggah dan publikasikan paket</button>
+              <p className="login-footnote">File disimpan sebagai versi immutable. Ukuran maksimum 4 MB. Storage membutuhkan BLOB_READ_WRITE_TOKEN.</p>
+            </form>
+          </section>
+        )}
+
+        {(profile.role === "super_admin" || profile.role === "admin" || profile.role === "teacher") && (
+          <section className="dashboard-panel assignment-panel">
+            <h2>Terbitkan tugas untuk kelas</h2>
+            <form onSubmit={createAssignment}>
+              <div className="form-grid">
+                <div><label>Kelas</label><select required value={assignmentForm.classId} onChange={e=>setAssignmentForm({...assignmentForm,classId:e.target.value})}><option value="">Pilih kelas</option>{classes.map(x=><option key={x.id} value={x.id}>{x.name} ({x.code})</option>)}</select></div>
+                <div><label>Paket published</label><select required value={assignmentForm.packageVersionId} onChange={e=>setAssignmentForm({...assignmentForm,packageVersionId:e.target.value})}><option value="">Pilih paket</option>{packageVersions.filter(x=>x.publication_status==="published").map(x=><option key={x.package_version_id} value={x.package_version_id}>{x.title} · v{x.version} · {x.package_type}</option>)}</select></div>
+                <div className="form-wide"><label>Nama tugas</label><input required value={assignmentForm.title} onChange={e=>setAssignmentForm({...assignmentForm,title:e.target.value})} placeholder="Latihan Bab 1"/></div>
+              </div>
+              <button className="submit-button">Terbitkan tugas</button>
+            </form>
+          </section>
         )}
 
         <div className="dashboard-grid">
