@@ -22,10 +22,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   } else if (actor.role === "teacher") {
     params.push(actor.appUserId);
     scope = `EXISTS (
-      SELECT 1 FROM cadas.class_members cm
-      JOIN cadas.class_teachers ct ON ct.class_id=cm.class_id
-      WHERE cm.student_user_id=sp.student_user_id
-        AND cm.left_at IS NULL AND ct.teacher_user_id=$1
+      SELECT 1
+        FROM cadas.class_members cm
+        JOIN cadas.class_teachers ct ON ct.class_id=cm.class_id
+        JOIN cadas.assignments a ON a.class_id=cm.class_id
+        JOIN cadas.learning_sessions ls ON ls.assignment_id=a.id
+                                      AND ls.student_user_id=cm.student_user_id
+        JOIN cadas.package_competencies pc ON pc.package_version_id=ls.package_version_id
+                                          AND pc.competency_id=sp.competency_id
+       WHERE cm.student_user_id=sp.student_user_id
+         AND cm.left_at IS NULL
+         AND ct.teacher_user_id=$1
     )`;
   } else if (actor.role === "admin" || actor.role === "super_admin") {
     scope = "TRUE";
