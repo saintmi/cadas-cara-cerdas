@@ -1161,3 +1161,95 @@ Final approval must follow:
 During pilots, AI outputs are advisory only. They must not autonomously promote/demote a student's formal mastery state or determine consequential student placement. Preserve raw evidence, model/prompt/rubric versions, confidence, and teacher corrections. Do not use pilot student data for model training unless separately approved under a documented governance and consent process.
 
 The final decision may retain, narrow, or revise the routing policy based on evidence. Such revision must preserve the stable event, evidence, provenance, and teacher-authority contracts unless a formally approved architecture change is made.
+
+
+# 23. IMPLEMENTATION BLUEPRINT — MINIMUM VIABLE LEARNING APPLICATION
+
+## 23.1 Keputusan arsitektur implementasi
+
+Implementasi awal menggunakan:
+- **Frontend:** React + TypeScript + Vite.
+- **Backend:** Node.js serverless API pada Vercel, terpisah secara logis dari frontend.
+- **Database:** PostgreSQL pada proyek NeonDB yang sudah tersedia.
+- **Database access:** `@neondatabase/serverless` melalui backend saja; browser tidak pernah menerima connection string.
+- **Validation/contracts:** schema validation terpusat dan versioned (request, response, event, package manifest).
+- **Learning runtime:** HTML5 Learning Player dalam sandboxed iframe. HTML5 native menjadi standar game; GDevelop boleh digunakan untuk prototipe atau game kompleks setelah lolos uji integrasi.
+- **Source of truth:** backend dan PostgreSQL. Local storage/IndexedDB hanya cache pemulihan sementara, bukan catatan resmi.
+
+Jangan menambahkan layanan autentikasi, storage, analytics, atau game engine eksternal sebelum kebutuhan dan batas integrasinya disetujui. Password tidak boleh disimpan sendiri dalam tabel aplikasi; gunakan penyedia autentikasi yang dipilih dan verifikasi identitas di backend.
+
+## 23.2 Deployment topology
+
+Untuk MVLA, frontend dan API dapat berada dalam satu proyek Vercel tetapi tetap dipisahkan:
+- React static build untuk aplikasi.
+- `/api/*` untuk backend serverless.
+- NeonDB sebagai database terkelola.
+- Environment variables hanya pada server: `DATABASE_URL`, secret autentikasi, dan secret integrasi.
+- Environment Development/Preview/Production harus dipisahkan. Jangan mengarahkan pengujian ke data produksi.
+- Migrasi database disimpan sebagai SQL versioned di repository dan dijalankan secara eksplisit.
+
+## 23.3 Database domain awal
+
+Skema awal mencakup domain minimum berikut:
+1. Identity mapping dan profil pengguna: user, student, teacher, guardian.
+2. Struktur akademik: subject, program, academic level/term, competency.
+3. Operasional kelas: class, membership, schedule.
+4. Konten: learning package, immutable package version, competency mapping.
+5. Penugasan: assignment dan target siswa.
+6. Runtime: learning session, append-only learning event, answer submission.
+7. Evaluasi: assessment result, teacher review/decision, student progress.
+8. Governance: audit log.
+
+Semua tabel harus memiliki primary key, foreign key, timestamps, constraint, dan index yang sesuai. Identitas login berasal dari provider autentikasi dan dipetakan ke user internal; tabel aplikasi tidak menyimpan password. Data siswa bersifat pribadi: minimalkan pengumpulan, batasi akses per role/kelas, catat akses/perubahan penting, dan jangan memasukkan data identitas ke prompt AI tanpa dasar dan perlindungan yang disetujui.
+
+## 23.4 API boundary
+
+Endpoint awal (nama final mengikuti implementasi dan kontrak versi):
+- `GET /api/health` — health check tanpa membocorkan konfigurasi.
+- `GET /api/me` — identitas dan role pengguna terautentikasi.
+- `GET /api/student/assignments` — penugasan siswa yang berhak diakses.
+- `GET /api/packages/:packageVersionId` — metadata paket yang dipublikasikan.
+- `POST /api/learning-sessions` — mulai/lanjut sesi.
+- `POST /api/learning-events` — menerima event tervalidasi dengan idempotency key.
+- `POST /api/submissions` — menyimpan jawaban; backend menentukan status dan penilaian deterministik.
+- `GET /api/learning-sessions/:id` — memulihkan progres.
+- `GET /api/teacher/classes/:classId/learning-summary` — ringkasan hanya untuk guru yang berwenang.
+- `POST /api/teacher-reviews` — keputusan/koreksi guru dengan audit trail.
+
+Semua endpoint selain health check memerlukan autentikasi dan otorisasi server-side. Validasi ownership dan relasi kelas harus dilakukan pada setiap request; menyembunyikan tombol di frontend bukan kontrol akses.
+
+## 23.5 Event and persistence rules
+
+- Event memiliki `event_id` unik, `event_type`, `occurred_at`, `session_id`, `package_version_id`, dan payload tervalidasi.
+- Event mentah bersifat append-only; koreksi dibuat sebagai event/record baru, bukan menimpa bukti lama.
+- Submission memakai idempotency key dan unique constraint untuk mencegah duplikasi saat retry.
+- Progress adalah proyeksi yang dapat direkonstruksi dari event/submission; bukan pengganti bukti mentah.
+- Jawaban dan event disimpan di backend. Client cache hanya membantu pemulihan saat offline.
+- Paket yang sudah dipublikasikan immutable. Perubahan konten menghasilkan package version baru.
+
+## 23.6 MVLA delivery sequence
+
+1. Repository scaffold dan CI: React/TypeScript, API Node.js, shared contracts, lint/typecheck/test.
+2. Neon migration baseline dan schema verification.
+3. Authentication adapter dan role-based authorization.
+4. Academic/class/assignment read path.
+5. Learning Player sandbox dan package manifest loader.
+6. Session, event, answer submission, idempotency, resume.
+7. Teacher summary dan manual teacher review.
+8. Pilot package Misi Kurir Angka dan satu game HTML5 native.
+9. End-to-end, security, mobile, reconnect, and regression tests.
+
+MVLA tidak dianggap selesai sebelum satu siswa dapat menyelesaikan satu alur belajar dan guru dapat memeriksa bukti serta hasilnya.
+
+## 23.7 Game technology decision
+
+HTML5 native (HTML/CSS/TypeScript/JavaScript, SVG/Canvas bila perlu) adalah standar integrasi utama karena event dan lifecycle dapat disesuaikan langsung dengan Learning Player contract. GDevelop bukan fondasi runtime wajib. Game GDevelop hanya diterima jika hasil ekspor HTML5 dapat berjalan dalam sandbox, mengirim event melalui bridge resmi, tidak mengakses database/API rahasia secara langsung, mendukung resume, dan lulus fixture/regression yang sama. Keputusan engine final dapat ditinjau berdasarkan hasil prototipe, bukan asumsi.
+
+## 23.8 Implementation status
+
+Status saat penetapan blueprint:
+- Repository aplikasi: belum memiliki scaffold runtime; repository saat ini berisi dokumentasi.
+- Neon project `cadas-matematika`: tersedia, satu branch default `main`, database belum memiliki tabel aplikasi.
+- Schema baseline: akan diterapkan melalui migration versioned dan diverifikasi.
+- Authentication provider: belum diputuskan; jangan menyimpan password sendiri atau mengarang konfigurasi provider.
+- AI assessment routing: PROVISIONAL / UNDER VALIDATION; tidak menjadi blocker untuk membangun event/evidence dan teacher review contracts.
