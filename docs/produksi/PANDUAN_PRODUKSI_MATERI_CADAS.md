@@ -1179,3 +1179,91 @@ Verify:
 
 Return an evidence-based checklist with exact corrections. Do not edit the source logo. Do not mark the thumbnail final before the video itself has passed content QA. Status PASS/FAIL/BLOCKED/NOT_TESTED.
 ```
+
+
+---
+
+# 25. STRATEGI PENGUNCIAN SISTEM DAN URUTAN PRODUKSI
+
+## 25.1 Prinsip keputusan
+
+CADAS tidak memilih antara “menyelesaikan seluruh aplikasi dahulu” dan “memproduksi seluruh materi dahulu”. Urutan yang wajib adalah:
+
+**Freeze fondasi learning system → bangun vertical slice aplikasi → validasi satu paket materi representatif → finalisasi template/SOP → produksi materi skala besar.**
+
+Tujuannya mencegah revisi massal materi akibat perubahan mendasar pada Learning Player, kontrak event, penyimpanan jawaban, asesmen, atau mastery.
+
+## 25.2 Tahap A — Foundation freeze
+
+Sebelum produksi materi skala besar, tim aplikasi harus menetapkan dan menguji:
+- identitas kompetensi dan paket yang stabil;
+- jenis paket: Core Learning, Game Practice, HTML Test, Mastery, Reinforcement/Bridge;
+- manifest dan versioning;
+- sandbox dan Learning Player bridge;
+- event, response, attempt, progress, submission, assessment, dan teacher-decision contract;
+- persistence/resume dan penanganan koneksi terputus;
+- pemisahan deterministic scoring, rubric/AI assessment, confidence, dan teacher review;
+- learning profile dan reporting contract;
+- kebijakan keamanan, privasi, retensi, dan backward compatibility.
+
+Ambang penilaian, rubric per kompetensi, serta metode inti tetap ditetapkan secara akademik per bab; jangan memaksakan satu threshold yang sama untuk semua mata pelajaran.
+
+## 25.3 Tahap B — Minimum viable learning application (vertical slice)
+
+Jangan membangun semua dashboard dan fitur operasional sekaligus. Bangun jalur minimum yang membuktikan alur siswa secara nyata:
+1. autentikasi dan penugasan siswa;
+2. membuka satu paket HTML melalui Learning Player yang aman;
+3. memuat materi dan video embed;
+4. menjalankan satu Game Practice HTML;
+5. mengirim event dan jawaban melalui kontrak resmi;
+6. menyimpan progres dan melanjutkan sesi;
+7. menjalankan penilaian deterministik dan jalur AI/rubrik sesuai jenis jawaban;
+8. menampilkan bukti, analisis, dan rekomendasi kepada guru;
+9. memungkinkan guru melakukan review dan menetapkan keputusan mastery;
+10. memperlihatkan hasil yang konsisten pada ringkasan siswa/guru.
+
+Tahap ini harus membuktikan satu alur lengkap end-to-end. Dashboard orang tua yang lengkap, analitik lanjutan, game engine pilihan final, dan otomasi skala besar dapat menyusul selama kontrak dasarnya telah ditetapkan.
+
+## 25.4 Tahap C — Pilot satu bab dan acceptance
+
+Gunakan Kelas 4 SD, Semester 1, Bab 1 — **Misi Kurir Angka** sebagai pilot representatif. Paket pilot harus mencakup:
+- Core Learning HTML dengan video YouTube embed;
+- Game Practice HTML berisi rangkaian mini-game tematik;
+- HTML Test untuk pertemuan bersama guru;
+- Mastery HTML;
+- Reinforcement/Bridge HTML sesuai kebutuhan akademik;
+- package manifest, canonical data, rubric, dan test fixtures.
+
+Uji pada akun/peran siswa dan guru, perangkat ponsel serta desktop, kondisi jaringan normal/terputus, pemulihan progres, duplikasi pengiriman, keamanan sandbox, dan rekonsiliasi hasil. Materi hanya diterima jika sesuai kontrak Learning Player dan seluruh bukti akademik/teknis lulus.
+
+## 25.5 Tahap D — SOP final dan produksi skala besar
+
+Setelah pilot diterima:
+- bekukan template HTML dan game;
+- bekukan prompt generator dan auditor;
+- tetapkan checklist akademik, teknis, media, dan release;
+- siapkan contoh paket yang lulus beserta canonical data dan test fixtures;
+- serahkan SOP yang dapat direproduksi ke Material Builder;
+- produksi bab lain menggunakan kontrak yang sama.
+
+## 25.6 Kebijakan anti-revisi massal
+
+Tidak ada jaminan realistis bahwa konten tidak pernah memerlukan revisi akademik. Namun revisi massal karena perubahan basic system harus dicegah dengan:
+- kontrak event/SDK dan package manifest yang versioned;
+- adapter untuk perubahan internal;
+- compatibility tests terhadap paket yang sudah diterbitkan;
+- regression fixture untuk jawaban dan asesmen;
+- migration plan dan deprecation window;
+- perubahan paket secara selektif berdasarkan dampak, bukan regenerasi seluruh materi.
+
+Jika kontrak inti berubah, hentikan produksi baru sampai dampak dinilai. Jangan mengubah atau menghapus bukti belajar historis siswa.
+
+## 25.7 Status gate
+
+- `FOUNDATION_DESIGNED`: arsitektur dan kontrak terdokumentasi.
+- `FOUNDATION_FROZEN`: kontrak disetujui owner dan tidak ada isu desain terbuka yang memengaruhi paket.
+- `VERTICAL_SLICE_PASS`: satu alur siswa-ke-guru berhasil diuji end-to-end.
+- `PILOT_PACKAGE_ACCEPTED`: Misi Kurir Angka lulus akademik, runtime, event, persistence, assessment, dan teacher review.
+- `CONTENT_SCALE_READY`: SOP, template, fixtures, dan acceptance criteria telah terbukti dan siap diserahkan ke Material Builder.
+
+Jangan menyatakan `CONTENT_SCALE_READY` hanya berdasarkan dokumen atau demo visual.
