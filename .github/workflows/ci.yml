@@ -46,6 +46,10 @@ jobs:
           node --input-type=module -e "import {Pool} from 'pg'; const p=new Pool({connectionString:process.env.DATABASE_URL}); await p.query('CREATE SCHEMA IF NOT EXISTS auth'); await p.end();"
           npm run auth:generate -- --yes --output ./tmp-better-auth-schema.sql
           node -e "const fs=require('fs'); const p='./tmp-better-auth-schema.sql'; if(!fs.existsSync(p) || fs.statSync(p).size < 100) process.exit(1); console.log('Better Auth schema generated:', fs.statSync(p).size, 'bytes')"
+      - name: Apply all migrations to clean PostgreSQL and smoke-test schema
+        env:
+          DATABASE_URL: postgres://cadas:cadas_ci_password@localhost:5432/cadas
+        run: npm run test:db
       - name: Archive generated Better Auth schema
         uses: actions/upload-artifact@v4
         with:
