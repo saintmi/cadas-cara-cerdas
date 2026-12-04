@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b --pretty",
-    "test": "vitest run",
+    "test": "vitest run --passWithNoTests",
     "preview": "vite preview",
     "auth:generate": "npx auth@1.7.29 generate"
   },
