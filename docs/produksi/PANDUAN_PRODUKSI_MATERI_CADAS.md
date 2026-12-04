@@ -1267,3 +1267,16 @@ Jika kontrak inti berubah, hentikan produksi baru sampai dampak dinilai. Jangan 
 - `CONTENT_SCALE_READY`: SOP, template, fixtures, dan acceptance criteria telah terbukti dan siap diserahkan ke Material Builder.
 
 Jangan menyatakan `CONTENT_SCALE_READY` hanya berdasarkan dokumen atau demo visual.
+
+
+## 25.8 Validation gate for AI Learning Intelligence
+
+The AI Learning Intelligence routing described in the application guide is provisional until validated. Do not mark the assessment policy as final based only on architecture discussion or synthetic tests.
+
+Required validation sequence:
+- **Offline backtest:** run a representative, versioned dataset with teacher/expert gold labels; report accuracy by item type and competency, false mastery recommendations, missed mastery, uncertain cases, and alternative-method handling.
+- **Adversarial backtest:** test malformed, incomplete, ambiguous, copied, repeated, hinted, and edge-case responses, including retries and interrupted sessions.
+- **Real-student pilot:** observe several students with teacher supervision and required permissions/privacy safeguards. Compare raw student work, deterministic results, AI analysis, confidence, and teacher judgment. The pilot is an evaluation, not an autonomous placement mechanism.
+- **Decision review:** present evidence and trade-offs to the owner and academic lead. Only then approve the final routing policy and thresholds.
+
+Keep the policy status as PROVISIONAL / UNDER VALIDATION until the offline and real-student evidence is reviewed. A pilot cannot be called passed merely because the application runs or students complete the game. Acceptance requires demonstrated academic validity, reliable event capture/persistence, acceptable error patterns, and teacher usability. Record sample limitations; several students provide valuable early real-world evidence but do not establish broad statistical validity by themselves.
