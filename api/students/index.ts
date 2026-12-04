@@ -95,10 +95,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       await client.query("BEGIN");
       const appUser = await client.query(
         `INSERT INTO cadas.app_users
-           (auth_provider, auth_subject, email, display_name, role, status)
-         VALUES ('better-auth', $1, $2, $3, 'student', 'active')
+           (id, auth_provider, auth_subject, email, display_name, role, status, must_change_password)
+         VALUES ($1, 'better-auth', $2, $3, $4, 'student', 'active', true)
          RETURNING id`,
-        [authUserId, email, name],
+        [internalId, authUserId, email, name],
       );
       appUserId = appUser.rows[0].id as string;
       await client.query(
