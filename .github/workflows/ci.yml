@@ -50,6 +50,14 @@ jobs:
         env:
           DATABASE_URL: postgres://cadas:cadas_ci_password@localhost:5432/cadas
         run: npm run test:db
+      - name: Test real Better Auth student and adult login flows
+        env:
+          DATABASE_URL: postgres://cadas:cadas_ci_password@localhost:5432/cadas
+          BETTER_AUTH_SECRET: ci-only-secret-value-with-at-least-32-characters
+          CADAS_PROVISIONING_SECRET: ci-only-provisioning-secret-with-at-least-32-chars
+          BETTER_AUTH_URL: http://localhost:3000
+          BETTER_AUTH_TRUSTED_ORIGINS: http://localhost:3000
+        run: npm run test:auth
       - name: Archive generated Better Auth schema
         uses: actions/upload-artifact@v5
         with:
