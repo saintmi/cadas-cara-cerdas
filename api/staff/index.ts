@@ -14,13 +14,24 @@ const schema = z.object({
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader("Cache-Control", "no-store");
-  if (req.method !== "POST") {
-    res.setHeader("Allow", "POST");
-    return res.status(405).json({ error: "method_not_allowed" });
-  }
   const actor = await getCadasActor(toRequestHeaders(req.headers));
   if (!actor) return res.status(401).json({ error: "unauthorized" });
   if (!["super_admin", "admin"].includes(actor.role)) return res.status(403).json({ error: "forbidden" });
+
+  if (req.method === "GET") {
+    const result = await pool.query(
+      `SELECT id, display_name, email, role, status, created_at
+         FROM cadas.app_users
+        WHERE role IN ('super_admin','admin','teacher','guardian')
+        ORDER BY role, display_name`,
+      [],
+    );
+    return res.status(200).json({ accounts: result.rows });
+  }
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "GET, POST");
+    return res.status(405).json({ error: "method_not_allowed" });
+  }
 
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "invalid_input", details: parsed.error.flatten() });
