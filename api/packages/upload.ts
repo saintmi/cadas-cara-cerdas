@@ -1,0 +1,47 @@
+import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { createHash } from "node:crypto";
+import { put } from "@vercel/blob";
+import { z } from "zod";
+import { getCadasActor, toRequestHeaders } from "../../src/lib/server-auth";
+
+const schema = z.object({
+  packageCode: z.string().trim().min(3).max(80).regex(/^[A-Za-z0-9_-]+$/),
+  version: z.string().trim().min(1).max(32).regex(/^[A-Za-z0-9._-]+$/),
+  html: z.string().min(20).max(4_000_000),
+});
+
+export const config = { api: { bodyParser: { sizeLimit: "4mb" } } };
+
+export default async function handler(req: VercelRequest, res: VercelResponse) {
+  res.setHeader("Cache-Control", "no-store");
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "POST");
+    return res.status(405).json({ error: "method_not_allowed" });
+  }
+  const actor = await getCadasActor(toRequestHeaders(req.headers));
+  if (!actor) return res.status(401).json({ error: "unauthorized" });
+  if (!["super_admin", "admin"].includes(actor.role)) return res.status(403).json({ error: "forbidden" });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "invalid_input", details: parsed.error.flatten() });
+  if (!process.env.BLOB_READ_WRITE_TOKEN) return res.status(503).json({ error: "package_storage_not_configured" });
+
+  const hash = createHash("sha256").update(parsed.data.html, "utf8").digest("hex");
+  const pathname = `cadas/packages/${parsed.data.packageCode}/${parsed.data.version}/index.html`;
+  try {
+    const blob = await put(pathname, parsed.data.html, {
+      access: "public",
+      addRandomSuffix: false,
+      allowOverwrite: false,
+      contentType: "text/html; charset=utf-8",
+      token: process.env.BLOB_READ_WRITE_TOKEN,
+    });
+    return res.status(201).json({
+      contentUri: blob.url,
+      contentSha256: hash,
+      pathname: blob.pathname,
+      sizeBytes: Buffer.byteLength(parsed.data.html, "utf8"),
+    });
+  } catch {
+    return res.status(409).json({ error: "package_version_path_exists_or_upload_failed" });
+  }
+}
