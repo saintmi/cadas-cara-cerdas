@@ -32,7 +32,7 @@ try {
 
   await applyFile(join(migrationsDir, "0002_better_auth_core.sql"));
   const files = (await readdir(migrationsDir))
-    .filter((name) => /^000[3-6]_.*\.sql$/.test(name))
+    .filter((name) => /^000[3-7]_.*\.sql$/.test(name))
     .sort();
   for (const file of files) await applyFile(join(migrationsDir, file));
 
@@ -49,8 +49,8 @@ try {
     "SELECT version FROM auth.schema_migrations ORDER BY version",
   );
 
-  if (cadasTables.rows[0].count !== 28) {
-    throw new Error(`Expected 28 CADAS tables, got ${cadasTables.rows[0].count}`);
+  if (cadasTables.rows[0].count !== 29) {
+    throw new Error(`Expected 29 CADAS tables, got ${cadasTables.rows[0].count}`);
   }
   if (authTables.rows[0].count !== 5) {
     throw new Error(`Expected 5 auth tables, got ${authTables.rows[0].count}`);
@@ -61,6 +61,7 @@ try {
     "0004_account_password_onboarding",
     "0005_unique_assignment_student_session",
     "0006_identity_and_review_uniqueness",
+    "0007_teacher_mastery_decisions",
   ];
   const actualCadas = cadasVersions.rows.map((row) => row.version);
   if (JSON.stringify(actualCadas) !== JSON.stringify(expectedCadas)) {
