@@ -1,5 +1,6 @@
 import { betterAuth } from "better-auth";
-import { admin, username } from "better-auth/plugins";
+import { createAuthMiddleware } from "better-auth/api";
+import { username } from "better-auth/plugins";
 import { Pool } from "@neondatabase/serverless";
 
 const databaseUrl = process.env.DATABASE_URL;
@@ -11,6 +12,10 @@ const secret = process.env.BETTER_AUTH_SECRET;
 if (!secret || secret.length < 32) {
   throw new Error("BETTER_AUTH_SECRET must contain at least 32 characters.");
 }
+const provisioningSecret = process.env.CADAS_PROVISIONING_SECRET;
+if (!provisioningSecret || provisioningSecret.length < 32) {
+  throw new Error("CADAS_PROVISIONING_SECRET must contain at least 32 characters.");
+}
 
 const trustedOrigins = (process.env.BETTER_AUTH_TRUSTED_ORIGINS ??
   "http://localhost:3000,https://lescadas.site")
@@ -18,9 +23,7 @@ const trustedOrigins = (process.env.BETTER_AUTH_TRUSTED_ORIGINS ??
   .map((origin) => origin.trim())
   .filter(Boolean);
 
-// Neon Pool implements the node-postgres Pool interface used by Better Auth's
-// built-in PostgreSQL/Kysely adapter. search_path isolates auth tables.
-const pool = new Pool({
+export const pool = new Pool({
   connectionString: databaseUrl,
   options: "-c search_path=auth",
   max: 5,
@@ -35,7 +38,7 @@ export const auth = betterAuth({
   trustedOrigins,
   emailAndPassword: {
     enabled: true,
-    disableSignUp: true,
+    disableSignUp: false,
     requireEmailVerification: false,
     autoSignIn: false,
   },
@@ -47,8 +50,17 @@ export const auth = betterAuth({
       maxUsernameLength: 32,
       usernameValidator: (value) => /^[a-zA-Z0-9._-]+$/.test(value),
     }),
-    admin(),
   ],
+  hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path === "/sign-up/email") {
+        const supplied = ctx.headers?.get("x-cadas-provisioning-key");
+        if (!supplied || supplied !== provisioningSecret) {
+          throw new Error("Public account registration is disabled.");
+        }
+      }
+    }),
+  },
   advanced: {
     defaultCookieAttributes: {
       httpOnly: true,
