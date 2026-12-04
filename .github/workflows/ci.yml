@@ -83,6 +83,8 @@ jobs:
           if-no-files-found: error
       - name: Production dependency security audit
         run: npm audit --omit=dev --audit-level=high
+      - name: Full dependency security audit
+        run: npm audit --audit-level=high
       - name: Unit tests
         run: npm test
       - name: Production build
