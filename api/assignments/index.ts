@@ -1,0 +1,100 @@
+import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { z } from "zod";
+import { pool } from "../../src/lib/auth";
+import { getCadasActor, toRequestHeaders } from "../../src/lib/server-auth";
+
+const schema = z.object({
+  classId: z.string().uuid(),
+  packageVersionId: z.string().uuid(),
+  title: z.string().trim().min(2).max(160),
+  availableAt: z.string().datetime().nullable().optional(),
+  dueAt: z.string().datetime().nullable().optional(),
+}).refine((v) => !v.availableAt || !v.dueAt || new Date(v.dueAt) >= new Date(v.availableAt), {
+  message: "dueAt must not precede availableAt",
+});
+
+export default async function handler(req: VercelRequest, res: VercelResponse) {
+  res.setHeader("Cache-Control", "no-store");
+  const actor = await getCadasActor(toRequestHeaders(req.headers));
+  if (!actor) return res.status(401).json({ error: "unauthorized" });
+
+  if (req.method === "GET") {
+    let result;
+    if (actor.role === "student") {
+      result = await pool.query(
+        `SELECT a.*, pv.version, pv.package_type, lp.title AS package_title
+           FROM cadas.assignments a
+           JOIN cadas.class_members cm ON cm.class_id=a.class_id
+           JOIN cadas.package_versions pv ON pv.id=a.package_version_id
+           JOIN cadas.learning_packages lp ON lp.id=pv.package_id
+          WHERE cm.student_user_id=$1 AND cm.left_at IS NULL
+          ORDER BY a.available_at NULLS FIRST, a.created_at DESC`,
+        [actor.appUserId],
+      );
+    } else if (actor.role === "teacher") {
+      result = await pool.query(
+        `SELECT a.*, pv.version, pv.package_type, lp.title AS package_title
+           FROM cadas.assignments a
+           JOIN cadas.class_teachers ct ON ct.class_id=a.class_id
+           JOIN cadas.package_versions pv ON pv.id=a.package_version_id
+           JOIN cadas.learning_packages lp ON lp.id=pv.package_id
+          WHERE ct.teacher_user_id=$1
+          ORDER BY a.created_at DESC`,
+        [actor.appUserId],
+      );
+    } else if (actor.role === "admin" || actor.role === "super_admin") {
+      result = await pool.query(
+        `SELECT a.*, pv.version, pv.package_type, lp.title AS package_title
+           FROM cadas.assignments a
+           JOIN cadas.package_versions pv ON pv.id=a.package_version_id
+           JOIN cadas.learning_packages lp ON lp.id=pv.package_id
+          ORDER BY a.created_at DESC`,
+        [],
+      );
+    } else {
+      return res.status(403).json({ error: "forbidden" });
+    }
+    return res.status(200).json({ assignments: result.rows });
+  }
+
+  if (req.method === "POST") {
+    if (!["super_admin", "admin", "teacher"].includes(actor.role)) return res.status(403).json({ error: "forbidden" });
+    const parsed = schema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: "invalid_input", details: parsed.error.flatten() });
+    const { classId, packageVersionId, title, availableAt, dueAt } = parsed.data;
+    const access = await pool.query(
+      `SELECT c.id
+         FROM cadas.classes c
+        WHERE c.id=$1 AND c.status='active'
+          AND ($2 IN ('super_admin','admin') OR EXISTS (
+            SELECT 1 FROM cadas.class_teachers ct
+             WHERE ct.class_id=c.id AND ct.teacher_user_id=$3
+          ))
+        LIMIT 1`,
+      [classId, actor.role, actor.appUserId],
+    );
+    if (!access.rowCount) return res.status(403).json({ error: "class_access_denied" });
+
+    const version = await pool.query(
+      "SELECT id FROM cadas.package_versions WHERE id=$1 AND publication_status='published' LIMIT 1",
+      [packageVersionId],
+    );
+    if (!version.rowCount) return res.status(409).json({ error: "package_not_published" });
+
+    const result = await pool.query(
+      `INSERT INTO cadas.assignments
+         (class_id, package_version_id, title, available_at, due_at, status, created_by)
+       VALUES ($1,$2,$3,$4,$5,'available',$6) RETURNING *`,
+      [classId, packageVersionId, title, availableAt ?? null, dueAt ?? null, actor.appUserId],
+    );
+    await pool.query(
+      `INSERT INTO cadas.audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
+       VALUES($1,'assignment.created','assignment',$2,$3::jsonb)`,
+      [actor.appUserId, result.rows[0].id, JSON.stringify({ classId, packageVersionId })],
+    );
+    return res.status(201).json({ assignment: result.rows[0] });
+  }
+
+  res.setHeader("Allow", "GET, POST");
+  return res.status(405).json({ error: "method_not_allowed" });
+}
