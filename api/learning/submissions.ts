@@ -68,6 +68,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
          (session_id, student_user_id, package_version_id, question_id,
           attempt_no, idempotency_key, response)
        VALUES ($1,$2,$3,$4,$5,$6,$7::jsonb)
+       ON CONFLICT (idempotency_key) DO NOTHING
        RETURNING *`,
       [
         parsed.data.sessionId,
@@ -79,6 +80,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         JSON.stringify(parsed.data.response),
       ],
     );
+    if (!inserted.rowCount) {
+      const concurrent = await client.query(
+        "SELECT * FROM cadas.answer_submissions WHERE idempotency_key=$1",
+        [parsed.data.idempotencyKey],
+      );
+      const row = concurrent.rows[0];
+      const sameOwner = row && row.student_user_id === actor.appUserId && row.session_id === parsed.data.sessionId;
+      await client.query("COMMIT");
+      if (!sameOwner) return res.status(409).json({ error: "idempotency_key_conflict" });
+      return res.status(200).json({ submission: row, duplicate: true });
+    }
     await client.query(
       "UPDATE cadas.learning_sessions SET last_activity_at=now() WHERE id=$1",
       [parsed.data.sessionId],
