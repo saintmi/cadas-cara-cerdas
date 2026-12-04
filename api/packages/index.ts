@@ -14,6 +14,7 @@ const schema = z.object({
   manifest: z.record(z.string(), z.unknown()),
   contentUri: z.string().url().refine(v => v.startsWith("https://")).nullable().optional(),
   contentSha256: z.string().regex(/^[a-f0-9]{64}$/i).nullable().optional(),
+  competencyIds: z.array(z.string().uuid()).max(100).default([]),
 });
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -53,6 +54,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const client = await pool.connect();
     try {
       await client.query("BEGIN");
+      if (parsed.data.competencyIds.length) {
+        const validCompetencies = await client.query(
+          `SELECT id FROM cadas.competencies
+            WHERE id = ANY($1::uuid[])
+              AND subject_id=$2
+              AND (academic_level_id IS NULL OR academic_level_id=$3)`,
+          [parsed.data.competencyIds, parsed.data.subjectId, parsed.data.academicLevelId],
+        );
+        if (validCompetencies.rowCount !== parsed.data.competencyIds.length) {
+          throw new Error("competency_subject_or_level_mismatch");
+        }
+      }
       const existingPackage = await client.query(
         "SELECT * FROM cadas.learning_packages WHERE package_code=$1 FOR UPDATE",
         [parsed.data.packageCode],
@@ -82,10 +95,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         [packageRow.id, parsed.data.version, parsed.data.packageType,
          JSON.stringify(parsed.data.manifest), parsed.data.contentUri ?? null, parsed.data.contentSha256 ?? null],
       );
+      for (const competencyId of parsed.data.competencyIds) {
+        await client.query(
+          `INSERT INTO cadas.package_competencies(package_version_id,competency_id)
+           VALUES($1,$2) ON CONFLICT DO NOTHING`,
+          [versionResult.rows[0].id, competencyId],
+        );
+      }
       await client.query(
         `INSERT INTO cadas.audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
          VALUES($1,'package.version_created','package_version',$2,$3::jsonb)`,
-        [actor.appUserId, versionResult.rows[0].id, JSON.stringify({ packageCode: parsed.data.packageCode, version: parsed.data.version })],
+        [actor.appUserId, versionResult.rows[0].id, JSON.stringify({ packageCode: parsed.data.packageCode, version: parsed.data.version, competencyIds: parsed.data.competencyIds })],
       );
       await client.query("COMMIT");
       return res.status(201).json({ package: packageRow, version: versionResult.rows[0] });
