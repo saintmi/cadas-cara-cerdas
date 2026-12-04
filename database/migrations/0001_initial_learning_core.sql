@@ -248,3 +248,14 @@ CREATE INDEX IF NOT EXISTS idx_submissions_session_question ON cadas.answer_subm
 CREATE INDEX IF NOT EXISTS idx_assessment_submission ON cadas.assessment_results(submission_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_progress_student_status ON cadas.student_progress(student_user_id, status);
 CREATE INDEX IF NOT EXISTS idx_audit_entity ON cadas.audit_logs(entity_type, entity_id, created_at DESC);
+
+
+-- Migration ledger: record applied schema version.
+CREATE TABLE IF NOT EXISTS cadas.schema_migrations (
+  version text PRIMARY KEY,
+  description text NOT NULL,
+  applied_at timestamptz NOT NULL DEFAULT now()
+);
+INSERT INTO cadas.schema_migrations (version, description)
+VALUES ('0001_initial_learning_core', 'Initial CADAS MVLA learning schema')
+ON CONFLICT (version) DO NOTHING;
