@@ -1,0 +1,1079 @@
+# CADAS
+## APPLICATION & HTML LEARNING PLATFORM BLUEPRINT
+**Product Blueprint — Version 1.0**
+
+**Brand:** CADAS — Cara Cerdas  
+**Initial Product:** CADAS Matematika  
+**Product Direction:** Multi-subject Education Platform  
+**Business Model:** Hybrid Learning Institution (Online & Offline)  
+**Document Scope:** Application, Platform Architecture, HTML Learning Experience, Assessment Intelligence, and Operational Systems.
+
+---
+
+# 1. EXECUTIVE SUMMARY
+
+CADAS adalah lembaga pembelajaran berbasis teknologi yang menggabungkan pembelajaran tatap muka dan online dalam satu sistem terintegrasi.
+
+CADAS dirancang untuk berkembang menjadi platform pendidikan multi-subject, dimulai dari CADAS Matematika dan dapat diperluas ke mata pelajaran lain.
+
+CADAS bukan sekolah formal. CADAS merupakan lembaga les yang menyelenggarakan kelas reguler dan program khusus, termasuk persiapan Tes Kemampuan Akademik (TKA).
+
+Keunggulan CADAS terletak pada perpaduan antara:
+
+- Pembelajaran yang dirancang dan dipandu manusia.
+- Metode pembelajaran resmi CADAS yang terstandardisasi.
+- Pengalaman belajar online melalui HTML interaktif.
+- Pembelajaran dan pendampingan langsung oleh guru.
+- Sistem asesmen dan analisis perkembangan siswa berbantuan AI.
+- Pemantauan perkembangan siswa oleh guru, orang tua, dan pengelola akademik.
+
+**Tagline:**
+
+> Bukan sekadar belajar. Belajar menjadi lebih cerdas.
+
+Prinsip utama produk:
+
+**Guru dan tim akademik bertanggung jawab atas pembelajaran. HTML menjadi media tunggal penyampaian materi belajar siswa. AI bertanggung jawab membantu asesmen, analisis, evaluasi, dan pelaporan.**
+
+AI bukan pengganti guru dan bukan pengajar langsung bagi siswa.
+
+---
+
+# 2. PRODUCT VISION & PRINCIPLES
+
+## 2.1 Visi
+
+Membangun lembaga pembelajaran multi-subject yang mampu menghasilkan siswa dengan pemahaman kuat, penguasaan metode yang tepat, kemampuan menyelesaikan masalah secara efisien, serta kesiapan menghadapi evaluasi akademik.
+
+## 2.2 Prinsip produk
+
+1. **Human-led learning:** Pembelajaran dirancang dan dipimpin oleh guru serta tim akademik.
+2. **HTML-first learning delivery:** Semua materi dan metode pembelajaran siswa dikemas dalam satu pengalaman belajar berbasis HTML.
+3. **Mastery-oriented:** Kemajuan siswa ditentukan oleh bukti penguasaan kompetensi, bukan sekadar penyelesaian materi.
+4. **Method-aware:** Sistem membedakan pemahaman konsep, metode standar, dan metode cepat CADAS.
+5. **AI-assisted assessment:** AI membantu menilai, menganalisis, dan melaporkan perkembangan siswa.
+6. **Teacher accountability:** Keputusan akademik dan intervensi pembelajaran tetap berada pada guru dan tim akademik.
+7. **Multi-subject scalability:** Sistem harus dapat diperluas ke berbagai mata pelajaran tanpa membangun ulang seluruh platform.
+8. **Evidence-based progress:** Setiap kesimpulan tentang kemampuan siswa harus memiliki bukti dari hasil pengerjaan atau asesmen.
+
+---
+
+# 3. PRODUCT SCOPE
+
+## 3.1 Ruang lingkup platform
+
+Platform CADAS mencakup:
+
+- Website dan aplikasi siswa.
+- Sistem kelas dan program belajar.
+- HTML Learning Player.
+- Sistem penugasan dan progres belajar.
+- Sistem asesmen dan evaluasi.
+- AI Student Assessment & Learning Intelligence.
+- Dashboard guru.
+- Dashboard orang tua.
+- Dashboard akademik.
+- Dashboard administrator.
+- Sistem pengelolaan siswa, kelas, guru, dan jadwal.
+- Sistem pelaporan dan notifikasi.
+- Integrasi video YouTube.
+- Integrasi penyimpanan dan database.
+- Sistem keamanan, audit, dan versioning.
+
+## 3.2 Produk akademik
+
+Program pembelajaran utama:
+
+**CADAS Regular**
+- Pembelajaran jangka panjang.
+- Penguatan konsep.
+- Penguasaan kompetensi.
+- Latihan dan evaluasi bertahap.
+- Retensi pengetahuan.
+
+**CADAS TKA Intensive**
+- Diagnosis kemampuan awal.
+- Pemetaan kompetensi terhadap blueprint TKA.
+- Penguatan prasyarat yang belum dikuasai.
+- Latihan berorientasi ujian.
+- Strategi penyelesaian soal.
+- Latihan dengan batas waktu.
+- Simulasi dan evaluasi kesiapan.
+
+Keduanya menggunakan kerangka kompetensi akademik CADAS yang saling terhubung.
+
+Sistem harus memungkinkan siswa mengikuti program reguler dan program intensif tanpa membuat riwayat kompetensi yang terpisah atau saling bertentangan.
+
+---
+
+# 4. LEARNING DELIVERY ARCHITECTURE
+
+## 4.1 HTML sebagai format tunggal pembelajaran siswa
+
+Ini merupakan keputusan arsitektur utama CADAS.
+
+**Seluruh materi dan metode pembelajaran yang diakses siswa harus terintegrasi dalam HTML.**
+
+Satu tugas atau satu paket pembelajaran siswa disajikan sebagai satu pengalaman HTML terpadu.
+
+Tidak boleh ada pemisahan pengalaman belajar menjadi:
+- Modul PDF terpisah.
+- Video sebagai tugas belajar yang berdiri sendiri.
+- Bacaan yang harus dibuka pada halaman atau dokumen terpisah.
+- Latihan yang tidak terintegrasi dengan materi pembelajaran terkait.
+
+Aset internal seperti gambar, audio, atau dokumen dapat digunakan sebagai bagian dari paket, tetapi pengalaman belajar siswa tetap melalui HTML Learning Player.
+
+## 4.2 Komponen dalam satu paket HTML
+
+Sesuai kebutuhan kompetensi, satu paket HTML dapat mengintegrasikan:
+
+- Tujuan pembelajaran.
+- Materi bacaan.
+- Penjelasan dan ilustrasi.
+- Metode resmi CADAS.
+- Rumus dan teknik hafalan.
+- Contoh penyelesaian soal.
+- Video YouTube yang di-embed.
+- Latihan interaktif.
+- Pilihan ganda.
+- Multiple answer.
+- Benar atau salah.
+- Matching.
+- Isian singkat.
+- Jawaban numerik.
+- Esai terstruktur.
+- Aktivitas dengan batas waktu.
+- Simulasi dan permainan edukatif.
+- Instrumen pembuktian penguasaan.
+- Penyimpanan progres dan status penyelesaian.
+
+Tidak semua komponen harus muncul dalam setiap paket. Pemilihannya mengikuti kebutuhan kompetensi dan rancangan akademik.
+
+## 4.3 Video YouTube
+
+Video pembelajaran ditampilkan menggunakan YouTube embed.
+
+Ketentuan:
+- Video menjadi bagian dari halaman HTML.
+- Siswa tidak diarahkan ke video sebagai pengalaman belajar terpisah.
+- Identitas video dan metadata harus dapat dikaitkan dengan paket pembelajaran.
+- Sistem harus menangani video yang tidak tersedia, dibatasi, atau gagal dimuat.
+- Status menonton video tidak otomatis dianggap sebagai bukti penguasaan kompetensi.
+- Sistem tidak boleh menganggap video sudah ditonton hanya karena halaman dibuka.
+
+## 4.4 HTML Learning Player
+
+Aplikasi harus menyediakan satu komponen utama bernama HTML Learning Player.
+
+Fungsi:
+- Memuat paket HTML yang sudah disetujui dan dipublikasikan.
+- Menampilkan seluruh komponen pembelajaran dalam satu pengalaman.
+- Menyediakan navigasi internal.
+- Menyimpan progres siswa.
+- Mengelola jawaban dan pengumpulan tugas.
+- Mengirim data asesmen ke backend.
+- Melanjutkan pembelajaran dari progres terakhir.
+- Menangani tampilan desktop, tablet, dan ponsel.
+- Menjaga keamanan eksekusi HTML pihak ketiga atau HTML hasil generator LLM.
+
+HTML Learning Player bukan editor materi. Fungsinya adalah menjalankan paket pembelajaran yang telah melalui proses validasi dan publikasi.
+
+## 4.5 Format dan identitas paket
+
+Setiap paket HTML harus mempunyai identitas yang konsisten, sekurang-kurangnya:
+
+- Package ID.
+- Subject ID.
+- Level atau kelas.
+- Competency ID.
+- Package version.
+- Learning objectives.
+- Assessment configuration.
+- Asset references.
+- Publication status.
+- Created by.
+- Reviewed by.
+- Approved by.
+- Published timestamp.
+
+Setiap penugasan siswa harus menunjuk ke versi paket tertentu.
+
+Perubahan materi tidak boleh mengubah secara diam-diam paket yang sedang atau telah dikerjakan siswa.
+
+---
+
+# 5. LEARNING MODEL
+
+## 5.1 Model hybrid
+
+CADAS menggunakan kombinasi pembelajaran online dan tatap muka.
+
+Model operasional dasar yang direncanakan:
+
+- 3 sesi online per minggu.
+- 1 sesi tatap muka bersama guru per minggu.
+
+Satu sesi belajar dapat terdiri dari materi, video, latihan, dan asesmen yang semuanya terintegrasi dalam HTML.
+
+Sesi tatap muka digunakan untuk intervensi dan penguatan pembelajaran berdasarkan kebutuhan siswa.
+
+## 5.2 Peran sesi online
+
+Sesi online digunakan untuk:
+- Mengakses materi pembelajaran.
+- Mengikuti video dan demonstrasi.
+- Mempelajari metode CADAS.
+- Mengerjakan latihan.
+- Menyelesaikan asesmen.
+- Menunjukkan penguasaan kompetensi.
+- Menyimpan progres belajar.
+
+## 5.3 Peran sesi tatap muka
+
+Guru menggunakan hasil analisis pembelajaran untuk:
+- Menguatkan kompetensi yang belum dikuasai.
+- Menangani kesalahan yang berulang.
+- Membantu siswa yang memahami konsep tetapi lambat menyelesaikan soal.
+- Memverifikasi metode alternatif yang belum dapat dipastikan.
+- Memberikan pengayaan.
+- Melakukan evaluasi langsung bila diperlukan.
+
+Guru tetap mempunyai kewenangan mengatur ritme dan intervensi kelas.
+
+## 5.4 Kapasitas kelas
+
+Rancangan operasional awal:
+- Satu guru menangani satu kelompok kecil.
+- Target kapasitas 5–7 siswa per kelas.
+
+Sistem harus mendukung pembagian siswa berdasarkan kelas, kelompok, mata pelajaran, program, dan jadwal.
+
+---
+
+# 6. CADAS METHOD MASTERY INTEGRATION
+
+CADAS memiliki metode pembelajaran resmi yang menjadi salah satu pembeda utama lembaga.
+
+Dokumen ini tidak menetapkan isi atau langkah pembuatan setiap metode. Hal tersebut akan dibahas dalam dokumen akademik terpisah.
+
+Namun, aplikasi wajib mendukung pencatatan, penyajian, dan pengukuran penguasaan metode.
+
+## 6.1 Dimensi penguasaan
+
+Sistem perlu membedakan:
+
+1. Concept Mastery — pemahaman konsep.
+2. Standard Method Mastery — penguasaan metode standar.
+3. Fast Method Mastery — penguasaan metode cepat CADAS.
+4. Independent Problem Solving — kemampuan menyelesaikan masalah secara mandiri.
+5. Exam Fluency — kelancaran menyelesaikan soal dalam kondisi ujian.
+6. Retention — daya ingat dan keberlanjutan penguasaan.
+
+Dimensi tersebut tidak boleh disatukan secara sembarangan menjadi satu nilai yang menghilangkan informasi penting.
+
+## 6.2 Metode alternatif
+
+AI harus menerima dan mengevaluasi metode alternatif yang secara akademik benar.
+
+Ketentuan:
+- Metode alternatif yang valid tidak boleh dinilai salah hanya karena berbeda dari metode CADAS.
+- Sistem tetap harus mengidentifikasi apakah siswa menguasai metode resmi CADAS.
+- Jawaban benar melalui metode alternatif tidak otomatis membuktikan penguasaan metode resmi CADAS.
+- Metode yang belum dapat diverifikasi harus ditandai untuk pemeriksaan lebih lanjut.
+- AI tidak berwenang mengubah metode resmi CADAS.
+
+## 6.3 Repository metode
+
+Aplikasi harus menyediakan referensi metode resmi yang mempunyai identitas dan versi.
+
+Pengelolaan isi repository, pembuktian validitas, serta proses persetujuan metode menjadi bagian dari tata kelola akademik.
+
+AI hanya boleh membantu analisis dan pemeriksaan. Perubahan resmi membutuhkan persetujuan manusia yang berwenang.
+
+---
+
+# 7. ASSESSMENT & STUDENT LEARNING INTELLIGENCE
+
+## 7.1 Prinsip
+
+AI digunakan sebagai sistem asesmen dan analisis pembelajaran, bukan sebagai guru yang mengajar siswa.
+
+AI membantu menjawab pertanyaan:
+- Apa yang sudah dikuasai siswa?
+- Apa yang belum dikuasai?
+- Di bagian mana kesalahan terjadi?
+- Apakah siswa memahami alasan di balik jawabannya?
+- Metode apa yang digunakan?
+- Apakah metode tersebut benar?
+- Apakah siswa menguasai metode standar dan metode cepat CADAS?
+- Apakah siswa akurat dan efisien?
+- Apakah penguasaan bertahan setelah jeda waktu?
+
+## 7.2 Jenis instrumen asesmen
+
+Platform harus mendukung instrumen yang beragam:
+
+- Multiple choice.
+- Multiple answer.
+- True/false.
+- Matching.
+- Fill in the blank.
+- Numerical response.
+- Short answer.
+- Structured essay.
+- Oral response.
+- Timed tasks.
+- Interactive tasks.
+- Practical atau demonstrasi, jika relevan.
+
+Esai terstruktur merupakan salah satu instrumen penting untuk menilai proses berpikir dan langkah penyelesaian, tetapi bukan satu-satunya instrumen.
+
+## 7.3 Penilaian jawaban
+
+Penilaian harus dapat memisahkan:
+
+- Ketepatan jawaban akhir.
+- Validitas langkah penyelesaian.
+- Kualitas penalaran.
+- Pemilihan metode.
+- Efisiensi penyelesaian.
+- Kesesuaian dengan metode resmi CADAS.
+
+Jawaban akhir yang benar tidak selalu berarti prosesnya benar.
+
+Sebaliknya, jawaban akhir yang salah tidak selalu berarti seluruh proses salah. Sistem harus mendukung penilaian parsial apabila instrumen dan rubrik mengizinkannya.
+
+## 7.4 Multi-layer assessment
+
+Penilaian tidak boleh bergantung pada satu prompt LLM sebagai satu-satunya evaluator.
+
+Arsitektur asesmen perlu menggabungkan:
+
+1. Input processing — membaca jawaban siswa, termasuk teks, angka, simbol matematika, dan tulisan tangan jika didukung.
+2. Step extraction — mengidentifikasi langkah penyelesaian.
+3. Deterministic validation — memeriksa perhitungan atau aturan yang dapat diverifikasi secara deterministik.
+4. Method identification — mengidentifikasi metode yang digunakan.
+5. Reasoning evaluation — mengevaluasi konsistensi penalaran.
+6. Rubric scoring — menghitung skor berdasarkan rubrik.
+7. Confidence evaluation — mengukur tingkat keyakinan hasil penilaian.
+8. Teacher review routing — meneruskan kasus yang meragukan kepada guru.
+
+Ambang kepercayaan dan aturan penilaian harus ditetapkan melalui benchmark dan pengujian, bukan angka asumsi.
+
+## 7.5 Penanganan ketidakpastian
+
+Jika AI tidak yakin terhadap suatu metode atau jawaban:
+- Jangan langsung memberikan penilaian salah.
+- Tandai sebagai unverified atau low confidence.
+- Simpan bukti pengerjaan.
+- Arahkan kepada guru untuk verifikasi.
+- Catat keputusan akhir dan koreksi guru.
+
+## 7.6 Student Learning Profile
+
+Setiap siswa memiliki profil perkembangan berdasarkan kompetensi, mata pelajaran, dan program.
+
+Data dapat mencakup:
+- Kompetensi yang telah dikuasai.
+- Kompetensi yang belum dikuasai.
+- Akurasi.
+- Kecepatan.
+- Kualitas penalaran.
+- Penguasaan metode.
+- Pola kesalahan.
+- Riwayat asesmen.
+- Retensi.
+- Progres dan konsistensi belajar.
+
+Data tersebut harus memiliki jejak bukti dan riwayat perubahan.
+
+---
+
+# 8. AI ROLE SEPARATION
+
+CADAS menggunakan pemisahan peran AI untuk menjaga akuntabilitas.
+
+## 8.1 Student Assessment & Learning Intelligence
+
+Peran:
+- Mengevaluasi jawaban siswa.
+- Menganalisis langkah penyelesaian.
+- Mengidentifikasi kesalahan.
+- Mengukur penguasaan kompetensi.
+- Mengidentifikasi metode yang digunakan.
+- Menghasilkan rekomendasi tindak lanjut.
+- Menyusun laporan untuk guru dan orang tua.
+
+AI tidak mengambil alih fungsi guru dan tidak menjadi pengajar utama siswa.
+
+Umpan balik kepada siswa harus berada dalam konteks hasil asesmen, bukan menggantikan kegiatan pengajaran yang dirancang manusia.
+
+## 8.2 Academic Development Intelligence
+
+Peran internal:
+- Membantu tim akademik mengembangkan materi.
+- Membantu pemeriksaan konsistensi.
+- Membantu audit dan validasi.
+- Membantu menghasilkan variasi soal.
+- Membantu backtesting.
+- Mengidentifikasi potensi kesalahan.
+- Membantu membandingkan metode.
+
+AI tidak boleh memublikasikan materi atau mengubah metode resmi tanpa persetujuan manusia.
+
+Detail alur kerja pembuatan modul dan konten akan ditetapkan dalam dokumen akademik terpisah.
+
+---
+
+# 9. USER ROLES & APPLICATION MODULES
+
+## 9.1 Student Application
+
+Fungsi utama:
+- Login dan profil siswa.
+- Melihat kelas dan program.
+- Melihat jadwal.
+- Mengakses penugasan.
+- Membuka HTML Learning Player.
+- Mengerjakan latihan dan asesmen.
+- Menyimpan progres.
+- Melanjutkan sesi sebelumnya.
+- Melihat hasil dan perkembangan yang diizinkan.
+- Menerima notifikasi.
+- Meminta bantuan guru.
+
+Antarmuka siswa harus sederhana, responsif, dan mudah digunakan pada ponsel.
+
+## 9.2 Teacher Dashboard
+
+Fungsi:
+- Melihat daftar kelas dan siswa.
+- Melihat jadwal mengajar.
+- Melihat penugasan dan progres.
+- Melihat hasil asesmen.
+- Melihat analisis kesalahan.
+- Melihat kompetensi yang belum dikuasai.
+- Melihat siswa yang membutuhkan intervensi.
+- Melihat perbandingan akurasi dan kecepatan.
+- Memverifikasi jawaban atau metode yang belum pasti.
+- Mengoreksi hasil penilaian AI.
+- Memberikan tindak lanjut pembelajaran.
+- Melihat Teacher Intelligence Briefing sebelum sesi tatap muka.
+
+Teacher Intelligence Briefing dapat berisi:
+- Kompetensi yang belum dikuasai.
+- Kesalahan yang paling sering muncul.
+- Jawaban benar dengan penalaran lemah.
+- Siswa yang memahami materi tetapi lambat.
+- Metode alternatif yang ditemukan.
+- Siswa yang membutuhkan perhatian khusus.
+
+## 9.3 Parent Dashboard
+
+Fungsi:
+- Melihat perkembangan anak.
+- Melihat progres tugas.
+- Melihat kompetensi yang dikuasai dan belum dikuasai.
+- Melihat laporan hasil asesmen.
+- Melihat konsistensi belajar.
+- Menerima pemberitahuan tugas yang belum diselesaikan.
+- Melihat rekomendasi tindak lanjut dari guru.
+- Melihat perkembangan program reguler dan TKA.
+
+Laporan harus mudah dipahami dan tidak sekadar menampilkan angka.
+
+Orang tua tidak boleh diberi kesimpulan yang tidak didukung bukti asesmen.
+
+## 9.4 Academic Dashboard
+
+Fungsi:
+- Memantau kualitas pembelajaran.
+- Memantau perkembangan siswa lintas kelas.
+- Memantau kinerja dan konsistensi asesmen.
+- Memantau kompetensi yang sering menjadi hambatan.
+- Memantau kualitas paket HTML.
+- Memantau status review dan approval.
+- Memantau hasil audit.
+- Mengelola referensi metode resmi.
+- Melakukan evaluasi akademik.
+
+## 9.5 Administrator Dashboard
+
+Fungsi:
+- Mengelola akun dan hak akses.
+- Mengelola siswa, guru, dan orang tua.
+- Mengelola kelas dan kelompok.
+- Mengelola mata pelajaran dan program.
+- Mengelola jadwal.
+- Mengelola penugasan.
+- Mengelola konfigurasi sistem.
+- Mengelola notifikasi.
+- Melihat audit log.
+- Memantau status layanan dan integrasi.
+
+Hak akses administrator tidak otomatis memberikan kewenangan untuk mengubah keputusan akademik.
+
+---
+
+# 10. ASSIGNMENT & PROGRESS MANAGEMENT
+
+Sistem harus mengelola hubungan antara:
+
+- Siswa.
+- Kelas.
+- Program.
+- Mata pelajaran.
+- Kompetensi.
+- Paket HTML.
+- Versi paket.
+- Penugasan.
+- Jawaban.
+- Asesmen.
+- Hasil evaluasi.
+
+## 10.1 Assignment lifecycle
+
+Status yang perlu didukung:
+
+- Draft.
+- Scheduled.
+- Available.
+- In Progress.
+- Submitted.
+- Under Assessment.
+- Assessed.
+- Needs Teacher Review.
+- Completed.
+
+Status akhir harus ditentukan oleh aturan backend yang jelas.
+
+## 10.2 Progress persistence
+
+Progres siswa harus tersimpan sehingga siswa dapat:
+- Melanjutkan pekerjaan setelah menutup aplikasi.
+- Melanjutkan dari perangkat lain setelah autentikasi.
+- Melihat status pengerjaan.
+- Menghindari kehilangan jawaban ketika koneksi terganggu.
+
+Sistem harus membedakan:
+- Progres tampilan.
+- Jawaban yang tersimpan.
+- Jawaban yang telah dikirim.
+- Jawaban yang telah dinilai.
+
+## 10.3 Data integrity
+
+Backend menjadi sumber kebenaran untuk status penugasan, jawaban yang diterima, dan hasil penilaian.
+
+Skor dan status tidak boleh hanya ditentukan oleh manipulasi JavaScript pada browser.
+
+Sistem harus mendukung idempotency, penanganan pengiriman ulang, dan rekonsiliasi data ketika koneksi terputus.
+
+---
+
+# 11. HTML SECURITY & RUNTIME ARCHITECTURE
+
+HTML dari generator eksternal atau LLM harus diperlakukan sebagai konten yang tidak tepercaya.
+
+## 11.1 Sandbox
+
+HTML Learning Player wajib menerapkan isolasi eksekusi yang sesuai.
+
+Persyaratan:
+- Isolasi melalui sandbox iframe.
+- Pembatasan akses terhadap parent application.
+- Content Security Policy.
+- Pembatasan resource eksternal.
+- Allowlist domain.
+- Pembatasan komunikasi antara HTML dan backend.
+- Validasi input dan output.
+- Tidak memberikan akses langsung ke database.
+- Tidak menyimpan secret atau API key di HTML.
+- Pembatasan tindakan yang dapat dilakukan konten.
+
+## 11.1.1 Input restrictions and timer configuration
+
+Ketentuan teknis untuk seluruh mode penggunaan HTML Learning Player:
+
+- **Copy-paste dilarang pada semua mode**, termasuk Learning Mode, Practice Mode, dan Assessment Mode. HTML Learning Player harus menerapkan pembatasan terhadap tindakan copy dan paste pada area pembelajaran serta input jawaban.
+- **Translation dilarang pada semua mode.** HTML Learning Player harus menerapkan pembatasan terhadap fitur atau tindakan penerjemahan yang dapat dikendalikan dari lingkungan HTML.
+- **Timer bersifat konfigurabel, bukan aturan global aplikasi.** Durasi dan penerapan timer ditentukan melalui konfigurasi paket HTML atau pengaturan guru untuk penugasan terkait. Paket HTML dapat berjalan tanpa timer apabila tidak dikonfigurasi.
+
+Pembatasan ini diterapkan pada sisi HTML Learning Player dan/atau paket HTML sesuai kemampuan teknis browser. Implementasi tidak boleh mengubah isi jawaban atau data akademik siswa.
+
+## 11.2 CADAS Learning SDK
+
+Disarankan tersedia SDK resmi untuk menghubungkan HTML dengan aplikasi.
+
+Fungsi SDK dapat mencakup:
+- Identitas paket dan sesi.
+- Pengambilan konfigurasi penugasan.
+- Penyimpanan progres.
+- Penyimpanan jawaban.
+- Pengiriman jawaban.
+- Pencatatan event.
+- Permintaan validasi.
+- Pelaporan status aktivitas.
+
+SDK tidak boleh menjadi jalur untuk melewati validasi backend atau mengubah skor secara sepihak.
+
+## 11.3 Event tracking
+
+Event yang relevan dapat mencakup:
+- Package Opened.
+- Section Viewed.
+- Video Interaction.
+- Question Started.
+- Answer Saved.
+- Answer Submitted.
+- Hint or Assessment Feedback Viewed.
+- Task Completed.
+- Session Resumed.
+
+Event harus memiliki timestamp, identitas paket, versi, sesi, dan konteks yang diperlukan untuk audit.
+
+Pencatatan event harus memperhatikan privasi dan prinsip minimisasi data.
+
+---
+
+# 12. TECHNICAL PLATFORM ARCHITECTURE
+
+## 12.1 Arsitektur umum
+
+Platform terdiri atas beberapa lapisan:
+
+**Frontend Application**
+- Student Application.
+- Teacher Dashboard.
+- Parent Dashboard.
+- Academic Dashboard.
+- Administrator Dashboard.
+- HTML Learning Player.
+
+**Backend Services**
+- Authentication and Authorization.
+- User and Role Management.
+- Class and Schedule Management.
+- Assignment Management.
+- Learning Package Management.
+- Progress Management.
+- Submission Management.
+- Assessment Orchestration.
+- Reporting.
+- Notification.
+- Audit Logging.
+
+**AI Services**
+- Student Assessment & Learning Intelligence.
+- Academic Development Intelligence.
+
+**Data Layer**
+- Relational database.
+- Object storage untuk paket dan aset.
+- Event and assessment records.
+- Audit records.
+- Reporting data.
+
+**External Integrations**
+- YouTube Embed.
+- Layanan AI yang disetujui.
+- Email atau notifikasi.
+- Sistem penyimpanan dan layanan pendukung.
+
+## 12.2 Prinsip backend
+
+- Backend menjadi sumber kebenaran.
+- Hak akses diterapkan pada setiap endpoint.
+- Data siswa dipisahkan berdasarkan kewenangan.
+- Setiap hasil asesmen memiliki jejak audit.
+- Setiap paket memiliki versioning.
+- Setiap perubahan penting dapat ditelusuri.
+- Layanan AI tidak mempunyai kewenangan untuk mengubah data akademik resmi tanpa aturan dan persetujuan yang ditetapkan.
+
+## 12.3 Multi-subject architecture
+
+Mata pelajaran tidak boleh menjadi asumsi yang tertanam permanen dalam logika inti aplikasi.
+
+Sistem harus mendukung:
+- Subject ID.
+- Subject-specific competencies.
+- Subject-specific assessment types.
+- Subject-specific rubrics.
+- Subject-specific method references.
+- Subject-specific learning packages.
+
+Dengan demikian, penambahan mata pelajaran tidak memerlukan pembangunan ulang seluruh sistem.
+
+---
+
+# 13. DATA, PRIVACY & AUDITABILITY
+
+Data siswa merupakan data yang harus dilindungi.
+
+Persyaratan:
+- Role-based access control.
+- Pemisahan akses siswa, guru, orang tua, dan administrator.
+- Perlindungan data pribadi.
+- Pengamanan kredensial dan token.
+- Audit log untuk tindakan penting.
+- Retensi data sesuai kebijakan.
+- Mekanisme ekspor laporan sesuai hak akses.
+- Pengelolaan persetujuan dan informasi privasi yang relevan.
+- Pembatasan penggunaan data untuk kebutuhan yang sah.
+
+## 13.1 Assessment audit trail
+
+Setiap penilaian AI sekurang-kurangnya harus dapat ditelusuri melalui:
+- Jawaban asli siswa.
+- Langkah penyelesaian yang teridentifikasi.
+- Hasil validasi deterministik.
+- Rubrik yang digunakan.
+- Hasil dan alasan penilaian.
+- Tingkat keyakinan.
+- Model dan versi prompt yang digunakan.
+- Waktu penilaian.
+- Hasil koreksi guru jika ada.
+
+Riwayat penilaian tidak boleh hilang ketika guru melakukan koreksi.
+
+---
+
+# 14. REPORTING & NOTIFICATION
+
+## 14.1 Student report
+
+Menampilkan:
+- Progres belajar.
+- Hasil asesmen.
+- Penguasaan kompetensi.
+- Penguasaan metode.
+- Akurasi dan kecepatan.
+- Kesalahan yang perlu diperbaiki.
+- Riwayat perkembangan.
+
+## 14.2 Teacher report
+
+Menampilkan:
+- Perkembangan kelas.
+- Perkembangan individual siswa.
+- Kompetensi yang belum dikuasai.
+- Analisis kesalahan.
+- Rekomendasi intervensi.
+- Siswa yang perlu ditindaklanjuti.
+
+## 14.3 Parent report
+
+Menampilkan perkembangan dengan bahasa yang mudah dipahami:
+- Apa yang sudah dikuasai.
+- Apa yang masih perlu diperbaiki.
+- Konsistensi belajar.
+- Penyelesaian tugas.
+- Rekomendasi tindak lanjut dari guru.
+
+## 14.4 Notification
+
+Notifikasi dapat mencakup:
+- Tugas baru.
+- Pengingat tugas.
+- Tugas terlambat.
+- Hasil asesmen.
+- Jadwal pembelajaran.
+- Perubahan jadwal.
+- Informasi dari guru.
+- Pemberitahuan kepada orang tua.
+
+Frekuensi notifikasi harus dapat dikendalikan agar tidak berlebihan.
+
+---
+
+# 15. QUALITY ASSURANCE & ACCEPTANCE FRAMEWORK
+
+Kualitas aplikasi tidak cukup dinilai dari apakah halaman dapat dibuka.
+
+Pengujian harus mencakup fungsi, data, keamanan, pengalaman pengguna, dan ketepatan asesmen.
+
+## 15.1 Functional testing
+
+Pengujian untuk:
+- Login dan hak akses.
+- Pengelolaan kelas.
+- Penugasan.
+- HTML Learning Player.
+- Penyimpanan progres.
+- Pengiriman jawaban.
+- Penilaian.
+- Pelaporan.
+- Notifikasi.
+
+## 15.2 HTML runtime testing
+
+Setiap paket harus diuji terhadap:
+- HTML dapat dimuat.
+- Seluruh komponen tampil.
+- Video embed berfungsi atau memiliki fallback.
+- Interaksi berjalan.
+- SDK terhubung dengan benar.
+- Jawaban tersimpan.
+- Progres dapat dipulihkan.
+- Tampilan responsif.
+- Tidak ada akses yang melanggar sandbox.
+- Tidak ada kebocoran kredensial.
+
+## 15.3 Assessment benchmark
+
+Sistem asesmen harus diuji dengan kumpulan jawaban terverifikasi yang mencakup:
+- Metode resmi CADAS.
+- Metode alternatif yang valid.
+- Jawaban benar dengan langkah salah.
+- Jawaban salah dengan sebagian langkah benar.
+- Kesalahan tanda atau operasi.
+- Jawaban tidak lengkap.
+- Tulisan tangan yang sulit dibaca jika fitur tersebut digunakan.
+- Penyelesaian baru yang benar tetapi belum dikenal sistem.
+
+Hasil harus dievaluasi berdasarkan ketepatan, konsistensi, dan kemampuan mendeteksi ketidakpastian.
+
+## 15.4 Regression testing
+
+Setiap perubahan penting harus diuji ulang agar tidak merusak fungsi yang sebelumnya sudah benar.
+
+## 15.5 Release acceptance
+
+Fitur tidak boleh dinyatakan siap produksi hanya karena berhasil dikembangkan.
+
+Status pengujian harus dibedakan secara eksplisit:
+- PASS.
+- FAIL.
+- BLOCKED.
+- NOT TESTED.
+
+Tidak boleh ada klaim pengujian berhasil tanpa bukti pelaksanaan.
+
+---
+
+# 16. UX & VISUAL DESIGN PRINCIPLES
+
+Aplikasi CADAS harus memiliki identitas visual yang konsisten dan ramah bagi siswa.
+
+Prinsip:
+- Modern.
+- Ceria dan bersahabat.
+- Tidak kekanak-kanakan untuk siswa yang lebih besar.
+- Mudah digunakan.
+- Responsif.
+- Tidak berlebihan dalam animasi.
+- Memprioritaskan keterbacaan.
+- Memiliki hierarki informasi yang jelas.
+
+Identitas brand:
+
+**CADAS — Cara Cerdas**
+
+Tagline:
+
+**Bukan sekadar belajar. Belajar menjadi lebih cerdas.**
+
+Arah desain visual final mengikuti keputusan logo dan identitas visual yang akan ditetapkan oleh tim.
+
+Dashboard setiap peran dapat memiliki kebutuhan visual berbeda, tetapi tetap menggunakan sistem desain CADAS yang konsisten.
+
+---
+
+# 17. OPERATIONAL GOVERNANCE
+
+## 17.1 Academic ownership
+
+Tim akademik bertanggung jawab atas:
+- Kerangka kompetensi.
+- Standar akademik.
+- Metode resmi.
+- Persetujuan materi.
+- Standar asesmen.
+- Rubrik penilaian.
+- Keputusan publikasi akademik.
+
+## 17.2 Teacher ownership
+
+Guru bertanggung jawab atas:
+- Pelaksanaan pembelajaran.
+- Pendampingan siswa.
+- Intervensi.
+- Evaluasi perkembangan.
+- Verifikasi hasil AI yang memerlukan pemeriksaan.
+- Komunikasi akademik dengan orang tua.
+
+## 17.3 Technology ownership
+
+Tim teknologi bertanggung jawab atas:
+- Aplikasi.
+- Infrastruktur.
+- Keamanan.
+- Database.
+- Integrasi.
+- HTML Learning Player.
+- Reliability.
+- Backup dan recovery.
+- Monitoring dan audit teknis.
+
+## 17.4 AI governance
+
+AI merupakan sistem pendukung.
+
+AI tidak boleh secara mandiri:
+- Mengubah kurikulum resmi.
+- Mengubah metode resmi CADAS.
+- Menerbitkan materi akademik.
+- Mengubah keputusan guru tanpa jejak.
+- Menganggap hasil yang tidak pasti sebagai kebenaran.
+- Mengambil alih kewenangan akademik manusia.
+
+---
+
+# 18. DEVELOPMENT PRIORITIES
+
+Pengembangan platform sebaiknya dilakukan bertahap.
+
+## Phase 1 — Core Platform
+
+- Authentication and roles.
+- Student, teacher, parent, and admin foundations.
+- Subject and class management.
+- Assignment management.
+- Learning package registry.
+- HTML Learning Player.
+- Basic progress persistence.
+- Basic reporting.
+
+## Phase 2 — Assessment Infrastructure
+
+- Submission service.
+- Assessment orchestration.
+- Deterministic validation.
+- AI assessment integration.
+- Teacher review workflow.
+- Assessment audit trail.
+- Initial student learning profile.
+
+## Phase 3 — Learning Intelligence
+
+- Competency mastery tracking.
+- CADAS method mastery tracking.
+- Accuracy and speed analysis.
+- Retention tracking.
+- Teacher Intelligence Briefing.
+- Parent reporting.
+- Intervention recommendations.
+
+## Phase 4 — Scale & Optimization
+
+- Multi-subject expansion.
+- Advanced reporting.
+- Operational analytics.
+- Improved mobile experience.
+- Performance optimization.
+- Advanced quality monitoring.
+- Additional integrations.
+
+Urutan fase ini merupakan rancangan pengembangan. Prioritas teknis dan dependensi final harus ditetapkan setelah audit arsitektur dan spesifikasi teknis.
+
+---
+
+# 19. OUT OF SCOPE FOR THIS DOCUMENT
+
+Agar dokumen platform tidak bercampur dengan dokumen akademik, hal-hal berikut akan ditetapkan dalam dokumen terpisah:
+
+**CADAS Academic Content & Module Development Blueprint**, yang mencakup:
+
+1. Struktur kurikulum dan kerangka kompetensi.
+2. Struktur modul siswa dan guru.
+3. Standar penyusunan materi.
+4. Standar metode resmi CADAS.
+5. Metode cepat, rumus, teknik hafalan, dan strategi ujian.
+6. Standar video dan bacaan.
+7. Standar contoh dan latihan.
+8. Blueprint asesmen akademik per kompetensi.
+9. Rubrik penilaian akademik.
+10. Standar soal dan bank soal.
+11. Prosedur pembuatan dan audit materi.
+12. Prosedur verifikasi metode.
+13. Prompt pembuatan materi.
+14. Prompt audit dan backtesting materi.
+15. Persetujuan dan publikasi konten akademik.
+
+Dokumen terpisah tersebut harus mengikuti spesifikasi teknis HTML Learning Platform dalam dokumen ini.
+
+Artinya, tim akademik bebas merancang bentuk pembelajaran yang sesuai kebutuhan kompetensi, tetapi hasil akhirnya harus dapat diintegrasikan ke dalam format HTML terpadu sesuai standar platform CADAS.
+
+---
+
+# 20. DECISION REGISTER
+
+## 20.1 Approved product decisions
+
+| ID | Keputusan |
+|---|---|
+| D-01 | CADAS merupakan lembaga pembelajaran, bukan sekolah formal. |
+| D-02 | CADAS dikembangkan sebagai platform multi-subject. |
+| D-03 | Model pembelajaran hybrid: online dan tatap muka. |
+| D-04 | Terdapat program reguler dan program khusus TKA. |
+| D-05 | CADAS memiliki metode pembelajaran resmi dan terstandardisasi. |
+| D-06 | Siswa harus menguasai konsep dan metode penyelesaian yang efisien. |
+| D-07 | Metode alternatif yang benar tetap harus diterima dalam asesmen. |
+| D-08 | Penguasaan metode resmi CADAS dinilai secara terpisah. |
+| D-09 | AI berfungsi untuk asesmen, analisis, dan pelaporan, bukan sebagai guru. |
+| D-10 | Pembelajaran dirancang dan dipimpin manusia. |
+| D-11 | Semua materi dan metode pembelajaran siswa terintegrasi dalam HTML. |
+| D-12 | Video pembelajaran menggunakan YouTube embed. |
+| D-13 | Bacaan, latihan, dan aktivitas pembelajaran terintegrasi dalam HTML. |
+| D-14 | Satu paket pembelajaran siswa merupakan satu pengalaman HTML terpadu. |
+| D-15 | Guru, orang tua, akademik, dan administrator memiliki dashboard sesuai perannya. |
+| D-16 | Progres dan jawaban siswa harus tersimpan dan dapat dipulihkan. |
+| D-17 | AI tidak berwenang mengubah atau menerbitkan metode dan materi resmi secara mandiri. |
+| D-18 | Dokumen platform dan dokumen pengembangan modul dipisahkan. |
+| D-19 | Copy-paste dilarang pada seluruh mode penggunaan HTML Learning Player. |
+| D-20 | Translation dilarang pada seluruh mode penggunaan HTML Learning Player. |
+| D-21 | Timer dikonfigurasi pada paket HTML atau oleh guru, bukan diwajibkan secara global oleh aplikasi. |
+
+## 20.2 Technical specifications to be finalized
+
+Hal-hal berikut bukan perubahan terhadap keputusan produk. Ini adalah rincian teknis yang perlu ditentukan ketika masuk tahap desain teknis:
+
+- Detail kontrak CADAS Learning SDK.
+- Struktur API dan event.
+- Mekanisme penyimpanan dan pemulihan progres.
+- Kebijakan cache dan penggunaan ketika koneksi terganggu.
+- Batas ukuran paket HTML dan aset.
+- Mekanisme versioning dan rollback.
+- Spesifikasi sandbox dan CSP.
+- Mekanisme autentikasi HTML Player.
+- Detail alur review guru.
+- Model penyimpanan data asesmen.
+- Ambang confidence dan aturan eskalasi.
+- Kebijakan retensi dan privasi.
+- Infrastruktur produksi dan monitoring.
+- Target performa dan kapasitas.
+- Strategi backup dan disaster recovery.
+
+Spesifikasi tersebut tidak boleh digunakan untuk mengubah keputusan akademik atau pengalaman belajar yang telah disepakati tanpa persetujuan.
+
+---
+
+# 21. FINAL PRODUCT STATEMENT
+
+CADAS adalah lembaga pembelajaran multi-subject dengan model hybrid yang menggabungkan pembelajaran manusia, metode akademik terstandardisasi, pengalaman belajar HTML terpadu, dan kecerdasan asesmen berbantuan AI.
+
+Siswa belajar melalui materi yang dirancang dan disetujui manusia. Seluruh pengalaman pembelajaran online disajikan dalam satu paket HTML terpadu, termasuk video YouTube, bacaan, metode, latihan, dan asesmen.
+
+Guru tetap menjadi penanggung jawab pembelajaran. AI membantu menganalisis bukti kemampuan siswa, mengukur penguasaan kompetensi dan metode, mengidentifikasi kesulitan, serta memberikan informasi yang dapat digunakan guru dan orang tua untuk mendukung perkembangan siswa.
+
+CADAS tidak sekadar mengukur apakah siswa memperoleh jawaban benar. CADAS juga berupaya memastikan siswa memahami proses, menguasai metode yang tepat, mampu menyelesaikan masalah secara efisien, dan mempertahankan penguasaannya.
+
+**CADAS — Bukan sekadar belajar. Belajar menjadi lebih cerdas.**
+
+---
+
+**Document status:** Product Blueprint 1.0 — Consolidated  
+**Primary scope:** Application & HTML Learning Platform  
+**Separate companion document:** Academic Content & Module Development Blueprint  
+**Change control:** Keputusan yang berstatus Approved tidak boleh diubah diam-diam. Perubahan harus dicatat dan disetujui secara eksplisit.
