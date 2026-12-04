@@ -1,0 +1,65 @@
+import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { z } from "zod";
+import { pool } from "../../src/lib/auth";
+import { getCadasActor, toRequestHeaders } from "../../src/lib/server-auth";
+
+const schema = z.object({ assignmentId: z.string().uuid() });
+
+export default async function handler(req: VercelRequest, res: VercelResponse) {
+  res.setHeader("Cache-Control", "no-store");
+  const actor = await getCadasActor(toRequestHeaders(req.headers));
+  if (!actor) return res.status(401).json({ error: "unauthorized" });
+  if (actor.role !== "student") return res.status(403).json({ error: "student_only" });
+
+  if (req.method === "GET") {
+    const result = await pool.query(
+      `SELECT ls.*, a.title AS assignment_title
+         FROM cadas.learning_sessions ls
+         JOIN cadas.assignments a ON a.id=ls.assignment_id
+        WHERE ls.student_user_id=$1
+        ORDER BY ls.last_activity_at DESC
+        LIMIT 100`,
+      [actor.appUserId],
+    );
+    return res.status(200).json({ sessions: result.rows });
+  }
+
+  if (req.method === "POST") {
+    const parsed = schema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: "invalid_input" });
+    const assignment = await pool.query(
+      `SELECT a.id, a.package_version_id
+         FROM cadas.assignments a
+         JOIN cadas.class_members cm ON cm.class_id=a.class_id
+        WHERE a.id=$1
+          AND cm.student_user_id=$2
+          AND cm.left_at IS NULL
+          AND a.status='available'
+          AND (a.available_at IS NULL OR a.available_at <= now())
+          AND (a.due_at IS NULL OR a.due_at >= now())
+        LIMIT 1`,
+      [parsed.data.assignmentId, actor.appUserId],
+    );
+    if (!assignment.rowCount) return res.status(404).json({ error: "assignment_not_available" });
+
+    const existing = await pool.query(
+      `SELECT * FROM cadas.learning_sessions
+        WHERE assignment_id=$1 AND student_user_id=$2
+          AND status IN ('in_progress','needs_teacher_review')
+        ORDER BY last_activity_at DESC LIMIT 1`,
+      [parsed.data.assignmentId, actor.appUserId],
+    );
+    if (existing.rowCount) return res.status(200).json({ session: existing.rows[0], resumed: true });
+
+    const created = await pool.query(
+      `INSERT INTO cadas.learning_sessions
+         (assignment_id, student_user_id, package_version_id, status)
+       VALUES ($1,$2,$3,'in_progress') RETURNING *`,
+      [parsed.data.assignmentId, actor.appUserId, assignment.rows[0].package_version_id],
+    );
+    return res.status(201).json({ session: created.rows[0], resumed: false });
+  }
+
+  res.setHeader("Allow", "GET, POST");
+  return res.status(405).json({ error: "method_not_allowed" });
+}
