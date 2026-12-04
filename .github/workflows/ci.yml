@@ -27,8 +27,8 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
       - name: Install dependencies
@@ -51,7 +51,7 @@ jobs:
           DATABASE_URL: postgres://cadas:cadas_ci_password@localhost:5432/cadas
         run: npm run test:db
       - name: Archive generated Better Auth schema
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: better-auth-schema
           path: ./tmp-better-auth-schema.sql
