@@ -46,7 +46,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   if (req.method === "POST") {
-    if (!["super_admin", "admin", "teacher"].includes(actor.role)) return res.status(403).json({ error: "forbidden" });
+    if (actor.role !== "teacher") return res.status(403).json({ error: "teacher_only" });
     const parsed = schema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: "invalid_input", details: parsed.error.flatten() });
     const access = await pool.query(
