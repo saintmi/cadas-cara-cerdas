@@ -49,8 +49,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     ],
   );
   if (!result.rowCount) {
-    const existing = await pool.query("SELECT id,event_id,event_type,received_at FROM cadas.learning_events WHERE event_id=$1", [parsed.data.eventId]);
-    if (existing.rowCount) return res.status(200).json({ event: existing.rows[0], duplicate: true });
+    const existing = await pool.query(
+      "SELECT id,event_id,event_type,received_at,student_user_id,session_id FROM cadas.learning_events WHERE event_id=$1",
+      [parsed.data.eventId],
+    );
+    if (existing.rowCount) {
+      const row = existing.rows[0];
+      if (row.student_user_id !== actor.appUserId || row.session_id !== parsed.data.sessionId) {
+        return res.status(409).json({ error: "event_id_conflict" });
+      }
+      return res.status(200).json({ event: row, duplicate: true });
+    }
     return res.status(404).json({ error: "session_not_found" });
   }
   await pool.query("UPDATE cadas.learning_sessions SET last_activity_at=now() WHERE id=$1", [parsed.data.sessionId]);
