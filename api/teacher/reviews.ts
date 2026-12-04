@@ -8,6 +8,8 @@ const schema = z.object({
   decision: z.enum(["confirmed", "corrected", "needs_follow_up"]),
   correctedScore: z.number().min(0).max(100).nullable().optional(),
   notes: z.string().trim().max(4000).nullable().optional(),
+}).refine((v) => v.decision !== "corrected" || v.correctedScore !== undefined && v.correctedScore !== null, {
+  message: "correctedScore is required when decision is corrected",
 });
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -69,6 +71,27 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
        VALUES ($1,$2,$3,$4,$5) RETURNING *`,
       [parsed.data.submissionId, actor.appUserId, parsed.data.decision, parsed.data.correctedScore ?? null, parsed.data.notes ?? null],
     );
+    if (parsed.data.decision === "needs_follow_up") {
+      await pool.query(
+        `UPDATE cadas.learning_sessions ls
+            SET status='needs_teacher_review'
+           FROM cadas.answer_submissions s
+          WHERE s.session_id=ls.id AND s.id=$1`,
+        [parsed.data.submissionId],
+      );
+    } else {
+      await pool.query(
+        `UPDATE cadas.learning_sessions ls
+            SET status='assessed'
+           WHERE ls.id=(SELECT session_id FROM cadas.answer_submissions WHERE id=$1)
+             AND NOT EXISTS (
+               SELECT 1 FROM cadas.answer_submissions s
+                WHERE s.session_id=ls.id
+                  AND NOT EXISTS (SELECT 1 FROM cadas.teacher_reviews tr WHERE tr.submission_id=s.id)
+             )`,
+        [parsed.data.submissionId],
+      );
+    }
     await pool.query(
       `INSERT INTO cadas.audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
        VALUES($1,'submission.teacher_reviewed','answer_submission',$2,$3::jsonb)`,
