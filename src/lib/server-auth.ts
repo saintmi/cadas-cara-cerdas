@@ -1,4 +1,4 @@
-import { auth, pool } from "./auth";
+import { auth, pool } from "./auth.js";
 
 export type CadasActor = {
   authUserId: string;
