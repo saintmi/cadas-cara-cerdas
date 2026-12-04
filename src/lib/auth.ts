@@ -65,7 +65,7 @@ export const auth = betterAuth({
           : (typeof ctx.body?.username === "string" ? ctx.body.username : "");
         if (identifier) {
           const access = await pool.query(
-            `SELECT au.status
+            `SELECT au.status,au.role
                FROM auth."user" u
                LEFT JOIN cadas.app_users au
                  ON au.auth_provider='better-auth' AND au.auth_subject=u.id
@@ -73,7 +73,11 @@ export const auth = betterAuth({
               LIMIT 1`,
             [identifier],
           );
-          if (!access.rowCount || access.rows[0].status !== "active") {
+          const row = access.rows[0] as { status: string; role: string } | undefined;
+          const wrongLoginMethod = ctx.path === "/sign-in/email"
+            ? row?.role === "student"
+            : row?.role !== "student";
+          if (!row || row.status !== "active" || wrongLoginMethod) {
             throw new APIError("FORBIDDEN", { message: "Login gagal." });
           }
         }
