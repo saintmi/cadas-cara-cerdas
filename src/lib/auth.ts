@@ -1,6 +1,6 @@
 import { betterAuth } from "better-auth";
 import { admin, username } from "better-auth/plugins";
-import { neon } from "@neondatabase/serverless";
+import { Pool } from "@neondatabase/serverless";
 
 const databaseUrl = process.env.DATABASE_URL;
 if (!databaseUrl) {
@@ -13,15 +13,25 @@ if (!secret || secret.length < 32) {
 }
 
 const trustedOrigins = (process.env.BETTER_AUTH_TRUSTED_ORIGINS ??
-  "http://localhost:5173,https://lescadas.site")
+  "http://localhost:3000,https://lescadas.site")
   .split(",")
   .map((origin) => origin.trim())
   .filter(Boolean);
 
+// Neon Pool implements the node-postgres Pool interface used by Better Auth's
+// built-in PostgreSQL/Kysely adapter. search_path isolates auth tables.
+const pool = new Pool({
+  connectionString: databaseUrl,
+  options: "-c search_path=auth",
+  max: 5,
+  idleTimeoutMillis: 10_000,
+  connectionTimeoutMillis: 10_000,
+});
+
 export const auth = betterAuth({
-  database: neon(databaseUrl),
+  database: pool,
   secret,
-  baseURL: process.env.BETTER_AUTH_URL ?? "http://localhost:5173",
+  baseURL: process.env.BETTER_AUTH_URL ?? "http://localhost:3000",
   trustedOrigins,
   emailAndPassword: {
     enabled: true,
