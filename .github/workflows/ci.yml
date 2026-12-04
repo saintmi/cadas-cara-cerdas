@@ -50,6 +50,10 @@ jobs:
         env:
           DATABASE_URL: postgres://cadas:cadas_ci_password@localhost:5432/cadas
         run: npm run test:db
+      - name: Backtest end-to-end learning evidence and teacher mastery
+        env:
+          DATABASE_URL: postgres://cadas:cadas_ci_password@localhost:5432/cadas
+        run: npm run test:learning
       - name: Test real Better Auth student and adult login flows
         env:
           DATABASE_URL: postgres://cadas:cadas_ci_password@localhost:5432/cadas
