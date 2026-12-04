@@ -50,7 +50,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       [parsed.data.idempotencyKey],
     );
     if (duplicate.rowCount) {
+      const sameOwner = duplicate.rows[0].student_user_id === actor.appUserId &&
+        duplicate.rows[0].session_id === parsed.data.sessionId;
       await client.query("COMMIT");
+      if (!sameOwner) return res.status(409).json({ error: "idempotency_key_conflict" });
       return res.status(200).json({ submission: duplicate.rows[0], duplicate: true });
     }
 
