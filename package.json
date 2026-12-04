@@ -37,7 +37,7 @@
   },
   "overrides": {
     "@vercel/oidc": "4.0.9",
-    "@vercel/cli-config": "0.4.0",
+    "@vercel/cli-config": "0.3.8",
     "zod": "$zod"
   }
 }
