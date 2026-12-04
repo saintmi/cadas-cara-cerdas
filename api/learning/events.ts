@@ -13,8 +13,8 @@ const schema = z.object({
   sessionId: z.string().uuid(),
   eventId: z.string().uuid(),
   eventType: z.enum(allowedEvents),
-  occurredAt: z.string().datetime().optional(),
-  payload: z.record(z.unknown()).default({}),
+  occurredAt: z.iso.datetime().optional(),
+  payload: z.record(z.string(), z.unknown()).default({}),
 });
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -28,7 +28,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (actor.role !== "student") return res.status(403).json({ error: "student_only" });
 
   const parsed = schema.safeParse(req.body);
-  if (!parsed.success) return res.status(400).json({ error: "invalid_input", details: parsed.error.flatten() });
+  if (!parsed.success) return res.status(400).json({ error: "invalid_input", details: z.flattenError(parsed.error) });
   if (JSON.stringify(parsed.data.payload).length > 20_000) return res.status(413).json({ error: "payload_too_large" });
 
   const client = await pool.connect();
