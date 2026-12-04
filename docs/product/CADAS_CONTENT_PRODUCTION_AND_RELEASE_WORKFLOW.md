@@ -581,3 +581,30 @@ The prompt library must provide:
 - If an academic source or official method changes, identify all affected packages and initiate controlled review; do not mass-edit released content without impact analysis.
 - Pilot evidence and rejected experiments may be retained in the controlled development area, but only approved standards and accepted reference artifacts are handed to the division.
 
+
+
+## Addendum — YouTube continuous video versus interactive HTML playback
+
+The same lesson may be delivered through two different playback experiences. They must not be confused or forced to share the same pause behavior.
+
+### YouTube edition (continuous viewing)
+- Purpose: standalone viewing and explanation of the lesson.
+- Keep the narration and slide sequence continuous.
+- Remove long silent exercise windows that exist only to let a student answer an interactive HTML question.
+- Use a short natural transition or concise spoken invitation instead of a long countdown. A brief pause for comprehension is acceptable where pedagogically useful.
+- Do not remove an explanation, alter a mathematical value, or reveal an answer earlier than the approved script permits.
+- The YouTube version may invite viewers to pause the video themselves, but should not contain long mandatory waits.
+- Publish and identify this as the YouTube/continuous edition in the package manifest.
+
+### HTML interactive edition (player-controlled checkpoints)
+- The HTML Learning Player owns the learning sequence and controls when playback pauses.
+- At an approved checkpoint, the player pauses the video at a defined media timestamp, displays the corresponding interactive question outside the video, records the student's response/progress through the approved app contract, then resumes from the defined resume timestamp after the interaction is completed.
+- Question text, answer choices, scoring rules, and feedback remain in the HTML package/canonical data, not baked into a long silent MP4 segment.
+- Each checkpoint must define stable checkpoint/question IDs, pause timestamp, resume behavior, completion condition, and event/payload mapping according to the approved app contract.
+- The player must handle refresh/resume, retries, duplicate events, and accessibility. Do not treat the video platform's own watch progress as proof that the student answered or mastered the question.
+- If the current embed/player technology cannot reliably seek, pause, or resume at the required timestamps, flag the limitation and select/implement a supported playback approach before claiming the feature is ready.
+
+### Dual-edition consistency
+Both editions must derive from the same approved academic specification and canonical lesson data. The YouTube edition may shorten waiting time, but may not change the academic explanation, numbers, examples, or answer logic. The HTML edition adds controlled interactive checkpoints; it must not create a conflicting version of the lesson.
+
+The release manifest must record separate asset identities/URLs for the YouTube continuous edition and the HTML interactive experience, plus the shared canonical data version. A change to academic content requires review of both editions.
