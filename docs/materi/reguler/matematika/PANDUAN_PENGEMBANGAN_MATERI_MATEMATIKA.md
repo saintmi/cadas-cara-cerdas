@@ -970,3 +970,81 @@ Hal-hal ini dapat dikerjakan bertahap pada saat masing-masing bab diproduksi. Ti
 ---
 
 **Status dokumen:** Discussion Draft 0.3 — Raw Concept, Mapping Baseline, dan Keputusan Operasional Owner telah dikonsolidasikan. Mapping tetap memerlukan validasi kurikulum/kerangka resmi; keputusan operasional pada Bagian 28 menjadi acuan pengembangan selanjutnya.
+
+
+---
+
+# 32. STRUKTUR PAKET AKADEMIK PER BAB DAN GAME PRACTICE
+
+## 32.1 Identitas bab dan penyimpanan hasil produksi
+
+Setiap bab memiliki nomor akademik dan judul tematik yang ramah siswa. Contoh:
+- Identitas: Kelas 4 SD, Semester 1, Bab 1.
+- Judul tematik: **Misi Kurir Angka**.
+- Package ID: `CADAS-MATH-G04-S1-C01-H01`.
+
+Semua keluaran produksi bab disimpan di bawah folder bab yang sama. Struktur kerja yang disarankan:
+
+```text
+docs/materi/reguler/matematika/SD/Kelas 4/Semester 1/
+└── Bab 1 - Misi Kurir Angka/
+    ├── 00-Academic-Spec/
+    ├── 01-Core-Learning/
+    │   ├── H01_Materi_Inti.html
+    │   └── video/
+    │       ├── H01_Video_YouTube.mp4
+    │       ├── H01_Thumbnail_YouTube.png
+    │       ├── H01_Naskah.txt
+    │       └── H01_Subtitle.srt
+    ├── 02-Game-Practice/
+    │   └── H01_Game_Latihan.html
+    ├── 03-Teacher-Test/
+    │   └── H01_Test_Guru.html
+    ├── 04-Mastery/
+    │   └── H01_Mastery.html
+    ├── 05-Reinforcement-Bridge/
+    │   └── H01_Reinforcement_Bridge.html
+    └── package-manifest.json
+```
+
+Nama folder dapat mengikuti konvensi repository, tetapi semua komponen harus tetap berada di bawah folder bab yang sama. File produksi final, draft, dan bukti QA harus dibedakan melalui nama/status/version; jangan menimpa file yang sudah disetujui.
+
+## 32.2 Tiga pengalaman inti siswa
+
+Untuk satu bab, pengalaman siswa terdiri dari:
+1. **Core Learning HTML:** penjelasan, metode inti CADAS, contoh, visual, dan video YouTube embed yang relevan.
+2. **Video pembelajaran:** aset video yang ditampilkan di dalam Core Learning HTML. Video bukan tugas belajar yang berdiri sendiri; tautan/embed harus dikelola dari materi HTML. Video singkat dapat menjadi pengantar, sementara video penjelasan lebih panjang digunakan bila tujuan akademik memerlukannya.
+3. **Game Practice HTML:** satu pengalaman HTML terpadu yang berisi beberapa mini-game/level tematik. Game melatih kompetensi dan metode inti dengan gradasi kesulitan, feedback, attempt, dan event yang dapat dianalisis.
+
+Game Practice adalah sarana latihan, bukan pengganti HTML Test dan bukan bukti tunggal mastery.
+
+## 32.3 Rancangan tematik Game Practice
+
+Setiap bab boleh mempunyai dunia/misi, karakter, narasi, dan mekanisme game yang berbeda, tetapi:
+- setiap mini-game harus memetakan kompetensi/subkompetensi dan metode inti yang dilatih;
+- mekanisme bermain harus benar-benar berbeda bila tujuan latihannya berbeda, bukan sekadar mengganti gambar pada pilihan ganda;
+- level meningkat sesuai gradasi kesulitan akademik;
+- skor, bintang, lencana, dan waktu adalah motivator/indikator pendukung, bukan satu-satunya ukuran penguasaan;
+- feedback harus mendidik tanpa membocorkan jawaban sebelum siswa mencoba sesuai rancangan;
+- jawaban, attempt, waktu, kesalahan, hint, penyelesaian level, dan versi game dicatat melalui kontrak event aplikasi;
+- game tidak mengakses database atau secret secara langsung;
+- game harus dapat dijalankan pada layar ponsel dan desktop.
+
+Contoh pilot **Misi Kurir Angka** dapat mengeksplorasi mini-game sortir paket bilangan, rute penjumlahan, pengiriman pengurangan, gudang operasi campuran, dan misi akhir. Daftar tersebut hanya ide awal; isi final wajib mengikuti spesifikasi akademik dan canonical data Bab 1, bukan dianggap sudah disetujui sebagai kompetensi atau soal.
+
+## 32.4 Paket asesmen dan diferensiasi
+
+Paket terpisah dalam bab yang sama:
+- **Teacher Test HTML:** tes yang digunakan saat pertemuan bersama guru. Hasilnya menjadi salah satu bukti formal; guru tetap memutuskan mastery.
+- **Mastery HTML:** tantangan lanjutan bagi siswa yang cepat menguasai latihan inti atau ditetapkan guru.
+- **Reinforcement/Bridge HTML:** latihan penguatan atau materi prasyarat terbatas sesuai kesenjangan yang ditemukan.
+
+Hasil Game Practice, Teacher Test, Mastery, dan Reinforcement/Bridge harus memiliki package type berbeda. Skornya tidak boleh dicampur seolah-olah berasal dari instrumen yang sama.
+
+## 32.5 Konsistensi sumber akademik
+
+Semua media, soal, kunci, feedback, dan game harus berasal dari canonical data dan spesifikasi akademik bab yang sama. Jika ditemukan perbedaan angka, metode, atau kunci di antara HTML, video, storyboard, Canva, atau game, hentikan rilis dan selesaikan konflik sumber sebelum membuat turunan baru.
+
+## 32.6 Ketergantungan pada kontrak aplikasi
+
+Paket final harus mengikuti package manifest, Learning Player bridge, event schema, response schema, persistence, assessment, dan teacher decision contract yang dibekukan pada dokumen aplikasi. Sebelum kontrak tersebut lulus vertical slice, hasil game/HTML hanya boleh berstatus prototype; jangan menyatakan integrasi backend atau mastery otomatis telah berjalan.
