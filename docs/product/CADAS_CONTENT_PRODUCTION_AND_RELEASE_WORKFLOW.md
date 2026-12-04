@@ -608,3 +608,62 @@ The same lesson may be delivered through two different playback experiences. The
 Both editions must derive from the same approved academic specification and canonical lesson data. The YouTube edition may shorten waiting time, but may not change the academic explanation, numbers, examples, or answer logic. The HTML edition adds controlled interactive checkpoints; it must not create a conflicting version of the lesson.
 
 The release manifest must record separate asset identities/URLs for the YouTube continuous edition and the HTML interactive experience, plus the shared canonical data version. A change to academic content requires review of both editions.
+
+
+## 23. CADAS brand assets and H01 visual reference
+
+### 23.1 Official brand asset
+
+The owner-supplied CADAS logo is the primary brand reference for the pilot and subsequent CADAS materials. Preserve the approved logo artwork; do not redraw, recolor, distort, crop essential lettering/tagline, or generate a substitute without owner approval. Use proportional scaling and maintain clear space and legibility. The logo should appear consistently on learning videos, thumbnails, HTML learning packages, presentations, and approved promotional materials where appropriate.
+
+Repository asset path: `docs/assets/brand/cadas-logo.png` (owner-supplied original). Record its SHA-256 and dimensions in the asset register when the binary is committed. The logo is a brand asset, not a lesson-specific illustration.
+
+### 23.2 H01 YouTube thumbnail working reference
+
+The owner-supplied image titled “Misi Kurir Angka — Matematika Kelas 4” is the H01 thumbnail working reference. Preserve it as the initial thumbnail candidate; it is not yet the final approved thumbnail. Repository asset path: `docs/assets/thumbnails/CADAS-MATH-G04-S1-C01-H01-thumbnail-draft.png`.
+
+After the short-form H01 video is rendered and content-QA passes, make only the necessary thumbnail revisions so the thumbnail accurately reflects the final video's title, topic, grade, visual character, and actual content. Check legibility at small/mobile size, safe margins, logo integrity, and consistency with the final video. Do not claim the current draft's displayed duration is final if the final video duration differs. Record draft/final status and checksum in the package manifest.
+
+### 23.3 Asset governance
+
+- Keep the original logo immutable; revisions create a new version and require owner approval.
+- Keep the H01 thumbnail draft distinct from the final thumbnail; never overwrite the draft silently.
+- Use the logo as a consistent brand element, not as a reason to force every lesson thumbnail into an identical composition.
+- Do not place unapproved student faces, private information, copyrighted characters, or unsupported academic claims in promotional assets.
+- Record source, filename, dimensions, format, SHA-256, version, status, and usage rights/approval for each retained asset.
+- The repository stores approved lightweight brand/reference assets; large raw video/audio exports remain in approved media storage as defined in Section 8.
+
+## 24. Short-form CADAS video format and CTA standard
+
+The H01 pilot establishes a short, engaging video format in addition to the longer supporting lesson-video format. These formats serve different purposes and must not be conflated.
+
+### 24.1 Short promotional/educational video
+
+Target duration: approximately 45–60 seconds. Purpose: attract attention, introduce one approved mathematical idea, demonstrate one concise example, and invite the learner to continue practicing on the CADAS platform.
+
+Suggested structure (adapt to the approved lesson; this is a production pattern, not a mandatory academic sequence):
+1. **Hook (0–5 seconds):** a child-friendly challenge, curiosity question, or relatable situation.
+2. **Concept (about 5–25 seconds):** explain one concept using clear visuals and the approved CADAS method where applicable.
+3. **Worked example (about 25–45 seconds):** demonstrate one representative example step by step; verify every value and calculation against canonical lesson data.
+4. **Call to action (final 5–10 seconds):** invite the learner to practice mathematics in a fun way at `https://lescadas.site/`.
+
+Suggested closing line (may be adapted but the destination must remain exact): “Sekarang giliran kamu mencoba! Yuk, asah kemampuan berhitungmu, temukan cara cerdas, dan taklukkan tantangan matematika bersama CADAS. Kunjungi lescadas.site!”
+
+The video must be concise and lively without sacrificing mathematical correctness, readability, or clear explanation. Use friendly narration, purposeful motion, visual examples, and age-appropriate pacing. Avoid filler, long silent countdowns, and dense on-screen text. The CTA must be visible/readable and spoken or otherwise clearly communicated at the end. Verify the destination URL before release.
+
+### 24.2 Supporting lesson video
+
+A separate 2–4 minute lesson video may be used when the approved concept needs more explanation or multiple examples. It remains subordinate to the academic specification and canonical lesson data. Do not inflate the short video merely to fit a pre-existing long master; select the format that best serves the approved learning objective.
+
+### 24.3 YouTube and HTML interaction distinction
+
+- YouTube short/continuous editions must not contain long silent gaps whose only purpose is to wait for an HTML answer.
+- HTML interactive checkpoints belong to the Learning Player and the HTML question interface, subject to the actual approved playback/app contract.
+- If a lesson needs a longer interactive experience, use the approved checkpoint map or separately authored segments; do not assume an ordinary YouTube embed can reliably pause/seek/resume without a verified supported integration.
+- Both versions must share the same approved academic source and canonical values. Video shortening may remove waiting time, never teaching substance or alter answers.
+
+### 24.4 H01 pilot and thumbnail sequencing
+
+For H01, create the short video first using the approved academic source and a concise narration/storyboard. Complete full visual, audio, mathematical, and editorial QA. Only then revise the supplied thumbnail draft to match the actual final video. The existing 7:04 H01 candidate is a source/reference artifact, not automatically the short-form final. Preserve it; do not label it as the new short video or overwrite it.
+
+The H01 package remains `DRAFT` until the short video, exact CTA, thumbnail, manifest, and required approvals are verified. A short-video render alone does not authorize YouTube publication or HTML integration.
