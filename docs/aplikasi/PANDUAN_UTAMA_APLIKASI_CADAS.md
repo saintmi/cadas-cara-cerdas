@@ -1352,8 +1352,8 @@ Not yet verified:
 - Public sign-up guarded by a server-only provisioning secret. Login is rejected when the corresponding CADAS account is missing or inactive.
 - Student account provisioning with immutable username/student code, UUID-derived non-deliverable technical email, generated one-time password, forced first-login password change, class membership, and audit record.
 - Admin provisioning for teacher, guardian, and admin accounts (only super admin may create another admin); staff accounts also require first-login password change.
-- Class listing/creation, teacher-to-class assignment, guardian-to-student linking, student/staff listing, academic catalog retrieval.
-- Package/version creation, immutable HTML upload to Vercel Blob, and publication gate requiring HTTPS content URI and SHA-256.
+- Class listing/creation, teacher-to-class assignment, guardian-to-student linking, student/staff listing, academic catalog and competency management.
+- Package/version creation with competency mapping, immutable HTML upload to Vercel Blob, and publication gate requiring HTTPS content URI and SHA-256.
 - Assignment listing/creation, student session start/resume, answer submission persistence, event persistence, teacher submission inbox, and teacher review workflow.
 - Student dashboard, role-aware dashboards, first-login password-change screen, and sandboxed HTML5 Learning Player with a server-validated event/submission bridge.
 - SQL migrations 0001–0007 are versioned in the repository. Neon contains 29 tables in `cadas` and 5 tables in `auth`; schema metadata and migration ledgers were inspected.
