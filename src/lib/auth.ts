@@ -65,12 +65,9 @@ export const auth = betterAuth({
         const authUserId = ctx.context.session?.user.id;
         if (authUserId) {
           await pool.query(
-            `UPDATE cadas.student_profiles sp
-                SET must_change_password=false
-               FROM cadas.app_users au
-              WHERE sp.user_id=au.id
-                AND au.auth_provider='better-auth'
-                AND au.auth_subject=$1`,
+            `UPDATE cadas.app_users
+                SET must_change_password=false, updated_at=now()
+              WHERE auth_provider='better-auth' AND auth_subject=$1`,
             [authUserId],
           );
         }
