@@ -68,9 +68,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const result = await pool.query(
       `INSERT INTO cadas.teacher_reviews
          (submission_id, teacher_user_id, decision, corrected_score, notes)
-       VALUES ($1,$2,$3,$4,$5) RETURNING *`,
+       VALUES ($1,$2,$3,$4,$5)
+       ON CONFLICT (submission_id,teacher_user_id) DO NOTHING
+       RETURNING *`,
       [parsed.data.submissionId, actor.appUserId, parsed.data.decision, parsed.data.correctedScore ?? null, parsed.data.notes ?? null],
     );
+    if (!result.rowCount) return res.status(409).json({ error: "submission_already_reviewed" });
     if (parsed.data.decision === "needs_follow_up") {
       await pool.query(
         `UPDATE cadas.learning_sessions ls
