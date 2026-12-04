@@ -1,0 +1,41 @@
+import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { pool } from "../../src/lib/auth";
+import { getCadasActor, toRequestHeaders } from "../../src/lib/server-auth";
+
+export default async function handler(req: VercelRequest, res: VercelResponse) {
+  res.setHeader("Cache-Control", "no-store");
+  if (req.method !== "GET") {
+    res.setHeader("Allow", "GET");
+    return res.status(405).json({ error: "method_not_allowed" });
+  }
+  const actor = await getCadasActor(toRequestHeaders(req.headers));
+  if (!actor) return res.status(401).json({ error: "unauthorized" });
+  if (!["super_admin", "admin", "teacher"].includes(actor.role)) return res.status(403).json({ error: "forbidden" });
+
+  const params: unknown[] = [];
+  let scope = "";
+  if (actor.role === "teacher") {
+    params.push(actor.appUserId);
+    scope = "AND EXISTS (SELECT 1 FROM cadas.class_teachers ct WHERE ct.class_id=a.class_id AND ct.teacher_user_id=$1)";
+  }
+  const result = await pool.query(
+    `SELECT s.id AS submission_id, s.question_id, s.response, s.attempt_no, s.submitted_at,
+            st.student_code, au.display_name AS student_name,
+            a.id AS assignment_id, a.title AS assignment_title,
+            c.id AS class_id, c.name AS class_name,
+            ls.id AS session_id
+       FROM cadas.answer_submissions s
+       JOIN cadas.learning_sessions ls ON ls.id=s.session_id
+       JOIN cadas.assignments a ON a.id=ls.assignment_id
+       JOIN cadas.classes c ON c.id=a.class_id
+       JOIN cadas.student_profiles st ON st.user_id=s.student_user_id
+       JOIN cadas.app_users au ON au.id=st.user_id
+      WHERE NOT EXISTS (
+        SELECT 1 FROM cadas.teacher_reviews tr WHERE tr.submission_id=s.id
+      ) ${scope}
+      ORDER BY s.submitted_at ASC
+      LIMIT 300`,
+    params,
+  );
+  return res.status(200).json({ submissions: result.rows });
+}
