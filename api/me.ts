@@ -1,4 +1,4 @@
-import type { VercelRequest, VercelResponse } from "@vercel/node";
+import type { VercelRequest, VercelResponse } from "../src/lib/vercel-types";
 import { auth, pool } from "../src/lib/auth";
 
 function requestHeaders(req: VercelRequest): Headers {
