@@ -1,5 +1,5 @@
 import { betterAuth } from "better-auth";
-import { createAuthMiddleware } from "better-auth/api";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { username } from "better-auth/plugins";
 import { Pool } from "@neondatabase/serverless";
 
@@ -56,7 +56,7 @@ export const auth = betterAuth({
       if (ctx.path === "/sign-up/email") {
         const supplied = ctx.headers?.get("x-cadas-provisioning-key");
         if (!supplied || supplied !== provisioningSecret) {
-          throw new Error("Public account registration is disabled.");
+          throw new APIError("FORBIDDEN", { message: "Public account registration is disabled." });
         }
       }
     }),
