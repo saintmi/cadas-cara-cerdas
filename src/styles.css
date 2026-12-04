@@ -71,3 +71,18 @@ footer { padding: 22px clamp(24px, 7vw, 104px); border-top: 1px solid #e6ecef; b
   .dashboard-grid { grid-template-columns: 1fr; }
   .user-actions { gap: 10px; font-size: 12px; }
 }
+
+.dashboard-panel h2 { margin: 0 0 14px; color: #17364a; font-size: 18px; }
+.dashboard-panel form label { display: block; margin: 13px 0 6px; color: #294556; font-size: 12px; font-weight: 750; }
+.dashboard-panel form input, .dashboard-panel form select { width: 100%; min-width: 0; padding: 11px 12px; border: 1px solid #dce5e9; border-radius: 9px; color: #17364a; background: #fff; font: inherit; font-size: 13px; }
+.dashboard-panel form input:focus, .dashboard-panel form select:focus { outline: none; border-color: #e2a13b; box-shadow: 0 0 0 3px rgba(226,161,59,.12); }
+.dashboard-panel form .submit-button { margin-top: 18px; }
+.credential-reveal { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 18px 0; padding: 16px 18px; border: 1px solid #e6d3a9; border-radius: 12px; background: #fff9ed; }
+.credential-reveal strong { color: #73511c; font-size: 12px; }
+.credential-reveal code { padding: 7px 10px; border-radius: 7px; color: #17364a; background: #fff; font-size: 14px; font-weight: 800; }
+.row-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.small-button.secondary { color: #405967; background: #e9eff2; }
+@media (max-width: 560px) {
+  .credential-reveal { align-items: flex-start; flex-direction: column; }
+  .row-actions { flex-direction: column; }
+}
