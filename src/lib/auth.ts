@@ -36,6 +36,16 @@ export const auth = betterAuth({
   secret,
   baseURL: process.env.BETTER_AUTH_URL ?? "http://localhost:3000",
   trustedOrigins,
+  rateLimit: {
+    enabled: true,
+    window: 60,
+    max: 100,
+    customRules: {
+      "/sign-in/email": { window: 60, max: 5 },
+      "/sign-in/username": { window: 60, max: 5 },
+      "/sign-up/email": { window: 60, max: 20 },
+    },
+  },
   emailAndPassword: {
     enabled: true,
     disableSignUp: false,
