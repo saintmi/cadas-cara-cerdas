@@ -467,3 +467,117 @@ Basic technical checks confirmed video and audio streams and 424-second duration
 
 Therefore the candidate MP4 does not change the package's release status to approved or published. Update the H01 release manifest only after the corresponding source identity and QA evidence are reconciled.
 
+
+
+## 20. Three-phase operating model — pilot, application, and division handoff
+
+The production workflow is operated in three distinct phases. The phases must not be collapsed into one continuous mass-production activity.
+
+### Phase 1 — Owner-led pilot and method validation (ChatGPT working environment)
+
+**Purpose:** The owner and assistant develop a small number of representative pilot packages, prove the academic/content method, test the HTML experience, validate media production, and establish reproducible QA. This phase is experimentation and standardization, not mass production.
+
+Required activities:
+1. Select a representative pilot topic/package from the approved academic mapping.
+2. Read the governing academic and application documents and inspect relevant current repository implementation before designing the package.
+3. Prepare and approve the academic package specification and canonical lesson data.
+4. Produce the pilot HTML, script, storyboard, media assets, and test fixtures.
+5. Test the pilot academically and technically, including the complete student-data path where the current application contract and backend are available.
+6. Record defects, corrections, decisions, and evidence. Do not convert unresolved assumptions into standards.
+7. Repeat only the failed or unproven steps until the method is stable.
+8. Freeze the accepted templates, prompt versions, validators, test cases, and example package as the pilot reference.
+
+**Phase 1 exit gate — METHOD_VALIDATED:** The owner explicitly accepts the academic method, package structure, HTML conventions, media process, prompt set, test protocol, and evidence format. A pilot that only looks correct or runs as a standalone HTML does not pass this gate.
+
+The owner remains the decision-maker. The assistant helps investigate, generate, test, and document; it does not silently approve academic policy or declare an unproven process standard.
+
+### Phase 2 — Build and finalize the CADAS application using the pilot HTML (owner-led application development)
+
+**Purpose:** Use the approved pilot HTML as a real starter/reference package to build the application and Learning Player integration before onboarding mass-produced content.
+
+Required activities:
+1. Pin the accepted pilot HTML and its academic/canonical data version as the reference fixture.
+2. Finalize the application architecture and concrete, versioned HTML Learning Player/SDK/API contract.
+3. Implement authentication/authorization, assignment context, package version resolution, sandbox communication, event ingestion, progress persistence, answer submission, resume/retry/idempotency, and server-authoritative assessment records according to the approved blueprint and technical decisions.
+4. Integrate the pilot HTML with the actual Learning Player contract; remove prototype-only behavior where it conflicts with production behavior. Browser local storage may be used as a temporary cache only where approved; it must not be represented as authoritative database persistence.
+5. Implement the required database persistence and retrieval path.
+6. Implement assessment orchestration, deterministic scoring, AI-assisted analysis, uncertainty handling, audit trail, and teacher review routing.
+7. Implement teacher and parent reporting views grounded in persisted evidence and the blueprint's role separation.
+8. Run end-to-end tests using controlled test students and the pilot package: student action → HTML/Player → backend → database → assessment/AI → teacher view → parent view.
+9. Test security boundaries, authorization, package/version integrity, data isolation, failure/retry behavior, and regression.
+10. Freeze the application contract and release the application only after the pilot package passes on the production application path.
+
+**Phase 2 exit gate — APPLICATION_READY_FOR_CONTENT_SCALE:** The application is approved and deployed (or otherwise declared production-ready by the owner), the HTML contract is versioned, the pilot package is integrated, and the student-to-database-to-assessment-to-reporting round trip passes. A front-end-only demonstration is not sufficient.
+
+### Phase 3 — Division Material Builder production (team handoff)
+
+**Purpose:** Transfer the proven method to the Material Builder division so the team can produce additional packages consistently without repeating the pilot experimentation.
+
+The division starts only after both `METHOD_VALIDATED` and `APPLICATION_READY_FOR_CONTENT_SCALE` are achieved.
+
+The team receives a controlled handoff package containing:
+- Approved academic source documents and mapping references.
+- Package taxonomy and academic specification template.
+- Canonical Lesson Data schema, example, and validation rules.
+- Approved pilot HTML source and rendered reference.
+- Final HTML template and application integration contract/SDK documentation.
+- Approved script, storyboard, Canva, audio, SRT, and video templates.
+- Prompt library with exact version identifiers and usage order.
+- Automated validators, backtest datasets, expected answers, and test runner instructions.
+- Independent audit prompts and mandatory human-review checklist.
+- Release manifest schema, file naming, versioning, folder structure, and evidence requirements.
+- A completed pilot package demonstrating a fully accepted example.
+- Escalation and change-control procedure.
+
+The Material Builder team must:
+1. Use the approved source documents and mapping; never invent or alter curriculum mapping, methods, or academic policy.
+2. Produce package specifications and canonical data before derivative HTML/media.
+3. Use only the approved prompts, templates, validators, and application contract versions.
+4. Run the full required backtest and attach machine-readable and human-readable evidence.
+5. Submit candidate packages for delegated academic review and technical QA.
+6. Escalate missing source information, ambiguous answers, method conflicts, app-contract gaps, and failed tests; do not guess or silently patch.
+7. Never publish or release a package independently unless publication authority has explicitly been delegated.
+
+**Phase 3 operating rule:** The team may create content at scale; it may not change the production standard, official CADAS method, application contract, or acceptance thresholds without owner/authorized approval.
+
+## 21. Material Builder handoff deliverables and prompt library
+
+The prompt library is a required production artifact, not an optional appendix. Each prompt must declare its purpose, inputs, required source documents, output contract, prohibitions, and pass/fail conditions. Prompts must be versioned and tested against the accepted pilot package before handoff.
+
+The controlled prompt sequence must include:
+
+1. **Source and package preflight prompt** — reads the academic mapping, application blueprint, package history, and current app contract; identifies missing or conflicting inputs before production.
+2. **Academic package specification prompt** — creates the package-specific academic specification from approved sources and requires human approval.
+3. **Canonical Lesson Data generator prompt** — structures concepts, values, questions, accepted answers, explanations, misconceptions, and stable IDs; does not invent source truth.
+4. **HTML Learning Package generator prompt** — generates the HTML using the accepted pilot/template and exact app contract; checks accessibility, responsive behavior, learning flow, event tracking, and answer submission.
+5. **Narration and storyboard generator prompt** — derives narration and scene plans from approved canonical data and HTML; every displayed/spoken academic value must trace to a source ID.
+6. **Visual asset and Canva QA prompt** — prepares scene/visual instructions and checks the actual rendered design against the approved storyboard and canonical values.
+7. **Voice/SRT QA prompt** — checks script, audio transcript, cue text, timestamps, pauses, and audio technical evidence.
+8. **Independent academic content auditor prompt** — independently checks curriculum alignment, method correctness, question quality, answer keys, explanations, and assessment validity.
+9. **HTML runtime and app-contract auditor prompt** — checks the generated package against the pinned Learning Player/SDK/API contract and browser runtime.
+10. **Backtest and student-data round-trip prompt** — executes or coordinates test cases from student actions through persistence, assessment, AI analysis, teacher review, and parent reporting.
+11. **Media and cross-artifact consistency auditor prompt** — checks all numbers, wording, examples, formulas, answers, script, Canva frames, audio, SRT, and final MP4.
+12. **Release gate and manifest auditor prompt** — verifies all required evidence, versions, checksums, approvals, and release conditions; cannot turn a missing test into PASS.
+
+The prompt library must provide:
+- A complete copy-ready prompt for each role above.
+- Required input list and exact expected file formats.
+- Output format/schema and stable artifact naming.
+- Explicit "do not guess/do not invent" rules.
+- How to report `PASS`, `FAIL`, `BLOCKED`, and `NOT_TESTED`.
+- Instructions for tool execution and evidence capture.
+- Human approval points and escalation conditions.
+- Version compatibility with the HTML template, app contract, canonical schema, and validator release.
+
+**Handoff is incomplete** if the team receives only a general workflow document or a few generic prompts. It must receive executable, tested prompts plus templates, validators, test fixtures, and one accepted reference package.
+
+## 22. Governance of the pilot and scale-out
+
+- The pilot package is a reference implementation, not a universal content pattern that overrides chapter-specific academic design.
+- The accepted method is reusable only where the academic source says it applies. Different subjects, grades, program types, and package types may require different structures.
+- The application contract must be stable and backward-compatible or explicitly versioned before scale-out.
+- Each produced package records the exact versions of academic source, canonical schema, prompt set, HTML template, app contract, validators, and backtest dataset used.
+- If the application contract changes, run regression against the pilot reference and a representative sample of existing packages before accepting new content.
+- If an academic source or official method changes, identify all affected packages and initiate controlled review; do not mass-edit released content without impact analysis.
+- Pilot evidence and rejected experiments may be retained in the controlled development area, but only approved standards and accepted reference artifacts are handed to the division.
+
