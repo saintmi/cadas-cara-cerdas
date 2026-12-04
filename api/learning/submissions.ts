@@ -1,0 +1,91 @@
+import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { z } from "zod";
+import { pool } from "../../src/lib/auth";
+import { getCadasActor, toRequestHeaders } from "../../src/lib/server-auth";
+
+const schema = z.object({
+  sessionId: z.string().uuid(),
+  questionId: z.string().trim().min(1).max(160),
+  idempotencyKey: z.string().uuid(),
+  response: z.record(z.unknown()),
+});
+
+export default async function handler(req: VercelRequest, res: VercelResponse) {
+  res.setHeader("Cache-Control", "no-store");
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "POST");
+    return res.status(405).json({ error: "method_not_allowed" });
+  }
+  const actor = await getCadasActor(toRequestHeaders(req.headers));
+  if (!actor) return res.status(401).json({ error: "unauthorized" });
+  if (actor.role !== "student") return res.status(403).json({ error: "student_only" });
+
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "invalid_input", details: parsed.error.flatten() });
+  if (JSON.stringify(parsed.data.response).length > 20_000) {
+    return res.status(413).json({ error: "response_too_large" });
+  }
+
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const session = await client.query(
+      `SELECT id, package_version_id, status
+         FROM cadas.learning_sessions
+        WHERE id=$1 AND student_user_id=$2
+        FOR UPDATE`,
+      [parsed.data.sessionId, actor.appUserId],
+    );
+    if (!session.rowCount) {
+      await client.query("ROLLBACK");
+      return res.status(404).json({ error: "session_not_found" });
+    }
+    if (session.rows[0].status !== "in_progress") {
+      await client.query("ROLLBACK");
+      return res.status(409).json({ error: "session_not_accepting_answers" });
+    }
+
+    const duplicate = await client.query(
+      "SELECT * FROM cadas.answer_submissions WHERE idempotency_key=$1",
+      [parsed.data.idempotencyKey],
+    );
+    if (duplicate.rowCount) {
+      await client.query("COMMIT");
+      return res.status(200).json({ submission: duplicate.rows[0], duplicate: true });
+    }
+
+    const attempt = await client.query(
+      `SELECT COALESCE(MAX(attempt_no),0)+1 AS next_attempt
+         FROM cadas.answer_submissions
+        WHERE session_id=$1 AND question_id=$2`,
+      [parsed.data.sessionId, parsed.data.questionId],
+    );
+    const inserted = await client.query(
+      `INSERT INTO cadas.answer_submissions
+         (session_id, student_user_id, package_version_id, question_id,
+          attempt_no, idempotency_key, response)
+       VALUES ($1,$2,$3,$4,$5,$6,$7::jsonb)
+       RETURNING *`,
+      [
+        parsed.data.sessionId,
+        actor.appUserId,
+        session.rows[0].package_version_id,
+        parsed.data.questionId,
+        attempt.rows[0].next_attempt,
+        parsed.data.idempotencyKey,
+        JSON.stringify(parsed.data.response),
+      ],
+    );
+    await client.query(
+      "UPDATE cadas.learning_sessions SET last_activity_at=now() WHERE id=$1",
+      [parsed.data.sessionId],
+    );
+    await client.query("COMMIT");
+    return res.status(201).json({ submission: inserted.rows[0], duplicate: false });
+  } catch {
+    await client.query("ROLLBACK").catch(() => undefined);
+    return res.status(500).json({ error: "submission_failed" });
+  } finally {
+    client.release();
+  }
+}
