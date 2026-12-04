@@ -7,7 +7,7 @@ const schema = z.object({
   sessionId: z.string().uuid(),
   questionId: z.string().trim().min(1).max(160),
   idempotencyKey: z.string().uuid(),
-  response: z.record(z.unknown()),
+  response: z.record(z.string(), z.unknown()),
 });
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -21,7 +21,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (actor.role !== "student") return res.status(403).json({ error: "student_only" });
 
   const parsed = schema.safeParse(req.body);
-  if (!parsed.success) return res.status(400).json({ error: "invalid_input", details: parsed.error.flatten() });
+  if (!parsed.success) return res.status(400).json({ error: "invalid_input", details: z.flattenError(parsed.error) });
   if (JSON.stringify(parsed.data.response).length > 20_000) {
     return res.status(413).json({ error: "response_too_large" });
   }
