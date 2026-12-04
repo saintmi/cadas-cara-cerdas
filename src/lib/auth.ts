@@ -79,19 +79,7 @@ export const auth = betterAuth({
         }
       }
     }),
-    after: createAuthMiddleware(async (ctx) => {
-      if (ctx.path === "/change-password") {
-        const authUserId = ctx.context.session?.user.id;
-        if (authUserId) {
-          await pool.query(
-            `UPDATE cadas.app_users
-                SET must_change_password=false, updated_at=now()
-              WHERE auth_provider='better-auth' AND auth_subject=$1`,
-            [authUserId],
-          );
-        }
-      }
-    }),
+
   },
   advanced: {
     defaultCookieAttributes: {
