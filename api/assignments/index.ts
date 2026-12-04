@@ -7,8 +7,8 @@ const schema = z.object({
   classId: z.string().uuid(),
   packageVersionId: z.string().uuid(),
   title: z.string().trim().min(2).max(160),
-  availableAt: z.string().datetime().nullable().optional(),
-  dueAt: z.string().datetime().nullable().optional(),
+  availableAt: z.iso.datetime().nullable().optional(),
+  dueAt: z.iso.datetime().nullable().optional(),
 }).refine((v) => !v.availableAt || !v.dueAt || new Date(v.dueAt) >= new Date(v.availableAt), {
   message: "dueAt must not precede availableAt",
 });
@@ -63,7 +63,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method === "POST") {
     if (!["super_admin", "admin", "teacher"].includes(actor.role)) return res.status(403).json({ error: "forbidden" });
     const parsed = schema.safeParse(req.body);
-    if (!parsed.success) return res.status(400).json({ error: "invalid_input", details: parsed.error.flatten() });
+    if (!parsed.success) return res.status(400).json({ error: "invalid_input", details: z.flattenError(parsed.error) });
     const { classId, packageVersionId, title, availableAt, dueAt } = parsed.data;
     const access = await pool.query(
       `SELECT c.id
