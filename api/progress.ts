@@ -34,7 +34,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   const result = await pool.query(
-    `SELECT sp.student_user_id, au.display_name AS student_name, st.student_code,
+    `SELECT sp.student_user_id, sp.competency_id, au.display_name AS student_name, st.student_code,
             co.code AS competency_code, co.name AS competency_name,
             sub.name AS subject_name, al.education_level, al.grade,
             sp.status, sp.evidence_count, sp.last_evidence_at, sp.updated_at
