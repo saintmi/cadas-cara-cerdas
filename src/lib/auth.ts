@@ -35,6 +35,7 @@ export const auth = betterAuth({
       immutableUsername: true,
       minUsernameLength: 4,
       maxUsernameLength: 32,
+      usernameValidator: (value) => /^[a-zA-Z0-9._-]+$/.test(value),
     }),
     admin(),
   ],
