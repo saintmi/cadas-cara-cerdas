@@ -82,6 +82,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           WHERE s.session_id=ls.id AND s.id=$1`,
         [parsed.data.submissionId],
       );
+      await pool.query(
+        `UPDATE cadas.student_progress sp
+            SET status='developing',updated_at=now()
+           FROM cadas.learning_sessions ls
+           JOIN cadas.package_competencies pc ON pc.package_version_id=ls.package_version_id
+           JOIN cadas.answer_submissions s ON s.session_id=ls.id
+          WHERE s.id=$1 AND sp.student_user_id=ls.student_user_id
+            AND sp.competency_id=pc.competency_id`,
+        [parsed.data.submissionId],
+      );
     } else {
       await pool.query(
         `UPDATE cadas.learning_sessions ls
