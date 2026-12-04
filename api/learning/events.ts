@@ -36,7 +36,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
        (event_id, session_id, student_user_id, package_version_id, event_type, occurred_at, payload)
      SELECT $1, ls.id, ls.student_user_id, ls.package_version_id, $4, $5, $6::jsonb
        FROM cadas.learning_sessions ls
-      WHERE ls.id=$2 AND ls.student_user_id=$3
+      WHERE ls.id=$2 AND ls.student_user_id=$3 AND ls.status='in_progress'
      ON CONFLICT (event_id) DO NOTHING
      RETURNING id, event_id, event_type, received_at`,
     [
@@ -62,6 +62,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
     return res.status(404).json({ error: "session_not_found" });
   }
-  await pool.query("UPDATE cadas.learning_sessions SET last_activity_at=now() WHERE id=$1", [parsed.data.sessionId]);
+  if (parsed.data.eventType === "session.completed") {
+    await pool.query(
+      "UPDATE cadas.learning_sessions SET status='submitted', completed_at=now(), last_activity_at=now() WHERE id=$1 AND student_user_id=$2 AND status='in_progress'",
+      [parsed.data.sessionId, actor.appUserId],
+    );
+  } else {
+    await pool.query("UPDATE cadas.learning_sessions SET last_activity_at=now() WHERE id=$1", [parsed.data.sessionId]);
+  }
   return res.status(201).json({ event: result.rows[0], duplicate: false });
 }
