@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { z } from "zod";
 import { auth, pool } from "../../src/lib/auth";
 import { buildStudentTechnicalEmail } from "../../src/lib/student-identity";
@@ -70,7 +70,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   );
   if (duplicate.rowCount) return res.status(409).json({ error: "student_code_exists" });
 
-  const internalId = crypto.randomUUID();
+  const internalId = randomUUID();
   const email = buildStudentTechnicalEmail(internalId);
   const temporaryPassword = randomBytes(12).toString("base64url");
   const provisioningSecret = process.env.CADAS_PROVISIONING_SECRET;
