@@ -1343,3 +1343,27 @@ Not yet verified:
 - Vercel project linkage and deployment. The existing Vercel project `cadas-matematika` is currently configured as Next.js and has no Git repository link; do not deploy this Vite app to it until project settings/linkage are deliberately reconciled.
 
 **Current status:** LOGIN UI + BETTER AUTH INTEGRATION SCAFFOLD COMMITTED; AUTH DATABASE AND RUNTIME NOT YET VERIFIED. This is not a working production login or a deployable release until the above gates pass.
+
+
+## 23.12 MVLA implementation progress — 4 December 2026
+
+### Implemented and committed
+- Better Auth 1.7.29 with Neon PostgreSQL Pool in isolated schema `auth`; student username login and adult email login.
+- Public sign-up guarded by a server-only provisioning secret. Login is rejected when the corresponding CADAS account is missing or inactive.
+- Student account provisioning with immutable username/student code, UUID-derived non-deliverable technical email, generated one-time password, forced first-login password change, class membership, and audit record.
+- Admin provisioning for teacher, guardian, and admin accounts (only super admin may create another admin); staff accounts also require first-login password change.
+- Class listing/creation, teacher-to-class assignment, guardian-to-student linking, student/staff listing, academic catalog retrieval.
+- Package/version creation and publication gate requiring HTTPS content URI and SHA-256.
+- Assignment listing/creation, student session start/resume, answer submission persistence, event persistence, teacher submission inbox, and teacher review workflow.
+- Student dashboard, role-aware dashboards, first-login password-change screen, and sandboxed HTML5 Learning Player with a server-validated event/submission bridge.
+- SQL migrations 0001–0006 are versioned in the repository. Neon contains 28 tables in `cadas` and 5 tables in `auth`; schema metadata and migration ledgers were inspected.
+
+### Important limits / open gates
+- No initial super-admin identity has been created because its email and initial password must be set privately by the owner. Use the one-time bootstrap script; never hardcode credentials in the repository.
+- The app has no object-storage provider configured yet. Package APIs accept an HTTPS content URI and SHA-256, but actual HTML upload/hosting must be integrated before real packages can be published.
+- CI checks are being run after the latest code changes. A successful build/typecheck is necessary but not sufficient for a production-ready application.
+- Live sign-in, provisioning, cookies, rate limiting, student isolation, teacher class-scope denial, guardian isolation, content iframe bridge, and complete E2E require seeded test accounts and a runtime environment with secrets.
+- The student learning player is a bridge shell; real approved chapter HTML and its game/test interactions must still be attached and tested.
+- No AI-based mastery decision is implemented. Teacher review remains authoritative; AI assessment policy remains provisional and under validation.
+
+**Status:** APPLICATION VERTICAL SLICE UNDER CONSTRUCTION. Database baseline and main API/UI workflows are committed; not yet a production release.
