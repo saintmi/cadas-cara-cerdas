@@ -80,7 +80,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (duplicate.rowCount) return res.status(409).json({ error: "student_code_exists" });
 
   const internalId = randomUUID();
-  const email = buildStudentTechnicalEmail(internalId);
+  const email = buildStudentTechnicalEmail(internalId, process.env.CADAS_STUDENT_EMAIL_DOMAIN ?? "accounts.lescadas.site");
   const temporaryPassword = randomBytes(12).toString("base64url");
   const provisioningSecret = process.env.CADAS_PROVISIONING_SECRET;
   if (!provisioningSecret) return res.status(503).json({ error: "provisioning_unavailable" });
