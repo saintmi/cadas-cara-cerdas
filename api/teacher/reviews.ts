@@ -95,6 +95,36 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         [parsed.data.submissionId],
       );
     }
+    if (parsed.data.decision !== "needs_follow_up") {
+      await pool.query(
+        `INSERT INTO cadas.student_progress
+           (student_user_id,competency_id,status,evidence_count,last_evidence_at)
+         SELECT ls.student_user_id,pc.competency_id,'ready_for_review',
+                COUNT(DISTINCT s.id)::int,MAX(s.submitted_at)
+           FROM cadas.learning_sessions ls
+           JOIN cadas.package_competencies pc ON pc.package_version_id=ls.package_version_id
+           JOIN cadas.answer_submissions s ON s.session_id=ls.id
+          WHERE ls.id=(SELECT session_id FROM cadas.answer_submissions WHERE id=$1)
+            AND NOT EXISTS (
+              SELECT 1 FROM cadas.answer_submissions pending
+               WHERE pending.session_id=ls.id
+                 AND NOT EXISTS (SELECT 1 FROM cadas.teacher_reviews tr WHERE tr.submission_id=pending.id)
+            )
+            AND NOT EXISTS (
+              SELECT 1 FROM cadas.answer_submissions followup
+               JOIN cadas.teacher_reviews tr ON tr.submission_id=followup.id
+              WHERE followup.session_id=ls.id AND tr.decision='needs_follow_up'
+            )
+          GROUP BY ls.student_user_id,pc.competency_id
+         ON CONFLICT(student_user_id,competency_id) DO UPDATE
+           SET status=CASE WHEN cadas.student_progress.status='teacher_confirmed'
+                           THEN 'teacher_confirmed' ELSE 'ready_for_review' END,
+               evidence_count=GREATEST(cadas.student_progress.evidence_count,EXCLUDED.evidence_count),
+               last_evidence_at=GREATEST(cadas.student_progress.last_evidence_at,EXCLUDED.last_evidence_at),
+               updated_at=now()`,
+        [parsed.data.submissionId],
+      );
+    }
     await pool.query(
       `INSERT INTO cadas.audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
        VALUES($1,'submission.teacher_reviewed','answer_submission',$2,$3::jsonb)`,
