@@ -59,6 +59,25 @@ export const auth = betterAuth({
           throw new APIError("FORBIDDEN", { message: "Public account registration is disabled." });
         }
       }
+      if (ctx.path === "/sign-in/email" || ctx.path === "/sign-in/username") {
+        const identifier = ctx.path === "/sign-in/email"
+          ? (typeof ctx.body?.email === "string" ? ctx.body.email : "")
+          : (typeof ctx.body?.username === "string" ? ctx.body.username : "");
+        if (identifier) {
+          const access = await pool.query(
+            `SELECT au.status
+               FROM auth."user" u
+               LEFT JOIN cadas.app_users au
+                 ON au.auth_provider='better-auth' AND au.auth_subject=u.id
+              WHERE lower(u.email)=lower($1) OR lower(u.username)=lower($1)
+              LIMIT 1`,
+            [identifier],
+          );
+          if (!access.rowCount || access.rows[0].status !== "active") {
+            throw new APIError("FORBIDDEN", { message: "Login gagal." });
+          }
+        }
+      }
     }),
     after: createAuthMiddleware(async (ctx) => {
       if (ctx.path === "/change-password") {
