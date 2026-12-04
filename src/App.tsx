@@ -175,6 +175,7 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
   const [teacherLink, setTeacherLink] = useState({classId:"",teacherUserId:""});
   const [guardianLink, setGuardianLink] = useState({guardianUserId:"",studentUserId:"",relationship:"Orang tua"});
   const [students, setStudents] = useState<Array<{id:string;display_name:string;student_code:string}>>([]);
+  const [progress, setProgress] = useState<Array<{student_user_id:string;student_name:string;student_code:string;competency_name:string;subject_name:string;education_level?:string;grade?:number;status:string;evidence_count:number}>>([]);
   const [children, setChildren] = useState<Array<{id:string;display_name:string;student_code:string;class_name?:string;relationship:string}>>([]);
   const [pending, setPending] = useState<Array<{submission_id:string;student_name:string;student_code:string;question_id:string;assignment_title:string}>>([]);
   const [staff, setStaff] = useState<Array<{id:string;display_name:string;email:string;role:string}>>([]);
@@ -188,7 +189,9 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
   const [classForm, setClassForm] = useState({code:"",name:"",programId:"",subjectId:"",academicLevelId:""});
 
   async function refresh() {
-    const tasks: Promise<void>[] = [];
+    const tasks: Promise<void>[] = [
+      api<{progress:typeof progress}>("/api/progress").then(v => setProgress(v.progress)),
+    ];
     if (profile.role !== "guardian") {
       tasks.push(api<{classes:ClassItem[]}>("/api/classes").then(v => setClasses(v.classes)));
       tasks.push(api<{assignments:Assignment[]}>("/api/assignments").then(v => setAssignments(v.assignments)));
@@ -455,6 +458,10 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
             <div className="panel-heading"><h2>Jawaban menunggu review</h2><span>{pending.length}</span></div>
             {pending.length ? pending.map(x=><article className="data-row" key={x.submission_id}><div><strong>{x.student_name} · {x.student_code}</strong><small>{x.assignment_title} · {x.question_id}</small></div><div className="row-actions"><button className="small-button" disabled={busyId===x.submission_id} onClick={()=>reviewSubmission(x.submission_id,"confirmed")}>Konfirmasi</button><button className="small-button secondary" disabled={busyId===x.submission_id} onClick={()=>reviewSubmission(x.submission_id,"needs_follow_up")}>Tindak lanjut</button></div></article>) : <p className="empty-state">Tidak ada jawaban yang menunggu review.</p>}
           </section>}
+          <section className="dashboard-panel">
+            <div className="panel-heading"><h2>{profile.role === "student" ? "Perkembangan kompetensi" : "Ringkasan progres kompetensi"}</h2><span>{progress.length}</span></div>
+            {progress.length ? progress.map((x,i)=><article className="data-row" key={x.student_user_id+"-"+x.competency_name+"-"+i}><div><strong>{profile.role==="student" ? x.competency_name : x.student_name+" · "+x.competency_name}</strong><small>{x.subject_name} · {x.status.replaceAll("_"," ")} · {x.evidence_count} bukti</small></div></article>) : <p className="empty-state">Belum ada kompetensi yang masuk tahap review guru.</p>}
+          </section>
           {profile.role === "guardian" && <section className="dashboard-panel">
             <div className="panel-heading"><h2>Anak yang terhubung</h2><span>{children.length}</span></div>
             {children.length ? children.map(x=><article className="data-row" key={x.id}><div><strong>{x.display_name}</strong><small>{x.student_code} · {x.relationship} · {x.class_name ?? "Belum masuk kelas"}</small></div></article>) : <p className="empty-state">Belum ada hubungan orang tua–siswa yang terdaftar.</p>}
