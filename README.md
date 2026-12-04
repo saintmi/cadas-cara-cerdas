@@ -50,7 +50,7 @@ The repository contains the first React/Vite runtime scaffold, the initial CADAS
 - `GET/POST /api/assignments`
 - `GET/POST /api/learning/sessions`, `GET /api/learning/session`
 - `POST /api/learning/submissions`, `POST /api/learning/events`
-- `GET/POST /api/teacher/reviews`, `GET /api/teacher/submissions`
+- `GET/POST /api/teacher/reviews`, `GET /api/teacher/submissions`, `POST /api/teacher/mastery`, `GET /api/progress`
 - `POST /api/account/change-password`
 
 Every business endpoint requires a Better Auth session and checks the CADAS role and class scope on the server. The HTML Learning Player runs in a sandboxed iframe; content communicates through a validated postMessage bridge. The backend remains the source of truth for identity, class access, answers, and progress.
