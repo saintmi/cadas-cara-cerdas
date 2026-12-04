@@ -506,7 +506,7 @@ export default function App() {
     setError("");
     try {
       const result = mode === "student"
-        ? await authClient.signIn.username({ username: identifier.trim(), password })
+        ? await authClient.signIn.username({ username: identifier.trim().toLowerCase(), password })
         : await authClient.signIn.email({ email: identifier.trim(), password });
       if (result.error) setError("Login belum berhasil. Periksa kembali identitas dan password.");
     } catch {
