@@ -47,9 +47,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       await client.query("ROLLBACK");
       return res.status(404).json({ error: "competency_evidence_not_found_or_forbidden" });
     }
-    if (evidence.rows[0].status !== "ready_for_review" && evidence.rows[0].status !== "developing") {
+    if (evidence.rows[0].status !== "ready_for_review") {
       await client.query("ROLLBACK");
-      return res.status(409).json({ error: "competency_not_ready_for_teacher_decision" });
+      return res.status(409).json({ error: "new_reviewed_evidence_required" });
     }
 
     const decision = await client.query(
