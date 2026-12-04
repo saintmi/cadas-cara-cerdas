@@ -1,4 +1,4 @@
-import type { VercelRequest, VercelResponse } from "../../src/lib/vercel-types";
+import type { VercelRequest, VercelResponse } from "../src/lib/vercel-types";
 import { pool } from "../src/lib/auth";
 import { getCadasActor, toRequestHeaders } from "../src/lib/server-auth";
 
