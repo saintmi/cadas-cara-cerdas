@@ -88,10 +88,11 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
   const [classForm, setClassForm] = useState({code:"",name:"",programId:"",subjectId:"",academicLevelId:""});
 
   async function refresh() {
-    const tasks: Promise<void>[] = [
-      api<{classes:ClassItem[]}>("/api/classes").then(v => setClasses(v.classes)),
-      api<{assignments:Assignment[]}>("/api/assignments").then(v => setAssignments(v.assignments)),
-    ];
+    const tasks: Promise<void>[] = [];
+    if (profile.role !== "guardian") {
+      tasks.push(api<{classes:ClassItem[]}>("/api/classes").then(v => setClasses(v.classes)));
+      tasks.push(api<{assignments:Assignment[]}>("/api/assignments").then(v => setAssignments(v.assignments)));
+    }
     if (profile.role === "super_admin" || profile.role === "admin") {
       tasks.push(api<{students:Array<{id:string;display_name:string;student_code:string}>}>("/api/students").then(v => setStudents(v.students)));
       tasks.push(api<{accounts:Array<{id:string;display_name:string;email:string;role:string}>}>("/api/staff").then(v => setStaff(v.accounts)));
