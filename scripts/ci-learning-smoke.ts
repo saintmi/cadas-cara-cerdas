@@ -118,7 +118,7 @@ try {
   );
   const duplicateAnswer = await client.query(
     `INSERT INTO cadas.answer_submissions(session_id,student_user_id,package_version_id,question_id,attempt_no,idempotency_key,response)
-     VALUES($1,$2,$3,'Q01',1,$4,'{"selectedOption":"B"}'::jsonb)
+     VALUES($1,$2,$3,'Q01',2,$4,'{"selectedOption":"B"}'::jsonb)
      ON CONFLICT(idempotency_key) DO NOTHING RETURNING id`,
     [ids.session, ids.student, ids.versionId, ids.event],
   );
