@@ -127,29 +127,33 @@ Never mark a package `PUBLISHED` without a verified YouTube URL and the final HT
 
 ## 10. Current H01 production handoff
 
-The following is the known starting inventory; it is not a release approval:
+This inventory was rechecked on 4 December 2026. It records evidence and blockers; it is not a release approval.
 
-| Asset | Known file | Current finding |
+| Asset | Located source | Verified finding |
 |---|---|---|
-| Learning HTML | `CADAS_Kelas4_Semester1_Bab1_H01_Misi_Kurir_Angka.html` | Located; current copy has no YouTube iframe/URL |
-| Silent movie master | `CADAS_H01_Video_YouTube_Jeda_Latihan_Visual_Master.mp4` | Located; 1280×720, 424 seconds; inspection found H.264 video stream only and no audio stream |
-| Narration WAV | Expected from CADAS Voice Studio | Not yet located in the accessible Library or working files; must be recovered/exported from the original Voice Studio job/download |
-| SRT | Expected timing source for Voice Studio job | Not yet located alongside the accessible H01 assets |
-| Canva source | Canva design ID/URL | Not yet identified from the connected design search |
-| Final muxed MP4 | `..._movie_final_v001.mp4` | Not yet produced |
-| YouTube URL | Created after upload | Not yet available |
+| Learning HTML | `CADAS_Kelas4_Semester1_Bab1_H01_Misi_Kurir_Angka.html` in the Library | 39,255 bytes; no YouTube iframe or URL; standalone prototype saves progress to browser `localStorage` and does not call a CADAS backend API |
+| Silent movie master | `CADAS_H01_Video_YouTube_Jeda_Latihan_Visual_Master.mp4` in the H01 ZIP | 5,878,952 bytes; H.264, 1280×720, 24 fps, 424 seconds; video stream only, no audio stream |
+| Narration script | `CADAS_H01_Naskah_Narator_dan_Jeda_YouTube.txt` in the H01 ZIP | Located; its spoken sequence aligns with the H01 HTML and the inspected MP4 scenes |
+| SRT | `CADAS_H01_Subtitle_YouTube.srt` in the H01 ZIP | Located; 24 cues ending at 07:04; four 10-second cue gaps: 02:26–02:36, 03:46–03:56, 05:12–05:22, 06:18–06:28 |
+| Pause schedule | `CADAS_H01_Timestamp_Jeda_YouTube.txt` in the H01 ZIP | Located; four question/countdown/reveal sequences |
+| Canva design candidate | Design ID `DAHcrpa1zXo`, title “Misi Kurir Angka” | Found in connected Canva account; 13-page 16:9 presentation. Candidate is not yet confirmed as the exact source of the supplied MP4: extracted design text includes a 5.074 practice slide, while the supplied MP4/script/HTML use a 5.608 final question. Resolve source/version identity before approval. |
+| Original narration WAV | Public Vercel Blob URL recorded in Voice Studio repair/export code | Source object is identified by URL and code evidence; binary could not be retrieved into the working runtime for listening or technical inspection. Metadata recorded by the production code: Gemini/Kore, PCM 16-bit, 24 kHz mono, 07:04. Do not treat this metadata as a completed audio QA result. |
+| Retimed WAV | Vercel Blob store `cadas-voice-h01-output` | Store metadata reports 3 objects / 61,056,132 bytes. The available Vercel connector does not expose object listing or binary download, so the exact retimed object key/URL is not verified. |
+| Final muxed MP4 | To be generated from the verified WAV and silent master | Not produced; blocked until WAV bytes are available for muxing and QA |
+| YouTube URL | To be created after final approval | Not available; no YouTube publishing connection is available in this workspace |
 
-**H01 release is blocked** until the original WAV and SRT/timing source are recovered or regenerated from the approved script, mux QA passes, YouTube upload is completed, and the verified YouTube URL is attached to the HTML.
+**Current release status: DRAFT / BLOCKED.** The visual master, script, SRT, pause schedule, HTML, and a Canva design candidate are located. The source WAV is identified but has not been retrieved and heard. The exact Canva source version is unresolved. The HTML has no YouTube embed and is still a local-storage prototype, not a backend-integrated production package.
 
 ## 11. H01 immediate next actions
 
-1. Recover the original H01 WAV and SRT from the Voice Studio download/job or approved media storage. Do not assume the three objects in Blob are the narration until their names and contents are inspected.
-2. Confirm the WAV belongs to the same approved H01 script and intended voice.
-3. Compare SRT cue end time, movie duration, and the exercise pause schedule.
-4. Mux to a new final MP4; retain the silent master and original WAV.
-5. Run stream, duration, synchronization, pause, and listening QA.
-6. Upload the approved final MP4 to YouTube and verify the resulting URL.
-7. Update the H01 HTML with the real YouTube embed and re-run HTML QA.
-8. Record all source links, versions, hashes, approvals, and publication metadata in the H01 release manifest.
+1. Retrieve the identified original WAV or exact retimed WAV bytes from the existing Blob object; do not regenerate Gemini narration unless the original fails QA.
+2. Inspect the actual WAV header, duration, channel/sample-rate/bit-depth, peak/clipping, silence windows, and spoken content. Listen through the complete narration.
+3. Confirm the exact Canva source version against the supplied MP4. Resolve the 5.074 versus 5.608 content discrepancy; preserve the already supplied MP4 if it is the approved visual master.
+4. Confirm SRT cue alignment against the narration. Preserve the four 10-second exercise pauses exactly.
+5. Mux a new final MP4 without modifying the silent master or original WAV.
+6. Verify both audio and video streams, 07:04 target duration, synchronization, pause windows, clean ending, and full playback on desktop/mobile.
+7. Obtain human academic/technical approval, then upload the approved final MP4 to YouTube and verify its URL.
+8. Integrate the verified YouTube URL into the H01 HTML. Separately replace or formally accept the local-storage prototype only after checking the intended CADAS Learning Player/backend contract.
+9. Record the final asset hashes, URLs, approval, and publication metadata in the H01 release manifest.
 
-**No guessed media URL, no placeholder YouTube link, no silent movie marked as complete.**
+**No guessed media URL, no placeholder YouTube link, no silent movie marked as complete, and no release approval without audio listening QA.**
