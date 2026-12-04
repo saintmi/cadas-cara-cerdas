@@ -169,7 +169,9 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
   const [classes, setClasses] = useState<ClassItem[]>([]);
   const [assignments, setAssignments] = useState<Assignment[]>([]);
   const [packageVersions, setPackageVersions] = useState<Array<{package_version_id:string;version:string;package_type:string;publication_status:string;title:string}>>([]);
-  const [packageForm, setPackageForm] = useState({packageCode:"",title:"",version:"1.0.0",packageType:"core_learning",subjectId:"",academicLevelId:""});
+  const [competencies, setCompetencies] = useState<Array<{id:string;code:string;name:string;subject_id:string;academic_level_id:string|null}>>([]);
+  const [competencyForm, setCompetencyForm] = useState({code:"",name:"",subjectId:"",academicLevelId:"",description:""});
+  const [packageForm, setPackageForm] = useState({packageCode:"",title:"",version:"1.0.0",packageType:"core_learning",subjectId:"",academicLevelId:"",competencyIds:[] as string[]});
   const [packageFile, setPackageFile] = useState<File | null>(null);
   const [assignmentForm, setAssignmentForm] = useState({classId:"",packageVersionId:"",title:""});
   const [teacherLink, setTeacherLink] = useState({classId:"",teacherUserId:""});
@@ -198,11 +200,13 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
     }
     if (profile.role === "super_admin" || profile.role === "admin") {
       tasks.push(api<{packages:Array<{package_version_id:string;version:string;package_type:string;publication_status:string;title:string}>}>("/api/packages").then(v => setPackageVersions(v.packages)));
+      tasks.push(api<{competencies:typeof competencies}>("/api/competencies").then(v => setCompetencies(v.competencies)));
       tasks.push(api<{students:Array<{id:string;display_name:string;student_code:string}>}>("/api/students").then(v => setStudents(v.students)));
       tasks.push(api<{accounts:Array<{id:string;display_name:string;email:string;role:string}>}>("/api/staff").then(v => setStaff(v.accounts)));
       tasks.push(api<typeof catalog>("/api/catalog").then(setCatalog));
     } else if (profile.role === "teacher") {
       tasks.push(api<{packages:Array<{package_version_id:string;version:string;package_type:string;publication_status:string;title:string}>}>("/api/packages").then(v => setPackageVersions(v.packages)));
+      tasks.push(api<{competencies:typeof competencies}>("/api/competencies").then(v => setCompetencies(v.competencies)));
       tasks.push(api<{students:Array<{id:string;display_name:string;student_code:string}>}>("/api/students").then(v => setStudents(v.students)));
       tasks.push(api<{submissions:Array<{submission_id:string;student_name:string;student_code:string;question_id:string;assignment_title:string}>}>("/api/teacher/submissions").then(v => setPending(v.submissions)));
     } else if (profile.role === "guardian") {
@@ -277,6 +281,19 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
     } catch { setNotice("Relasi orang tua–siswa gagal dibuat."); }
   }
 
+  async function createCompetency(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setNotice("");
+    try {
+      await api("/api/competencies",{method:"POST",body:JSON.stringify({
+        code:competencyForm.code,name:competencyForm.name,subjectId:competencyForm.subjectId,
+        academicLevelId:competencyForm.academicLevelId || null,description:competencyForm.description || null,
+      })});
+      setNotice("Kompetensi berhasil ditambahkan.");
+      setCompetencyForm({code:"",name:"",subjectId:"",academicLevelId:"",description:""});
+      await refresh();
+    } catch { setNotice("Kompetensi gagal dibuat. Periksa kode dan mata pelajaran."); }
+  }
+
   async function createPackage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setNotice(""); setOneTimePassword("");
     if (!packageFile) { setNotice("Pilih satu file HTML materi terlebih dahulu."); return; }
@@ -293,12 +310,13 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
           manifest:{filename:packageFile.name,format:"html5",bridgeVersion:"1"},
           contentUri:uploaded.contentUri,
           contentSha256:uploaded.contentSha256,
+          competencyIds:packageForm.competencyIds,
         }),
       });
       await api("/api/packages/publish",{method:"POST",body:JSON.stringify({packageVersionId:created.version.id})});
       setNotice("Paket HTML berhasil diunggah, dicatat, dan dipublikasikan.");
       setPackageFile(null);
-      setPackageForm({...packageForm,packageCode:"",title:""});
+      setPackageForm({...packageForm,packageCode:"",title:"",competencyIds:[]});
       await refresh();
     } catch {
       setNotice("Paket gagal dibuat. Periksa konfigurasi storage, kode paket, dan versi.");
@@ -427,6 +445,22 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
         )}
 
         {(profile.role === "super_admin" || profile.role === "admin") && (
+          <section className="dashboard-panel">
+            <h2>Tambah kompetensi akademik</h2>
+            <form onSubmit={createCompetency}>
+              <div className="form-grid">
+                <div><label>Kode kompetensi</label><input required value={competencyForm.code} onChange={e=>setCompetencyForm({...competencyForm,code:e.target.value})} placeholder="MAT-G04-NUM-01"/></div>
+                <div><label>Nama kompetensi</label><input required value={competencyForm.name} onChange={e=>setCompetencyForm({...competencyForm,name:e.target.value})}/></div>
+                <div><label>Mata pelajaran</label><select required value={competencyForm.subjectId} onChange={e=>setCompetencyForm({...competencyForm,subjectId:e.target.value})}><option value="">Pilih mata pelajaran</option>{catalog.subjects.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></div>
+                <div><label>Jenjang / kelas</label><select value={competencyForm.academicLevelId} onChange={e=>setCompetencyForm({...competencyForm,academicLevelId:e.target.value})}><option value="">Semua jenjang / umum</option>{catalog.academicLevels.map(x=><option key={x.id} value={x.id}>{x.education_level} Kelas {x.grade}</option>)}</select></div>
+                <div className="form-wide"><label>Deskripsi (opsional)</label><input value={competencyForm.description} onChange={e=>setCompetencyForm({...competencyForm,description:e.target.value})}/></div>
+              </div>
+              <button className="submit-button">Simpan kompetensi</button>
+            </form>
+          </section>
+        )}
+
+        {(profile.role === "super_admin" || profile.role === "admin") && (
           <section className="dashboard-panel package-panel">
             <h2>Unggah paket materi HTML5</h2>
             <form onSubmit={createPackage}>
@@ -438,7 +472,12 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
                 <div><label>Mata pelajaran</label><select required value={packageForm.subjectId} onChange={e=>setPackageForm({...packageForm,subjectId:e.target.value})}><option value="">Pilih mata pelajaran</option>{catalog.subjects.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></div>
                 <div><label>Jenjang / kelas</label><select required value={packageForm.academicLevelId} onChange={e=>setPackageForm({...packageForm,academicLevelId:e.target.value})}><option value="">Pilih jenjang</option>{catalog.academicLevels.map(x=><option key={x.id} value={x.id}>{x.education_level} Kelas {x.grade}</option>)}</select></div>
               </div>
-              <label>File HTML</label><input type="file" accept=".html,text/html" onChange={e=>setPackageFile(e.target.files?.[0] ?? null)} required/>
+              <label>Kompetensi yang dicakup paket</label>
+              <select multiple value={packageForm.competencyIds} onChange={e=>setPackageForm({...packageForm,competencyIds:Array.from(e.target.selectedOptions).map(o=>o.value)})}>
+                {competencies.filter(x=>x.subject_id===packageForm.subjectId && (!x.academic_level_id || x.academic_level_id===packageForm.academicLevelId)).map(x=><option key={x.id} value={x.id}>{x.code} · {x.name}</option>)}
+              </select>
+              <p className="login-footnote">Pilih satu atau lebih kompetensi. Bukti belajar dari paket ini akan dikaitkan dengan kompetensi tersebut.</p>
+                            <label>File HTML</label><input type="file" accept=".html,text/html" onChange={e=>setPackageFile(e.target.files?.[0] ?? null)} required/>
               <button className="submit-button">Unggah dan publikasikan paket</button>
               <p className="login-footnote">File disimpan sebagai versi immutable. Ukuran maksimum 4 MB. Storage membutuhkan BLOB_READ_WRITE_TOKEN.</p>
             </form>
