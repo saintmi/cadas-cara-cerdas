@@ -39,12 +39,10 @@ function ChangePassword({ onComplete }: { onComplete: () => void }) {
     if (next !== confirm) return setError("Konfirmasi password tidak sama.");
     setBusy(true);
     try {
-      const result = await authClient.changePassword({
-        currentPassword: current,
-        newPassword: next,
-        revokeOtherSessions: true,
+      await api("/api/account/change-password", {
+        method: "POST",
+        body: JSON.stringify({ currentPassword: current, newPassword: next }),
       });
-      if (result.error) throw new Error("Password belum dapat diganti. Periksa password saat ini.");
       onComplete();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Gagal mengganti password.");
