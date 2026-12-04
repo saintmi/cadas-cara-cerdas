@@ -45,7 +45,7 @@ The repository contains a React/Vite application, Better Auth 1.7.29, student us
 - `GET /api/health`, `GET /api/me`
 - `GET/POST /api/staff`, `GET/POST /api/students`
 - `GET/POST /api/classes`, `POST /api/classes/teachers`
-- `GET /api/catalog`, `POST /api/guardians/link`, `GET /api/guardians/students`
+- `GET /api/catalog`, `GET/POST /api/competencies`, `POST /api/guardians/link`, `GET /api/guardians/students`
 - `GET/POST /api/packages`, `POST /api/packages/upload`, `POST /api/packages/publish`
 - `GET/POST /api/assignments`
 - `GET/POST /api/learning/sessions`, `GET /api/learning/session`
