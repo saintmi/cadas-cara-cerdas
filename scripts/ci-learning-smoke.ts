@@ -1,0 +1,185 @@
+import { randomUUID } from "node:crypto";
+import { Pool } from "pg";
+
+const connectionString = process.env.DATABASE_URL;
+if (!connectionString) throw new Error("DATABASE_URL is required for learning flow smoke tests.");
+const pool = new Pool({ connectionString });
+const client = await pool.connect();
+
+const ids = {
+  teacher: randomUUID(), student: randomUUID(), subject: randomUUID(),
+  level: randomUUID(), program: randomUUID(), classId: randomUUID(),
+  competency: randomUUID(), packageId: randomUUID(), versionId: randomUUID(),
+  assignment: randomUUID(), session: randomUUID(), submission: randomUUID(),
+  event: randomUUID(),
+};
+
+try {
+  await client.query("BEGIN");
+  await client.query(
+    `INSERT INTO cadas.app_users(id,auth_provider,auth_subject,email,display_name,role,status)
+     VALUES($1,'ci',$2,$3,'CI Teacher','teacher','active')`,
+    [ids.teacher, ids.teacher, `teacher-${ids.teacher}@example.test`],
+  );
+  await client.query(
+    `INSERT INTO cadas.app_users(id,auth_provider,auth_subject,email,display_name,role,status)
+     VALUES($1,'ci',$2,$3,'CI Student','student','active')`,
+    [ids.student, ids.student, `student-${ids.student}@example.test`],
+  );
+  await client.query("INSERT INTO cadas.teacher_profiles(user_id) VALUES($1)", [ids.teacher]);
+  await client.query(
+    "INSERT INTO cadas.student_profiles(user_id,student_code) VALUES($1,$2)",
+    [ids.student, `CI-${ids.student.slice(0,8)}`],
+  );
+
+  await client.query(
+    "INSERT INTO cadas.subjects(id,code,name) VALUES($1,$2,'CI Mathematics')",
+    [ids.subject, `CI-${ids.subject.slice(0,8)}`],
+  );
+  await client.query(
+    "INSERT INTO cadas.academic_levels(id,education_level,grade) VALUES($1,'SD',4)",
+    [ids.level],
+  );
+  await client.query(
+    "INSERT INTO cadas.programs(id,code,name,program_type) VALUES($1,$2,'CI Regular','regular')",
+    [ids.program, `CI-${ids.program.slice(0,8)}`],
+  );
+  await client.query(
+    `INSERT INTO cadas.classes(id,code,name,program_id,subject_id,academic_level_id)
+     VALUES($1,$2,'CI Class',$3,$4,$5)`,
+    [ids.classId, `CI-${ids.classId.slice(0,8)}`, ids.program, ids.subject, ids.level],
+  );
+  await client.query("INSERT INTO cadas.class_members(class_id,student_user_id) VALUES($1,$2)", [ids.classId, ids.student]);
+  await client.query("INSERT INTO cadas.class_teachers(class_id,teacher_user_id) VALUES($1,$2)", [ids.classId, ids.teacher]);
+
+  await client.query(
+    "INSERT INTO cadas.competencies(id,code,subject_id,academic_level_id,name) VALUES($1,$2,$3,$4,'CI Number Sense')",
+    [ids.competency, `CI-${ids.competency.slice(0,8)}`, ids.subject, ids.level],
+  );
+  await client.query(
+    "INSERT INTO cadas.learning_packages(id,package_code,subject_id,academic_level_id,title) VALUES($1,$2,$3,$4,'CI Package')",
+    [ids.packageId, `CI-${ids.packageId.slice(0,8)}`, ids.subject, ids.level],
+  );
+  await client.query(
+    `INSERT INTO cadas.package_versions(id,package_id,version,package_type,manifest,content_uri,content_sha256,publication_status,published_at)
+     VALUES($1,$2,'1.0.0','core_learning','{}'::jsonb,'https://example.test/ci.html',repeat('a',64),'published',now())`,
+    [ids.versionId, ids.packageId],
+  );
+  await client.query(
+    "INSERT INTO cadas.package_competencies(package_version_id,competency_id) VALUES($1,$2)",
+    [ids.versionId, ids.competency],
+  );
+  await client.query(
+    `INSERT INTO cadas.assignments(id,class_id,package_version_id,title,status,created_by)
+     VALUES($1,$2,$3,'CI Assignment','available',$4)`,
+    [ids.assignment, ids.classId, ids.versionId, ids.teacher],
+  );
+  await client.query(
+    `INSERT INTO cadas.learning_sessions(id,assignment_id,student_user_id,package_version_id,status)
+     VALUES($1,$2,$3,$4,'in_progress')`,
+    [ids.session, ids.assignment, ids.student, ids.versionId],
+  );
+
+  const firstEvent = await client.query(
+    `INSERT INTO cadas.learning_events(event_id,session_id,student_user_id,package_version_id,event_type,payload)
+     VALUES($1,$2,$3,$4,'question.viewed','{}'::jsonb)
+     ON CONFLICT(event_id) DO NOTHING RETURNING id`,
+    [ids.event, ids.session, ids.student, ids.versionId],
+  );
+  const duplicateEvent = await client.query(
+    `INSERT INTO cadas.learning_events(event_id,session_id,student_user_id,package_version_id,event_type,payload)
+     VALUES($1,$2,$3,$4,'question.viewed','{}'::jsonb)
+     ON CONFLICT(event_id) DO NOTHING RETURNING id`,
+    [ids.event, ids.session, ids.student, ids.versionId],
+  );
+  if (firstEvent.rowCount !== 1 || duplicateEvent.rowCount !== 0) throw new Error("Event idempotency failed.");
+
+  const firstAnswer = await client.query(
+    `INSERT INTO cadas.answer_submissions(id,session_id,student_user_id,package_version_id,question_id,attempt_no,idempotency_key,response)
+     VALUES($1,$2,$3,$4,'Q01',1,$5,'{"selectedOption":"B"}'::jsonb)
+     ON CONFLICT(idempotency_key) DO NOTHING RETURNING id`,
+    [ids.submission, ids.session, ids.student, ids.versionId, ids.event],
+  );
+  const duplicateAnswer = await client.query(
+    `INSERT INTO cadas.answer_submissions(session_id,student_user_id,package_version_id,question_id,attempt_no,idempotency_key,response)
+     VALUES($1,$2,$3,'Q01',1,$4,'{"selectedOption":"B"}'::jsonb)
+     ON CONFLICT(idempotency_key) DO NOTHING RETURNING id`,
+    [ids.session, ids.student, ids.versionId, ids.event],
+  );
+  if (firstAnswer.rowCount !== 1 || duplicateAnswer.rowCount !== 0) throw new Error("Answer idempotency failed.");
+
+  await client.query(
+    `INSERT INTO cadas.teacher_reviews(submission_id,teacher_user_id,decision,notes)
+     VALUES($1,$2,'confirmed','CI teacher review')`,
+    [ids.submission, ids.teacher],
+  );
+  await client.query(
+    "UPDATE cadas.learning_sessions SET status='assessed',completed_at=now() WHERE id=$1",
+    [ids.session],
+  );
+  await client.query(
+    `INSERT INTO cadas.student_progress(student_user_id,competency_id,status,evidence_count,last_evidence_at)
+     VALUES($1,$2,'ready_for_review',1,now())
+     ON CONFLICT(student_user_id,competency_id) DO UPDATE
+       SET status='ready_for_review',evidence_count=GREATEST(cadas.student_progress.evidence_count,EXCLUDED.evidence_count),
+           last_evidence_at=GREATEST(cadas.student_progress.last_evidence_at,EXCLUDED.last_evidence_at),updated_at=now()`,
+    [ids.student, ids.competency],
+  );
+
+  const teacherScope = await client.query(
+    `SELECT 1 FROM cadas.student_progress sp
+      WHERE sp.student_user_id=$1 AND sp.competency_id=$2
+        AND EXISTS (
+          SELECT 1 FROM cadas.class_members cm
+          JOIN cadas.class_teachers ct ON ct.class_id=cm.class_id
+          JOIN cadas.assignments a ON a.class_id=cm.class_id
+          JOIN cadas.learning_sessions ls ON ls.assignment_id=a.id AND ls.student_user_id=cm.student_user_id
+          JOIN cadas.package_competencies pc ON pc.package_version_id=ls.package_version_id AND pc.competency_id=sp.competency_id
+          WHERE cm.student_user_id=sp.student_user_id AND cm.left_at IS NULL AND ct.teacher_user_id=$3
+        )`,
+    [ids.student, ids.competency, ids.teacher],
+  );
+  const unrelatedTeacherScope = await client.query(
+    `SELECT 1 FROM cadas.student_progress sp
+      WHERE sp.student_user_id=$1 AND sp.competency_id=$2
+        AND EXISTS (
+          SELECT 1 FROM cadas.class_members cm
+          JOIN cadas.class_teachers ct ON ct.class_id=cm.class_id
+          JOIN cadas.assignments a ON a.class_id=cm.class_id
+          JOIN cadas.learning_sessions ls ON ls.assignment_id=a.id AND ls.student_user_id=cm.student_user_id
+          JOIN cadas.package_competencies pc ON pc.package_version_id=ls.package_version_id AND pc.competency_id=sp.competency_id
+          WHERE cm.student_user_id=sp.student_user_id AND cm.left_at IS NULL AND ct.teacher_user_id=$3
+        )`,
+    [ids.student, ids.competency, randomUUID()],
+  );
+  if (teacherScope.rowCount !== 1 || unrelatedTeacherScope.rowCount !== 0) throw new Error("Teacher class-scope isolation failed.");
+
+  await client.query(
+    `INSERT INTO cadas.mastery_decisions(student_user_id,competency_id,teacher_user_id,decision,notes)
+     VALUES($1,$2,$3,'teacher_confirmed','CI explicit teacher decision')`,
+    [ids.student, ids.competency, ids.teacher],
+  );
+  await client.query(
+    "UPDATE cadas.student_progress SET status='teacher_confirmed',updated_at=now() WHERE student_user_id=$1 AND competency_id=$2",
+    [ids.student, ids.competency],
+  );
+  const finalState = await client.query(
+    `SELECT sp.status,md.decision
+       FROM cadas.student_progress sp
+       JOIN cadas.mastery_decisions md ON md.student_user_id=sp.student_user_id AND md.competency_id=sp.competency_id
+      WHERE sp.student_user_id=$1 AND sp.competency_id=$2`,
+    [ids.student, ids.competency],
+  );
+  if (finalState.rows[0]?.status !== "teacher_confirmed" || finalState.rows[0]?.decision !== "teacher_confirmed") {
+    throw new Error("Teacher mastery decision flow failed.");
+  }
+
+  await client.query("ROLLBACK");
+  console.log("LEARNING FLOW PASS: class scope, package competency, session, event/answer idempotency, teacher review, and explicit mastery.");
+} catch (error) {
+  await client.query("ROLLBACK").catch(() => undefined);
+  throw error;
+} finally {
+  client.release();
+  await pool.end();
+}
