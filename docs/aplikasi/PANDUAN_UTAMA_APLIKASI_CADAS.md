@@ -1361,7 +1361,7 @@ Not yet verified:
 ### Important limits / open gates
 - No initial super-admin identity has been created because its email and initial password must be set privately by the owner. Use the one-time bootstrap script; never hardcode credentials in the repository.
 - Vercel Blob upload integration is implemented for immutable self-contained HTML files (4 MB request limit), with SHA-256 metadata. The storage token is not configured yet; package upload is unavailable until `BLOB_READ_WRITE_TOKEN` is added to the Vercel environment.
-- CI checks include TypeScript, generated Better Auth schema, clean-database migration smoke test, real auth login-flow smoke test, dependency audits, unit tests, and production build. The latest changes still need a green run.
+- CI run #183 completed successfully: TypeScript, generated Better Auth schema, clean-database migrations, transactional learning evidence and explicit teacher mastery flow, student username-only/adult email-only authentication, production and full dependency audits, unit tests, and production build all passed.
 - Live sign-in, provisioning, cookies, rate limiting, student isolation, teacher class-scope denial, guardian isolation, content iframe bridge, and complete E2E require seeded test accounts and a runtime environment with secrets.
 - The student learning player is a bridge shell; real approved chapter HTML and its game/test interactions must still be attached and tested.
 - No AI-based mastery decision is implemented. Teacher review remains authoritative; AI assessment policy remains provisional and under validation.
@@ -1377,3 +1377,17 @@ Not yet verified:
 - Teacher review can request follow-up, reopening the student's session. Competency evidence is moved back to developing until new evidence is reviewed.
 - Teacher final mastery decision is an explicit, auditable action (`teacher_confirmed` or `developing`); no AI or automatic rule can assign teacher_confirmed.
 - CI now applies all numbered migrations to a clean PostgreSQL service, generates the Better Auth schema from the pinned version, smoke-tests username-only student and email-only adult login, runs dependency audits, unit tests, TypeScript checks, and production build.
+
+
+### Backtest result — CI run #183
+- Result: **PASS**.
+- TypeScript checks: PASS.
+- Better Auth schema generation (pinned package): PASS.
+- Clean PostgreSQL migration application and schema assertions: PASS.
+- Transactional learning flow: PASS (class scoping, package-to-competency mapping, session uniqueness, event/answer idempotency, teacher-review uniqueness, progress readiness, and explicit teacher mastery decision).
+- Authentication flow: PASS (public sign-up rejected; student username login accepted; student technical-email login rejected; adult email login accepted; adult username login rejected).
+- Production and full dependency audits: PASS.
+- Unit tests: PASS.
+- Vite production build: PASS.
+
+**Interpretation:** automated CI/backtests are green. This does not certify zero defects or replace live deployment, owner-created super-admin bootstrap, Vercel Blob token setup, and a supervised real-student/teacher pilot.
