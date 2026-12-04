@@ -21,6 +21,16 @@ jobs:
         run: npm install --no-package-lock
       - name: Typecheck
         run: npm run typecheck
+      - name: Generate Better Auth schema (pinned version)
+        env:
+          DATABASE_URL: postgres://cadas:placeholder@localhost:5432/cadas
+          BETTER_AUTH_SECRET: ci-only-secret-value-with-at-least-32-characters
+          CADAS_PROVISIONING_SECRET: ci-only-provisioning-secret-with-at-least-32-chars
+          BETTER_AUTH_URL: http://localhost:3000
+          BETTER_AUTH_TRUSTED_ORIGINS: http://localhost:3000
+        run: |
+          npm run auth:generate -- --yes --output ./tmp-better-auth-schema.sql
+          node -e "const fs=require('fs'); const p='./tmp-better-auth-schema.sql'; if(!fs.existsSync(p) || fs.statSync(p).size < 100) process.exit(1); console.log('Better Auth schema generated:', fs.statSync(p).size, 'bytes')"
       - name: Unit tests
         run: npm test
       - name: Production build
