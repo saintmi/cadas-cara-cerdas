@@ -22,15 +22,25 @@ try {
   if (existing.rowCount) {
     console.log("A CADAS account with this email already exists. No changes made.");
   } else {
-    const created = await auth.api.signUpEmail({
-      headers: new Headers({ "x-cadas-provisioning-key": provisioningSecret }),
-      body: { email, password, name },
-    });
+    const authUser = await pool.query(
+      'SELECT id FROM auth."user" WHERE lower(email)=lower($1) LIMIT 1',
+      [email],
+    );
+    let authSubject: string;
+    if (authUser.rowCount) {
+      authSubject = authUser.rows[0].id as string;
+    } else {
+      const created = await auth.api.signUpEmail({
+        headers: new Headers({ "x-cadas-provisioning-key": provisioningSecret }),
+        body: { email, password, name },
+      });
+      authSubject = created.user.id;
+    }
     await pool.query(
       `INSERT INTO cadas.app_users
          (auth_provider, auth_subject, email, display_name, role, status)
        VALUES ('better-auth', $1, $2, $3, 'super_admin', 'active')`,
-      [created.user.id, email, name],
+      [authSubject, email, name],
     );
     console.log("Initial CADAS super admin created. Keep the password in a secure password manager.");
   }
