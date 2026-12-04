@@ -1144,3 +1144,20 @@ A document-only design is not sufficient. The vertical slice must prove that one
 ## 22.6 Change control
 
 A change to the foundational invariants requires a versioned architecture decision record, impact analysis for existing packages and student evidence, migration/backward-compatibility plan, regression results, and explicit owner approval. Do not modify existing content in bulk merely because an internal implementation has changed. Use adapters or versioned contracts wherever possible.
+
+
+## 22.7 Validation status of the AI Learning Intelligence policy
+
+The recommended routing policy (deterministic evaluation for objectively verifiable responses; rubric/AI analysis for semantic or procedural responses; teacher escalation for ambiguous or low-confidence evidence; teacher authority for formal mastery) is the **current working hypothesis**, not yet the final approved academic policy.
+
+Final approval must follow:
+1. offline backtests using a versioned, representative answer set with expert/teacher reference labels;
+2. adversarial and edge-case tests, including alternative valid methods, incomplete work, arithmetic slips, ambiguous handwriting/text, hints, retries, and inconsistent answers;
+3. calibration and error analysis by competency, item type, grade, and response mode;
+4. real-student pilot backtests with teacher oversight, after appropriate school/parent permissions and student-data protections;
+5. comparison of system recommendations against teacher judgments, with false-positive and false-negative mastery cases explicitly reviewed;
+6. documented acceptance criteria, limitations, rollback plan, and owner/academic approval.
+
+During pilots, AI outputs are advisory only. They must not autonomously promote/demote a student's formal mastery state or determine consequential student placement. Preserve raw evidence, model/prompt/rubric versions, confidence, and teacher corrections. Do not use pilot student data for model training unless separately approved under a documented governance and consent process.
+
+The final decision may retain, narrow, or revise the routing policy based on evidence. Such revision must preserve the stable event, evidence, provenance, and teacher-authority contracts unless a formally approved architecture change is made.
