@@ -12,6 +12,20 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: cadas
+          POSTGRES_PASSWORD: cadas_ci_password
+          POSTGRES_DB: cadas
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U cadas -d cadas"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,7 +37,7 @@ jobs:
         run: npm run typecheck
       - name: Generate Better Auth schema (pinned version)
         env:
-          DATABASE_URL: postgres://cadas:placeholder@localhost:5432/cadas
+          DATABASE_URL: postgres://cadas:cadas_ci_password@localhost:5432/cadas
           BETTER_AUTH_SECRET: ci-only-secret-value-with-at-least-32-characters
           CADAS_PROVISIONING_SECRET: ci-only-provisioning-secret-with-at-least-32-chars
           BETTER_AUTH_URL: http://localhost:3000
