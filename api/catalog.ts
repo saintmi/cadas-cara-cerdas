@@ -1,0 +1,25 @@
+import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { pool } from "../src/lib/auth";
+import { getCadasActor, toRequestHeaders } from "../src/lib/server-auth";
+
+export default async function handler(req: VercelRequest, res: VercelResponse) {
+  res.setHeader("Cache-Control", "no-store");
+  if (req.method !== "GET") {
+    res.setHeader("Allow", "GET");
+    return res.status(405).json({ error: "method_not_allowed" });
+  }
+  const actor = await getCadasActor(toRequestHeaders(req.headers));
+  if (!actor) return res.status(401).json({ error: "unauthorized" });
+  if (!["super_admin", "admin", "teacher"].includes(actor.role)) return res.status(403).json({ error: "forbidden" });
+
+  const [subjects, programs, levels] = await Promise.all([
+    pool.query("SELECT id,code,name FROM cadas.subjects WHERE is_active=true ORDER BY name"),
+    pool.query("SELECT id,code,name,program_type FROM cadas.programs WHERE is_active=true ORDER BY name"),
+    pool.query("SELECT id,education_level,grade FROM cadas.academic_levels ORDER BY education_level,grade"),
+  ]);
+  return res.status(200).json({
+    subjects: subjects.rows,
+    programs: programs.rows,
+    academicLevels: levels.rows,
+  });
+}
