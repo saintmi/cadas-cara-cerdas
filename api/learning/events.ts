@@ -67,6 +67,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
        SELECT $1,ls.id,ls.student_user_id,ls.package_version_id,$4,$5,$6::jsonb
          FROM cadas.learning_sessions ls
         WHERE ls.id=$2 AND ls.student_user_id=$3
+       ON CONFLICT (event_id) DO NOTHING
        RETURNING id,event_id,event_type,received_at`,
       [
         parsed.data.eventId,
@@ -77,6 +78,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         JSON.stringify(parsed.data.payload),
       ],
     );
+
+    if (!inserted.rowCount) {
+      const concurrent = await client.query(
+        "SELECT id,event_id,event_type,received_at,student_user_id,session_id FROM cadas.learning_events WHERE event_id=$1",
+        [parsed.data.eventId],
+      );
+      const row = concurrent.rows[0];
+      const sameOwner = row && row.student_user_id === actor.appUserId && row.session_id === parsed.data.sessionId;
+      await client.query("COMMIT");
+      if (!sameOwner) return res.status(409).json({ error: "event_id_conflict" });
+      return res.status(200).json({ event: row, duplicate: true });
+    }
 
     if (parsed.data.eventType === "session.completed") {
       await client.query(
