@@ -1077,3 +1077,70 @@ CADAS tidak sekadar mengukur apakah siswa memperoleh jawaban benar. CADAS juga b
 **Primary scope:** Application & HTML Learning Platform  
 **Separate companion document:** Academic Content & Module Development Blueprint  
 **Change control:** Keputusan yang berstatus Approved tidak boleh diubah diam-diam. Perubahan harus dicatat dan disetujui secara eksplisit.
+
+---
+
+# 22. LEARNING SYSTEM CONTRACT — FOUNDATION FREEZE
+
+## 22.1 Purpose and change policy
+
+Before producing learning content at scale, CADAS must freeze the **foundational learning-system contract**. This is a product and data contract, not a commitment to one AI vendor, model, frontend library, or database implementation.
+
+The following are foundational invariants. They must not change silently or be redesigned as a side effect of routine implementation:
+
+1. **Competency identity:** every learning and assessment activity maps to stable Subject, Grade/Level, Semester, Chapter, Competency, and Learning Objective identifiers.
+2. **Package identity and version:** every published learning artifact has a stable Package ID, package type, version, academic source version, and approval status. A student's assignment is pinned to a specific package version.
+3. **Package roles:** Core Learning, Game Practice, HTML Test, Mastery, and Reinforcement/Bridge are distinct package purposes. Game Practice is practice evidence; it is not automatically an official mastery decision.
+4. **Learning event contract:** student actions generate structured, attributable events. At minimum, the event model must distinguish package opened, section/activity started, response submitted, response evaluated, hint/explanation viewed, attempt resumed, activity completed, and assessment submitted. Exact event names and payload schema must be versioned in the technical contract.
+5. **Response evidence:** store the item/activity identity, canonical answer or rubric version, student's response, attempt number, timestamps, elapsed time where relevant, scoring result, feedback shown, and source package version. Do not retain only a final aggregate score.
+6. **Assessment separation:** deterministic checks, academic rubric evaluation, AI-assisted interpretation, confidence/uncertainty, and teacher review are separately represented. AI must not silently replace deterministic scoring or teacher authority.
+7. **Method evidence:** correctness of the final answer and evidence of using the official CADAS core method are separate assessment dimensions. A valid alternative method may receive answer correctness without being counted as proof of core-method mastery.
+8. **Mastery decision authority:** AI produces evidence and recommendations. The teacher remains the authority for the formal classroom mastery decision and for assigning follow-up when required by the academic policy.
+9. **Learning profile:** competency state is derived from traceable assessment evidence, with history and provenance. Never overwrite historical evidence when a new result arrives.
+10. **Assignment and progress:** assignment state, saved progress, submitted responses, evaluated results, and teacher decisions are distinct states. Client-side storage may be a temporary recovery cache, not the authoritative production record.
+11. **Game interoperability:** games must expose a defined, sandbox-safe event/output interface and may not access database credentials or call privileged backend services directly.
+12. **Security and privacy:** HTML/game packages execute as untrusted content in the Learning Player's isolation boundary. The host validates all incoming events and binds them to authenticated student, assignment, and package context.
+
+## 22.2 Canonical event and evidence pipeline
+
+The required logical pipeline is:
+
+**HTML/Game activity → sandboxed Learning Player bridge → authenticated backend ingestion → immutable response/event evidence → deterministic validation and rubric/AI assessment → confidence and exception routing → teacher review/decision → competency learning profile → teacher/parent reporting.**
+
+The implementation may use different internal services, queues, or storage technologies, but must preserve this meaning, ordering, provenance, and authority boundary.
+
+## 22.3 Learning intelligence is not a single self-training model
+
+CADAS Student Learning Intelligence is a controlled assessment system combining:
+- deterministic answer and calculation validation where possible;
+- versioned academic rubrics and method definitions;
+- AI-assisted interpretation for responses that need semantic or procedural analysis;
+- confidence and uncertainty handling;
+- teacher review and correction;
+- evidence-based competency progression.
+
+Do not assume an opaque model can infer mastery from a single score. Do not train or update a model automatically from student activity without an approved data governance, consent, evaluation, and rollback policy. Model/provider changes must pass a benchmark regression suite and preserve the external assessment contract.
+
+## 22.4 Items that may evolve without breaking the contract
+
+The following may change behind stable interfaces: AI model/provider, prompt implementation, internal service decomposition, database indexes/storage optimization, frontend styling, game engine/library, analytics visualization, and hosting topology. Any change must pass contract and regression tests.
+
+## 22.5 Freeze gate before scaled content production
+
+The foundation is considered frozen only when the following are documented, implemented in a thin vertical slice, and tested end-to-end:
+- package manifest and version pinning;
+- Learning Player sandbox and authenticated bridge;
+- event and response schema;
+- persistence and resume behavior;
+- deterministic scoring path;
+- AI/rubric assessment interface with uncertainty routing;
+- teacher review and formal mastery decision;
+- learning profile update with full evidence lineage;
+- reporting data contract;
+- migration/versioning and backward-compatibility policy.
+
+A document-only design is not sufficient. The vertical slice must prove that one real student assignment can be opened, answered, saved, resumed, assessed, reviewed by a teacher, and reflected correctly in the learning profile and report.
+
+## 22.6 Change control
+
+A change to the foundational invariants requires a versioned architecture decision record, impact analysis for existing packages and student evidence, migration/backward-compatibility plan, regression results, and explicit owner approval. Do not modify existing content in bulk merely because an internal implementation has changed. Use adapters or versioned contracts wherever possible.
