@@ -1,0 +1,82 @@
+import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { z } from "zod";
+import { pool } from "../../src/lib/auth";
+import { getCadasActor, toRequestHeaders } from "../../src/lib/server-auth";
+
+const schema = z.object({
+  submissionId: z.string().uuid(),
+  decision: z.enum(["confirmed", "corrected", "needs_follow_up"]),
+  correctedScore: z.number().min(0).max(100).nullable().optional(),
+  notes: z.string().trim().max(4000).nullable().optional(),
+});
+
+export default async function handler(req: VercelRequest, res: VercelResponse) {
+  res.setHeader("Cache-Control", "no-store");
+  const actor = await getCadasActor(toRequestHeaders(req.headers));
+  if (!actor) return res.status(401).json({ error: "unauthorized" });
+
+  if (req.method === "GET") {
+    if (!["super_admin", "admin", "teacher"].includes(actor.role)) return res.status(403).json({ error: "forbidden" });
+    const result = actor.role === "teacher"
+      ? await pool.query(
+          `SELECT tr.*, s.question_id, s.response, s.submitted_at, st.student_code,
+                  au.display_name AS student_name
+             FROM cadas.teacher_reviews tr
+             JOIN cadas.answer_submissions s ON s.id=tr.submission_id
+             JOIN cadas.student_profiles st ON st.user_id=s.student_user_id
+             JOIN cadas.app_users au ON au.id=st.user_id
+             JOIN cadas.learning_sessions ls ON ls.id=s.session_id
+             JOIN cadas.assignments a ON a.id=ls.assignment_id
+             JOIN cadas.class_teachers ct ON ct.class_id=a.class_id
+            WHERE tr.teacher_user_id=$1
+            ORDER BY tr.created_at DESC LIMIT 200`,
+          [actor.appUserId],
+        )
+      : await pool.query(
+          `SELECT tr.*, s.question_id, s.response, s.submitted_at, st.student_code,
+                  au.display_name AS student_name
+             FROM cadas.teacher_reviews tr
+             JOIN cadas.answer_submissions s ON s.id=tr.submission_id
+             JOIN cadas.student_profiles st ON st.user_id=s.student_user_id
+             JOIN cadas.app_users au ON au.id=st.user_id
+            ORDER BY tr.created_at DESC LIMIT 200`,
+          [],
+        );
+    return res.status(200).json({ reviews: result.rows });
+  }
+
+  if (req.method === "POST") {
+    if (!["super_admin", "admin", "teacher"].includes(actor.role)) return res.status(403).json({ error: "forbidden" });
+    const parsed = schema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: "invalid_input", details: parsed.error.flatten() });
+    const access = await pool.query(
+      `SELECT s.id
+         FROM cadas.answer_submissions s
+         JOIN cadas.learning_sessions ls ON ls.id=s.session_id
+         JOIN cadas.assignments a ON a.id=ls.assignment_id
+        WHERE s.id=$1
+          AND ($2 IN ('super_admin','admin') OR EXISTS (
+            SELECT 1 FROM cadas.class_teachers ct
+             WHERE ct.class_id=a.class_id AND ct.teacher_user_id=$3
+          ))
+        LIMIT 1`,
+      [parsed.data.submissionId, actor.role, actor.appUserId],
+    );
+    if (!access.rowCount) return res.status(404).json({ error: "submission_not_found_or_forbidden" });
+    const result = await pool.query(
+      `INSERT INTO cadas.teacher_reviews
+         (submission_id, teacher_user_id, decision, corrected_score, notes)
+       VALUES ($1,$2,$3,$4,$5) RETURNING *`,
+      [parsed.data.submissionId, actor.appUserId, parsed.data.decision, parsed.data.correctedScore ?? null, parsed.data.notes ?? null],
+    );
+    await pool.query(
+      `INSERT INTO cadas.audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
+       VALUES($1,'submission.teacher_reviewed','answer_submission',$2,$3::jsonb)`,
+      [actor.appUserId, parsed.data.submissionId, JSON.stringify({ decision: parsed.data.decision, reviewId: result.rows[0].id })],
+    );
+    return res.status(201).json({ review: result.rows[0] });
+  }
+
+  res.setHeader("Allow", "GET, POST");
+  return res.status(405).json({ error: "method_not_allowed" });
+}
