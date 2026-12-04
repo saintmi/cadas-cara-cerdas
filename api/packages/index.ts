@@ -11,7 +11,7 @@ const schema = z.object({
   title: z.string().trim().min(2).max(180),
   version: z.string().trim().min(1).max(32),
   packageType: z.enum(packageTypes),
-  manifest: z.record(z.unknown()),
+  manifest: z.record(z.string(), z.unknown()),
   contentUri: z.string().url().refine(v => v.startsWith("https://")).nullable().optional(),
   contentSha256: z.string().regex(/^[a-f0-9]{64}$/i).nullable().optional(),
 });
@@ -49,7 +49,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method === "POST") {
     if (!["super_admin", "admin"].includes(actor.role)) return res.status(403).json({ error: "forbidden" });
     const parsed = schema.safeParse(req.body);
-    if (!parsed.success) return res.status(400).json({ error: "invalid_input", details: parsed.error.flatten() });
+    if (!parsed.success) return res.status(400).json({ error: "invalid_input", details: z.flattenError(parsed.error) });
     const client = await pool.connect();
     try {
       await client.query("BEGIN");
