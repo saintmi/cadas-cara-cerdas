@@ -1247,11 +1247,13 @@ HTML5 native (HTML/CSS/TypeScript/JavaScript, SVG/Canvas bila perlu) adalah stan
 
 ## 23.8 Implementation status
 
-Status saat penetapan blueprint:
-- Repository aplikasi: belum memiliki scaffold runtime; repository saat ini berisi dokumentasi.
-- Neon project `cadas-matematika`: tersedia, satu branch default `main`, database belum memiliki tabel aplikasi.
-- Schema baseline: akan diterapkan melalui migration versioned dan diverifikasi.
-- Authentication provider: Better Auth dipilih; konfigurasi awal, client React, dan route /api/auth/* sudah ditambahkan. Schema Better Auth, provisioning akun siswa, role/ownership authorization, dan verifikasi runtime masih belum selesai.
+Status implementasi terkini:
+- Repository aplikasi memiliki scaffold React 18 + TypeScript + Vite, Vercel Node API, Neon driver, login UI, dan Better Auth integration scaffold.
+- Neon project `cadas-matematika`: project `dark-silence-00178421`, branch default `main` (`br-misty-snow-bicc290w`), database `neondb`.
+- Migration `0001_initial_learning_core` sudah diterapkan dan diverifikasi: 27 tabel di schema `cadas`, termasuk migration ledger.
+- Better Auth 1.7.29 dipilih. Schema autentikasi belum di-generate atau diterapkan.
+- Student login dirancang menggunakan username/kode siswa; adult login menggunakan email aktif. Email teknis siswa memakai UUID internal di domain `accounts.lescadas.site`, bukan login identifier atau alamat pengiriman.
+- Provisioning akun, CADAS role/ownership authorization, Vercel linkage/deployment, serta build dan runtime tests masih belum selesai.
 - AI assessment routing: PROVISIONAL / UNDER VALIDATION; tidak menjadi blocker untuk membangun event/evidence dan teacher review contracts.
 
 
