@@ -951,7 +951,7 @@ Pengembangan platform sebaiknya dilakukan bertahap.
 - Assessment orchestration.
 - Deterministic validation.
 - AI assessment integration.
-- Teacher review workflow.
+- Teacher review workflow and explicit teacher-owned mastery decision with auditable history; progress becomes ready_for_review after evidence review, never automatically teacher_confirmed.
 - Assessment audit trail.
 - Initial student learning profile.
 
@@ -1353,10 +1353,10 @@ Not yet verified:
 - Student account provisioning with immutable username/student code, UUID-derived non-deliverable technical email, generated one-time password, forced first-login password change, class membership, and audit record.
 - Admin provisioning for teacher, guardian, and admin accounts (only super admin may create another admin); staff accounts also require first-login password change.
 - Class listing/creation, teacher-to-class assignment, guardian-to-student linking, student/staff listing, academic catalog retrieval.
-- Package/version creation and publication gate requiring HTTPS content URI and SHA-256.
+- Package/version creation, immutable HTML upload to Vercel Blob, and publication gate requiring HTTPS content URI and SHA-256.
 - Assignment listing/creation, student session start/resume, answer submission persistence, event persistence, teacher submission inbox, and teacher review workflow.
 - Student dashboard, role-aware dashboards, first-login password-change screen, and sandboxed HTML5 Learning Player with a server-validated event/submission bridge.
-- SQL migrations 0001–0006 are versioned in the repository. Neon contains 28 tables in `cadas` and 5 tables in `auth`; schema metadata and migration ledgers were inspected.
+- SQL migrations 0001–0007 are versioned in the repository. Neon contains 29 tables in `cadas` and 5 tables in `auth`; schema metadata and migration ledgers were inspected.
 
 ### Important limits / open gates
 - No initial super-admin identity has been created because its email and initial password must be set privately by the owner. Use the one-time bootstrap script; never hardcode credentials in the repository.
@@ -1367,3 +1367,13 @@ Not yet verified:
 - No AI-based mastery decision is implemented. Teacher review remains authoritative; AI assessment policy remains provisional and under validation.
 
 **Status:** APPLICATION VERTICAL SLICE UNDER CONSTRUCTION. Database baseline and main API/UI workflows are committed; not yet a production release.
+
+
+### Additional vertical-slice safeguards
+- Student email sign-in is rejected; students authenticate only by username/student code. Adult roles authenticate only by email.
+- First-login password change is enforced for provisioned student and staff accounts through a dedicated server endpoint.
+- Student answer and event endpoints use idempotency keys and transaction boundaries; cross-student idempotency collisions are rejected.
+- One session per student/assignment is enforced by a database unique constraint; session completion and event persistence are atomic.
+- Teacher review can request follow-up, reopening the student's session. Competency evidence is moved back to developing until new evidence is reviewed.
+- Teacher final mastery decision is an explicit, auditable action (`teacher_confirmed` or `developing`); no AI or automatic rule can assign teacher_confirmed.
+- CI now applies all numbered migrations to a clean PostgreSQL service, generates the Better Auth schema from the pinned version, smoke-tests username-only student and email-only adult login, runs dependency audits, unit tests, TypeScript checks, and production build.
