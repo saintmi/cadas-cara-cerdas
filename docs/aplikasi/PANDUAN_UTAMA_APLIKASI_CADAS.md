@@ -1176,7 +1176,7 @@ Implementasi awal menggunakan:
 - **Learning runtime:** HTML5 Learning Player dalam sandboxed iframe. HTML5 native menjadi standar game; GDevelop boleh digunakan untuk prototipe atau game kompleks setelah lolos uji integrasi.
 - **Source of truth:** backend dan PostgreSQL. Local storage/IndexedDB hanya cache pemulihan sementara, bukan catatan resmi.
 
-Jangan menambahkan layanan autentikasi, storage, analytics, atau game engine eksternal sebelum kebutuhan dan batas integrasinya disetujui. Password tidak boleh disimpan sendiri dalam tabel aplikasi; gunakan penyedia autentikasi yang dipilih dan verifikasi identitas di backend.
+Identitas dan sesi menggunakan Better Auth pada backend. Password tidak boleh disimpan sendiri dalam tabel aplikasi; identitas autentikasi dipetakan ke cadas.app_users melalui auth_provider dan auth_subject. Backend tetap menjadi satu-satunya pemilik otorisasi domain CADAS.
 
 ## 23.2 Deployment topology
 
@@ -1251,7 +1251,7 @@ Status saat penetapan blueprint:
 - Repository aplikasi: belum memiliki scaffold runtime; repository saat ini berisi dokumentasi.
 - Neon project `cadas-matematika`: tersedia, satu branch default `main`, database belum memiliki tabel aplikasi.
 - Schema baseline: akan diterapkan melalui migration versioned dan diverifikasi.
-- Authentication provider: belum diputuskan; jangan menyimpan password sendiri atau mengarang konfigurasi provider.
+- Authentication provider: Better Auth dipilih; konfigurasi awal, client React, dan route /api/auth/* sudah ditambahkan. Schema Better Auth, provisioning akun siswa, role/ownership authorization, dan verifikasi runtime masih belum selesai.
 - AI assessment routing: PROVISIONAL / UNDER VALIDATION; tidak menjadi blocker untuk membangun event/evidence dan teacher review contracts.
 
 
@@ -1273,3 +1273,50 @@ Not yet completed or verified:
 - Learning Player sandbox and end-to-end student-to-teacher workflow.
 
 Therefore the current status is **FOUNDATION SCAFFOLD + DATABASE BASELINE APPLIED**, not FOUNDATION_FROZEN, VERTICAL_SLICE_PASS, or MVLA complete. Do not claim production readiness until the outstanding tests and gates pass.
+
+
+## 23.10 Authentication and account identity policy
+
+### Provider and login methods
+
+- **Authentication provider:** Better Auth, self-hosted within the CADAS Vercel application and connected to the existing NeonDB project.
+- **Student login:** username or student code + password through the Better Auth username plugin. The student never needs to know or enter an email address.
+- **Admin, teacher, and guardian login:** their registered, active email + password.
+- Public self-registration is disabled. Accounts are provisioned by authorized CADAS staff.
+- Username is immutable after provisioning in the initial release. Student codes and usernames must be unique and must not contain a student's full name or other unnecessary personal information.
+- The Better Auth admin plugin is an authentication administration capability only. It does not replace CADAS academic roles, class ownership, or authorization rules.
+
+### Student technical email
+
+Better Auth requires an email field even when the username plugin is used. For student accounts, the email is a technical, non-deliverable identifier only:
+
+`student.{internal_user_uuid}@accounts.lescadas.site`
+
+Rules:
+1. Generate it on the server from the immutable internal CADAS user UUID. Do not derive it from a student's name, date of birth, phone number, or student code.
+2. Use accounts.lescadas.site as the configured technical email domain. This does not imply that mailboxes or mail delivery are provisioned.
+3. Never show this address in the student UI, login form, student export, or parent-facing reports.
+4. Never use it as a username, login identifier, recovery destination, or notification destination.
+5. Do not enable email verification or email-based password reset for student accounts. Student recovery must go through an authorized guardian/admin process with audit logging.
+6. Do not send mail to this domain. Any future email notification must use a separately verified contact address belonging to the guardian or adult account.
+7. If the technical domain changes, keep the account UUID and username stable; perform a controlled email-field migration with uniqueness checks.
+
+### Provisioning and authorization
+
+- Admin may create student accounts within the institution.
+- A teacher may create a student account only when the teacher is authorized for the target class. The server must verify the teacher-to-class relationship; hiding UI controls is not authorization.
+- Student provisioning must be a server-only operation. Never expose the Better Auth admin creation endpoint directly to an untrusted browser or accept arbitrary roles from the client.
+- The provisioning workflow must create the Better Auth identity, cadas.app_users mapping, cadas.student_profiles record, and class membership with consistency/compensation handling. Duplicate student codes, usernames, or class memberships must be rejected safely.
+- Initial passwords must be generated or set through a controlled process, shown only once to the authorized creator, and changed by the student at first successful login. Never log or persist plaintext passwords.
+- Guardian linking requires a verified guardian account and an explicit relationship record. A parent email must never be reused as the student's technical email.
+
+### Security and operational gates
+
+- Configure BETTER_AUTH_SECRET (minimum 32 high-entropy characters), BETTER_AUTH_URL, BETTER_AUTH_TRUSTED_ORIGINS, and DATABASE_URL as server-only environment variables. Never prefix secrets with VITE_.
+- Use HTTPS in production, secure HttpOnly cookies, trusted-origin restrictions, rate limiting, and generic login errors that do not disclose whether a username/email exists.
+- The Better Auth schema must be generated from the exact installed Better Auth version and committed as a new numbered migration before applying it to Neon. Do not hand-copy a schema from a different version.
+- Apply and verify the authentication migration on a non-production/test branch before production.
+- Map Better Auth identity IDs to cadas.app_users.auth_subject. CADAS roles and class-scoped permissions remain authoritative in backend tables and checks.
+- Before release, test username sign-in, adult email sign-in, public signup rejection, session creation/expiry/revocation, disabled users, duplicate identifiers, student provisioning, teacher class-scope denial, guardian linking, and password recovery.
+
+**Implementation status:** Better Auth package/configuration/client/route and the student technical-email helper are committed as an initial integration slice. The Better Auth database schema has not yet been generated or applied; account provisioning, role authorization, first-login password change, and runtime/build tests remain open. Authentication is therefore not yet production-ready.
