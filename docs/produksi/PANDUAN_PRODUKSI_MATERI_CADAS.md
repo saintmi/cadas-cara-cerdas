@@ -1280,3 +1280,14 @@ Required validation sequence:
 - **Decision review:** present evidence and trade-offs to the owner and academic lead. Only then approve the final routing policy and thresholds.
 
 Keep the policy status as PROVISIONAL / UNDER VALIDATION until the offline and real-student evidence is reviewed. A pilot cannot be called passed merely because the application runs or students complete the game. Acceptance requires demonstrated academic validity, reliable event capture/persistence, acceptable error patterns, and teacher usability. Record sample limitations; several students provide valuable early real-world evidence but do not establish broad statistical validity by themselves.
+
+
+## 25.9 Standar game untuk produksi materi
+
+- HTML5 native adalah standar utama untuk game CADAS dan integrasi Learning Player.
+- Gunakan HTML/CSS/JavaScript atau TypeScript, SVG, dan Canvas sesuai kebutuhan mekanik.
+- GDevelop dapat digunakan untuk prototipe atau game dengan mekanik/animasi kompleks; bukan dependensi wajib seluruh platform.
+- Setiap game, apa pun alat pembuatnya, wajib mengikuti package manifest, event contract, progress/resume contract, dan sandbox policy CADAS.
+- Game tidak boleh mengakses NeonDB, connection string, secret, atau endpoint internal secara langsung.
+- Hasil ekspor GDevelop harus diuji sebagai konten HTML5 tidak tepercaya: sandbox, komunikasi bridge, ukuran/performa, aksesibilitas, retry, resume, event duplikat, dan kompatibilitas perangkat.
+- Tidak ada engine final yang dikunci sebelum minimal satu prototipe native dan, bila relevan, satu prototipe GDevelop dibandingkan dengan fixture dan kriteria yang sama.
