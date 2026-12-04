@@ -70,9 +70,10 @@ export const auth = betterAuth({
         }
       }
       if (ctx.path === "/sign-in/email" || ctx.path === "/sign-in/username") {
+        const requestBody = ctx.body as Record<string, unknown> | undefined;
         const identifier = ctx.path === "/sign-in/email"
-          ? (typeof ctx.body?.email === "string" ? ctx.body.email : "")
-          : (typeof ctx.body?.username === "string" ? ctx.body.username : "");
+          ? (typeof requestBody?.email === "string" ? requestBody.email : "")
+          : (typeof requestBody?.username === "string" ? requestBody.username : "");
         if (identifier) {
           const access = await pool.query(
             `SELECT au.status,au.role
