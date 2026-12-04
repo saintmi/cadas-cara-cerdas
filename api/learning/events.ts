@@ -1,0 +1,58 @@
+import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { z } from "zod";
+import { pool } from "../../src/lib/auth";
+import { getCadasActor, toRequestHeaders } from "../../src/lib/server-auth";
+
+const allowedEvents = [
+  "session.started", "session.resumed", "session.completed",
+  "question.viewed", "answer.submitted", "hint.shown",
+  "explanation.shown", "game.completed", "test.started", "test.submitted",
+] as const;
+
+const schema = z.object({
+  sessionId: z.string().uuid(),
+  eventId: z.string().uuid(),
+  eventType: z.enum(allowedEvents),
+  occurredAt: z.string().datetime().optional(),
+  payload: z.record(z.unknown()).default({}),
+});
+
+export default async function handler(req: VercelRequest, res: VercelResponse) {
+  res.setHeader("Cache-Control", "no-store");
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "POST");
+    return res.status(405).json({ error: "method_not_allowed" });
+  }
+  const actor = await getCadasActor(toRequestHeaders(req.headers));
+  if (!actor) return res.status(401).json({ error: "unauthorized" });
+  if (actor.role !== "student") return res.status(403).json({ error: "student_only" });
+
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "invalid_input", details: parsed.error.flatten() });
+  if (JSON.stringify(parsed.data.payload).length > 20_000) return res.status(413).json({ error: "payload_too_large" });
+
+  const result = await pool.query(
+    `INSERT INTO cadas.learning_events
+       (event_id, session_id, student_user_id, package_version_id, event_type, occurred_at, payload)
+     SELECT $1, ls.id, ls.student_user_id, ls.package_version_id, $4, $5, $6::jsonb
+       FROM cadas.learning_sessions ls
+      WHERE ls.id=$2 AND ls.student_user_id=$3
+     ON CONFLICT (event_id) DO NOTHING
+     RETURNING id, event_id, event_type, received_at`,
+    [
+      parsed.data.eventId,
+      parsed.data.sessionId,
+      actor.appUserId,
+      parsed.data.eventType,
+      parsed.data.occurredAt ?? new Date().toISOString(),
+      JSON.stringify(parsed.data.payload),
+    ],
+  );
+  if (!result.rowCount) {
+    const existing = await pool.query("SELECT id,event_id,event_type,received_at FROM cadas.learning_events WHERE event_id=$1", [parsed.data.eventId]);
+    if (existing.rowCount) return res.status(200).json({ event: existing.rows[0], duplicate: true });
+    return res.status(404).json({ error: "session_not_found" });
+  }
+  await pool.query("UPDATE cadas.learning_sessions SET last_activity_at=now() WHERE id=$1", [parsed.data.sessionId]);
+  return res.status(201).json({ event: result.rows[0], duplicate: false });
+}
