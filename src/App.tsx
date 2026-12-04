@@ -172,6 +172,8 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
   const [packageForm, setPackageForm] = useState({packageCode:"",title:"",version:"1.0.0",packageType:"core_learning",subjectId:"",academicLevelId:""});
   const [packageFile, setPackageFile] = useState<File | null>(null);
   const [assignmentForm, setAssignmentForm] = useState({classId:"",packageVersionId:"",title:""});
+  const [teacherLink, setTeacherLink] = useState({classId:"",teacherUserId:""});
+  const [guardianLink, setGuardianLink] = useState({guardianUserId:"",studentUserId:"",relationship:"Orang tua"});
   const [students, setStudents] = useState<Array<{id:string;display_name:string;student_code:string}>>([]);
   const [children, setChildren] = useState<Array<{id:string;display_name:string;student_code:string;class_name?:string;relationship:string}>>([]);
   const [pending, setPending] = useState<Array<{submission_id:string;student_name:string;student_code:string;question_id:string;assignment_title:string}>>([]);
@@ -252,6 +254,24 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
       setClassForm({code:"",name:"",programId:"",subjectId:"",academicLevelId:""});
       await refresh();
     } catch { setNotice("Kelas gagal dibuat. Pastikan kode kelas unik dan data akademik valid."); }
+  }
+
+  async function linkTeacher(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setNotice("");
+    try {
+      await api("/api/classes/teachers",{method:"POST",body:JSON.stringify(teacherLink)});
+      setNotice("Guru berhasil ditugaskan ke kelas.");
+      setTeacherLink({classId:"",teacherUserId:""});
+    } catch { setNotice("Penugasan guru gagal. Periksa kelas dan akun guru."); }
+  }
+
+  async function linkGuardian(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setNotice("");
+    try {
+      await api("/api/guardians/link",{method:"POST",body:JSON.stringify(guardianLink)});
+      setNotice("Hubungan orang tua dan siswa berhasil dicatat.");
+      setGuardianLink({guardianUserId:"",studentUserId:"",relationship:"Orang tua"});
+    } catch { setNotice("Relasi orang tua–siswa gagal dibuat."); }
   }
 
   async function createPackage(event: FormEvent<HTMLFormElement>) {
@@ -363,6 +383,28 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
             <section className="dashboard-panel">
               <h2>{profile.role==="teacher"?"Siswa di kelas":"Daftar siswa"}</h2>
               {students.length ? students.map(x=><article className="data-row" key={x.id}><div><strong>{x.display_name}</strong><small>{x.student_code}</small></div></article>) : <p className="empty-state">Belum ada siswa.</p>}
+            </section>
+          </div>
+        )}
+
+        {(profile.role === "super_admin" || profile.role === "admin") && (
+          <div className="dashboard-grid">
+            <section className="dashboard-panel">
+              <h2>Tugaskan guru ke kelas</h2>
+              <form onSubmit={linkTeacher}>
+                <label>Kelas</label><select required value={teacherLink.classId} onChange={e=>setTeacherLink({...teacherLink,classId:e.target.value})}><option value="">Pilih kelas</option>{classes.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select>
+                <label>Guru</label><select required value={teacherLink.teacherUserId} onChange={e=>setTeacherLink({...teacherLink,teacherUserId:e.target.value})}><option value="">Pilih guru</option>{staff.filter(x=>x.role==="teacher").map(x=><option key={x.id} value={x.id}>{x.display_name}</option>)}</select>
+                <button className="submit-button">Simpan penugasan</button>
+              </form>
+            </section>
+            <section className="dashboard-panel">
+              <h2>Hubungkan orang tua dan siswa</h2>
+              <form onSubmit={linkGuardian}>
+                <label>Orang tua</label><select required value={guardianLink.guardianUserId} onChange={e=>setGuardianLink({...guardianLink,guardianUserId:e.target.value})}><option value="">Pilih orang tua</option>{staff.filter(x=>x.role==="guardian").map(x=><option key={x.id} value={x.id}>{x.display_name}</option>)}</select>
+                <label>Siswa</label><select required value={guardianLink.studentUserId} onChange={e=>setGuardianLink({...guardianLink,studentUserId:e.target.value})}><option value="">Pilih siswa</option>{students.map(x=><option key={x.id} value={x.id}>{x.display_name} · {x.student_code}</option>)}</select>
+                <label>Hubungan</label><select value={guardianLink.relationship} onChange={e=>setGuardianLink({...guardianLink,relationship:e.target.value})}><option>Orang tua</option><option>Ayah</option><option>Ibu</option><option>Wali</option></select>
+                <button className="submit-button">Hubungkan akun</button>
+              </form>
             </section>
           </div>
         )}
