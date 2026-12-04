@@ -80,6 +80,22 @@ try {
     [ids.session, ids.assignment, ids.student, ids.versionId],
   );
 
+  await client.query("SAVEPOINT duplicate_session_test");
+  let duplicateSessionBlocked = false;
+  try {
+    await client.query(
+      `INSERT INTO cadas.learning_sessions(assignment_id,student_user_id,package_version_id,status)
+       VALUES($1,$2,$3,'in_progress')`,
+      [ids.assignment,ids.student,ids.versionId],
+    );
+  } catch (error) {
+    if ((error as {code?:string}).code !== "23505") throw error;
+    duplicateSessionBlocked = true;
+    await client.query("ROLLBACK TO SAVEPOINT duplicate_session_test");
+  }
+  if (!duplicateSessionBlocked) throw new Error("Duplicate assignment session was not blocked.");
+  await client.query("RELEASE SAVEPOINT duplicate_session_test");
+
   const firstEvent = await client.query(
     `INSERT INTO cadas.learning_events(event_id,session_id,student_user_id,package_version_id,event_type,payload)
      VALUES($1,$2,$3,$4,'question.viewed','{}'::jsonb)
@@ -113,6 +129,22 @@ try {
      VALUES($1,$2,'confirmed','CI teacher review')`,
     [ids.submission, ids.teacher],
   );
+  await client.query("SAVEPOINT duplicate_review_test");
+  let duplicateReviewBlocked = false;
+  try {
+    await client.query(
+      `INSERT INTO cadas.teacher_reviews(submission_id,teacher_user_id,decision)
+       VALUES($1,$2,'confirmed')`,
+      [ids.submission,ids.teacher],
+    );
+  } catch (error) {
+    if ((error as {code?:string}).code !== "23505") throw error;
+    duplicateReviewBlocked = true;
+    await client.query("ROLLBACK TO SAVEPOINT duplicate_review_test");
+  }
+  if (!duplicateReviewBlocked) throw new Error("Duplicate teacher review was not blocked.");
+  await client.query("RELEASE SAVEPOINT duplicate_review_test");
+
   await client.query(
     "UPDATE cadas.learning_sessions SET status='assessed',completed_at=now() WHERE id=$1",
     [ids.session],
