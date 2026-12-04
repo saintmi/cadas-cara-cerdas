@@ -1360,8 +1360,8 @@ Not yet verified:
 
 ### Important limits / open gates
 - No initial super-admin identity has been created because its email and initial password must be set privately by the owner. Use the one-time bootstrap script; never hardcode credentials in the repository.
-- The app has no object-storage provider configured yet. Package APIs accept an HTTPS content URI and SHA-256, but actual HTML upload/hosting must be integrated before real packages can be published.
-- CI checks are being run after the latest code changes. A successful build/typecheck is necessary but not sufficient for a production-ready application.
+- Vercel Blob upload integration is implemented for immutable self-contained HTML files (4 MB request limit), with SHA-256 metadata. The storage token is not configured yet; package upload is unavailable until `BLOB_READ_WRITE_TOKEN` is added to the Vercel environment.
+- CI checks include TypeScript, generated Better Auth schema, clean-database migration smoke test, real auth login-flow smoke test, dependency audits, unit tests, and production build. The latest changes still need a green run.
 - Live sign-in, provisioning, cookies, rate limiting, student isolation, teacher class-scope denial, guardian isolation, content iframe bridge, and complete E2E require seeded test accounts and a runtime environment with secrets.
 - The student learning player is a bridge shell; real approved chapter HTML and its game/test interactions must still be attached and tested.
 - No AI-based mastery decision is implemented. Teacher review remains authoritative; AI assessment policy remains provisional and under validation.
