@@ -49,8 +49,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     );
     if (existing.rowCount) {
       const prior = existing.rows[0];
-      if (["in_progress", "needs_teacher_review"].includes(prior.status)) {
-        return res.status(200).json({ session: prior, resumed: true });
+      if (prior.status === "needs_teacher_review") {
+        const reopened = await pool.query(
+          "UPDATE cadas.learning_sessions SET status='in_progress',last_activity_at=now() WHERE id=$1 RETURNING *",
+          [prior.id],
+        );
+        return res.status(200).json({ session: reopened.rows[0], resumed: true, followUpRequired: true });
+      }
+      if (prior.status === "in_progress") {
+        return res.status(200).json({ session: prior, resumed: true, followUpRequired: false });
       }
       return res.status(409).json({ error: "assignment_already_submitted", sessionId: prior.id });
     }
@@ -70,8 +77,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           "SELECT * FROM cadas.learning_sessions WHERE assignment_id=$1 AND student_user_id=$2 LIMIT 1",
           [parsed.data.assignmentId, actor.appUserId],
         );
-        if (concurrent.rowCount && ["in_progress", "needs_teacher_review"].includes(concurrent.rows[0].status)) {
-          return res.status(200).json({ session: concurrent.rows[0], resumed: true });
+        if (concurrent.rowCount && concurrent.rows[0].status === "in_progress") {
+          return res.status(200).json({ session: concurrent.rows[0], resumed: true, followUpRequired: false });
         }
       }
       throw error;
