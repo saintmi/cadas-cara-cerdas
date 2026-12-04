@@ -1,4 +1,4 @@
-import type { VercelRequest, VercelResponse } from "@vercel/node";
+import type { VercelRequest, VercelResponse } from "../../src/lib/vercel-types";
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { auth, pool } from "../../src/lib/auth";
