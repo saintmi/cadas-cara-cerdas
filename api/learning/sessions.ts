@@ -44,20 +44,38 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     const existing = await pool.query(
       `SELECT * FROM cadas.learning_sessions
-        WHERE assignment_id=$1 AND student_user_id=$2
-          AND status IN ('in_progress','needs_teacher_review')
-        ORDER BY last_activity_at DESC LIMIT 1`,
+        WHERE assignment_id=$1 AND student_user_id=$2 LIMIT 1`,
       [parsed.data.assignmentId, actor.appUserId],
     );
-    if (existing.rowCount) return res.status(200).json({ session: existing.rows[0], resumed: true });
+    if (existing.rowCount) {
+      const prior = existing.rows[0];
+      if (["in_progress", "needs_teacher_review"].includes(prior.status)) {
+        return res.status(200).json({ session: prior, resumed: true });
+      }
+      return res.status(409).json({ error: "assignment_already_submitted", sessionId: prior.id });
+    }
 
-    const created = await pool.query(
-      `INSERT INTO cadas.learning_sessions
-         (assignment_id, student_user_id, package_version_id, status)
-       VALUES ($1,$2,$3,'in_progress') RETURNING *`,
-      [parsed.data.assignmentId, actor.appUserId, assignment.rows[0].package_version_id],
-    );
-    return res.status(201).json({ session: created.rows[0], resumed: false });
+    try {
+      const created = await pool.query(
+        `INSERT INTO cadas.learning_sessions
+           (assignment_id, student_user_id, package_version_id, status)
+         VALUES ($1,$2,$3,'in_progress') RETURNING *`,
+        [parsed.data.assignmentId, actor.appUserId, assignment.rows[0].package_version_id],
+      );
+      return res.status(201).json({ session: created.rows[0], resumed: false });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "";
+      if (/unique|duplicate/i.test(message)) {
+        const concurrent = await pool.query(
+          "SELECT * FROM cadas.learning_sessions WHERE assignment_id=$1 AND student_user_id=$2 LIMIT 1",
+          [parsed.data.assignmentId, actor.appUserId],
+        );
+        if (concurrent.rowCount && ["in_progress", "needs_teacher_review"].includes(concurrent.rows[0].status)) {
+          return res.status(200).json({ session: concurrent.rows[0], resumed: true });
+        }
+      }
+      throw error;
+    }
   }
 
   res.setHeader("Allow", "GET, POST");
