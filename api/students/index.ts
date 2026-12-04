@@ -67,7 +67,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           )
         )
       LIMIT 1`,
-    [classId, actor.role, actor.id],
+    [classId, actor.role, actor.appUserId],
   );
   if (classAccess.rowCount !== 1) {
     return res.status(403).json({ error: "class_access_denied" });
