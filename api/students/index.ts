@@ -2,6 +2,7 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { randomBytes, randomUUID } from "node:crypto";
 import { z } from "zod";
 import { auth, pool } from "../../src/lib/auth";
+import { getCadasActor, toRequestHeaders } from "../../src/lib/server-auth";
 import { buildStudentTechnicalEmail } from "../../src/lib/student-identity";
 
 const inputSchema = z.object({
@@ -10,19 +11,37 @@ const inputSchema = z.object({
   classId: z.string().uuid(),
 });
 
-function requestHeaders(req: VercelRequest): Headers {
-  const headers = new Headers();
-  for (const [key, value] of Object.entries(req.headers)) {
-    if (typeof value === "string") headers.set(key, value);
-    else if (Array.isArray(value)) headers.set(key, value.join(", "));
-  }
-  return headers;
-}
-
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader("Cache-Control", "no-store");
+  const actor = await getCadasActor(toRequestHeaders(req.headers));
+  if (!actor) return res.status(401).json({ error: "unauthorized" });
+
+  if (req.method === "GET") {
+    if (!["super_admin", "admin", "teacher"].includes(actor.role)) return res.status(403).json({ error: "forbidden" });
+    const result = actor.role === "teacher"
+      ? await pool.query(
+          `SELECT DISTINCT au.id, au.display_name, sp.student_code, c.id AS class_id, c.name AS class_name
+             FROM cadas.student_profiles sp
+             JOIN cadas.app_users au ON au.id=sp.user_id
+             JOIN cadas.class_members cm ON cm.student_user_id=sp.user_id AND cm.left_at IS NULL
+             JOIN cadas.class_teachers ct ON ct.class_id=cm.class_id
+             JOIN cadas.classes c ON c.id=cm.class_id
+            WHERE ct.teacher_user_id=$1 AND au.status='active'
+            ORDER BY au.display_name`,
+          [actor.appUserId],
+        )
+      : await pool.query(
+          `SELECT au.id, au.display_name, sp.student_code, au.status
+             FROM cadas.student_profiles sp
+             JOIN cadas.app_users au ON au.id=sp.user_id
+            WHERE au.status='active' ORDER BY au.display_name`,
+          [],
+        );
+    return res.status(200).json({ students: result.rows });
+  }
+
   if (req.method !== "POST") {
-    res.setHeader("Allow", "POST");
+    res.setHeader("Allow", "GET, POST");
     return res.status(405).json({ error: "method_not_allowed" });
   }
 
@@ -31,17 +50,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(400).json({ error: "invalid_input", details: parsed.error.flatten() });
   }
 
-  const session = await auth.api.getSession({ headers: requestHeaders(req) });
-  if (!session) return res.status(401).json({ error: "unauthorized" });
 
-  const actorResult = await pool.query(
-    "SELECT id, role, status FROM cadas.app_users WHERE auth_provider = $1 AND auth_subject = $2 LIMIT 1",
-    ["better-auth", session.user.id],
-  );
-  const actor = actorResult.rows[0] as { id: string; role: string; status: string } | undefined;
-  if (!actor || actor.status !== "active" || !["super_admin", "admin", "teacher"].includes(actor.role)) {
-    return res.status(403).json({ error: "forbidden" });
-  }
 
   const { name, studentCode, classId } = parsed.data;
   const username = studentCode.toLowerCase();
