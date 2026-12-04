@@ -21,8 +21,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!session) return res.status(401).json({ error: "unauthorized" });
 
   const result = await pool.query(
-    `SELECT u.id, u.display_name, u.role, u.status,
-            sp.student_code, sp.must_change_password
+    `SELECT u.id, u.display_name, u.role, u.status, u.must_change_password,
+            sp.student_code
        FROM cadas.app_users u
        LEFT JOIN cadas.student_profiles sp ON sp.user_id = u.id
       WHERE u.auth_provider = 'better-auth' AND u.auth_subject = $1
