@@ -58,3 +58,24 @@ Every business endpoint requires a Better Auth session and checks the CADAS role
 ## Verification boundary
 
 The Neon schema has been applied and structurally verified. GitHub Actions runs TypeScript checks, Better Auth schema generation, unit tests, and a production build. A green CI run does not replace live authentication/API tests with configured secrets and seeded test accounts. Vercel deployment, Vercel Blob requires `BLOB_READ_WRITE_TOKEN` for package uploads. A real student-to-teacher end-to-end pilot remains a separate gate.
+
+
+## HTML5 Learning Player bridge contract
+
+Published HTML runs in an iframe with `sandbox="allow-scripts allow-forms"` and no same-origin privilege. Do not connect package HTML directly to NeonDB or call internal APIs from the iframe. Send structured messages to the parent window:
+
+- Event: `{ type: "CADAS_EVENT", eventType: "question.viewed" | "hint.shown" | "explanation.shown" | "game.completed" | "test.started" | "test.submitted", payload: {...} }`
+- Answer: `{ type: "CADAS_SUBMISSION", questionId: "stable-question-id", response: {...} }`
+- Completion: `{ type: "CADAS_COMPLETE" }`
+
+Example:
+
+```js
+window.parent.postMessage({
+  type: "CADAS_SUBMISSION",
+  questionId: "Q01",
+  response: { selectedOption: "B" }
+}, "*");
+```
+
+The parent application generates idempotency identifiers, validates message shape, and forwards data to authenticated endpoints. Never include passwords, email addresses, or other unnecessary student personal data in package messages. The server remains authoritative for session ownership and storage.
