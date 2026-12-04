@@ -1264,9 +1264,11 @@ The first implementation slice has been created and checked:
 - Migration `0001_initial_learning_core` applied and recorded in `cadas.schema_migrations`.
 - Verification returned 27 tables in schema `cadas`, including identity mapping, academic structure, classes, package versions, assignments, learning sessions/events, answer submissions, assessment results, teacher reviews, progress, audit log, and migration ledger.
 - Frontend starter screen and `GET /api/health` database connectivity check added.
+- Better Auth 1.7.29 selected; server config, username/email React client, Vercel catch-all auth route, student login screen, and non-deliverable student technical-email helper added.
+- Student technical email convention: `student.{internal_user_uuid}@accounts.lescadas.site`; it is not a login identifier, recovery address, or mail destination.
 
 Not yet completed or verified:
-- Authentication provider and server-side role/ownership authorization.
+- Better Auth schema generation/application, student account provisioning, first-login password change, and server-side CADAS role/ownership authorization.
 - Local dependency installation, TypeScript/build/test execution, and CI.
 - Vercel project linkage, environment variable configuration, and deployment.
 - CRUD/API for academic data, classes, assignments, learning sessions, events, submissions, and teacher review.
@@ -1320,3 +1322,22 @@ Rules:
 - Before release, test username sign-in, adult email sign-in, public signup rejection, session creation/expiry/revocation, disabled users, duplicate identifiers, student provisioning, teacher class-scope denial, guardian linking, and password recovery.
 
 **Implementation status:** Better Auth package/configuration/client/route and the student technical-email helper are committed as an initial integration slice. The Better Auth database schema has not yet been generated or applied; account provisioning, role authorization, first-login password change, and runtime/build tests remain open. Authentication is therefore not yet production-ready.
+
+
+## 23.11 Authentication implementation log — 4 December 2026
+
+Committed implementation slice:
+- Added Better Auth `1.7.29` dependency (version range pinned to the 1.7 release line).
+- Added server configuration with username plugin, admin plugin, disabled public sign-up, trusted origins, and secure cookie attributes.
+- Added React client plugin and a login screen with two entry modes: student username/student code, and adult email.
+- Added Vercel catch-all route at `/api/auth/*`.
+- Added server-side helper and unit tests for the technical student email format. The identity is generated from the immutable internal UUID as `student.{uuid}@accounts.lescadas.site`; it is never shown or used for login or mail delivery.
+- Updated environment example and repository setup documentation.
+
+Not yet verified:
+- Better Auth schema generation from the exact installed package, SQL migration review, and application to a non-production Neon branch.
+- Package installation, TypeScript build, unit test execution, Vercel API runtime, cookie/session behavior, and browser login tests.
+- Adult account bootstrap, controlled student provisioning, class-scoped teacher authorization, guardian linking, and first-login password change.
+- Vercel project linkage and deployment. The existing Vercel project `cadas-matematika` is currently configured as Next.js and has no Git repository link; do not deploy this Vite app to it until project settings/linkage are deliberately reconciled.
+
+**Current status:** LOGIN UI + BETTER AUTH INTEGRATION SCAFFOLD COMMITTED; AUTH DATABASE AND RUNTIME NOT YET VERIFIED. This is not a working production login or a deployable release until the above gates pass.
