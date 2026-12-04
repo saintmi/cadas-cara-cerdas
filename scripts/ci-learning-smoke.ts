@@ -97,14 +97,14 @@ try {
   await client.query("RELEASE SAVEPOINT duplicate_session_test");
 
   const firstEvent = await client.query(
-    `INSERT INTO cadas.learning_events(event_id,session_id,student_user_id,package_version_id,event_type,payload)
-     VALUES($1,$2,$3,$4,'question.viewed','{}'::jsonb)
+    `INSERT INTO cadas.learning_events(event_id,session_id,student_user_id,package_version_id,event_type,occurred_at,payload)
+     VALUES($1,$2,$3,$4,'question.viewed',now(),'{}'::jsonb)
      ON CONFLICT(event_id) DO NOTHING RETURNING id`,
     [ids.event, ids.session, ids.student, ids.versionId],
   );
   const duplicateEvent = await client.query(
-    `INSERT INTO cadas.learning_events(event_id,session_id,student_user_id,package_version_id,event_type,payload)
-     VALUES($1,$2,$3,$4,'question.viewed','{}'::jsonb)
+    `INSERT INTO cadas.learning_events(event_id,session_id,student_user_id,package_version_id,event_type,occurred_at,payload)
+     VALUES($1,$2,$3,$4,'question.viewed',now(),'{}'::jsonb)
      ON CONFLICT(event_id) DO NOTHING RETURNING id`,
     [ids.event, ids.session, ids.student, ids.versionId],
   );
