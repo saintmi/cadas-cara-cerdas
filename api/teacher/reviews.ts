@@ -50,7 +50,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method === "POST") {
     if (actor.role !== "teacher") return res.status(403).json({ error: "teacher_only" });
     const parsed = schema.safeParse(req.body);
-    if (!parsed.success) return res.status(400).json({ error: "invalid_input", details: parsed.error.flatten() });
+    if (!parsed.success) return res.status(400).json({ error: "invalid_input", details: z.flattenError(parsed.error) });
     const access = await pool.query(
       `SELECT s.id
          FROM cadas.answer_submissions s
