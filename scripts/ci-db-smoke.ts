@@ -1,0 +1,84 @@
+import { readFile, readdir } from "node:fs/promises";
+import { join } from "node:path";
+import { Pool } from "pg";
+
+const connectionString = process.env.DATABASE_URL;
+if (!connectionString) throw new Error("DATABASE_URL is required for database smoke tests.");
+
+const pool = new Pool({ connectionString });
+const client = await pool.connect();
+
+async function applyFile(path: string) {
+  const sql = await readFile(path, "utf8");
+  await client.query("BEGIN");
+  try {
+    await client.query(sql);
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  }
+}
+
+try {
+  const migrationsDir = join(process.cwd(), "database", "migrations");
+  await applyFile(join(migrationsDir, "0001_initial_learning_core.sql"));
+
+  await client.query("CREATE SCHEMA IF NOT EXISTS auth");
+  await client.query("SET search_path TO auth");
+  const generatedAuthSchema = await readFile(join(process.cwd(), "tmp-better-auth-schema.sql"), "utf8");
+  await client.query(generatedAuthSchema);
+  await applyFile(join(migrationsDir, "0002_better_auth_core.sql"));
+
+  await client.query("RESET search_path");
+  const files = (await readdir(migrationsDir))
+    .filter((name) => /^000[3-6]_.*\.sql$/.test(name))
+    .sort();
+  for (const file of files) await applyFile(join(migrationsDir, file));
+
+  const cadasTables = await client.query(
+    "SELECT count(*)::int AS count FROM information_schema.tables WHERE table_schema='cadas' AND table_type='BASE TABLE'",
+  );
+  const authTables = await client.query(
+    "SELECT count(*)::int AS count FROM information_schema.tables WHERE table_schema='auth' AND table_type='BASE TABLE'",
+  );
+  const cadasVersions = await client.query(
+    "SELECT version FROM cadas.schema_migrations ORDER BY version",
+  );
+  const authVersions = await client.query(
+    "SELECT version FROM auth.schema_migrations ORDER BY version",
+  );
+
+  if (cadasTables.rows[0].count !== 28) {
+    throw new Error(`Expected 28 CADAS tables, got ${cadasTables.rows[0].count}`);
+  }
+  if (authTables.rows[0].count !== 5) {
+    throw new Error(`Expected 5 auth tables, got ${authTables.rows[0].count}`);
+  }
+  const expectedCadas = [
+    "0001_initial_learning_core",
+    "0003_account_roles_and_student_onboarding",
+    "0004_account_password_onboarding",
+    "0005_unique_assignment_student_session",
+    "0006_identity_and_review_uniqueness",
+  ];
+  const actualCadas = cadasVersions.rows.map((row) => row.version);
+  if (JSON.stringify(actualCadas) !== JSON.stringify(expectedCadas)) {
+    throw new Error(`Unexpected CADAS migration ledger: ${actualCadas.join(",")}`);
+  }
+  if (!authVersions.rows.some((row) => row.version === "0002_better_auth_core")) {
+    throw new Error("Better Auth migration ledger is missing 0002.");
+  }
+
+  await client.query("SELECT 1 FROM cadas.app_users");
+  await client.query('SELECT 1 FROM auth."user"');
+  console.log("DB SMOKE PASS", JSON.stringify({
+    cadasTables: cadasTables.rows[0].count,
+    authTables: authTables.rows[0].count,
+    cadasMigrations: actualCadas.length,
+    authMigrations: authVersions.rows.length,
+  }));
+} finally {
+  client.release();
+  await pool.end();
+}
