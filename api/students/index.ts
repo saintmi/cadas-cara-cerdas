@@ -121,7 +121,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       await client.query(
         `INSERT INTO cadas.audit_logs (actor_user_id, action, entity_type, entity_id, metadata)
          VALUES ($1, 'student.account_created', 'student', $2, $3::jsonb)`,
-        [actor.id, appUserId, JSON.stringify({ classId, studentCode, username })],
+        [actor.appUserId, appUserId, JSON.stringify({ classId, studentCode, username })],
       );
       await client.query("COMMIT");
     } catch (error) {
