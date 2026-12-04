@@ -27,18 +27,18 @@ The initial CADAS domain schema is `database/migrations/0001_initial_learning_co
 
 ## Current implementation boundary
 
-The repository contains the first React/Vite runtime scaffold, the initial CADAS database baseline, Better Auth configuration/client/route, and a student login screen. The Better Auth schema has not yet been generated/applied; account provisioning, CADAS role/ownership authorization, first-login password change, Learning Player bridge, learning endpoints, and full end-to-end tests are still pending. This is not production-ready.
+The repository contains a React/Vite application, Better Auth 1.7.29, student username and adult email login, account provisioning APIs, role-scoped classes/students/guardians, HTML5 package upload/publication, assignments, learning sessions/events/submissions, teacher review/mastery decisions, progress reporting, and a sandboxed Learning Player. Database and auth migrations are applied to the existing Neon project. This remains an MVP under verification, not a production release.
 
 
 ## Initial setup (before Vercel deployment)
 
 1. Create a private `.env` file from `.env.example`; never commit it.
 2. Set `DATABASE_URL`, `BETTER_AUTH_SECRET` (32+ random characters), `CADAS_PROVISIONING_SECRET` (a separate 32+ random secret), and local `BETTER_AUTH_URL` / trusted origins.
-3. Run `npm install`, `npm run typecheck`, `npm test`, and `npm run build`.
+3. Run `npm ci`, `npm run typecheck`, `npm test`, and `npm run build`.
 4. Run `npm run seed:catalog` once to create the Mathematics pilot subject, Regular program, and SD 4–6 / SMP 7–9 levels.
 5. Set `CADAS_BOOTSTRAP_ADMIN_EMAIL`, `CADAS_BOOTSTRAP_ADMIN_PASSWORD` (12+ characters), and `CADAS_BOOTSTRAP_ADMIN_NAME`; run `npm run bootstrap:admin` once. Do not reuse the temporary password in other systems.
 6. Remove the bootstrap variables after successful creation. The super admin creates staff accounts and classes through the app.
-7. Run all numbered SQL migrations in order. Migrations 0001 and 0003–0006 are tracked in `cadas.schema_migrations`; 0002 Better Auth is tracked separately in `auth.schema_migrations`.
+7. Run all numbered SQL migrations in order. Migrations 0001 and 0003–0007 are tracked in `cadas.schema_migrations`; 0002 Better Auth is tracked separately in `auth.schema_migrations`.
 
 ## API surface currently scaffolded
 
@@ -57,7 +57,7 @@ Every business endpoint requires a Better Auth session and checks the CADAS role
 
 ## Verification boundary
 
-The Neon schema has been applied and structurally verified. GitHub Actions runs TypeScript checks, Better Auth schema generation, unit tests, and a production build. A green CI run does not replace live authentication/API tests with configured secrets and seeded test accounts. Vercel deployment, Vercel Blob requires `BLOB_READ_WRITE_TOKEN` for package uploads. A real student-to-teacher end-to-end pilot remains a separate gate.
+The Neon schema has been applied and structurally verified. GitHub Actions runs TypeScript checks, Better Auth schema generation, unit tests, and a production build. A green CI run does not replace live authentication/API tests with configured secrets and seeded test accounts. Vercel deployment remains pending. Vercel Blob package uploads require `BLOB_READ_WRITE_TOKEN`. A real student-to-teacher end-to-end pilot remains a separate gate.
 
 
 ## HTML5 Learning Player bridge contract
