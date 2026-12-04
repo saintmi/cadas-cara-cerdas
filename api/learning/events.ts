@@ -31,44 +31,70 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!parsed.success) return res.status(400).json({ error: "invalid_input", details: parsed.error.flatten() });
   if (JSON.stringify(parsed.data.payload).length > 20_000) return res.status(413).json({ error: "payload_too_large" });
 
-  const result = await pool.query(
-    `INSERT INTO cadas.learning_events
-       (event_id, session_id, student_user_id, package_version_id, event_type, occurred_at, payload)
-     SELECT $1, ls.id, ls.student_user_id, ls.package_version_id, $4, $5, $6::jsonb
-       FROM cadas.learning_sessions ls
-      WHERE ls.id=$2 AND ls.student_user_id=$3 AND ls.status='in_progress'
-     ON CONFLICT (event_id) DO NOTHING
-     RETURNING id, event_id, event_type, received_at`,
-    [
-      parsed.data.eventId,
-      parsed.data.sessionId,
-      actor.appUserId,
-      parsed.data.eventType,
-      parsed.data.occurredAt ?? new Date().toISOString(),
-      JSON.stringify(parsed.data.payload),
-    ],
-  );
-  if (!result.rowCount) {
-    const existing = await pool.query(
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const session = await client.query(
+      `SELECT id,status FROM cadas.learning_sessions
+        WHERE id=$1 AND student_user_id=$2 FOR UPDATE`,
+      [parsed.data.sessionId, actor.appUserId],
+    );
+    if (!session.rowCount) {
+      await client.query("ROLLBACK");
+      return res.status(404).json({ error: "session_not_found" });
+    }
+
+    const duplicate = await client.query(
       "SELECT id,event_id,event_type,received_at,student_user_id,session_id FROM cadas.learning_events WHERE event_id=$1",
       [parsed.data.eventId],
     );
-    if (existing.rowCount) {
-      const row = existing.rows[0];
-      if (row.student_user_id !== actor.appUserId || row.session_id !== parsed.data.sessionId) {
-        return res.status(409).json({ error: "event_id_conflict" });
-      }
+    if (duplicate.rowCount) {
+      const row = duplicate.rows[0];
+      const sameOwner = row.student_user_id === actor.appUserId && row.session_id === parsed.data.sessionId;
+      await client.query("COMMIT");
+      if (!sameOwner) return res.status(409).json({ error: "event_id_conflict" });
       return res.status(200).json({ event: row, duplicate: true });
     }
-    return res.status(404).json({ error: "session_not_found" });
-  }
-  if (parsed.data.eventType === "session.completed") {
-    await pool.query(
-      "UPDATE cadas.learning_sessions SET status='submitted', completed_at=now(), last_activity_at=now() WHERE id=$1 AND student_user_id=$2 AND status='in_progress'",
-      [parsed.data.sessionId, actor.appUserId],
+
+    if (session.rows[0].status !== "in_progress") {
+      await client.query("ROLLBACK");
+      return res.status(409).json({ error: "session_not_accepting_events" });
+    }
+
+    const inserted = await client.query(
+      `INSERT INTO cadas.learning_events
+         (event_id,session_id,student_user_id,package_version_id,event_type,occurred_at,payload)
+       SELECT $1,ls.id,ls.student_user_id,ls.package_version_id,$4,$5,$6::jsonb
+         FROM cadas.learning_sessions ls
+        WHERE ls.id=$2 AND ls.student_user_id=$3
+       RETURNING id,event_id,event_type,received_at`,
+      [
+        parsed.data.eventId,
+        parsed.data.sessionId,
+        actor.appUserId,
+        parsed.data.eventType,
+        parsed.data.occurredAt ?? new Date().toISOString(),
+        JSON.stringify(parsed.data.payload),
+      ],
     );
-  } else {
-    await pool.query("UPDATE cadas.learning_sessions SET last_activity_at=now() WHERE id=$1", [parsed.data.sessionId]);
+
+    if (parsed.data.eventType === "session.completed") {
+      await client.query(
+        "UPDATE cadas.learning_sessions SET status='submitted',completed_at=now(),last_activity_at=now() WHERE id=$1",
+        [parsed.data.sessionId],
+      );
+    } else {
+      await client.query(
+        "UPDATE cadas.learning_sessions SET last_activity_at=now() WHERE id=$1",
+        [parsed.data.sessionId],
+      );
+    }
+    await client.query("COMMIT");
+    return res.status(201).json({ event: inserted.rows[0], duplicate: false });
+  } catch {
+    await client.query("ROLLBACK").catch(() => undefined);
+    return res.status(500).json({ error: "event_persistence_failed" });
+  } finally {
+    client.release();
   }
-  return res.status(201).json({ event: result.rows[0], duplicate: false });
 }
