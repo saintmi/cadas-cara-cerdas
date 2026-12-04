@@ -21,12 +21,12 @@ async function post(path: string, body: Record<string, unknown>, extraHeaders: R
 const suffix = randomUUID().replaceAll("-", "").slice(0, 10);
 const studentCode = `CI-${suffix.toUpperCase()}`;
 const studentUsername = studentCode.toLowerCase();
-const studentEmail = buildStudentTechnicalEmail(randomUUID());
+const studentAppId = randomUUID();
+const studentEmail = buildStudentTechnicalEmail(studentAppId);
 const adultEmail = `ci-admin-${suffix}@example.test`;
 const password = "CADAS-CI-Strong-Password-2026!";
 let studentAuthId: string | undefined;
 let adultAuthId: string | undefined;
-let studentAppId: string | undefined;
 let adultAppId: string | undefined;
 
 try {
@@ -45,7 +45,6 @@ try {
   if (!studentSignup.ok) throw new Error(`Student provisioning auth failed: ${studentSignup.status} ${await studentSignup.text()}`);
   const studentPayload = await studentSignup.json() as { user: { id: string } };
   studentAuthId = studentPayload.user.id;
-  studentAppId = randomUUID();
   await pool.query(
     `INSERT INTO cadas.app_users(id,auth_provider,auth_subject,email,display_name,role,status,must_change_password)
      VALUES($1,'better-auth',$2,$3,'CI Student','student','active',true)`,
