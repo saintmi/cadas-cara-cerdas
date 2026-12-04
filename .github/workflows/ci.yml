@@ -31,6 +31,8 @@ jobs:
         run: |
           npm run auth:generate -- --yes --output ./tmp-better-auth-schema.sql
           node -e "const fs=require('fs'); const p='./tmp-better-auth-schema.sql'; if(!fs.existsSync(p) || fs.statSync(p).size < 100) process.exit(1); console.log('Better Auth schema generated:', fs.statSync(p).size, 'bytes')"
+      - name: Production dependency security audit
+        run: npm audit --omit=dev --audit-level=high
       - name: Unit tests
         run: npm test
       - name: Production build
