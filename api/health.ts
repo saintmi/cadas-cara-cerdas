@@ -1,4 +1,4 @@
-import type { VercelRequest, VercelResponse } from "@vercel/node";
+import type { VercelRequest, VercelResponse } from "../src/lib/vercel-types";
 import { neon } from "@neondatabase/serverless";
 
 export default async function handler(_req: VercelRequest, res: VercelResponse) {
