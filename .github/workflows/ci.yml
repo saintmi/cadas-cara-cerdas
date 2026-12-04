@@ -59,7 +59,7 @@ jobs:
           BETTER_AUTH_TRUSTED_ORIGINS: http://localhost:3000
         run: npm run test:auth
       - name: Archive generated Better Auth schema
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: better-auth-schema
           path: ./tmp-better-auth-schema.sql
@@ -78,7 +78,7 @@ jobs:
             git push origin HEAD:main
           fi
       - name: Archive resolved dependency lockfile
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: package-lock
           path: ./package-lock.json
