@@ -1408,3 +1408,14 @@ Work continues only on `plan/hobby-preview-readiness`; no branch is created and 
 - Gate 2: owner-controlled super-admin bootstrap; test staff/student provisioning, first-login password change, duplicate identifiers, class scoping, guardian-child isolation, and role escalation denial using non-sensitive preview data.
 - Do not create demo accounts or write preview data until the owner approves the bootstrap procedure and the preview environment is confirmed isolated from production.
 - Do not mark `FOUNDATION_FROZEN`, `VERTICAL_SLICE_PASS`, or `MVLA complete` until the acceptance evidence exists.
+
+
+## 23.14 Runtime isolation finding — 5 December 2026
+
+- Latest CI run #47462005796 completed successfully across all workflow steps: typecheck, Better Auth schema generation, clean PostgreSQL migrations, learning/mastery backtest, Better Auth login flows, dependency audits, unit tests, and production build.
+- Latest Preview deployment for commit `a5784d1ba4ca9e84208baef54048103b07a25f87` is READY. This is not evidence that Preview is isolated or safe for writes.
+- Metadata-only Vercel environment inspection found `DATABASE_URL` shared by Production and Preview and explicitly described as the production Neon connection. `BLOB_READ_WRITE_TOKEN` is shared by Production, Preview, and Development. `BETTER_AUTH_URL`, `BETTER_AUTH_TRUSTED_ORIGINS`, and `CADAS_PROVISIONING_SECRET` also target Production and Preview. No branch-specific Preview overrides exist.
+- Read-only Neon inventory found only the default `main` branch in project `cadas-matematika`; no pre-existing isolated staging branch was available.
+- **Safety hold:** no Preview data writes, super-admin bootstrap, account/class/student creation, package upload/publish, assignment, submission, or progress mutation until an isolated non-production database and Blob target are explicitly approved and configured. Do not read or expose secret values.
+- No Neon branch, database, Blob store, Git branch, production alias, or production data was created or modified during this check.
+- Gate 2 is **BLOCKED** pending owner decision on an isolated non-production target and Preview-specific environment overrides. Do not mark `FOUNDATION_FROZEN`, `VERTICAL_SLICE_PASS`, or `MVLA complete`.
