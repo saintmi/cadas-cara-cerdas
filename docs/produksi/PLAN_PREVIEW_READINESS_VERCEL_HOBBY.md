@@ -78,3 +78,24 @@ Baseline commit: `a4534604633776301efe84a77f05da6c079c15bb`
 7. Stakeholder demo can be repeated successfully from a clean demo state.
 
 A successful build or READY deployment alone is not sufficient to declare CADAS ready.
+
+
+## Execution addendum — 5 December 2026
+
+### Actual implementation result
+- Work is continuing on the existing `plan/hobby-preview-readiness` branch and PR #1 only. No additional branch is authorized or required.
+- The deployment currently uses one Vercel catch-all function (`api/dispatch.ts`) for the existing logical routes. The logical route inventory is 23 named handlers plus the Better Auth wildcard route; the original public URL paths remain the contract.
+- CI run #47458829217 on commit `ce28fa0343425236ccb2ae413d8c99ec02f57b27` passed all recorded jobs: typecheck, Better Auth schema generation, clean PostgreSQL migrations, learning/mastery backtest, Better Auth login tests, dependency audits, unit tests, and production build.
+- CI success and Preview READY do not prove browser E2E acceptance. Route parity and role-isolation still require runtime evidence.
+
+### Gate 1 hardening additions
+- Router tests explicitly enumerate all 24 logical route entries.
+- Dispatcher rewrite restoration is tested for original path and repeated query parameters.
+- JSON parsing tests cover malformed input, normal request limits, and the 4 MiB package upload boundary.
+- Preview smoke tests must still exercise the actual deployed endpoint for each method/role family, including Better Auth raw-body requests and unknown paths.
+
+### Gate 2 safety boundary
+- Do not create a demo super-admin or other demo identities automatically.
+- First confirm Preview environment variables point only to the existing intended non-production resources and that no production database/domain is involved.
+- Owner must perform or explicitly authorize the private super-admin bootstrap. Credentials must never enter Git, logs, chat, or browser-visible configuration.
+- Verify admin/teacher/student/guardian workflows and cross-class/cross-student/guardian-link denial with synthetic data before acceptance.
