@@ -301,7 +301,7 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
     if (!packageFile) { setNotice("Pilih satu file HTML materi terlebih dahulu."); return; }
     try {
       const html = await packageFile.text();
-      const manifestMatch = html.match(/<script\\s+type=["']application\\/cadas\\+json["']\\s+id=["']cadas-manifest["']>([\\s\\S]*?)<\\/script>/i);
+      const manifestMatch = html.match(/<script\s+type=["']application\/cadas\+json["']\s+id=["']cadas-manifest["']>([\s\S]*?)<\/script>/i);
       if (!manifestMatch) throw new Error("canonical_manifest_missing");
       const canonicalManifest = JSON.parse(manifestMatch[1]) as Record<string, unknown>;
       if (canonicalManifest.packageCode !== packageForm.packageCode || canonicalManifest.version !== packageForm.version || canonicalManifest.packageType !== packageForm.packageType) throw new Error("canonical_manifest_mismatch");
