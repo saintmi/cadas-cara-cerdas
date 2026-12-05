@@ -2297,3 +2297,276 @@ Before calling the visual foundation complete:
 - [ ] No unverified contact details, unsupported claims, or fabricated program availability appear on the landing page.
 
 Before calling the application ready, all acceptance gates in Sections 24, 25, and 30 must pass with recorded evidence. This brand section does not weaken or replace any application, learning, security, data, or operational acceptance requirement.
+
+---
+
+# 32. EXECUTION SPECIFICATION — LEARNING SYSTEM AND MATERIAL GENERATOR
+
+This section turns Sections 22–30 into an implementation specification. It is additive: it does not silently replace existing academic policy, production workflow, schema, or the operating restrictions in Section 25.
+
+## 32.1 Source-of-truth hierarchy
+
+The implementation must preserve these authority boundaries:
+
+1. Approved curriculum, competency mapping, and official CADAS method repository are the academic authority.
+2. The approved package specification defines what a package is intended to teach and assess.
+3. Canonical Lesson Data is the content source for all generated artifacts.
+4. The package manifest identifies the immutable release and its dependencies.
+5. The application backend is authoritative for identity, authorization, assignments, sessions, accepted evidence, assessment records, and teacher decisions.
+6. The Learning Player is an untrusted execution surface and must not be authoritative for scores, mastery, identity, or publication.
+7. AI analysis is advisory and traceable; formal mastery remains teacher-owned.
+
+Where existing documents disagree, follow the precedence and conflict-resolution rules in the Content Production & Release Workflow, Section 12. Do not resolve an academic conflict by guessing.
+
+## 32.2 Existing database entities to reuse
+
+The initial implementation must first reuse and audit the existing `cadas` schema. Do not create duplicate registries before proving a schema gap.
+
+| Domain | Existing entities | Intended responsibility |
+|---|---|---|
+| Identity | `app_users`, `student_profiles`, `teacher_profiles`, `guardian_profiles`, `guardian_students` | Identity and role-linked profiles |
+| Academic catalog | `subjects`, `programs`, `academic_levels`, `academic_terms`, `competencies` | Academic reference data |
+| Class operations | `classes`, `class_members`, `class_teachers`, `class_schedules` | Enrollment, teacher scope, schedule |
+| Content registry | `learning_packages`, `package_versions`, `package_competencies` | Package identity, version, type, manifest, approval/publication state |
+| Assignment | `assignments`, `assignment_targets` | Package version assigned to class/student |
+| Learning runtime | `learning_sessions`, `learning_events` | Session and event evidence |
+| Responses | `answer_submissions`, `assessment_results` | Original response and assessment provenance |
+| Teacher authority | `teacher_reviews`, `mastery_decisions` | Review and explicit mastery decisions |
+| Progress | `student_progress` | Current competency evidence summary |
+| Audit | `audit_logs`, `schema_migrations` | Operational audit and migration ledger |
+
+Before adding tables, inspect migrations 0001–0007 and all later migrations on the current main branch, then compare them with production's migration ledger read-only. A missing capability must be described with the exact schema/API gap and proposed additive migration. Never infer production schema solely from repository files.
+
+## 32.3 Existing API boundary to audit and complete
+
+The repository already contains handler areas for authentication, account, classes, catalog, competencies, guardians, learning, packages, progress, staff, students, and teacher review/mastery. The implementation audit must map each handler to the following required operations before adding new endpoints:
+
+- Package: create/upload, validate, submit for review, approve, publish, retire, retrieve immutable version.
+- Assignment: create, target students/class, schedule, list by authorized role.
+- Session: start or resume, validate assignment ownership and package version, update safe resume state.
+- Events: validate event type, session ownership, package version, payload size/schema, event identity, idempotency.
+- Submission: validate question ID and response type against the pinned package, enforce attempt/idempotency policy, persist original response.
+- Assessment: store deterministic/rubric/AI/teacher results as separate provenance-bearing records.
+- Teacher review: authorize assigned teacher, record decision and correction, preserve history.
+- Mastery: require authorized teacher action and append an auditable decision; AI must never write teacher-confirmed mastery.
+- Progress: derive summaries from evidence and teacher decisions; never accept a client-supplied mastery status as truth.
+- Reports: enforce student, guardian, teacher, academic, and administrator scope independently.
+
+No handler is accepted merely because its file exists. Acceptance requires route-level positive and negative tests, DB constraints, and end-to-end evidence.
+
+## 32.4 Learning Player contract — v1 required behavior
+
+The v1 contract is defined by behavior and schema, not by an assumed JavaScript function name.
+
+A package must declare:
+- stable package code and immutable version;
+- package type from the existing database vocabulary;
+- subject, level, and linked competency IDs;
+- content entry point and asset references;
+- question/activity IDs and response types;
+- assessment configuration and rubric references where applicable;
+- required contract/SDK version;
+- integrity checksum and publication state.
+
+At runtime the host must:
+1. authenticate the current user;
+2. authorize the assignment and package version server-side;
+3. create or resume the matching session;
+4. provide only a scoped, short-lived runtime context to the sandbox;
+5. validate every message from the sandbox;
+6. persist events and responses through authenticated backend routes;
+7. restore saved state without duplicating accepted evidence;
+8. show authoritative submission/assessment status returned by the backend.
+
+The sandbox must not receive database credentials, API provider keys, unrestricted application tokens, or direct DB access. Do not expose parent application internals through an unrestricted window bridge. Use an origin/source-checked message protocol and a narrowly scoped capability allowlist.
+
+## 32.5 Canonical Lesson Data v1
+
+Every production package must have one canonical source dataset, separate from generated HTML and media. At minimum it contains:
+
+- package identity and academic mapping;
+- learning objectives and prerequisite references;
+- approved concept explanation and official method reference/version;
+- worked examples with explicit ordered steps;
+- question bank with stable item IDs;
+- question type, prompt, options, correct answer or accepted answer rules;
+- solution/explanation and scoring rubric;
+- difficulty metadata only where academically defined;
+- expected response schema;
+- deterministic validation rules where possible;
+- human-labeled benchmark cases;
+- media/visual references and source attribution;
+- change history and academic approval state.
+
+Canonical data must be machine-validated before generation. All numeric values, units, options, answer keys, worked solutions, and media callouts must be cross-checked against the same source. Generated artifacts must carry the canonical source version/hash.
+
+## 32.6 Material Generator outputs and dependency rules
+
+The generator supports the package types already defined by the database:
+
+- `core_learning`
+- `game_practice`
+- `teacher_test`
+- `mastery`
+- `reinforcement_bridge`
+
+A package type is selected because of academic intent, not because a generator template happens to exist. Mastery and Reinforcement/Bridge are not mandatory for every chapter.
+
+For each approved package specification, the generator may produce:
+- student-facing HTML package;
+- teacher-facing test/review material where required;
+- question/answer/rubric data;
+- narration script, storyboard, subtitle, and media metadata where requested;
+- manifest and checksums;
+- automated test fixtures and validation report.
+
+All artifacts must reference the same package ID, canonical source version, competency IDs, and relevant question IDs. HTML must not embed secret values or own scoring authority.
+
+## 32.7 Generator pipeline and failure behavior
+
+Required pipeline:
+
+1. Preflight: verify academic source, approval, mapping, method references, and package type.
+2. Normalize: validate IDs, schema, units, Unicode, answer formats, and asset references.
+3. Canonical build: assemble one normalized canonical dataset.
+4. Academic checks: independently verify concept, method, example, question, answer, explanation, and rubric consistency.
+5. Generate: render the selected HTML template and requested media artifacts.
+6. Integrate: validate manifest, SDK contract, event map, response schema, and sandbox restrictions.
+7. Test: run item-level answer tests, HTML/runtime tests, accessibility checks, and student-data round-trip tests.
+8. Package: create immutable release candidate with source hash, output hashes, test report, and approval status.
+9. Review: route academic and technical evidence to authorized reviewers.
+10. Publish: only after required approvals and backend publication transition.
+
+Any critical academic mismatch, missing answer key, duplicate ID, unsupported response type, invalid event, contract mismatch, unsafe HTML, or failed persistence test blocks release. The pipeline must report the exact item/file/rule and must not silently repair source content.
+
+## 32.8 Assessment and mastery state separation
+
+Keep these states distinct in storage and UI:
+
+- activity opened;
+- activity started;
+- response locally drafted;
+- response persisted;
+- response submitted;
+- deterministic/rubric/AI assessment completed;
+- assessment uncertain or queued for review;
+- teacher review completed;
+- teacher mastery decision recorded.
+
+A correct answer, a completed game, a high practice score, or an AI recommendation is not by itself a formal mastery decision. Teacher-confirmed mastery must reference the teacher, competency, decision, timestamp, and supporting evidence. Corrections append new audit evidence; they do not erase original submissions or assessment history.
+
+## 32.9 Learning path recommendation policy
+
+The learning path engine may recommend the next activity using:
+- approved curriculum sequence;
+- explicitly mapped prerequisites;
+- placement/diagnostic evidence;
+- recent submitted responses and assessment records;
+- teacher review and mastery decisions;
+- available approved package versions;
+- class schedule and three-online/one-offline delivery model.
+
+Every recommendation must include a reason code and evidence references. Recommendations must not silently change enrollment, skip an academically required prerequisite, publish a package, or create formal mastery. Teachers may override a recommendation with an auditable reason.
+
+Do not implement fixed numerical cutoffs until academic approval and benchmark evidence exist.
+
+## 32.10 Learning profile and reporting model
+
+Maintain the six dimensions separately: Concept Mastery, Standard Method Mastery, Fast Method Mastery, Independent Problem Solving, Exam Fluency, and Retention.
+
+Each displayed conclusion must expose:
+- competency and dimension;
+- current state;
+- supporting evidence references;
+- assessment/rubric version;
+- last evidence date;
+- teacher decision where applicable;
+- uncertainty or insufficient-evidence notice.
+
+Retention requires later evidence after an academically approved interval. Activity counts, page views, and time spent are engagement indicators, not retention evidence.
+
+## 32.11 Required end-to-end vertical slice
+
+The first accepted vertical slice must prove one synthetic student, one synthetic class/assignment, one immutable package version, one Learning Player session, one saved checkpoint, one valid and one invalid response, a retry/idempotency case, deterministic assessment, one uncertain case routed to teacher, one teacher correction or confirmation, one explicit mastery decision, and consistent student/teacher reporting.
+
+The test must include refresh, browser restart, offline/reconnect, duplicate event, duplicate submission, stale package version, unauthorized student, unauthorized teacher, malformed payload, and missing question ID. Use synthetic identities and fixtures; do not mutate production learner data.
+
+## 32.12 Implementation priority and stop/go gates
+
+**Priority 0 — Audit current implementation**
+- Read all migrations, handler files, API router, auth/authorization helpers, CI scripts, and tests.
+- Build an evidence matrix: requirement, existing implementation, exact file/route/table, test evidence, gap, severity.
+- Do not change code until the matrix distinguishes a real gap from an existing implementation.
+
+**Priority 1 — Close contract and data-integrity gaps**
+- Confirm package manifest and package-type enum compatibility.
+- Confirm question/response/event schemas and server validation.
+- Confirm session resume, event idempotency, submission idempotency, and package-version pinning.
+- Confirm teacher review and mastery authority.
+- Add only the minimum additive migration needed for proven gaps.
+
+**Priority 2 — Complete the vertical slice**
+- Wire the existing Player/runtime to the existing authenticated APIs.
+- Add synthetic fixtures and route-level tests.
+- Prove persistence and teacher decision end-to-end.
+
+**Priority 3 — Material Generator**
+- Implement canonical schema validator and package planner.
+- Implement reusable templates per package type.
+- Generate manifest, answer fixtures, and release report.
+- Integrate automated academic and technical backtests.
+
+**Priority 4 — H01 pilot**
+- Reconcile the documented H01 source conflict before regeneration.
+- Preserve approved academic content; do not guess which conflicting source is correct.
+- Generate a candidate using the frozen contract.
+- Run all academic, runtime, media, and teacher workflow tests.
+
+**Priority 5 — Scale readiness**
+- Freeze the templates, fixtures, prompt library, and release SOP only after H01 acceptance.
+- Do not call content production scale-ready while any critical gate is blocked.
+
+## 32.13 Definition of done
+
+A work item is done only when:
+- implementation is committed to the sole `main` branch;
+- typecheck/build/tests pass;
+- relevant route and authorization tests pass;
+- migration safety and production impact are documented;
+- CI result is green;
+- no critical/high severity defect remains in the affected scope;
+- acceptance evidence is linked from the execution log.
+
+A document update, code presence, successful build, or visual demo alone is not proof of end-to-end acceptance.
+
+---
+
+# 33. MARATHON EXECUTION LOG
+
+This log records verified work only. Update status after each implementation and test cycle. Never convert planned work into a completed claim.
+
+| Work item | Status | Evidence / next action |
+|---|---|---|
+| Read application blueprint and production workflow | COMPLETED | Current main branch documents reviewed |
+| Confirm existing schema and migration baseline | PARTIAL | Migrations 0001 and 0007 inspected; inspect 0002–0006 and production ledger read-only |
+| Audit all learning API handlers and authorization | NOT_TESTED | Build requirement-to-route matrix |
+| Audit Learning Player and sandbox implementation | NOT_TESTED | Inspect frontend runtime and bridge |
+| Freeze package/response/event contract | DESIGNED | Validate against actual API and database before declaring frozen |
+| Implement canonical lesson schema validator | NOT_TESTED | Inspect existing scripts and production guide before adding |
+| Implement Material Generator pipeline | NOT_TESTED | Build only after contract compatibility is proven |
+| Complete synthetic end-to-end learning slice | NOT_TESTED | Add missing tests after evidence audit |
+| Reconcile and rebuild H01 pilot | BLOCKED | Resolve source conflicts documented in production workflow |
+| Content scale readiness | BLOCKED | Requires H01 acceptance and reusable production SOP |
+
+## 33.1 Execution guardrails
+
+- Work only in `saintmi/cadas-cara-cerdas`.
+- Use the existing `main` branch only.
+- Use the existing Neon `main` branch and `neondb` only.
+- Do not reset, truncate, reseed, or perform destructive production writes.
+- Do not create a persistent alternate database or repository branch.
+- Do not alter academic source values to make tests pass.
+- Do not claim a test passed unless its output is captured.
+- Prefer a small number of evidence-driven changes over repeated speculative rewrites.
+- Keep temporary investigation output outside the repository; commit only maintainable product artifacts, tests, and necessary documentation.
+
