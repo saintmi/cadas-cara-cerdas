@@ -68,3 +68,15 @@ describe("Canonical learning contract",()=>{
   expect(contract.validateLearningEventPayload("game.completed",{activityId:"G01"}).success).toBe(true);
  });
 });
+
+describe("Canonical response validation",()=>{
+ it("accepts response structures matching the declared type",()=>{
+  expect(contract.validateCanonicalResponse("single_choice",{selectedOption:"A"}).success).toBe(true);
+  expect(contract.validateCanonicalResponse("multiple_choice",{selectedOptions:["A","B"]}).success).toBe(true);
+  expect(contract.validateCanonicalResponse("numeric",{value:42}).success).toBe(true);
+ });
+ it("rejects response structures that do not match the declared type",()=>{
+  expect(contract.validateCanonicalResponse("single_choice",{text:"A"}).success).toBe(false);
+  expect(contract.validateCanonicalResponse("boolean",{value:"true"}).success).toBe(false);
+ });
+});
