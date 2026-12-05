@@ -1548,3 +1548,10 @@ Current Preview isolation finding remains a hard stop for authenticated write te
 - Approximate table statistics show existing seed/reference rows in `cadas.academic_levels` (6), `cadas.programs` (1), and `cadas.subjects` (1); user/auth/session, class, assignment, package, learning, submission, and progress tables currently report zero estimated rows. These are PostgreSQL statistics, not exact row counts.
 - The current code branch's CI smoke script applies the same migration set to a clean disposable PostgreSQL instance and verifies 29 CADAS tables, 5 auth tables, and the expected migration ledger.
 - No production migration was run as part of this inventory. The audit was read-only.
+
+
+### 25.7 Vercel environment scope enforcement — 5 December 2026
+- Vercel environment-variable targets were narrowed to `production` only for `DATABASE_URL`, `BLOB_READ_WRITE_TOKEN`, `BETTER_AUTH_SECRET`, `CADAS_PROVISIONING_SECRET`, `BETTER_AUTH_URL`, `BETTER_AUTH_TRUSTED_ORIGINS`, and `CADAS_STUDENT_EMAIL_DOMAIN`.
+- Sensitive values were not retrieved or changed; only environment target scope was changed. Production values remain untouched.
+- New Preview deployments therefore do not receive the Production database, Blob, auth, or provisioning configuration. Existing Preview deployments may retain their prior deployment-time environment snapshot until superseded; do not use them for authenticated operations.
+- Any future Preview deployment is for build/static inspection only. Production is the sole runtime environment with persistent CADAS credentials and storage.
