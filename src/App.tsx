@@ -313,14 +313,25 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
           competencyIds:packageForm.competencyIds,
         }),
       });
-      await api("/api/packages/publish",{method:"POST",body:JSON.stringify({packageVersionId:created.version.id})});
-      setNotice("Paket HTML berhasil diunggah, dicatat, dan dipublikasikan.");
+      await api("/api/packages/review",{method:"POST",body:JSON.stringify({packageVersionId:created.version.id,action:"submit_for_review"})});
+      setNotice("Paket HTML berhasil diunggah dan dikirim untuk persetujuan owner.");
       setPackageFile(null);
       setPackageForm({...packageForm,packageCode:"",title:"",competencyIds:[]});
       await refresh();
     } catch {
       setNotice("Paket gagal dibuat. Periksa konfigurasi storage, kode paket, dan versi.");
     }
+  }
+
+  async function approvePackage(packageVersionId: string) {
+    setBusyId(packageVersionId); setNotice("");
+    try {
+      await api("/api/packages/review",{method:"POST",body:JSON.stringify({packageVersionId,action:"approve"})});
+      await api("/api/packages/publish",{method:"POST",body:JSON.stringify({packageVersionId})});
+      setNotice("Paket disetujui dan dipublikasikan.");
+      await refresh();
+    } catch { setNotice("Persetujuan gagal. Pastikan paket berstatus review dan aset/hash lengkap."); }
+    finally { setBusyId(""); }
   }
 
   async function createAssignment(event: FormEvent<HTMLFormElement>) {
@@ -478,9 +489,16 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
               </select>
               <p className="login-footnote">Pilih satu atau lebih kompetensi. Bukti belajar dari paket ini akan dikaitkan dengan kompetensi tersebut.</p>
                             <label>File HTML</label><input type="file" accept=".html,text/html" onChange={e=>setPackageFile(e.target.files?.[0] ?? null)} required/>
-              <button className="submit-button">Unggah dan publikasikan paket</button>
+              <button className="submit-button">Unggah dan ajukan persetujuan</button>
               <p className="login-footnote">File disimpan sebagai versi immutable. Ukuran maksimum 4 MB. Storage membutuhkan BLOB_READ_WRITE_TOKEN.</p>
             </form>
+            <div className="package-review-list">
+              <h3>Daftar paket dan status</h3>
+              {packageVersions.map(item => <article className="data-row" key={item.package_version_id}>
+                <div><strong>{item.title}</strong><small>v{item.version} · {item.package_type} · {item.publication_status}</small></div>
+                {profile.role === "super_admin" && item.publication_status === "review" && <button className="small-button" disabled={busyId===item.package_version_id} onClick={() => approvePackage(item.package_version_id)}>Setujui & publikasikan</button>}
+              </article>)}
+            </div>
           </section>
         )}
 
