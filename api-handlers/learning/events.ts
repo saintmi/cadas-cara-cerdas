@@ -2,6 +2,7 @@ import type { VercelRequest, VercelResponse } from "../../src/lib/vercel-types.j
 import { z } from "zod";
 import { pool } from "../../src/lib/auth.js";
 import { getCadasActor, toRequestHeaders } from "../../src/lib/server-auth.js";
+import { validateLearningEventPayload, findCanonicalQuestion } from "../../src/lib/learning-contract.js";
 
 const allowedEvents = [
   "session.started", "session.resumed", "session.completed",
@@ -31,17 +32,26 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!parsed.success) return res.status(400).json({ error: "invalid_input", details: z.flattenError(parsed.error) });
   if (JSON.stringify(parsed.data.payload).length > 20_000) return res.status(413).json({ error: "payload_too_large" });
 
+  const payloadValidation = validateLearningEventPayload(parsed.data.eventType, parsed.data.payload);
+  if (!payloadValidation.success) return res.status(400).json({ error: "invalid_event_payload" });
+
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
     const session = await client.query(
-      `SELECT id,status FROM cadas.learning_sessions
-        WHERE id=$1 AND student_user_id=$2 FOR UPDATE`,
+      `SELECT ls.id,ls.status,pv.manifest FROM cadas.learning_sessions ls JOIN cadas.package_versions pv ON pv.id=ls.package_version_id
+        WHERE ls.id=$1 AND ls.student_user_id=$2 FOR UPDATE`,
       [parsed.data.sessionId, actor.appUserId],
     );
     if (!session.rowCount) {
       await client.query("ROLLBACK");
       return res.status(404).json({ error: "session_not_found" });
+    }
+
+    const questionId = typeof parsed.data.payload.questionId === "string" ? parsed.data.payload.questionId : null;
+    if (questionId && !findCanonicalQuestion(session.rows[0].manifest, questionId)) {
+      await client.query("ROLLBACK");
+      return res.status(422).json({ error: "question_not_in_package_or_manifest_invalid" });
     }
 
     const duplicate = await client.query(
