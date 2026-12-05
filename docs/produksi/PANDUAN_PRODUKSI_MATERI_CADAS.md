@@ -1406,3 +1406,127 @@ The starter file is synthetic test content only. It is not approved academic con
 The current v1 renderer is generic and supports the declared response structures, but does not yet provide specialized instructional/game/test/mastery/reinforcement layouts, full accessibility review, offline queue/replay, deterministic answer-key scoring, AI-assisted rubric analysis, or adaptive learning-path selection. Those are explicit follow-up implementation items, not assumed capabilities.
 
 Run the canonical validator and item-level backtests for every package. Only publish through the package review/owner approval workflow. A successful CLI run is not an academic approval or mass-production readiness certificate.
+
+## 25. CADAS visual system for HTML5 learning and game-based materials
+
+### 25.1 Brand direction from the owner-supplied logo
+
+The supplied CADAS logo is the visual source of truth for the learning-material experience. Its recognizable design language is:
+- Rounded, dimensional, glossy letterforms with a playful, energetic character.
+- Five vivid letter colors: red, yellow, blue, green, and purple.
+- Deep navy outlines/shadows that provide contrast and anchor the bright colors.
+- White space, warm yellow accent rays, and a strong navy supporting wordmark.
+- A bold, friendly, child-oriented identity balanced by a clear, professional tagline: **“Bukan sekadar belajar. Belajar menjadi lebih cerdas.”**
+
+The logo artwork itself should normally be placed as an image asset. Its visual language—not a literal recreation of the entire logo on every screen—should inform HTML5 layouts, buttons, badges, game objects, progress indicators, scene transitions, and reward moments.
+
+### 25.2 What belongs in the HTML5 package
+
+Use the following implementation split:
+
+| Logo/design element | HTML5 implementation | Rule |
+|---|---|---|
+| Full CADAS logo and tagline | Original PNG/WebP asset in the package's shared brand assets | Preserve artwork, proportions, colors, and clear space. Do not rebuild the wordmark with text or CSS. |
+| Red, yellow, blue, green, purple | CSS design tokens and selected game/UI accents | Use as a consistent palette, not as five competing colors on every screen. |
+| Deep navy outline/shadow | CSS borders, focus rings, text contrast, card framing, and selected depth effects | Keep shadows restrained; avoid heavy outlines around all text. |
+| Rounded, glossy, dimensional feel | CSS gradients, rounded corners, subtle highlights, layered SVG/CSS shapes | Use selectively on primary actions, collectible items, and reward moments. Keep reading surfaces calm. |
+| Yellow rays/spark accents | Small SVG or CSS decorative components | Use for milestones, success, discoveries, and important transitions; never behind dense text. |
+| Playful letter colors | Optional color-coded characters, objects, or world zones | Color must never be the only way to communicate meaning. Add labels, shapes, or icons. |
+| Tagline | HTML text using accessible, responsive typography | Preserve exact Indonesian wording and readable contrast. |
+
+Recommended asset strategy:
+- Keep one canonical, unmodified logo file for the complete logo lockup.
+- Prepare transparent-background variants only from the approved original artwork; do not crop or redraw the supplied logo without approval.
+- For small screens, use the full logo only where it remains legible. A compact brand mark may be introduced only if the owner approves the separate asset.
+- Store reusable interface illustrations, SVG accents, and game sprites separately from the logo. Do not use the full logo as a repeating background, game map, or watermark.
+- Prefer optimized SVG for simple original interface shapes and icons; use PNG/WebP for raster artwork and transparent character illustrations. Keep source artwork and license/provenance records.
+- The current owner-supplied image is 2048 × 682 px RGBA. Preserve this original master. Create optimized derivatives as separate files and record their dimensions and SHA-256.
+
+### 25.3 Suggested CSS design tokens
+
+The following values are **initial implementation approximations sampled from the visual identity**, not a claim that the logo source contains an official brand manual. They may be tuned for contrast and accessibility while preserving the recognizable palette.
+
+```css
+:root {
+  --cadas-navy: #172D70;
+  --cadas-red: #F43F4F;
+  --cadas-yellow: #FFC400;
+  --cadas-blue: #079BEF;
+  --cadas-green: #55D52F;
+  --cadas-purple: #B323E8;
+
+  --cadas-ink: #17213A;
+  --cadas-paper: #FFFFFF;
+  --cadas-surface: #F5F7FC;
+  --cadas-border: #DCE3F2;
+
+  --cadas-radius-card: 1.25rem;
+  --cadas-radius-control: 0.9rem;
+  --cadas-shadow-soft: 0 8px 24px rgb(23 45 112 / 12%);
+  --cadas-focus-ring: 0 0 0 3px rgb(7 155 239 / 35%);
+}
+```
+
+Use navy for primary navigation, headings, stable framing, and high-contrast text. Use white or a very light neutral surface for reading and question content. Use the vivid colors as controlled accents for category, character, game world, progress, and feedback states. Verify actual foreground/background contrast; never assume a bright logo color is suitable for small text.
+
+### 25.4 HTML5 game look and feel
+
+CADAS HTML5 materials may deliver a genuine game-like experience using browser-native technologies. The brand should be expressed through a reusable visual system rather than by turning every lesson into a static imitation of the logo.
+
+Recommended building blocks:
+- **World and scene:** colorful but uncluttered environments, clear start/continue screens, a visible objective, and a consistent scene hierarchy.
+- **Characters and helpers:** original friendly characters with simple expressions and readable silhouettes. Their role is to encourage, give neutral navigation cues, and celebrate effort—not to reveal answers or teach unapproved methods.
+- **Objects and collectibles:** coins, stars, keys, badges, puzzle pieces, vehicles, or chapter-themed objects may reinforce progress. Rewards must not replace academic feedback.
+- **Controls:** large touch-friendly buttons, clear labels, keyboard support where relevant, and visible focus states.
+- **Motion:** short purposeful animation for movement, feedback, transitions, and rewards. Respect reduced-motion settings and provide a way to pause nonessential animation.
+- **Sound:** optional, independently controllable sound effects and music. Start muted or follow the platform's explicit audio policy; never make sound necessary to understand a question.
+- **Responsive scenes:** support narrow mobile screens, tablets, and desktop without hiding questions or essential controls behind decorative elements.
+- **Loading and recovery:** show asset-loading state, recover gracefully from missing media, and preserve the student's approved progress/checkpoint behavior.
+
+Do not force every lesson to use a game. Select the experience based on the approved learning objective and package type. A calm interactive exercise can be better than an arcade mechanic when the content requires concentration.
+
+### 25.5 Academic integrity inside a game
+
+Keep three independent result layers:
+1. **Game state:** level, lives, time, score, coins, stars, unlocks, and game completion.
+2. **Academic evidence:** question ID, response, correctness/assessment status, hint use, retry count, independent attempt, and relevant event evidence.
+3. **Learning decision:** assessment result, uncertainty, teacher review, and any formal mastery decision.
+
+A player winning a level, collecting all coins, or reaching a high game score does not prove academic mastery. Game rewards must be derived from the approved interaction design and must not expose answer keys or bypass server-side assessment. Do not place correct answers, private rubrics, API keys, database credentials, or unrestricted app tokens in student HTML.
+
+All student responses, progress, and events must use the current approved Learning Player/app contract. Browser storage may support an explicitly approved local cache or offline queue, but it is not authoritative database persistence. Never invent event names or payloads for a game template.
+
+### 25.6 Accessibility, age suitability, and performance
+
+Every HTML5 game package must:
+- Provide readable text, clear instructions, sufficient contrast, and a predictable navigation order.
+- Avoid color-only meaning; pair colors with labels, symbols, shapes, or text.
+- Support touch and an appropriate keyboard interaction path.
+- Provide accessible names for controls and meaningful alternatives for informative images.
+- Respect reduced-motion preferences; avoid flashing, disorienting camera movement, and unnecessary continuous animation.
+- Avoid manipulative timers, punitive streak loss, or reward loops that pressure children to continue.
+- Keep essential learning content available when optional sound, animation, or video is unavailable.
+- Optimize image/audio assets, lazy-load noncritical media, and avoid loading large assets before they are needed.
+- Test on representative low- and mid-range mobile devices and constrained network conditions.
+- Keep student data private; do not add advertising, tracking pixels, or third-party analytics without explicit product/privacy approval.
+
+### 25.7 Required visual QA and acceptance
+
+For each new reusable HTML5 visual component or game template, attach evidence for:
+1. Logo integrity and correct use of the approved asset.
+2. Palette consistency and readable text contrast.
+3. Mobile, tablet, and desktop layouts.
+4. Touch, keyboard, focus, and reduced-motion behavior.
+5. Loading, missing-asset, and offline/reconnect behavior where applicable.
+6. Game-state versus academic-evidence separation.
+7. Learning Player bridge, event validation, persistence, resume, and duplicate handling against the pinned contract.
+8. No answer-key leakage or secret values in generated HTML/assets.
+9. Performance check of initial load and major scene transitions.
+10. Human visual review for age suitability and alignment with the CADAS brand.
+
+A visually attractive prototype is not a production-ready learning package until the academic, technical, accessibility, security, and backtest gates also pass.
+
+### 25.8 Logo asset repository handoff
+
+The intended canonical path for the owner-supplied master is `docs/assets/brand/cadas-logo.png`. The path must not be treated as populated until the binary is actually committed and its checksum is recorded. The uploaded 2048 × 682 RGBA source should be copied without destructive editing; optimized derivatives must use distinct filenames. The asset register must record source, dimensions, format, checksum, version, approval, and permitted use.
+
