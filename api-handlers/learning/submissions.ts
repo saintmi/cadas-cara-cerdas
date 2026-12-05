@@ -2,6 +2,7 @@ import type { VercelRequest, VercelResponse } from "../../src/lib/vercel-types.j
 import { z } from "zod";
 import { pool } from "../../src/lib/auth.js";
 import { getCadasActor, toRequestHeaders } from "../../src/lib/server-auth.js";
+import { findCanonicalQuestion } from "../../src/lib/learning-contract.js";
 
 const schema = z.object({
   sessionId: z.string().uuid(),
@@ -30,9 +31,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
     await client.query("BEGIN");
     const session = await client.query(
-      `SELECT id, package_version_id, status
-         FROM cadas.learning_sessions
-        WHERE id=$1 AND student_user_id=$2
+      `SELECT ls.id, ls.package_version_id, ls.status, pv.manifest
+         FROM cadas.learning_sessions ls
+         JOIN cadas.package_versions pv ON pv.id=ls.package_version_id
+        WHERE ls.id=$1 AND ls.student_user_id=$2
         FOR UPDATE`,
       [parsed.data.sessionId, actor.appUserId],
     );
@@ -45,6 +47,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(409).json({ error: "session_not_accepting_answers" });
     }
 
+    const question = findCanonicalQuestion(session.rows[0].manifest, parsed.data.questionId);
+    if (!question) {
+      await client.query("ROLLBACK");
+      return client.release(), res.status(422).json({ error: "question_not_in_package_or_manifest_invalid" });
+    }
     const duplicate = await client.query(
       "SELECT * FROM cadas.answer_submissions WHERE idempotency_key=$1",
       [parsed.data.idempotencyKey],
