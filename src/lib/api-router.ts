@@ -20,6 +20,7 @@ const routes:Record<string,Loader>={
 "/api/me":()=>import("../../api-handlers/me.js"),
 "/api/packages":()=>import("../../api-handlers/packages/index.js"),
 "/api/packages/publish":()=>import("../../api-handlers/packages/publish.js"),
+"/api/packages/review":()=>import("../../api-handlers/packages/review.js"),
 "/api/packages/upload":()=>import("../../api-handlers/packages/upload.js"),
 "/api/progress":()=>import("../../api-handlers/progress.js"),
 "/api/staff":()=>import("../../api-handlers/staff/index.js"),
