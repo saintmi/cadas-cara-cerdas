@@ -1391,3 +1391,20 @@ Not yet verified:
 - Vite production build: PASS.
 
 **Interpretation:** automated CI/backtests are green. This does not certify zero defects or replace live deployment, owner-created super-admin bootstrap, Vercel Blob token setup, and a supervised real-student/teacher pilot.
+
+
+## 23.13 Preview hardening execution log — 5 December 2026
+
+Work continues only on `plan/hobby-preview-readiness`; no branch is created and `main`, production domain, production deployment, and production database are out of scope.
+
+### Verified current baseline
+- PR #1 head commit `ce28fa0343425236ccb2ae413d8c99ec02f57b27` passed the latest observed GitHub Actions run #47458829217.
+- The passing run includes typecheck, generated Better Auth schema, clean PostgreSQL migrations, learning/mastery backtest, Better Auth student/adult login tests, dependency audits, unit tests, and production build.
+- The Vercel preview was reported READY. This is not equivalent to acceptance of all authenticated browser workflows.
+- Deployment layout has one catch-all API function and preserves the 23 named handler paths plus Better Auth wildcard routing (24 logical route entries).
+
+### Remaining acceptance work
+- Gate 1: prove route parity for query strings, HTTP methods, request bodies, malformed JSON, 1 MiB default limit, 4 MiB upload limit, Better Auth raw body, and unknown-route 404 behavior against Preview.
+- Gate 2: owner-controlled super-admin bootstrap; test staff/student provisioning, first-login password change, duplicate identifiers, class scoping, guardian-child isolation, and role escalation denial using non-sensitive preview data.
+- Do not create demo accounts or write preview data until the owner approves the bootstrap procedure and the preview environment is confirmed isolated from production.
+- Do not mark `FOUNDATION_FROZEN`, `VERTICAL_SLICE_PASS`, or `MVLA complete` until the acceptance evidence exists.
