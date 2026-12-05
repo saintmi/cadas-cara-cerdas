@@ -24,11 +24,8 @@ try {
   const migrationsDir = join(process.cwd(), "database", "migrations");
   await applyFile(join(migrationsDir, "0001_initial_learning_core.sql"));
 
-  await client.query("CREATE SCHEMA auth_generated");
-  await client.query("SET search_path TO auth_generated");
   const generatedAuthSchema = await readFile(join(process.cwd(), "tmp-better-auth-schema.sql"), "utf8");
   await client.query(generatedAuthSchema);
-  await client.query("RESET search_path");
 
   await applyFile(join(migrationsDir, "0002_better_auth_core.sql"));
   const files = (await readdir(migrationsDir))
@@ -73,7 +70,6 @@ try {
 
   await client.query("SELECT 1 FROM cadas.app_users");
   await client.query('SELECT id,name,email,"emailVerified",username FROM auth."user" LIMIT 0');
-  await client.query('SELECT id,name,email,"emailVerified",username FROM auth_generated."user" LIMIT 0');
   await client.query('SELECT id,token,"userId" FROM auth.session LIMIT 0');
   await client.query('SELECT id,"accountId","providerId","userId",password FROM auth.account LIMIT 0');
   await client.query('SELECT id,identifier,value,"expiresAt" FROM auth.verification LIMIT 0');
