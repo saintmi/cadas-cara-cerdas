@@ -3,7 +3,8 @@ import {Readable} from "node:stream";
 import type {VercelRequest} from "./vercel-types";
 let r:typeof import("./api-router");
 let bridge:typeof import("./learning-bridge");
-beforeAll(async()=>{process.env.DATABASE_URL="postgresql://test:test@localhost:5432/test";process.env.BETTER_AUTH_SECRET="test-secret-that-is-long-enough-for-unit-tests";process.env.CADAS_PROVISIONING_SECRET="test-provisioning-secret-long-enough-for-unit-tests";process.env.BETTER_AUTH_URL="http://localhost:3000";r=await import("./api-router");bridge=await import("./learning-bridge")});
+let contract:typeof import("./learning-contract");
+beforeAll(async()=>{process.env.DATABASE_URL="postgresql://test:test@localhost:5432/test";process.env.BETTER_AUTH_SECRET="test-secret-that-is-long-enough-for-unit-tests";process.env.CADAS_PROVISIONING_SECRET="test-provisioning-secret-long-enough-for-unit-tests";process.env.BETTER_AUTH_URL="http://localhost:3000";r=await import("./api-router");bridge=await import("./learning-bridge");contract=await import("./learning-contract")});
 function req(url:string,body:string){const s=Readable.from(body?[Buffer.from(body)]:[]);Object.assign(s,{url,method:"POST",headers:{"content-type":"application/json"},query:{},body:undefined});return s as unknown as VercelRequest}
 describe("API router",()=>{
  it("maps every original API route",()=>{
@@ -48,5 +49,22 @@ describe("Learning Player message origin",()=> {
   expect(bridge.isTrustedLearningOrigin("null","https://cdn.example.test/cadas/package/index.html")).toBe(false);
   expect(bridge.isTrustedLearningOrigin("https://cdn.example.test","http://cdn.example.test/package.html")).toBe(false);
   expect(bridge.isTrustedLearningOrigin("https://cdn.example.test","not-a-url")).toBe(false);
+ });
+});
+
+describe("Canonical learning contract",()=>{
+ const valid={schemaVersion:"1.0",packageCode:"CADAS-MATH-G04-S1-C01",version:"1.0.0",packageType:"core_learning",competencies:[],questions:[{id:"Q01",responseType:"single_choice",prompt:"2 + 2 = ?",options:[{id:"A",text:"3"},{id:"B",text:"4"}]}]};
+ it("accepts a valid canonical manifest and resolves its question",()=>{
+  expect(contract.validateCanonicalManifest(valid).success).toBe(true);
+  expect(contract.findCanonicalQuestion(valid,"Q01")?.responseType).toBe("single_choice");
+ });
+ it("rejects duplicate question IDs and unknown question IDs",()=>{
+  expect(contract.validateCanonicalManifest({...valid,questions:[...valid.questions,...valid.questions]}).success).toBe(false);
+  expect(contract.findCanonicalQuestion(valid,"Q99")).toBeNull();
+ });
+ it("validates event-specific payload requirements",()=>{
+  expect(contract.validateLearningEventPayload("question.viewed",{questionId:"Q01"}).success).toBe(true);
+  expect(contract.validateLearningEventPayload("question.viewed",{}).success).toBe(false);
+  expect(contract.validateLearningEventPayload("game.completed",{activityId:"G01"}).success).toBe(true);
  });
 });
