@@ -1555,3 +1555,745 @@ Current Preview isolation finding remains a hard stop for authenticated write te
 - Sensitive values were not retrieved or changed; only environment target scope was changed. Production values remain untouched.
 - New Preview deployments therefore do not receive the Production database, Blob, auth, or provisioning configuration. Existing Preview deployments may retain their prior deployment-time environment snapshot until superseded; do not use them for authenticated operations.
 - Any future Preview deployment is for build/static inspection only. Production is the sole runtime environment with persistent CADAS credentials and storage.
+
+---
+
+# 26. BRAND IDENTITY, DESIGN SYSTEM & GLOBAL UI
+
+**Owner-provided visual identity — 5 December 2026**
+
+The official CADAS Cara Cerdas logo and tagline supplied by the product owner are the visual source of truth for the public website and application shell.
+
+**Official brand name:** CADAS — CARA CERDAS  
+**Official tagline:** “Bukan sekadar belajar. Belajar menjadi lebih cerdas.”
+
+The logo communicates a cheerful, energetic, child-friendly learning brand through glossy, rounded, multicolored lettering, a deep navy outline, yellow accents, and a clean white background. The application must translate that identity into a polished, readable, trustworthy education product. It must not reproduce the glossy 3D treatment on every interface element.
+
+## 26.1 Brand principles
+
+1. Friendly and encouraging, never childish to the point of reducing usability.
+2. Bright brand accents balanced by calm navy, white, and neutral surfaces.
+3. Strong readability and clear hierarchy for students, parents, teachers, and administrators.
+4. Consistent across public landing page, authentication, dashboards, learning player chrome, and responsive layouts.
+5. Functional status colors must remain distinguishable from decorative brand colors.
+6. The official logo artwork must be used as an image asset; do not recreate or approximate the lettering with CSS text.
+7. The exact tagline wording and punctuation must be preserved.
+
+## 26.2 Brand color tokens
+
+The following values are the initial digital UI palette derived from the supplied logo. They are design tokens, not a requirement to use every color in every component. The logo image remains the authoritative color reference.
+
+| Token | Hex | Intended use |
+|---|---|---|
+| Brand navy | #172F70 | Primary text accents, navigation, footer, strong headings |
+| Deep navy | #10245A | Hover/pressed primary controls, dark surfaces |
+| Brand red | #F23B45 | Small energetic accent, selected highlights |
+| Brand yellow | #FFC928 | CTA accent, decorative rays, progress highlights |
+| Brand blue | #079FEA | Links, information, primary learning accent |
+| Brand green | #54D62F | Positive learning accent and selected success illustration |
+| Brand purple | #B52BEA | Secondary accent, category distinction |
+| Surface white | #FFFFFF | Main application surface |
+| Surface soft | #F6F8FC | Page background and quiet sections |
+| Surface blue | #EEF4FF | Selected navigation, learning cards, callouts |
+| Text primary | #17233F | Main readable text |
+| Text secondary | #667085 | Supporting text |
+| Border subtle | #E4E9F2 | Dividers, card outlines |
+| Success | #16834A | Success state only |
+| Warning | #A86400 | Warning state only |
+| Danger | #C62828 | Error/destructive state only |
+
+CSS custom properties are mandatory. Components must consume tokens rather than repeat arbitrary hex values.
+
+## 26.3 Logo asset and usage
+
+The supplied logo must be committed to the repository as:
+
+`public/brand/cadas-cara-cerdas-logo.png`
+
+This is the canonical web asset path. Until the binary asset is committed, UI implementation may reference this path but must not claim the asset is already present in the repository.
+
+Usage rules:
+- Preserve the original aspect ratio.
+- Use `object-fit: contain`.
+- Never stretch, crop, recolor, rotate, or add effects that alter the official artwork.
+- Do not place the logo on a busy image or low-contrast surface.
+- Prefer a white or very light neutral background.
+- On desktop public navigation, use a compact logo lockup with a practical maximum height of approximately 64–76 px.
+- On mobile, use a compact version with maximum height approximately 48–56 px.
+- In the main hero, the logo may be larger but must not overwhelm the headline and primary action.
+- Provide meaningful alt text: `CADAS Cara Cerdas — Bukan sekadar belajar. Belajar menjadi lebih cerdas.`
+- If a future transparent or horizontal logo variant is approved, record it as a separate official asset; do not edit the supplied artwork silently.
+
+## 26.4 Typography
+
+Use a modern, highly readable sans-serif family. Preferred stack:
+
+`"Nunito Sans", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif`
+
+A rounded display face may be used for short public headings only if loaded locally or through an approved font provider. Body copy, forms, tables, and learning content must prioritize legibility over decorative style.
+
+Rules:
+- Body text: 16 px baseline, line-height 1.55–1.7.
+- Main page hero heading: responsive 40–64 px desktop and 32–42 px mobile.
+- Dashboard page heading: 28–36 px desktop and 24–30 px mobile.
+- Form labels and controls: minimum 14–16 px.
+- Avoid all-caps for long text.
+- Do not use italic as the default style for the tagline outside the brand lockup.
+- Maintain visible keyboard focus and sufficient contrast.
+
+## 26.5 Shape, elevation, and visual language
+
+- Rounded cards: 16–22 px radius.
+- Buttons: 12–16 px radius; pill style only for compact chips or selected brand CTA where appropriate.
+- Inputs: 12–14 px radius with clear focus border.
+- Use subtle shadows; avoid heavy glossy bevels and 3D text outside the official logo.
+- Use thin neutral borders to separate content.
+- Yellow is an accent, not a large background for long text.
+- Use the red, blue, green, and purple logo colors as small, purposeful category accents. Do not color every dashboard card differently without meaning.
+- Icons should be consistent in stroke weight and style.
+- Motion should be short and purposeful; respect `prefers-reduced-motion`.
+
+---
+
+# 27. GLOBAL CSS FOUNDATION
+
+The implementation must have one global design foundation in `src/styles.css` (or the current designated global stylesheet if the application entry point changes). Avoid competing global style files and avoid per-page resets that drift from the system.
+
+## 27.1 Required CSS layers
+
+1. Design tokens and color variables.
+2. Reset and base typography.
+3. Global accessibility and focus behavior.
+4. Application shell and page containers.
+5. Shared buttons, links, inputs, cards, badges, tables, and alerts.
+6. Responsive breakpoints.
+7. Reduced-motion behavior.
+8. Dashboard-specific styles scoped to dashboard components.
+9. Public landing-page styles scoped to the landing page.
+10. Learning Player host styles scoped separately from untrusted package HTML.
+
+## 27.2 Reference global CSS
+
+The following is the baseline design contract. Developers may refine measurements after implementation, but must preserve token names, semantics, accessibility, and responsive behavior.
+
+```css
+:root {
+  color-scheme: light;
+  font-family: "Nunito Sans", "Inter", ui-sans-serif, system-ui,
+    -apple-system, "Segoe UI", sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  --cadas-navy: #172f70;
+  --cadas-navy-deep: #10245a;
+  --cadas-red: #f23b45;
+  --cadas-yellow: #ffc928;
+  --cadas-blue: #079fea;
+  --cadas-green: #54d62f;
+  --cadas-purple: #b52bea;
+
+  --color-bg: #f6f8fc;
+  --color-surface: #ffffff;
+  --color-surface-soft: #eef4ff;
+  --color-text: #17233f;
+  --color-text-muted: #667085;
+  --color-border: #e4e9f2;
+  --color-focus: #087fca;
+  --color-success: #16834a;
+  --color-warning: #a86400;
+  --color-danger: #c62828;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 8px 28px rgba(23, 47, 112, 0.08);
+  --shadow-floating: 0 16px 48px rgba(16, 36, 90, 0.14);
+
+  --container-wide: 1200px;
+  --container-reading: 760px;
+  --header-height: 76px;
+  --space-page-x: clamp(18px, 4vw, 56px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  scroll-behavior: smooth;
+  background: var(--color-bg);
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  color: var(--color-text);
+  background: var(--color-bg);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+body,
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+img,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+button,
+input,
+select,
+textarea {
+  font-size: inherit;
+}
+
+button,
+[role="button"],
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+a {
+  color: var(--cadas-blue);
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--cadas-navy);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+::selection {
+  color: var(--cadas-navy-deep);
+  background: rgba(255, 201, 40, 0.45);
+}
+
+#root {
+  min-height: 100vh;
+}
+
+.cadas-container {
+  width: min(100% - (2 * var(--space-page-x)), var(--container-wide));
+  margin-inline: auto;
+}
+
+.cadas-card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.cadas-button {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 11px 20px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 160ms ease, box-shadow 160ms ease,
+    background-color 160ms ease;
+}
+
+.cadas-button:hover {
+  transform: translateY(-1px);
+}
+
+.cadas-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  transform: none;
+}
+
+.cadas-button--primary {
+  color: #fff;
+  background: var(--cadas-navy);
+  box-shadow: 0 6px 16px rgba(23, 47, 112, 0.18);
+}
+
+.cadas-button--primary:hover {
+  color: #fff;
+  background: var(--cadas-navy-deep);
+}
+
+.cadas-button--accent {
+  color: var(--cadas-navy-deep);
+  background: var(--cadas-yellow);
+}
+
+.cadas-button--secondary {
+  color: var(--cadas-navy);
+  border-color: var(--color-border);
+  background: var(--color-surface);
+}
+
+.cadas-input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  background: #fff;
+}
+
+.cadas-input:focus {
+  border-color: var(--color-focus);
+  outline: 3px solid rgba(7, 159, 234, 0.14);
+}
+
+@media (max-width: 760px) {
+  :root {
+    --header-height: 64px;
+    --space-page-x: 18px;
+  }
+
+  body {
+    font-size: 15px;
+  }
+
+  .cadas-button {
+    min-height: 46px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+```
+
+The reference CSS is a design contract, not permission to replace existing functional styles blindly. Merge it with the existing application styles after checking component dependencies and remove duplicate/conflicting declarations safely.
+
+## 27.3 CSS isolation
+
+- Public website and authenticated application share design tokens, not necessarily the same page layout.
+- Dashboard components use scoped classes or CSS modules; do not style generic `header`, `section`, `button`, or `article` globally beyond safe base rules.
+- The untrusted HTML inside the Learning Player iframe must not inherit or override the parent application's global CSS.
+- The parent application must not depend on CSS selectors inside a learning package.
+- A package may define its own internal theme, but must obey the Player bridge and security contract.
+- Do not use inline styles as a substitute for the global design system except for genuinely dynamic values.
+
+---
+
+# 28. MAIN APPLICATION LAYOUT
+
+The main application must distinguish the public marketing website from authenticated role-based workspaces while preserving one brand system.
+
+## 28.1 Public site layout
+
+Desktop:
+- Top navigation with official logo at left.
+- Main navigation links: Beranda, Program, Cara Belajar, Tentang CADAS.
+- Right-side actions: Masuk and primary CTA.
+- Main content in a centered max-width container.
+- Footer with brand lockup, short description, navigation, and contact channels.
+
+Mobile:
+- Compact logo.
+- Accessible menu button.
+- Navigation opens as a keyboard-accessible panel or drawer.
+- Primary CTA remains easy to reach.
+- No horizontal page overflow.
+
+## 28.2 Authenticated application shell
+
+Desktop:
+- Persistent left sidebar with role-appropriate navigation.
+- Top bar with page title/breadcrumb, notifications, and profile menu.
+- Main content area with consistent max-width and spacing.
+- Sidebar can collapse without hiding the current page context.
+
+Mobile:
+- Compact top bar.
+- Sidebar becomes an accessible drawer or bottom navigation where appropriate.
+- Main content uses full available width.
+- Tables become responsive cards or horizontally scrollable with clear labels.
+- Forms stack vertically.
+- Primary actions remain reachable without horizontal scrolling.
+
+## 28.3 Role-specific navigation
+
+Navigation is generated from the authenticated role and server-authorized capabilities. Hiding a navigation item is not authorization; every API endpoint must still enforce permissions.
+
+Student navigation prioritizes Beranda, Jadwal, Tugas, Materi, Progres, and Profil.
+
+Teacher navigation prioritizes Ringkasan, Kelas Saya, Siswa, Tugas, Review Jawaban, Mastery, Jadwal, and Laporan.
+
+Parent navigation prioritizes Ringkasan Anak, Progres, Hasil Belajar, Jadwal, and Komunikasi Guru.
+
+Academic navigation prioritizes Kurikulum, Kompetensi, Metode CADAS, Paket Materi, QA/Approval, Assessment Quality, and Academic Reports.
+
+Administrator navigation prioritizes Dashboard, Pengguna, Siswa, Guru, Orang Tua, Kelas, Program, Jadwal, Paket, Assignment, Audit Log, and Pengaturan.
+
+---
+
+# 29. PUBLIC MAIN PAGE — BERANDA
+
+The public main page must establish the CADAS brand, explain the learning model, and guide visitors to the correct next action. It must feel like the supplied logo: cheerful, colorful, confident, and welcoming, while retaining a professional education-institution presentation.
+
+The initial copy and section order below are an approved implementation starting point and may be refined without changing the official logo or tagline.
+
+## 29.1 Main page goals
+
+1. Make the CADAS name and tagline immediately recognizable.
+2. Explain that CADAS combines guided human teaching with structured digital learning.
+3. Communicate the differentiator: learning concepts, mastering methods, and becoming more capable and efficient.
+4. Explain the hybrid model in simple language.
+5. Direct visitors to program information and account login.
+6. Avoid claims about guaranteed scores, guaranteed mastery, or unverified outcomes.
+
+## 29.2 Hero section
+
+Visual direction:
+- White or very light background.
+- Large official logo centered or left-aligned depending on viewport.
+- Exact tagline directly below or beside the logo.
+- Deep navy headline and supporting text.
+- Yellow accent shapes and restrained use of the logo's red/blue/green/purple colors.
+- One strong primary CTA and one secondary CTA.
+- Soft decorative shapes may echo the logo's rays, but must not compete with the logo.
+
+Suggested copy:
+
+**Eyebrow:** BELAJAR DENGAN CARA YANG LEBIH CERDAS
+
+**Headline:** Pahami konsepnya. Kuasai metodenya. Tumbuh lebih percaya diri.
+
+**Supporting text:** CADAS menggabungkan pendampingan guru, materi belajar interaktif, latihan terarah, dan pemantauan perkembangan agar setiap siswa belajar dengan tujuan yang jelas.
+
+**Primary CTA:** Kenali Program CADAS
+
+**Secondary CTA:** Masuk ke Aplikasi
+
+Official tagline must remain visible in the hero:
+**Bukan sekadar belajar. Belajar menjadi lebih cerdas.**
+
+## 29.3 Section order and initial content
+
+1. **Hero / Brand introduction** — official logo, tagline, headline, short explanation, CTAs.
+2. **Learning principles** — Pahami konsep, Kuasai metode, Latihan terarah, Pantau perkembangan.
+3. **Program** — CADAS Regular and CADAS TKA Intensive. Do not imply that all subjects/programs are already operational if they are not.
+4. **Cara belajar** — Online learning through integrated HTML, practice and assessment, teacher-led offline reinforcement, progress review.
+5. **Metode CADAS** — explain that official methods are structured and academically governed; do not invent or expose methods that have not been approved.
+6. **Pendampingan guru** — explain teacher role and targeted support.
+7. **Perkembangan siswa** — explain evidence-based progress and parent visibility without promising automated mastery.
+8. **Call to action** — invite visitors to learn about programs or contact CADAS.
+9. **Footer** — official brand, tagline, navigation, contact details when confirmed, and legal links when available.
+
+## 29.4 Suggested copy blocks
+
+**Learning principles**
+- Pahami konsep: siswa membangun pemahaman, bukan sekadar menghafal jawaban.
+- Kuasai metode: siswa mengenal metode yang dirancang dan disetujui tim akademik CADAS.
+- Latihan terarah: aktivitas belajar dan latihan mengikuti tujuan kompetensi.
+- Pantau perkembangan: guru menggunakan bukti pengerjaan untuk menentukan tindak lanjut.
+
+**Hybrid learning**
+- Belajar online: materi, demonstrasi, video, latihan, dan asesmen dalam satu pengalaman HTML.
+- Bertemu guru: waktu tatap muka digunakan untuk penguatan, pembahasan kesulitan, dan pendampingan.
+- Evaluasi berkelanjutan: hasil latihan menjadi bahan analisis dan tindak lanjut guru.
+
+**Program**
+- CADAS Regular: pembelajaran bertahap untuk membangun pemahaman dan penguasaan kompetensi.
+- CADAS TKA Intensive: persiapan terarah melalui diagnosis, penguatan prasyarat, latihan, dan simulasi.
+
+## 29.5 Hero and landing page layout rules
+
+Desktop:
+- Hero content uses a balanced two-column layout where appropriate: brand/heading/copy on one side and a visual treatment or learning illustration on the other.
+- The official logo may occupy a full-width brand lockup above the headline if the supplied wide logo is used.
+- Main content width should not exceed the global container.
+- Use generous whitespace and avoid dense text.
+
+Tablet:
+- Reduce hero gaps and heading scale.
+- Keep CTA controls side by side only when both fit comfortably.
+
+Mobile:
+- Stack hero content vertically.
+- Logo width must be fluid and preserve aspect ratio.
+- Headline and CTA must remain visible without awkward clipping.
+- CTAs may become full-width.
+- Decorative shapes may be hidden if they cause clutter.
+- Avoid placing long text directly over a colorful background.
+
+## 29.6 Main page interaction and accessibility
+
+- Navigation links must work and have meaningful destinations.
+- CTA to login must open the actual authentication route.
+- Program CTA must scroll to or navigate to the program section.
+- Contact CTA must use a verified contact destination; do not invent a WhatsApp number, email, or address.
+- All images need alt text or empty alt for purely decorative imagery.
+- Maintain WCAG AA contrast for text and controls.
+- Keyboard navigation, visible focus, semantic headings, and reduced-motion support are mandatory.
+- No autoplay audio or video.
+- Avoid carousels for essential program information.
+
+---
+
+# 30. LEARNING SYSTEM EXECUTION PLAN & ACCEPTANCE GATES
+
+This section consolidates the application-first work plan approved by the product owner on 5 December 2026. It expands the implementation sequence without replacing academic policy, existing data contracts, or the single-branch/single-database operating policy in Section 25.
+
+## 30.1 Execution principles
+
+- The application is the system of record; HTML packages integrate with the application, not the reverse.
+- The academic source of truth remains the approved curriculum, competency mapping, and official CADAS method repository.
+- The backend is authoritative for identity, authorization, assignments, package versions, session state, submissions, assessment records, and teacher decisions.
+- The Learning Player is an execution surface for approved HTML, not an editor or an authority for scores/mastery.
+- Student progress and learning conclusions must be evidence-based and traceable.
+- AI is an assessment and analysis assistant. It does not teach students directly, publish content, change official methods, or make the final teacher mastery decision.
+- No numerical threshold, mastery promotion rule, placement cutoff, or AI confidence cutoff may be invented. These require academic approval and benchmark evidence.
+- Existing migrations and production data must be preserved. Never reset production to make a test pass.
+
+## 30.2 Workstream A — application foundation
+
+Complete and verify:
+1. Better Auth and role-aware identity.
+2. Student username/student-code login and adult email login.
+3. First-login password change and secure account recovery/provisioning.
+4. Admin, teacher, student, guardian, and academic operational access.
+5. Student/guardian relationships and class membership.
+6. Teacher assignment and class scoping.
+7. Subject, program, level, academic catalog, and competency references.
+8. Assignment lifecycle and schedule handling.
+9. Package registry, review, approval, publication, immutable versioning, and SHA-256 integrity.
+10. Learning session lifecycle, event persistence, submissions, progress, and audit evidence.
+11. Teacher review, correction, follow-up, and explicit mastery decision.
+12. Role-specific dashboards and operational visibility.
+
+Acceptance evidence must include positive and negative authorization tests, not only successful navigation.
+
+## 30.3 Workstream B — learning system
+
+### B1. Curriculum and competency graph
+- Maintain stable IDs for subject, level, program, semester, chapter, competency, sub-competency, and learning objective.
+- Link each package and assessment item to the relevant competency and objective.
+- Support prerequisite relationships where the academic mapping defines them.
+- Allow CADAS Regular and TKA Intensive to share competency history without conflicting duplicate profiles.
+- Version academic mappings so historical evidence remains interpretable.
+
+### B2. Placement and diagnostic assessment
+- Use approved diagnostic instruments mapped to competencies and prerequisites.
+- Preserve question/version, response, scoring rubric, evidence, timestamp, and assessment provenance.
+- Identify demonstrated strengths, gaps, and competencies not yet assessed.
+- Produce a teacher-readable diagnostic report.
+- Keep placement recommendations distinct from formal teacher-confirmed mastery.
+- Do not set arbitrary cut scores; calibrate against an approved answer benchmark and academic review.
+
+### B3. Learning path and session planning
+- Derive recommended next activities from approved curriculum sequence, prerequisite mapping, placement evidence, recent submissions, package availability, and teacher decisions.
+- Respect the operating model of three online sessions and one teacher-led offline session per week.
+- Support individual recommendations without silently changing the student's enrolled grade/program or bypassing required prerequisites.
+- Record why a session or package was recommended.
+- Pin every assignment/session to an immutable package version.
+- Allow authorized teachers to override the recommendation with an auditable reason.
+
+### B4. Package purpose and learning activity
+The package registry must distinguish the approved package purposes:
+- Core Learning.
+- Game Practice.
+- HTML Test.
+- Mastery Exercise.
+- Reinforcement / Bridge.
+
+The package purpose is not itself a mastery result. Game completion, practice score, test score, and teacher-confirmed mastery remain distinct evidence types.
+
+### B5. Learning evidence and progress
+- Capture package, version, assignment, session, student, activity/question, attempt, and event identity.
+- Store original responses and event evidence append-only.
+- Use idempotency keys for submissions and event retries.
+- Validate allowed question IDs and response types on the server.
+- Treat local browser storage as recovery cache only; backend persistence is authoritative.
+- Keep display progress, saved response, submitted response, assessed response, and teacher decision as separate states.
+- Ensure a session can be resumed without duplicating events or submissions.
+
+### B6. Assessment intelligence
+Implement the eight assessment layers in Section 7.4:
+1. Input processing.
+2. Step extraction.
+3. Deterministic validation.
+4. Method identification.
+5. Reasoning evaluation.
+6. Rubric scoring.
+7. Confidence evaluation.
+8. Teacher review routing.
+
+Benchmark all model-assisted scoring against human-labeled examples. Preserve model/provider/version, prompt/rubric version, confidence, evidence, and teacher correction for audit. Low-confidence or ambiguous cases must be routed for review rather than forced into a binary result.
+
+### B7. Mastery and method profile
+- Maintain the six dimensions in Section 6.1 separately.
+- Distinguish practice completion, assessment evidence, developing evidence, and teacher-confirmed mastery.
+- Only an authorized teacher action may set `teacher_confirmed`.
+- AI and automatic rules may recommend or flag; they may not set teacher-confirmed mastery.
+- Record teacher identity, timestamp, evidence references, decision, and follow-up.
+- Alternative valid methods must be recognized without falsely recording official CADAS fast-method mastery.
+
+### B8. Retention and follow-up
+- Use later assessment evidence to evaluate retention.
+- Do not infer retention from login frequency, page views, or elapsed time alone.
+- Keep historical mastery decisions and evidence.
+- Recommend reinforcement or re-assessment only under academically approved policy.
+- Give teachers a clear view of the reason for the recommendation.
+
+## 30.4 Workstream C — HTML Learning Player and package contract
+
+Freeze a versioned contract covering:
+- Package manifest and immutable version identity.
+- Canonical question IDs and allowed question set.
+- Supported response types and validation.
+- Event names and payload schemas.
+- Authenticated Player-to-backend bridge.
+- Session and assignment identity.
+- Progress checkpoints and resume.
+- Submission idempotency and retry.
+- Completion and review state transitions.
+- Server-side scoring boundary.
+- Error reporting and recovery.
+- Asset references and content security policy.
+
+The Player must be tested against synthetic packages before rebuilding H01. The browser is untrusted; all ownership, state, response, and transition validation occurs on the server.
+
+## 30.5 Workstream D — dashboards and reporting
+
+- Student dashboard: assignments, schedule, learning continuation, permitted results, and progress.
+- Teacher dashboard: class scope, student evidence, assessment review, intervention needs, and Teacher Intelligence Briefing.
+- Parent dashboard: verified child progress, assessment outcomes, and teacher-approved follow-up.
+- Academic dashboard: competency trends, package quality, assessment quality, and method governance.
+- Administrator dashboard: accounts, classes, schedules, package operations, configuration, and audit logs.
+
+Reports must be derived from persisted evidence and teacher decisions. Do not present inferred mastery as a confirmed academic result.
+
+## 30.6 Workstream E — application-first backtest
+
+Use synthetic test identities and synthetic packages for automated CI and local integration. Do not use real learner or guardian data.
+
+Mandatory test groups:
+1. Authentication and first-login password change.
+2. Role and ownership isolation.
+3. Class, teacher, student, and guardian relationship integrity.
+4. Package upload, validation, review, approval, publication, and version pinning.
+5. Assignment creation and lifecycle.
+6. Session start, resume, completion, and duplicate prevention.
+7. Player sandbox and authenticated bridge.
+8. Event and answer persistence.
+9. Autosave, retry, offline recovery, and idempotency.
+10. Deterministic scoring and partial-credit rules.
+11. AI assessment benchmark and low-confidence routing.
+12. Teacher correction and explicit mastery decision.
+13. Learning profile and report correctness.
+14. Audit trail and data retention.
+15. Desktop/mobile browser E2E.
+16. Error paths: malformed payload, unknown question, wrong package version, wrong session, replay, unauthorized access, and network interruption.
+
+Each result must be recorded as PASS, FAIL, BLOCKED, or NOT_TESTED with reproducible evidence. A green build or CI workflow alone is not application acceptance.
+
+## 30.7 Workstream F — H01 pilot and content-production gate
+
+Follow Section 24:
+1. Complete application foundation and synthetic E2E.
+2. Freeze the Player/API contract.
+3. Use existing H01 as academic/content source only.
+4. Rebuild H01 to the frozen manifest and Player contract.
+5. Run item-level academic validation and HTML-to-backend integration backtest.
+6. Verify teacher review, mastery evidence, and reporting.
+7. Scale production only after H01 passes.
+
+Preserve correct source content. Resolve any conflicting source values by checking canonical data and approved references; never guess a correction.
+
+## 30.8 Acceptance gates
+
+**Gate A — Application Foundation Accepted**
+- Auth, role, class/guardian isolation, package lifecycle, assignment, session, evidence, progress, teacher review, and explicit mastery workflow pass synthetic E2E.
+- Security and audit requirements pass.
+- No unresolved critical/high severity defects.
+
+**Gate B — Player Contract Frozen**
+- Manifest, question/response schema, event bridge, submission, progress/resume, completion, version pinning, security, and error/retry behavior are documented and tested.
+- Contract version is recorded and changes are controlled.
+
+**Gate C — H01 Pilot Accepted**
+- Academic source and item-level answer validation pass.
+- HTML passes technical and security validation.
+- Player-to-backend events, submissions, progress, assessment, teacher review, and reporting pass E2E.
+- No critical/high severity defects.
+
+**Gate D — Content Production Scale-up**
+- Production team uses the approved manifest, canonical source, QA validator, review/approval process, and versioned package release.
+- Every new package passes the same required validation before publication.
+
+**Gate E — Full Learning Intelligence**
+- Placement recommendations, learning-path logic, assessment benchmark, retention policy, and teacher briefing are validated against approved academic evidence.
+- AI policy remains advisory and teacher-accountable.
+
+## 30.9 Delivery order and change control
+
+The delivery order is:
+1. Audit current implementation against Sections 1–25.
+2. Close application-foundation gaps.
+3. Complete learning-system evidence and teacher decision workflows.
+4. Complete dashboard and operational gaps.
+5. Backtest the application vertical slice.
+6. Freeze the Player contract.
+7. Rebuild and backtest H01.
+8. Open scaled content production.
+
+The owner-approved single GitHub `main` branch and single Neon `main` branch policy in Section 25 remains binding. Changes are committed directly to `main` only after local/CI validation and review. No additional persistent database or repository branch may be introduced.
+
+---
+
+# 31. BRAND AND APPLICATION ACCEPTANCE CHECKLIST
+
+Before calling the visual foundation complete:
+- [ ] Official logo asset is committed at `public/brand/cadas-cara-cerdas-logo.png`.
+- [ ] Official tagline is reproduced exactly.
+- [ ] CSS design tokens are centralized.
+- [ ] Global CSS has one source of truth.
+- [ ] Public landing page follows the approved brand direction.
+- [ ] Authenticated shell is consistent with the same design tokens.
+- [ ] Role-specific navigation is correct.
+- [ ] Mobile layout works from 320 px viewport width upward.
+- [ ] Keyboard navigation and visible focus work.
+- [ ] Text/control contrast meets WCAG AA.
+- [ ] Reduced-motion preference is respected.
+- [ ] Learning Player iframe CSS is isolated from the parent application.
+- [ ] No unverified contact details, unsupported claims, or fabricated program availability appear on the landing page.
+
+Before calling the application ready, all acceptance gates in Sections 24, 25, and 30 must pass with recorded evidence. This brand section does not weaken or replace any application, learning, security, data, or operational acceptance requirement.
