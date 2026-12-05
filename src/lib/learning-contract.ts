@@ -73,3 +73,20 @@ const responseSchemas = {
 export function validateCanonicalResponse(responseType: keyof typeof responseSchemas, response: unknown) {
   return responseSchemas[responseType].safeParse(response);
 }
+
+export function validateResponseForQuestion(question: CanonicalManifest["questions"][number], response: unknown) {
+  const parsed = validateCanonicalResponse(question.responseType, response);
+  if (!parsed.success) return parsed;
+  const optionIds = new Set((question.options ?? []).map(option => option.id));
+  if (question.responseType === "single_choice") {
+    const selected = (parsed.data as {selectedOption:string}).selectedOption;
+    if (!optionIds.has(selected)) return { success:false as const, error:"unknown_option_id" };
+  }
+  if (question.responseType === "multiple_choice") {
+    const selected = (parsed.data as {selectedOptions:string[]}).selectedOptions;
+    if (new Set(selected).size !== selected.length || selected.some(id => !optionIds.has(id))) {
+      return { success:false as const, error:"unknown_or_duplicate_option_id" };
+    }
+  }
+  return parsed;
+}
