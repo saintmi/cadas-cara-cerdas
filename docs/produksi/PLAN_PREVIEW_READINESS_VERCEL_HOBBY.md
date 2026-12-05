@@ -99,3 +99,30 @@ A successful build or READY deployment alone is not sufficient to declare CADAS 
 - First confirm Preview environment variables point only to the existing intended non-production resources and that no production database/domain is involved.
 - Owner must perform or explicitly authorize the private super-admin bootstrap. Credentials must never enter Git, logs, chat, or browser-visible configuration.
 - Verify admin/teacher/student/guardian workflows and cross-class/cross-student/guardian-link denial with synthetic data before acceptance.
+
+
+## Runtime isolation finding — 5 December 2026
+
+### CI status
+- Latest branch CI run: [#47462005796](https://github.com/saintmi/cadas-cara-cerdas/actions/runs/47462005796) — all steps completed successfully, including typecheck, Better Auth schema generation, clean PostgreSQL migrations, learning/mastery backtest, student/adult login tests, dependency audits, unit tests, and production build.
+- Latest Vercel Preview for commit `a5784d1ba4ca9e84208baef54048103b07a25f87`: READY at `https://cadas-cara-cerdas-fyjddzuzv-appmi.vercel.app`.
+- Preview readiness is a deployment/build status only; it is not a safe-to-write test environment.
+
+### Critical environment configuration finding
+Metadata-only inspection of Vercel project environment variables (values of sensitive variables were not retrieved) found:
+- `DATABASE_URL` targets both Production and Preview; its comment explicitly identifies it as the production Neon PostgreSQL connection.
+- `BETTER_AUTH_URL` and `BETTER_AUTH_TRUSTED_ORIGINS` target both Production and Preview but contain only the production canonical origin(s).
+- `BLOB_READ_WRITE_TOKEN` targets Production, Preview, and Development and is associated with one Blob store.
+- `CADAS_PROVISIONING_SECRET` targets both Production and Preview.
+- No branch-specific Preview overrides exist for `plan/hobby-preview-readiness`.
+- Read-only Neon project inventory for `cadas-matematika` found only the default `main` branch; no existing isolated staging branch was available.
+
+### Safety decision / blocked work
+- **STOP all Preview workflows that write to PostgreSQL or Blob**: no super-admin bootstrap, account creation, class/student creation, package upload/publish, assignment, submissions, or progress writes.
+- Do not retrieve or print any secret values in chat or logs.
+- Do not change Production variables, production aliases/domains, or production data.
+- Do not create a new Neon branch, database, Blob store, or Git branch without explicit owner approval.
+- Before Gate 2 can proceed, the owner must decide whether to authorize a dedicated non-production data target and matching Preview-only environment overrides, or provide an already existing isolated target. The Preview auth URL/trusted origins must also be made compatible with the Preview hostname.
+- Public, non-mutating HTTP smoke tests may be run separately, but no authenticated write tests are safe under the current shared configuration.
+
+**Gate 2 status: BLOCKED — Preview data isolation not established.** CI remains green; this finding does not invalidate CI results, but it prevents claiming end-to-end application readiness.
