@@ -1,3 +1,7 @@
+> **SUPERSEDED — JANGAN DIGUNAKAN UNTUK PRODUKSI.** Dokumen ini dibuat dari asumsi sebelum sumber akademik resmi Bab 1 diperiksa. Acuan aktif adalah `00-Academic-Spec/REKONSTRUKSI_AKADEMIK_BAB1_v1.0.md` dan `VIDEO01_STORYBOARD_DAN_NASKAH_v1.0.md`. Semua timeline dan contoh pada dokumen ini tidak berlaku lagi.
+
+# Dokumen arsip storyboard awal (superseded)
+
 # Storyboard Produksi Ulang H01 v1.0 — Misi Kurir Angka
 
 - Kode: `CADAS-MATH-G04-S1-C01-H01`
