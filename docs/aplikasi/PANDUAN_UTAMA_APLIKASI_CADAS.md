@@ -2616,3 +2616,36 @@ Commits:
 5. Complete and test the iframe message bridge; reject messages from any unexpected origin/source.
 6. Add vertical-slice fixtures for refresh/resume, duplicate event/submission, invalid question, malformed response, stale package, unauthorized student/teacher, teacher correction, and mastery audit.
 7. Build the canonical lesson schema validator and generator only after the runtime contract is demonstrated.
+
+## 33.3 Implementation cycle — 5 December 2026
+
+### Implemented in main
+
+- Added `src/lib/learning-contract.ts` as the shared v1 package/question/response/event validation contract.
+- Student submissions are now checked against the question IDs in the immutable session package manifest.
+- Response structures are checked against the declared response type before persistence.
+- Learning event payloads are checked by event type; question-linked events must reference a question in the pinned manifest.
+- Package review submission now validates the canonical manifest and checks its version/package type against the database package version.
+- Added a CLI HTML generator: `npm run material:generate -- <canonical.json> <output.html>`.
+- Added `docs/produksi/CANONICAL_LESSON_DATA.template.json` as a synthetic starter fixture.
+- Package upload UI reads the embedded `application/cadas+json` manifest and rejects package metadata mismatches before upload.
+
+### Verification
+
+- CI run #240 completed all listed steps successfully: TypeScript typecheck, clean PostgreSQL migration/schema smoke, end-to-end learning evidence/teacher mastery smoke, real Better Auth student/adult login smoke, dependency audits, unit tests, and production build.
+- Vercel deployment check for current main commit `798bcde8665a394d09002825360d85bdc2fe7222` reports success.
+- CI run #241 for the latest documentation-only commit was queued/in progress at the time this note was written.
+- CI #240 was triggered before the last documentation-only template commit; generator and application code were included in the tested commit.
+
+### Still not accepted / blocked
+
+- The generator currently renders a basic generic HTML learning player template; it is not yet a polished, academically specialized template for every package type.
+- Deterministic scoring and answer-key evaluation are not implemented. Correct-answer keys must remain private and must not be embedded in student HTML. Existing teacher review and teacher mastery workflows remain the authoritative review path.
+- Placement/diagnostic-based adaptive sequencing and six-dimension learning profile (concept, standard method, fast method, independent problem solving, exam fluency, retention) are not yet implemented as a fully evidenced engine.
+- Retention requires delayed follow-up evidence and an approved interval; no interval has been invented.
+- The runtime bridge persists responses/events, but the complete student-to-teacher vertical slice still needs browser-level test evidence including offline/reconnect, browser restart, malformed message, stale package, and authorization cases.
+- H01 remains blocked by source and media conflicts recorded in its release manifest. The synthetic template is not H01 content and does not resolve those blockers.
+
+### Current go/no-go
+
+The canonical schema and first generator path exist and backend package/response/event integrity checks are implemented. This is sufficient for a controlled synthetic package test and generator iteration, but **not yet approval for mass academic content production**. Mass production remains blocked until the full vertical slice, teacher reporting, adaptive learning policy, and H01 source decisions are accepted.
