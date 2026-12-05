@@ -2,7 +2,7 @@ import type { VercelRequest, VercelResponse } from "../../src/lib/vercel-types.j
 import { z } from "zod";
 import { pool } from "../../src/lib/auth.js";
 import { getCadasActor, toRequestHeaders } from "../../src/lib/server-auth.js";
-import { findCanonicalQuestion, validateCanonicalResponse } from "../../src/lib/learning-contract.js";
+import { findCanonicalQuestion, validateResponseForQuestion } from "../../src/lib/learning-contract.js";
 
 const schema = z.object({
   sessionId: z.string().uuid(),
@@ -52,7 +52,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       await client.query("ROLLBACK");
       return res.status(422).json({ error: "question_not_in_package_or_manifest_invalid" });
     }
-    if (!validateCanonicalResponse(question.responseType, parsed.data.response).success) {
+    if (!validateResponseForQuestion(question, parsed.data.response).success) {
       await client.query("ROLLBACK");
       return res.status(400).json({ error: "response_type_mismatch" });
     }
