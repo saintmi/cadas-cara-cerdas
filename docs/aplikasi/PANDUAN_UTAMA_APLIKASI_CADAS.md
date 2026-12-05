@@ -1419,3 +1419,80 @@ Work continues only on `plan/hobby-preview-readiness`; no branch is created and 
 - **Safety hold:** no Preview data writes, super-admin bootstrap, account/class/student creation, package upload/publish, assignment, submission, or progress mutation until an isolated non-production database and Blob target are explicitly approved and configured. Do not read or expose secret values.
 - No Neon branch, database, Blob store, Git branch, production alias, or production data was created or modified during this check.
 - Gate 2 is **BLOCKED** pending owner decision on an isolated non-production target and Preview-specific environment overrides. Do not mark `FOUNDATION_FROZEN`, `VERTICAL_SLICE_PASS`, or `MVLA complete`.
+
+
+---
+
+# 24. CURRENT EXECUTION DIRECTION — APPLICATION FIRST
+
+**Decision confirmed by product owner: 5 December 2026**
+
+This section supersedes any interpretation that the existing HTML package is the application architecture baseline.
+
+## 24.1 System-of-record decision
+
+The CADAS application is the system of record. The application architecture, backend contracts, security model, workflow, data model, and HTML Learning Player define how learning content must integrate.
+
+Existing HTML packages are content references only. They may contain useful academic material and interactions, but they must not dictate application behavior, API shape, persistence, assessment workflow, or security boundaries.
+
+The current H01 HTML is considered approximately 90% useful as a content draft. It is not the acceptance baseline for application readiness and must not be treated as the final integration contract.
+
+## 24.2 Required sequence
+
+1. Complete and verify the application foundation: authentication, role-based access, admin/staff/student/guardian accounts, classes, assignments, package lifecycle, learning sessions, progress, submissions, teacher review, mastery decisions, audit trail, and operational controls.
+2. Complete end-to-end application tests using synthetic packages and synthetic learner data. Validate every role and cross-role isolation without relying on the legacy H01 HTML.
+3. Complete and freeze the official HTML Learning Player integration contract: package manifest, immutable package/version identity, question identity, supported response types, event bridge, submission payload, progress/resume, completion, server validation, and error/retry behavior.
+4. Only after the application and contract pass, revise/rebuild H01 HTML using the existing H01 content as the source material and the frozen application contract as the integration target.
+5. Run item-level academic backtests and full HTML-to-backend integration backtests on the rebuilt H01 package.
+6. Scale content production only after the pilot passes.
+
+## 24.3 Application acceptance before content rebuild
+
+Application acceptance must be demonstrated with synthetic fixtures and include:
+
+- Admin/super-admin sign-in and account administration.
+- Teacher, student, and guardian authentication and scoped access.
+- Class creation, teacher assignment, guardian-child linking, and student provisioning.
+- Package upload, review, approval/publication, immutable version reference, and assignment.
+- Student session start, player load, event capture, answer submission, autosave/progress persistence, resume after refresh/interruption, and completion.
+- Teacher access to submitted evidence, review/correction, and explicit mastery decision.
+- Correct handling of duplicate/replayed requests, unknown question IDs, wrong assignment/session ownership, malformed payloads, and unauthorized cross-class/cross-student access.
+- Audit logging and evidence that student practice scores are not conflated with mastery.
+- Browser E2E on desktop and mobile-sized viewports.
+
+No test may use production data or production-connected Preview resources.
+
+## 24.4 HTML integration contract requirements
+
+The final contract must make the application authoritative for:
+- Package and package-version identity.
+- Assignment and learning-session identity.
+- Canonical question IDs and allowed question set.
+- Supported question/response types and validation rules.
+- Event names and payload schema.
+- Submission idempotency and retry semantics.
+- Progress checkpoints and resume behavior.
+- Completion and teacher-review state transitions.
+- Server-side scoring/assessment boundaries and teacher override.
+
+The browser/player is an untrusted client. The backend must validate session ownership, assignment/package version, question membership, response shape, idempotency, and permitted state transitions. Client-provided scores or mastery claims must not be authoritative.
+
+## 24.5 Admin access and bootstrap
+
+The first super-admin account must be created through the controlled server-side bootstrap process, never through public signup and never by embedding credentials in source code, browser code, Git, logs, or chat.
+
+The existing `scripts/bootstrap-admin.ts` is the designated initial bootstrap path. It requires owner-controlled `CADAS_BOOTSTRAP_ADMIN_EMAIL`, `CADAS_BOOTSTRAP_ADMIN_NAME`, `CADAS_BOOTSTRAP_ADMIN_PASSWORD`, and `CADAS_PROVISIONING_SECRET`; the password must be at least 12 characters and the provisioning secret at least 32 characters. The owner must use a private, approved non-production target for the first login test. Do not run this script against the current Preview configuration while its database and Blob settings are shared with Production.
+
+After bootstrap, verify:
+- The account exists as active `super_admin` in `cadas.app_users`.
+- Adult login uses the registered email (not the student username path).
+- `/api/me` resolves the active CADAS profile and role.
+- The dashboard exposes only the actions authorized for super-admin.
+- Password change and sign-out/sign-in work.
+- No bootstrap password or provisioning secret is returned to the client or logged.
+
+## 24.6 Gate discipline
+
+A successful typecheck, unit suite, migration smoke test, CI run, or Vercel READY state is necessary but not sufficient. Do not mark application-ready, player-contract-frozen, or pilot-ready until the corresponding runtime and E2E evidence exists.
+
+Current Preview isolation finding remains a hard stop for authenticated write tests. No production database, Blob, domain, or user records may be touched as a workaround.
