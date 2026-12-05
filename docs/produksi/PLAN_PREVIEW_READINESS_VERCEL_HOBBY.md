@@ -126,3 +126,19 @@ Metadata-only inspection of Vercel project environment variables (values of sens
 - Public, non-mutating HTTP smoke tests may be run separately, but no authenticated write tests are safe under the current shared configuration.
 
 **Gate 2 status: BLOCKED — Preview data isolation not established.** CI remains green; this finding does not invalidate CI results, but it prevents claiming end-to-end application readiness.
+
+
+## Product-owner direction update — 5 December 2026
+
+The owner has clarified and confirmed the execution order: **finish the application first; rebuild/revise HTML learning packages afterward to fit the finished application and its frozen Learning Player contract.**
+
+- Existing HTML is a content reference (approximately 90% useful), not the architecture or application acceptance baseline.
+- Complete the app's auth, roles, admin access, class/staff/student/guardian operations, package lifecycle, assignments, sessions, progress, submissions, teacher review, mastery decisions, audit trail, and security.
+- Validate those flows first with synthetic packages and synthetic data. Do not block application architecture on legacy HTML defects.
+- Freeze the HTML Player/API contract only after application E2E tests pass.
+- Then rebuild H01 from its existing academic content, conforming to the frozen contract, and run academic item-level plus full integration backtests.
+- Expand content production only after the H01 pilot passes.
+- Initial owner super-admin access must use the controlled `scripts/bootstrap-admin.ts` flow. It requires owner-provided credentials and provisioning secret through a private execution environment; never place them in Git, chat, logs, or client code.
+- The current Preview database/Blob isolation blocker remains in force. No authenticated write test or admin bootstrap is allowed against Preview until it points to isolated non-production resources.
+
+**Updated acceptance order:** Application E2E PASS → Player/API contract freeze → H01 rebuild → academic and integration backtest PASS → content scale-up.
