@@ -142,3 +142,32 @@ The owner has clarified and confirmed the execution order: **finish the applicat
 - The current Preview database/Blob isolation blocker remains in force. No authenticated write test or admin bootstrap is allowed against Preview until it points to isolated non-production resources.
 
 **Updated acceptance order:** Application E2E PASS → Player/API contract freeze → H01 rebuild → academic and integration backtest PASS → content scale-up.
+
+
+---
+
+# OWNER-MANDATED ARCHITECTURE POLICY — ONE DATABASE BRANCH, ONE REPOSITORY BRANCH
+
+**Explicitly approved by the product owner on 5 December 2026. Binding and immutable unless the owner issues a new explicit written decision.**
+
+## Fixed topology
+1. **Neon:** exactly one branch, the existing production `main` branch in project `cadas-matematika`. No staging/test/preview/temporary/migration/query-tuning branches and no second database.
+2. **GitHub:** exactly one long-lived repository branch, `main`. No feature/fix/release/staging/hotfix/experiment branches. Consolidate the current working branch into `main`, verify the result, then retire the obsolete working branch and PR. All later changes go directly to `main` after validation.
+3. **Vercel:** Production is the only persistent application environment. Preview may be used only for builds and non-mutating public checks; it must not write to the shared Production database or Blob.
+4. **No hidden parallel environment:** do not introduce another persistent DB, branch, Blob store, or environment as a workaround.
+
+## Production release procedure
+- Finish app implementation and synthetic-fixture tests locally/CI first.
+- Inspect production schema, migration ledger, database identity, auth configuration, Blob configuration, and backup/recovery options before any write.
+- Review every migration in order, verify checksums and preflight, then apply only the reviewed migration sequence to the sole Production branch during a controlled window.
+- Do not use Neon migration/query-tuning tools that create temporary branches. Use local/CI disposable PostgreSQL for rehearsal, and direct controlled application to the single production branch after the gates pass.
+- Do not truncate/reset production or delete existing data to clear test failures.
+- Bootstrap the first owner Super Admin with `scripts/bootstrap-admin.ts` through a private execution channel. Credentials and `CADAS_PROVISIONING_SECRET` must never be sent in chat, committed, logged, or exposed client-side.
+- Test the real Production Admin sign-in and role resolution only after migration and security preflight pass.
+- Synthetic production tests must be explicitly tagged and uniquely identifiable. Remove only records whose test ownership is verified; preserve the owner Super Admin and all non-test records.
+- A CI pass or Vercel READY state is not equivalent to production acceptance. Capture actual authenticated E2E evidence before declaring the app ready.
+
+## Supersedes prior instructions
+This policy replaces the earlier runtime-isolation recommendation to create a separate Neon branch/database and the former blanket prohibition on Production migration/bootstrap. The historical finding that Preview shares Production resources remains true; therefore Preview is read-only for mutating workflows. The application-first sequence remains unchanged: complete the application, test it with synthetic fixtures, freeze the Player contract, then rebuild H01 HTML and perform academic/integration backtests.
+
+**Enforcement:** if a future document, developer, agent, script, or automation proposes a second database branch or repository branch, it must be rejected unless the product owner explicitly changes this policy.
