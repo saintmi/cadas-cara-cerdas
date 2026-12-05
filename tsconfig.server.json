@@ -1,15 +1,1 @@
-{
-  "compilerOptions": {
-    "target": "ES2022",
-    "lib": ["ES2022"],
-    "module": "ESNext",
-    "moduleResolution": "Bundler",
-    "strict": true,
-    "skipLibCheck": true,
-    "noEmit": true,
-    "esModuleInterop": true,
-    "verbatimModuleSyntax": true,
-    "types": ["node"]
-  },
-  "include": ["api/**/*.ts", "src/lib/auth.ts", "src/lib/server-auth.ts", "src/lib/student-identity.ts", "scripts/**/*.ts"]
-}
+{"compilerOptions":{"target":"ES2022","lib":["ES2022"],"module":"ESNext","moduleResolution":"Bundler","strict":true,"skipLibCheck":true,"noEmit":true,"esModuleInterop":true,"verbatimModuleSyntax":true,"types":["node"]},"include":["api/**/*.ts","api-handlers/**/*.ts","src/lib/api-router.ts","src/lib/auth.ts","src/lib/server-auth.ts","src/lib/student-identity.ts","scripts/**/*.ts"]}
