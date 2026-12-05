@@ -76,14 +76,13 @@ function LearningPlayer({ sessionId, onExit }: { sessionId: string; onExit: () =
   const [resource, setResource] = useState<{content_uri:string;assignment_title:string;manifest:Record<string,unknown>} | null>(null);
   const [status, setStatus] = useState("Memuat materi…");
   const [error, setError] = useState("");
-  const trustedOrigin = useRef("");
 
   useEffect(() => {
     let active = true;
     api<{session:{content_uri:string;assignment_title:string;manifest:Record<string,unknown>}}>(
       `/api/learning/session?sessionId=${encodeURIComponent(sessionId)}`,
     ).then(result => {
-      if (active) { trustedOrigin.current = new URL(result.session.content_uri).origin; setResource(result.session); setStatus("Materi siap."); }
+      if (active) { setResource(result.session); setStatus("Materi siap."); }
     }).catch(() => {
       if (active) setError("Materi belum tersedia atau sesi tidak dapat dibuka.");
     });
