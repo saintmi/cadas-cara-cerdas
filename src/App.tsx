@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { authClient } from "./lib/auth-client";
+import { isTrustedLearningOrigin } from "./lib/learning-bridge";
 
 type LoginMode = "student" | "adult";
 type Profile = {
@@ -75,13 +76,14 @@ function LearningPlayer({ sessionId, onExit }: { sessionId: string; onExit: () =
   const [resource, setResource] = useState<{content_uri:string;assignment_title:string;manifest:Record<string,unknown>} | null>(null);
   const [status, setStatus] = useState("Memuat materi…");
   const [error, setError] = useState("");
+  const trustedOrigin = useRef("");
 
   useEffect(() => {
     let active = true;
     api<{session:{content_uri:string;assignment_title:string;manifest:Record<string,unknown>}}>(
       `/api/learning/session?sessionId=${encodeURIComponent(sessionId)}`,
     ).then(result => {
-      if (active) { setResource(result.session); setStatus("Materi siap."); }
+      if (active) { trustedOrigin.current = new URL(result.session.content_uri).origin; setResource(result.session); setStatus("Materi siap."); }
     }).catch(() => {
       if (active) setError("Materi belum tersedia atau sesi tidak dapat dibuka.");
     });
@@ -91,6 +93,7 @@ function LearningPlayer({ sessionId, onExit }: { sessionId: string; onExit: () =
   useEffect(() => {
     async function receive(event: MessageEvent) {
       if (event.source !== frame.current?.contentWindow) return;
+      if (!isTrustedLearningOrigin(event.origin, resource?.content_uri ?? "")) return;
       if (!event.data || typeof event.data !== "object") return;
       const message = event.data as Record<string, unknown>;
       try {
@@ -140,7 +143,7 @@ function LearningPlayer({ sessionId, onExit }: { sessionId: string; onExit: () =
     }
     window.addEventListener("message", receive);
     return () => window.removeEventListener("message", receive);
-  }, [sessionId]);
+  }, [sessionId, resource?.content_uri]);
 
   if (error) return <main className="player-shell"><p>{error}</p><button className="submit-button" onClick={onExit}>Kembali</button></main>;
   if (!resource) return <main className="loading-screen">{status}</main>;
