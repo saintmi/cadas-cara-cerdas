@@ -1496,3 +1496,46 @@ After bootstrap, verify:
 A successful typecheck, unit suite, migration smoke test, CI run, or Vercel READY state is necessary but not sufficient. Do not mark application-ready, player-contract-frozen, or pilot-ready until the corresponding runtime and E2E evidence exists.
 
 Current Preview isolation finding remains a hard stop for authenticated write tests. No production database, Blob, domain, or user records may be touched as a workaround.
+
+
+---
+
+# 25. NON-NEGOTIABLE OPERATING POLICY — SINGLE PRODUCTION DATABASE AND SINGLE REPOSITORY BRANCH
+
+**Decision explicitly approved by the product owner: 5 December 2026. This policy is binding and must not be changed, weakened, bypassed, or reinterpreted by an agent, developer, CI workflow, deployment automation, or future project document. Only a new explicit written decision from the product owner may amend it.**
+
+## 25.1 One database branch only
+- CADAS uses exactly one Neon database branch: the existing production branch `main` in project `cadas-matematika`.
+- No staging, preview, test, development, temporary, shadow, migration, or experimental Neon branch may be created.
+- No second database branch or replacement database may be introduced as a workaround.
+- All schema migrations are reviewed and tested against disposable local/CI PostgreSQL environments first, then applied in a controlled maintenance window to the one production branch.
+- Do not use tooling that silently creates a temporary Neon branch for migration preparation or query tuning.
+- Before each production migration, record the exact migration files, order, checksums, preflight results, expected schema effects, and rollback/forward-recovery plan. Never improvise destructive SQL.
+- Production data must not be reset, truncated, or deleted to make tests pass.
+
+## 25.2 One repository branch only
+- The repository must have exactly one long-lived branch: `main`.
+- Do not create feature, fix, staging, release, preview, hotfix, or experiment branches.
+- All future repository changes are committed directly to the single `main` branch after local/CI validation and review.
+- Consolidate the current work into `main`; after verifying the consolidation, remove obsolete working branches and close/retire their PRs as appropriate.
+- Do not recreate a second branch after consolidation. This rule can only be changed by a new explicit written owner decision.
+
+## 25.3 Production-first operational model
+- Production is the only persistent CADAS application environment and the only persistent database target.
+- Vercel Preview deployments may be used for build inspection and non-mutating public smoke checks only. They must not perform authenticated writes, bootstrap accounts, provision users, mutate classes, upload/publish packages, assign learning, submit answers, or write progress against the shared production database or Blob store.
+- Authenticated workflow and data-write acceptance tests run against the production deployment only after code/CI, migration preflight, backup/recovery, and security gates pass. Use clearly marked synthetic test identities and records, isolate them by reserved naming/metadata, and remove only those exact test records after evidence capture.
+- Never use real learner/guardian data for test fixtures. Never delete records unless their test ownership is positively verified.
+- Keep Production secrets server-side. Never retrieve, print, commit, or ask the owner to paste passwords or provisioning secrets into chat. Use a private execution channel for bootstrap credentials.
+
+## 25.4 First Super Admin and controlled release
+- The first owner-controlled Super Admin is provisioned using the existing server-side `scripts/bootstrap-admin.ts` mechanism after the production schema and auth configuration have passed preflight.
+- Bootstrap must be idempotent or guarded against duplicate creation; verify target project/branch/database identity before execution.
+- Verify the active `super_admin` profile, email login, `/api/me` role resolution, authorized dashboard actions, password change, sign-out/sign-in, and absence of secrets in responses/logs.
+- Do not claim Admin login is operational until the account has been created and the actual production login flow has been verified.
+- After the controlled production test, preserve the owner account and remove only explicitly identified synthetic test accounts/data.
+
+## 25.5 Supersession and enforcement
+- This section supersedes all earlier statements in this guide that require a separate non-production Neon branch/database, prohibit all production migration/bootstrap after owner approval, or require the first Super Admin to be created in a non-production target.
+- In particular, Sections 23.13, 23.14, 24.3, 24.5, and 24.6 must be read subject to this policy. Their historical findings remain factual records, but their former operational restrictions are no longer current.
+- The application-first sequence in Section 24 remains in force: finish and test the application foundation first; freeze the Player contract next; rebuild H01 HTML afterward.
+- If any script, CI workflow, deployment setting, or tool conflicts with this policy, stop and correct the implementation; do not silently create another branch or database.
