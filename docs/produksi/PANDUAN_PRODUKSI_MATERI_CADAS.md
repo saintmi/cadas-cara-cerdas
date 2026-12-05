@@ -1388,3 +1388,21 @@ Material Builder handoff is permitted only when:
 - the release and approval process is executable by the assigned team.
 
 Until then, generated content is a candidate, not a production release.
+
+## 26.9 Generator v1 CLI
+
+The repository now provides a first CLI generator:
+
+```bash
+npm run material:generate -- docs/produksi/CANONICAL_LESSON_DATA.template.json output/demo.html
+```
+
+The command validates the canonical source against the shared application contract before writing HTML. Invalid source must stop generation. The generated HTML embeds the student-safe manifest and emits Learning Player events/submissions using the current bridge message names.
+
+The starter file is synthetic test content only. It is not approved academic content. The current generator is a first functional vertical slice, not the final visual or academic template library. Do not insert answer keys into the student-facing manifest. Teacher-only keys/rubrics require a separate protected artifact and backend authorization before deterministic scoring is enabled.
+
+## 26.10 Generator v1 limitations and release gate
+
+The current v1 renderer is generic and supports the declared response structures, but does not yet provide specialized instructional/game/test/mastery/reinforcement layouts, full accessibility review, offline queue/replay, deterministic answer-key scoring, AI-assisted rubric analysis, or adaptive learning-path selection. Those are explicit follow-up implementation items, not assumed capabilities.
+
+Run the canonical validator and item-level backtests for every package. Only publish through the package review/owner approval workflow. A successful CLI run is not an academic approval or mass-production readiness certificate.
