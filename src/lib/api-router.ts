@@ -29,7 +29,7 @@ const routes:Record<string,Loader>={
 "/api/teacher/submissions":()=>import("../../api-handlers/teacher/submissions.js")
 };
 const DEFAULT_BODY_LIMIT=1048576,PACKAGE_UPLOAD_BODY_LIMIT=4*1048576;
-function restoreOriginalRequestUrl(req:VercelRequest):string{
+export function restoreOriginalRequestUrl(req:VercelRequest):string{
  const incoming=new URL(req.url??"/","http://vercel.internal");
  const route=incoming.searchParams.get("__cadasPath");
  if(route===null)return incoming.pathname.replace(/\/$/,"")||"/";
