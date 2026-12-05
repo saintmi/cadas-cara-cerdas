@@ -1,0 +1,80 @@
+# CADAS Preview Readiness Plan — Vercel Hobby
+
+Status: approved for execution  
+Branch: `plan/hobby-preview-readiness`  
+Baseline commit: `a4534604633776301efe84a77f05da6c079c15bb`
+
+## Decisions
+
+- First deployment target: Vercel Preview only.
+- Validation scope: all implemented product features and all roles (admin, teacher, student, guardian).
+- Change management: isolated branch and pull request; do not modify `main` or the custom production domain during the first validation cycle.
+- Hosting spend: no paid hosting upgrade before stakeholder validation and an explicit decision.
+- Existing Neon project/branch/database, Blob store, GitHub repository, and domain are retained. No new database or project is to be created.
+
+## Verified baseline
+
+- Repository: `saintmi/cadas-cara-cerdas`, branch `main`.
+- Baseline commit: `a4534604633776301efe84a77f05da6c079c15bb`.
+- Vercel project: `cadas-cara-cerdas`, framework Vite.
+- API handler files: 24.
+- Latest observed production deployment: ERROR, code `exceeded_serverless_functions_per_deployment`; Hobby deployment limit is 12 Serverless Functions.
+- Baseline local checks in the Vercel sandbox: `npm run typecheck` PASS; `npm test` PASS (1 file, 4 tests); `npm run build` PASS.
+- Prior CI run #186 was reported green; rerun CI on the implementation branch before accepting changes.
+- The sandbox checkout has no configured Git remote; branch creation is performed against GitHub directly. Do not assume local commits are pushed.
+
+## Work phases
+
+### 0. Baseline and safeguards
+- Inventory all API routes, method contracts, body parsing, authentication, role checks, upload limits, database access, and frontend route usage.
+- Verify Vercel environment variable *names and scopes* without exposing secret values.
+- Verify existing Neon migration state and Blob linkage; never create a replacement database or branch.
+- Keep all changes on this branch; preserve a clean, reviewable diff.
+
+### 1. Hobby function-limit remediation
+- Design a consolidation that produces no more than 12 deployed functions.
+- Preserve every public API URL, HTTP method, request/response shape, query parameter, authentication behavior, authorization boundary, and status code.
+- Preserve Better Auth raw-body behavior and the package upload 4 MB limit.
+- Add route-dispatch and body-parsing regression tests before changing production route layout.
+- Reject any consolidation that cannot demonstrate route parity.
+
+### 2. Preview deployment
+- Validate lockfile reproducibility using the repository's CI Node version and `npm ci`.
+- Run typecheck, unit tests, clean-Postgres migration smoke test, learning-flow smoke test, Better Auth login-flow tests, dependency audits, and production build.
+- Deploy to Vercel Preview only; do not alias or promote to the custom production domain.
+- Confirm deployment READY and test public health/auth endpoints without leaking configuration.
+
+### 3. Full product integration validation
+- Admin: sign-in, staff/student provisioning, classes, teacher assignment, competency/catalog management.
+- Teacher: assigned-class scope, package upload/review/publish, assignment, submissions, review, mastery decision.
+- Student: sign-in, assigned package access, HTML player, event capture, answer submission, resume/progress persistence.
+- Guardian: only linked child visibility and progress.
+- Storage: Blob upload/retrieval and database metadata/hash consistency.
+- Verify browser refresh, interrupted connection/recovery, desktop and mobile layouts.
+
+### 4. Security and regression
+- Test unauthenticated access, role escalation, cross-class and cross-student ID tampering, guardian-child isolation, and teacher assignment scoping.
+- Test HTML iframe sandbox and upload validation.
+- Require zero critical/high unresolved defects and no regression in existing tests.
+
+### 5. Stakeholder demo readiness
+- Prepare safe demo accounts and seeded non-sensitive demo data for all roles.
+- Produce a repeatable end-to-end demo script and evidence checklist.
+- Do not use real student personal data in public preview demonstrations.
+- Present limitations honestly; Hobby preview is not approval for permanent commercial operation.
+
+### 6. Hosting decision
+- Only after Preview validation and stakeholder acceptance, compare the actual operating requirements and cost.
+- No Vercel Pro purchase, domain migration, production alias switch, or hosting migration without explicit approval.
+
+## Acceptance gates
+
+1. Function count <= 12 and all route-parity tests pass.
+2. CI passes on the branch, including clean database, auth, learning flow, audits, and build.
+3. Vercel Preview deployment is READY and Preview endpoint smoke tests pass.
+4. All four roles complete their intended end-to-end workflows.
+5. Authorization/isolation tests pass; no critical/high unresolved security issue.
+6. No loss of learning progress or submission evidence in recovery tests.
+7. Stakeholder demo can be repeated successfully from a clean demo state.
+
+A successful build or READY deployment alone is not sufficient to declare CADAS ready.
