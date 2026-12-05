@@ -69,3 +69,14 @@ Produksi baru:
 - [Game Practice HTML terpadu v1.0](02-Game-Practice/CADAS-MATH-G04-S1-C01_GAME_PRACTICE_v1.0.html)
 
 Status: kedua HTML masih prototipe konten. Belum tersambung ke Learning Player, belum memiliki penyimpanan evidence resmi, dan belum lolos review akademik/backtest final.
+
+## Master plan v1.0 dan produksi tahap pertama
+
+- [Master Materi Bab 1 Kelas 4 Semester 1 v1.0](00-Academic-Spec/MASTER_MATERI_BAB1_KELAS4_SEMESTER1_v1.0.md) — menetapkan baseline 4 pertemuan (3 online + 1 offline), 5 master HTML, 1 video utama, ujian dan remedial adaptif.
+- [Storyboard dan naskah video H01 v1.1](01-Core-Learning/VIDEO01_STORYBOARD_DAN_NASKAH_v1.1.md) — 8 adegan, 5–6 menit, sinkron dengan contoh pada Core Learning.
+- [Core Learning HTML H01 v1.0](01-Core-Learning/CADAS-MATH-G04-S1-C01-H01_CORE_LEARNING_v1.0.html) — prototipe pembelajaran konsep A–B.
+- [Game Practice HTML terpadu v1.0](02-Game-Practice/CADAS-MATH-G04-S1-C01_GAME_PRACTICE_v1.0.html) — prototipe tiga assignment dalam satu dunia game.
+
+Canva: job clip teaser pixel-art Kota Numeria telah dikirim melalui engine H3 Max. Job ID: `4f182c38-c0b7-408f-a21e-1d55574a3742`. Klip ini hanya teaser 15 detik, bukan video instruksional utama 5–6 menit.
+
+**Status:** master plan dan draft produksi tersimpan. Core Learning dan Game Practice masih prototipe; belum ada Teacher Test, Mastery, dan Reinforcement HTML final. Belum terintegrasi Learning Player/backend, belum lulus academic review/backtest, dan video utama belum diproduksi.
