@@ -1530,3 +1530,20 @@ A visually attractive prototype is not a production-ready learning package until
 
 The intended canonical path for the owner-supplied master is `docs/assets/brand/cadas-logo.png`. The path must not be treated as populated until the binary is actually committed and its checksum is recorded. The uploaded 2048 × 682 RGBA source should be copied without destructive editing; optimized derivatives must use distinct filenames. The asset register must record source, dimensions, format, checksum, version, approval, and permitted use.
 
+## 16. Bab 1 Kelas 4 — acuan rekonstruksi akademik
+
+Untuk paket `CADAS-MATH-G04-S1-C01`, cakupan Bab 1 mengikuti sembilan bagian pada buku siswa resmi Matematika Kelas IV (2022): (A) membaca/menulis bilangan sampai 10.000, (B) nilai tempat, (C) membandingkan/mengurutkan, (D) komposisi/dekomposisi, (E) penjumlahan sampai 1.000, (F) pengurangan sampai 1.000, (G) perkalian sampai 100, (H) pembagian sampai 100, (I) faktor dan kelipatan. Gunakan Panduan Matematika Fase B revisi 2025 sebagai penguat kompetensi dan pendekatan number sense.
+
+Rancangan CADAS untuk tiga tugas mandiri dan satu sesi offline:
+- Core Learning: fondasi A–B dan video penjelasan pertama.
+- Mandiri 1: A–D.
+- Mandiri 2: E–H.
+- Mandiri 3: I dan integrasi pemecahan masalah A–H.
+- Offline: guru menguji transfer, meminta penjelasan strategi, dan memutuskan tindak lanjut.
+
+Dokumen paket:
+- `docs/materi/reguler/matematika/SD/Kelas 4/Semester 1/Bab 1 - Misi Kurir Angka/00-Academic-Spec/REKONSTRUKSI_AKADEMIK_BAB1_v1.0.md`
+- `docs/materi/reguler/matematika/SD/Kelas 4/Semester 1/Bab 1 - Misi Kurir Angka/01-Core-Learning/VIDEO01_STORYBOARD_DAN_NASKAH_v1.0.md`
+- `docs/materi/reguler/matematika/SD/Kelas 4/Semester 1/Bab 1 - Misi Kurir Angka/01-Core-Learning/CADAS-MATH-G04-S1-C01-H01_CORE_LEARNING_v1.0.html`
+
+Setiap video dan HTML wajib berasal dari canonical lesson data yang sama. Video pertama hanya menjelaskan A dan pengantar B. Jangan memproduksi video yang membahas C–I sebelum paket aktivitasnya dirancang. HTML v1.0 yang belum terintegrasi Player adalah prototipe, bukan rilis siswa. Jangan menandai RELEASED sampai evidence, resume, assignment, backend, accessibility, academic review, dan backtest terverifikasi.
