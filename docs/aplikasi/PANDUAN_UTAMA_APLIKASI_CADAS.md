@@ -1539,3 +1539,12 @@ Current Preview isolation finding remains a hard stop for authenticated write te
 - In particular, Sections 23.13, 23.14, 24.3, 24.5, and 24.6 must be read subject to this policy. Their historical findings remain factual records, but their former operational restrictions are no longer current.
 - The application-first sequence in Section 24 remains in force: finish and test the application foundation first; freeze the Player contract next; rebuild H01 HTML afterward.
 - If any script, CI workflow, deployment setting, or tool conflicts with this policy, stop and correct the implementation; do not silently create another branch or database.
+
+
+## 25.6 Production database inventory — read-only audit, 5 December 2026
+- Neon project: `cadas-matematika`; sole branch: `main`; database: `neondb`; PostgreSQL 18.
+- Read-only catalog audit: 34 application tables total, comprising 29 in schema `cadas` and 5 in schema `auth`.
+- Migration ledger already present: CADAS versions `0001`, `0003`, `0004`, `0005`, `0006`, `0007`; Better Auth version `0002`. Do not replay these as a destructive reset or assume an empty schema.
+- Approximate table statistics show existing seed/reference rows in `cadas.academic_levels` (6), `cadas.programs` (1), and `cadas.subjects` (1); user/auth/session, class, assignment, package, learning, submission, and progress tables currently report zero estimated rows. These are PostgreSQL statistics, not exact row counts.
+- The current code branch's CI smoke script applies the same migration set to a clean disposable PostgreSQL instance and verifies 29 CADAS tables, 5 auth tables, and the expected migration ledger.
+- No production migration was run as part of this inventory. The audit was read-only.
