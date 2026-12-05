@@ -180,3 +180,7 @@ This policy replaces the earlier runtime-isolation recommendation to create a se
 - PostgreSQL table statistics show seed/reference rows in academic levels (6), programs (1), and subjects (1); other app/auth tables currently estimate zero rows. Statistics are approximate and are not a substitute for exact pre-migration checks.
 - No schema migration or data write was performed during this inventory. The CI smoke test separately validates the migration set against clean disposable PostgreSQL.
 - Before any Production write, re-check exact row counts for the affected tables, verify migration ledger and constraints, and ensure recoverability.
+
+
+### Preview credential isolation applied
+On 5 December 2026, Vercel target scope for the following variables was changed from Production+Preview (and in one case Development) to **Production only**: `DATABASE_URL`, `BLOB_READ_WRITE_TOKEN`, `BETTER_AUTH_SECRET`, `CADAS_PROVISIONING_SECRET`, `BETTER_AUTH_URL`, `BETTER_AUTH_TRUSTED_ORIGINS`, and `CADAS_STUDENT_EMAIL_DOMAIN`. No secret values were read or changed. This prevents new Preview deployments from inheriting persistent Production credentials. Existing Preview deployment snapshots must be treated as potentially still holding their old environment and must not be used for authenticated writes.
