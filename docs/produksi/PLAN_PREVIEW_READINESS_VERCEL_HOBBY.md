@@ -171,3 +171,12 @@ The owner has clarified and confirmed the execution order: **finish the applicat
 This policy replaces the earlier runtime-isolation recommendation to create a separate Neon branch/database and the former blanket prohibition on Production migration/bootstrap. The historical finding that Preview shares Production resources remains true; therefore Preview is read-only for mutating workflows. The application-first sequence remains unchanged: complete the application, test it with synthetic fixtures, freeze the Player contract, then rebuild H01 HTML and perform academic/integration backtests.
 
 **Enforcement:** if a future document, developer, agent, script, or automation proposes a second database branch or repository branch, it must be rejected unless the product owner explicitly changes this policy.
+
+
+## Production database baseline — read-only verification, 5 December 2026
+- Sole Neon project/branch/database: `cadas-matematika` / `main` / `neondb` (PostgreSQL 18).
+- Existing schema contains 34 application tables: 29 `cadas` + 5 `auth`.
+- Existing migration ledger: CADAS `0001`, `0003`–`0007`; Better Auth `0002`. No assumption of an empty database is permitted.
+- PostgreSQL table statistics show seed/reference rows in academic levels (6), programs (1), and subjects (1); other app/auth tables currently estimate zero rows. Statistics are approximate and are not a substitute for exact pre-migration checks.
+- No schema migration or data write was performed during this inventory. The CI smoke test separately validates the migration set against clean disposable PostgreSQL.
+- Before any Production write, re-check exact row counts for the affected tables, verify migration ledger and constraints, and ensure recoverability.
