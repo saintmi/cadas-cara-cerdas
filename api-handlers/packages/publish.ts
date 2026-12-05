@@ -21,7 +21,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     `UPDATE cadas.package_versions
         SET publication_status='published', published_at=now()
       WHERE id=$1
-        AND publication_status IN ('draft','review','approved')
+        AND publication_status='approved'
         AND content_uri IS NOT NULL
         AND content_sha256 ~ '^[a-fA-F0-9]{64}$'
       RETURNING *`,
