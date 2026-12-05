@@ -55,3 +55,17 @@ Sumber isi bab adalah buku siswa resmi Matematika Kelas IV 2022 Bab 1 dan Pandua
 Pembagian CADAS: Core Learning A–B; Mandiri 1 A–D; Mandiri 2 E–H; Mandiri 3 I + integrasi; offline bersama guru untuk transfer, klarifikasi, dan keputusan tindak lanjut. Ini adalah rancangan operasional CADAS, bukan pembagian resmi buku.
 
 HTML5 v1.0 adalah prototipe konten/UX mandiri, belum terhubung ke Learning Player, belum menyimpan evidence resmi, dan slot video belum diisi URL YouTube. Status rilis tetap DRAFT sampai review akademik, integrasi, backtest, produksi video, dan QA selesai.
+
+## Master Materi Bab 1 — keputusan operasional v1.0
+
+Dokumen master yang mengikat cakupan, pertemuan, lima master HTML, ujian, remedial, standar video, teknologi, dan quality gates:
+- [MASTER_MATERI_BAB1_KELAS4_SEMESTER1_v1.0.md](00-Academic-Spec/MASTER_MATERI_BAB1_KELAS4_SEMESTER1_v1.0.md)
+
+Baseline operasional: 4 pertemuan (3 online mandiri + 1 offline guru), 5 master HTML (Core Learning, Game Practice, Teacher Test, Mastery, Reinforcement/Bridge), 1 video utama di dalam Core Learning. Mastery dan remedial ditugaskan secara kondisional. Bila pilot menunjukkan sembilan bagian A–I tidak realistis dalam satu minggu, perpanjang menjadi dua minggu/8 pertemuan, jangan mengurangi cakupan akademik.
+
+Produksi baru:
+- [Storyboard + naskah video H01 v1.1](01-Core-Learning/VIDEO01_STORYBOARD_DAN_NASKAH_v1.1.md)
+- [Core Learning HTML H01 v1.0](01-Core-Learning/CADAS-MATH-G04-S1-C01-H01_CORE_LEARNING_v1.0.html)
+- [Game Practice HTML terpadu v1.0](02-Game-Practice/CADAS-MATH-G04-S1-C01_GAME_PRACTICE_v1.0.html)
+
+Status: kedua HTML masih prototipe konten. Belum tersambung ke Learning Player, belum memiliki penyimpanan evidence resmi, dan belum lolos review akademik/backtest final.
