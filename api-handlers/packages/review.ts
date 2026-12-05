@@ -1,0 +1,59 @@
+import type { VercelRequest, VercelResponse } from "../../src/lib/vercel-types.js";
+import { z } from "zod";
+import { pool } from "../../src/lib/auth.js";
+import { getCadasActor, toRequestHeaders } from "../../src/lib/server-auth.js";
+
+const schema = z.object({
+  packageVersionId: z.string().uuid(),
+  action: z.enum(["submit_for_review", "approve"]),
+});
+
+export default async function handler(req: VercelRequest, res: VercelResponse) {
+  res.setHeader("Cache-Control", "no-store");
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "POST");
+    return res.status(405).json({ error: "method_not_allowed" });
+  }
+  const actor = await getCadasActor(toRequestHeaders(req.headers));
+  if (!actor) return res.status(401).json({ error: "unauthorized" });
+  if (!["super_admin", "admin"].includes(actor.role)) return res.status(403).json({ error: "forbidden" });
+
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "invalid_input" });
+  if (parsed.data.action === "approve" && actor.role !== "super_admin") {
+    return res.status(403).json({ error: "owner_approval_required" });
+  }
+
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const from = parsed.data.action === "submit_for_review" ? "draft" : "review";
+    const to = parsed.data.action === "submit_for_review" ? "review" : "approved";
+    const result = await client.query(
+      `UPDATE cadas.package_versions
+          SET publication_status=$3
+        WHERE id=$1 AND publication_status=$2
+          AND content_uri IS NOT NULL
+          AND content_sha256 ~ '^[a-fA-F0-9]{64}$'
+        RETURNING id,package_id,version,package_type,publication_status,content_uri,content_sha256`,
+      [parsed.data.packageVersionId, from, to],
+    );
+    if (!result.rowCount) {
+      await client.query("ROLLBACK");
+      return res.status(409).json({ error: "package_transition_not_allowed_or_incomplete" });
+    }
+    await client.query(
+      `INSERT INTO cadas.audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
+       VALUES($1,$2,'package_version',$3,$4::jsonb)`,
+      [actor.appUserId, parsed.data.action === "approve" ? "package.approved" : "package.submitted_for_review",
+       parsed.data.packageVersionId, JSON.stringify({ from, to })],
+    );
+    await client.query("COMMIT");
+    return res.status(200).json({ version: result.rows[0] });
+  } catch {
+    await client.query("ROLLBACK").catch(() => undefined);
+    return res.status(500).json({ error: "package_review_transition_failed" });
+  } finally {
+    client.release();
+  }
+}
