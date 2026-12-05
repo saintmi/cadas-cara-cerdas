@@ -1291,3 +1291,100 @@ Keep the policy status as PROVISIONAL / UNDER VALIDATION until the offline and r
 - Game tidak boleh mengakses NeonDB, connection string, secret, atau endpoint internal secara langsung.
 - Hasil ekspor GDevelop harus diuji sebagai konten HTML5 tidak tepercaya: sandbox, komunikasi bridge, ukuran/performa, aksesibilitas, retry, resume, event duplikat, dan kompatibilitas perangkat.
 - Tidak ada engine final yang dikunci sebelum minimal satu prototipe native dan, bila relevan, satu prototipe GDevelop dibandingkan dengan fixture dan kriteria yang sama.
+
+---
+
+# 26. IMPLEMENTATION ALIGNMENT — LEARNING SYSTEM AND MATERIAL GENERATOR
+
+This section aligns the production workflow with `docs/aplikasi/PANDUAN_UTAMA_APLIKASI_CADAS.md` Sections 30–33. It does not supersede the academic source hierarchy, H01 blockers, approval authority, or release policy already defined in this document.
+
+## 26.1 One source, multiple controlled outputs
+
+Every package starts from an approved Academic Package Specification and one Canonical Lesson Data source. HTML, answer keys, rubrics, teacher test materials, game activities, narration scripts, storyboards, subtitles, media metadata, manifests, and test fixtures are derived outputs. They must not become competing sources of academic truth.
+
+The canonical source must carry stable package, competency, objective, question, example, method, rubric, and asset identifiers. Every generated output records the canonical source version/hash. If a source value changes, regenerate only dependent outputs and rerun their impact tests; do not regenerate unrelated packages.
+
+## 26.2 Package types and production intent
+
+Use the database package type vocabulary exactly:
+- `core_learning`
+- `game_practice`
+- `teacher_test`
+- `mastery`
+- `reinforcement_bridge`
+
+Do not produce all five types mechanically for every chapter. The approved academic specification determines which are required and when a student should receive them. Game completion and practice scores are evidence of activity/performance, not formal mastery.
+
+## 26.3 Canonical Lesson Data minimum contract
+
+Before HTML generation, validate:
+- academic mapping and objective references;
+- approved method reference/version or explicit declaration that no official fast method applies;
+- examples with ordered steps;
+- stable question IDs and response types;
+- options and correct-answer rules;
+- worked solutions and explanations;
+- scoring rubric and partial-credit rules where applicable;
+- deterministic validation rules where possible;
+- human-labeled benchmark fixtures;
+- asset references and attribution;
+- academic approval and source hash.
+
+A missing or conflicting answer, method, numerical value, unit, source, or rubric is a blocker. Do not infer a correction from a generated HTML, video, thumbnail, or previous model output. Escalate the conflict to the academic owner.
+
+## 26.4 Generator stages
+
+The standard generator pipeline is:
+1. Source preflight and approval check.
+2. Canonical schema validation and normalization.
+3. Independent academic consistency checks.
+4. HTML generation using the approved template for the package type.
+5. Learning Player contract and sandbox validation.
+6. Answer-key and response test generation.
+7. Media/script/subtitle generation from canonical IDs.
+8. Cross-artifact comparison and regression.
+9. Immutable release candidate, hashes, and QA report.
+10. Academic/technical review and authorized publication.
+
+The generator must fail closed. It must not publish, silently modify academic source data, or claim a successful backtest when a required validator is unavailable.
+
+## 26.5 Application contract and runtime
+
+The production team must use the exact versioned Learning Player contract approved in the application blueprint. Do not invent SDK methods, event names, payload fields, or endpoint behavior in generated HTML. Every question response must use its canonical question ID and declared response schema. The backend, not browser JavaScript, validates ownership, question identity, response shape, session state, and submission idempotency.
+
+Browser local storage is an optional recovery cache only. It is not the official progress store. The HTML package must remain functional through the host Learning Player and must not be treated as a standalone production learning application.
+
+## 26.6 Release package and evidence
+
+Each release candidate includes:
+- canonical source and version/hash;
+- academic package specification;
+- package manifest and package type;
+- generated HTML and asset hashes;
+- question/answer/rubric inventory;
+- academic validation report;
+- HTML/runtime/security report;
+- item-level answer backtest;
+- persistence/resume and submission idempotency test report;
+- media/subtitle/visual consistency report when media is included;
+- reviewer and approval record.
+
+The database publication transition and immutable package version must match the manifest. A release candidate is not published merely because its HTML uploaded successfully.
+
+## 26.7 H01 remains blocked until its documented conflicts are resolved
+
+The current H01 release manifest is a draft and explicitly blocked. The Canva source discrepancy (5.074 versus 5.608), unavailable/untested WAV binary, unidentified retimed WAV object, missing final muxed MP4, absent verified YouTube publication, and standalone localStorage HTML prototype remain unresolved in the manifest.
+
+Do not replace these facts with assumptions or regenerate H01 until the academic owner identifies the correct source for the disputed item and the media assets are retrievable for QA. Application integration work may proceed using synthetic fixtures and must not be represented as H01 acceptance.
+
+## 26.8 Production handoff gate
+
+Material Builder handoff is permitted only when:
+- the Learning Player contract version is frozen and tested;
+- canonical schema and package templates are validated;
+- one representative package has passed end-to-end student-to-teacher acceptance;
+- prompt library and QA fixtures reproduce the same result;
+- no critical/high severity academic, security, persistence, or assessment issue remains;
+- the release and approval process is executable by the assigned team.
+
+Until then, generated content is a candidate, not a production release.
