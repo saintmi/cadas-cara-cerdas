@@ -30,13 +30,29 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     await client.query("BEGIN");
     const from = parsed.data.action === "submit_for_review" ? "draft" : "review";
     const to = parsed.data.action === "submit_for_review" ? "review" : "approved";
-    const candidate = await client.query("SELECT manifest,version,package_type,package_id FROM cadas.package_versions WHERE id=$1 AND publication_status=$2 FOR UPDATE", [parsed.data.packageVersionId, from]);
+    const candidate = await client.query(
+      `SELECT pv.manifest,pv.version,pv.package_type,pv.package_id,lp.package_code,
+              COALESCE(array_agg(pc.competency_id) FILTER (WHERE pc.competency_id IS NOT NULL),ARRAY[]::uuid[]) AS competency_ids
+         FROM cadas.package_versions pv
+         JOIN cadas.learning_packages lp ON lp.id=pv.package_id
+         LEFT JOIN cadas.package_competencies pc ON pc.package_version_id=pv.id
+        WHERE pv.id=$1 AND pv.publication_status=$2
+        GROUP BY pv.id,lp.package_code
+        FOR UPDATE OF pv`,
+      [parsed.data.packageVersionId, from],
+    );
     if (!candidate.rowCount) {
       await client.query("ROLLBACK");
       return res.status(409).json({ error: "package_transition_not_allowed" });
     }
     const manifest = validateCanonicalManifest(candidate.rows[0].manifest);
-    if (!manifest.success || manifest.data.version !== candidate.rows[0].version || manifest.data.packageType !== candidate.rows[0].package_type) {
+    const expectedCompetencies = [...candidate.rows[0].competency_ids].map(String).sort();
+    const manifestCompetencies = manifest.success ? [...manifest.data.competencies].sort() : [];
+    if (!manifest.success ||
+        manifest.data.packageCode !== candidate.rows[0].package_code ||
+        manifest.data.version !== candidate.rows[0].version ||
+        manifest.data.packageType !== candidate.rows[0].package_type ||
+        JSON.stringify(expectedCompetencies) !== JSON.stringify(manifestCompetencies)) {
       await client.query("ROLLBACK");
       return res.status(422).json({ error: "canonical_manifest_invalid_or_mismatched" });
     }
