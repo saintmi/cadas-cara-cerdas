@@ -58,3 +58,18 @@ const eventPayloadSchemas = {
 export function validateLearningEventPayload(eventType:keyof typeof eventPayloadSchemas,payload:unknown) {
   return eventPayloadSchemas[eventType].safeParse(payload);
 }
+
+const responseSchemas = {
+  single_choice: z.object({selectedOption:z.string().min(1).max(80)}),
+  multiple_choice: z.object({selectedOptions:z.array(z.string().min(1).max(80)).min(1).max(30)}),
+  short_text: z.object({text:z.string().max(12000)}),
+  numeric: z.object({value:z.union([z.number().finite(),z.string().max(100)])}),
+  boolean: z.object({value:z.boolean()}),
+  matching: z.object({matches:z.record(z.string(),z.string())}),
+  ordering: z.object({order:z.array(z.string().min(1).max(80)).min(1).max(100)}),
+  long_text: z.object({text:z.string().max(20000)}),
+} as const;
+
+export function validateCanonicalResponse(responseType: keyof typeof responseSchemas, response: unknown) {
+  return responseSchemas[responseType].safeParse(response);
+}
