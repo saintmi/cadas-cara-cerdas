@@ -80,3 +80,17 @@ describe("Canonical response validation",()=>{
   expect(contract.validateCanonicalResponse("boolean",{value:"true"}).success).toBe(false);
  });
 });
+
+describe("Canonical option integrity",()=>{
+ const question={id:"Q1",responseType:"single_choice" as const,prompt:"Choose",options:[{id:"A",text:"Alpha"},{id:"B",text:"Beta"}]};
+ const multi={...question,responseType:"multiple_choice" as const};
+ it("rejects option IDs that are not part of the pinned question",()=>{
+  expect(contract.validateResponseForQuestion(question,{selectedOption:"C"}).success).toBe(false);
+  expect(contract.validateResponseForQuestion(question,{selectedOption:"A"}).success).toBe(true);
+ });
+ it("rejects unknown and duplicate multiple-choice selections",()=>{
+  expect(contract.validateResponseForQuestion(multi,{selectedOptions:["A","C"]}).success).toBe(false);
+  expect(contract.validateResponseForQuestion(multi,{selectedOptions:["A","A"]}).success).toBe(false);
+  expect(contract.validateResponseForQuestion(multi,{selectedOptions:["A","B"]}).success).toBe(true);
+ });
+});
