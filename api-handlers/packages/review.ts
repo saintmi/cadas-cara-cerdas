@@ -31,13 +31,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const from = parsed.data.action === "submit_for_review" ? "draft" : "review";
     const to = parsed.data.action === "submit_for_review" ? "review" : "approved";
     const candidate = await client.query(
-      `SELECT pv.manifest,pv.version,pv.package_type,pv.package_id,lp.package_code,
-              COALESCE(array_agg(pc.competency_id) FILTER (WHERE pc.competency_id IS NOT NULL),ARRAY[]::uuid[]) AS competency_ids
+      `SELECT pv.manifest,pv.version,pv.package_type,pv.package_id,lp.package_code
          FROM cadas.package_versions pv
          JOIN cadas.learning_packages lp ON lp.id=pv.package_id
-         LEFT JOIN cadas.package_competencies pc ON pc.package_version_id=pv.id
         WHERE pv.id=$1 AND pv.publication_status=$2
-        GROUP BY pv.id,lp.package_code
         FOR UPDATE OF pv`,
       [parsed.data.packageVersionId, from],
     );
@@ -45,8 +42,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       await client.query("ROLLBACK");
       return res.status(409).json({ error: "package_transition_not_allowed" });
     }
+    const competencyResult = await client.query(
+      "SELECT competency_id FROM cadas.package_competencies WHERE package_version_id=$1 ORDER BY competency_id",
+      [parsed.data.packageVersionId],
+    );
     const manifest = validateCanonicalManifest(candidate.rows[0].manifest);
-    const expectedCompetencies = [...candidate.rows[0].competency_ids].map(String).sort();
+    const expectedCompetencies = competencyResult.rows.map((row: {competency_id:string}) => row.competency_id).sort();
     const manifestCompetencies = manifest.success ? [...manifest.data.competencies].sort() : [];
     if (!manifest.success ||
         manifest.data.packageCode !== candidate.rows[0].package_code ||
