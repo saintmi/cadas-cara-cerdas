@@ -2,6 +2,7 @@ import type { VercelRequest, VercelResponse } from "../../src/lib/vercel-types.j
 import { z } from "zod";
 import { pool } from "../../src/lib/auth.js";
 import { getCadasActor, toRequestHeaders } from "../../src/lib/server-auth.js";
+import { validateCanonicalManifest } from "../../src/lib/learning-contract.js";
 
 const schema = z.object({
   packageVersionId: z.string().uuid(),
@@ -29,6 +30,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     await client.query("BEGIN");
     const from = parsed.data.action === "submit_for_review" ? "draft" : "review";
     const to = parsed.data.action === "submit_for_review" ? "review" : "approved";
+    const candidate = await client.query("SELECT manifest,version,package_type,package_id FROM cadas.package_versions WHERE id=$1 AND publication_status=$2 FOR UPDATE", [parsed.data.packageVersionId, from]);
+    if (!candidate.rowCount) {
+      await client.query("ROLLBACK");
+      return res.status(409).json({ error: "package_transition_not_allowed" });
+    }
+    const manifest = validateCanonicalManifest(candidate.rows[0].manifest);
+    if (!manifest.success || manifest.data.version !== candidate.rows[0].version || manifest.data.packageType !== candidate.rows[0].package_type) {
+      await client.query("ROLLBACK");
+      return res.status(422).json({ error: "canonical_manifest_invalid_or_mismatched" });
+    }
     const result = await client.query(
       `UPDATE cadas.package_versions
           SET publication_status=$3
