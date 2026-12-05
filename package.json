@@ -14,7 +14,8 @@
     "seed:catalog": "tsx scripts/seed-catalog.ts",
     "test:db": "tsx scripts/ci-db-smoke.ts",
     "test:auth": "tsx scripts/ci-auth-smoke.ts",
-    "test:learning": "tsx scripts/ci-learning-smoke.ts"
+    "test:learning": "tsx scripts/ci-learning-smoke.ts",
+    "material:generate": "tsx scripts/generate-material.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.2",
