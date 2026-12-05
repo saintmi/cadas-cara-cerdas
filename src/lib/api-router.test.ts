@@ -2,7 +2,8 @@ import {beforeAll,describe,expect,it} from "vitest";
 import {Readable} from "node:stream";
 import type {VercelRequest} from "./vercel-types";
 let r:typeof import("./api-router");
-beforeAll(async()=>{process.env.DATABASE_URL="postgresql://test:test@localhost:5432/test";process.env.BETTER_AUTH_SECRET="test-secret-that-is-long-enough-for-unit-tests";process.env.CADAS_PROVISIONING_SECRET="test-provisioning-secret-long-enough-for-unit-tests";process.env.BETTER_AUTH_URL="http://localhost:3000";r=await import("./api-router")});
+let bridge:typeof import("./learning-bridge");
+beforeAll(async()=>{process.env.DATABASE_URL="postgresql://test:test@localhost:5432/test";process.env.BETTER_AUTH_SECRET="test-secret-that-is-long-enough-for-unit-tests";process.env.CADAS_PROVISIONING_SECRET="test-provisioning-secret-long-enough-for-unit-tests";process.env.BETTER_AUTH_URL="http://localhost:3000";r=await import("./api-router");bridge=await import("./learning-bridge")});
 function req(url:string,body:string){const s=Readable.from(body?[Buffer.from(body)]:[]);Object.assign(s,{url,method:"POST",headers:{"content-type":"application/json"},query:{},body:undefined});return s as unknown as VercelRequest}
 describe("API router",()=>{
  it("maps every original API route",()=>{
@@ -37,5 +38,15 @@ describe("API router",()=>{
  });
  it("rejects malformed JSON",async()=>{
   await expect(r.parseJsonBody(req("/api/learning/events","{"),1024)).rejects.toMatchObject({statusCode:400});
+ });
+});
+
+describe("Learning Player message origin",()=> {
+ it("accepts only the exact HTTPS package origin",()=>{
+  expect(bridge.isTrustedLearningOrigin("https://cdn.example.test","https://cdn.example.test/cadas/package/index.html")).toBe(true);
+  expect(bridge.isTrustedLearningOrigin("https://evil.example.test","https://cdn.example.test/cadas/package/index.html")).toBe(false);
+  expect(bridge.isTrustedLearningOrigin("null","https://cdn.example.test/cadas/package/index.html")).toBe(false);
+  expect(bridge.isTrustedLearningOrigin("https://cdn.example.test","http://cdn.example.test/package.html")).toBe(false);
+  expect(bridge.isTrustedLearningOrigin("https://cdn.example.test","not-a-url")).toBe(false);
  });
 });
