@@ -48,6 +48,6 @@ export async function dispatchApiRequest(req:VercelRequest,res:VercelResponse):P
   const load=routes[p];if(!load)return res.status(404).json({error:"not_found"});
   populateApiQuery(req);await parseJsonBody(req,p==="/api/packages/upload"?PACKAGE_UPLOAD_BODY_LIMIT:DEFAULT_BODY_LIMIT);
   const m=await load();return await m.default(req,res);
- }catch(e){console.error("CADAS_API_DISPATCH_ERROR",e instanceof Error?e.message:String(e));const s=typeof e==="object"&&e!==null&&"statusCode"in e?Number((e as {statusCode:unknown}).statusCode):500;if(s===413)return res.status(413).json({error:"payload_too_large"});if(s===400)return res.status(400).json({error:"invalid_json"});return res.status(500).json({error:"internal_server_error"})}
+ }catch(e){const s=typeof e==="object"&&e!==null&&"statusCode"in e?Number((e as {statusCode:unknown}).statusCode):500;if(s===413)return res.status(413).json({error:"payload_too_large"});if(s===400)return res.status(400).json({error:"invalid_json"});return res.status(500).json({error:"internal_server_error"})}
 }
 export const apiRoutePaths=Object.freeze([...Object.keys(routes),"/api/auth/*"]);
