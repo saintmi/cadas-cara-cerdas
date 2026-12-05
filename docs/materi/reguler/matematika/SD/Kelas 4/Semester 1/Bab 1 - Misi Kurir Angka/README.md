@@ -43,3 +43,15 @@ Alur siswa:
 Peta umum Kelas 4 Fase B di dokumen induk mencantumkan bilangan cacah/nilai tempat, operasi, faktor-kelipatan, pecahan, pengukuran, geometri, dan data. Namun, peta itu **bukan bukti bahwa seluruh daftar tersebut adalah isi Bab 1**. Isi spesifik Bab 1 harus diturunkan dari spesifikasi akademik bab dan sumber/ATP yang disetujui. Jangan membuat soal, metode, atau angka baru berdasarkan judul "Misi Kurir Angka".
 
 **Status rilis tetap DRAFT/BLOCKED** sampai sumber akademik Bab 1, konflik 5.074 vs 5.608, media/video final, kontrak Player, serta backtest selesai.
+
+## Rekonstruksi akademik dan produksi baru (6 Desember 2026)
+
+Sumber isi bab adalah buku siswa resmi Matematika Kelas IV 2022 Bab 1 dan Panduan Matematika Fase B revisi 2025. Bab 1 buku siswa memuat A–I: membaca/menulis, nilai tempat, membandingkan/mengurutkan, komposisi/dekomposisi, penjumlahan, pengurangan, perkalian, pembagian, faktor/kelipatan.
+
+- [Rekonstruksi Akademik Bab 1 v1.0](00-Academic-Spec/REKONSTRUKSI_AKADEMIK_BAB1_v1.0.md)
+- [Storyboard dan naskah Video 01 v1.0](01-Core-Learning/VIDEO01_STORYBOARD_DAN_NASKAH_v1.0.md)
+- [HTML5 Core Learning v1.0](01-Core-Learning/CADAS-MATH-G04-S1-C01-H01_CORE_LEARNING_v1.0.html)
+
+Pembagian CADAS: Core Learning A–B; Mandiri 1 A–D; Mandiri 2 E–H; Mandiri 3 I + integrasi; offline bersama guru untuk transfer, klarifikasi, dan keputusan tindak lanjut. Ini adalah rancangan operasional CADAS, bukan pembagian resmi buku.
+
+HTML5 v1.0 adalah prototipe konten/UX mandiri, belum terhubung ke Learning Player, belum menyimpan evidence resmi, dan slot video belum diisi URL YouTube. Status rilis tetap DRAFT sampai review akademik, integrasi, backtest, produksi video, dan QA selesai.
