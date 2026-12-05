@@ -2570,3 +2570,49 @@ This log records verified work only. Update status after each implementation and
 - Prefer a small number of evidence-driven changes over repeated speculative rewrites.
 - Keep temporary investigation output outside the repository; commit only maintainable product artifacts, tests, and necessary documentation.
 
+## 33.2 Verified implementation audit — 5 December 2026
+
+Audit scope: current `main` source files and migration files inspected through GitHub. This is a repository-source audit, not a claim that production database state was queried or mutated.
+
+### Confirmed existing implementation
+
+- Migrations 0001–0007 define the current repository baseline for identity, Better Auth, roles/onboarding, one session per assignment/student, identity/review uniqueness, and teacher-owned mastery decision history.
+- Learning API handlers exist for session start/resume, session retrieval, event persistence, answer submission, teacher review, and teacher mastery decision.
+- The schema has package version, assignment, session, event, submission, assessment result, teacher review, progress, mastery decision, and audit entities.
+- CI includes schema migration smoke testing, learning-flow evidence/teacher-mastery smoke testing, auth-flow testing, unit tests, and production build.
+- H01 release manifest remains explicitly DRAFT/BLOCKED with unresolved academic/media/application integration issues. Do not use it as an accepted runtime package.
+
+### Confirmed gaps requiring closure
+
+1. **Package publication approval bypass (critical governance gap):** the previous publish handler accepted `draft`, `review`, and `approved` states. The dashboard also published immediately after upload/create. This did not enforce the documented review/approval separation.
+2. **Submission question binding (data-integrity gap):** the submission handler validated the shape and size of `questionId` and response, but the inspected code did not verify that the question ID and response type belong to the immutable package manifest.
+3. **Event contract validation (data-integrity gap):** the event handler used a fixed event-name allowlist and payload size limit, but the inspected code did not validate each event's payload schema against the package/activity contract.
+4. **Player bridge acceptance (not yet proven):** frontend contains a sandboxed iframe and event calls, but the complete origin/source-checked message bridge and package SDK contract have not yet been demonstrated by end-to-end tests.
+5. **Learning intelligence completeness (not yet proven):** the existing progress and teacher decision flow is a useful foundation, but six separate learning dimensions, placement-based path planning, calibrated AI confidence, and delayed retention evidence are not yet demonstrated by the inspected vertical-slice tests.
+
+### First implementation change — explicit package approval
+
+Changes committed to the sole `main` branch:
+- Added `POST /api/packages/review` with draft → review submission and super-admin review → approved transition.
+- Publication now accepts only `approved` package versions.
+- Dashboard now submits uploaded packages for review and exposes owner approval before publication.
+- API route registry and route-count test updated.
+
+Commits:
+- `55ecf0c` — add explicit package review endpoint.
+- `bd8494c` — require approved status before publication.
+- `bb32c30` — register package review route.
+- `30025bb` — update route mapping test.
+- `0827ff` — change dashboard upload to submit for approval and add owner approval action.
+
+**Verification status at log update:** GitHub CI run #223 is in progress. Vercel Preview check is pending. Do not treat the change as accepted until typecheck, migrations, learning smoke, auth smoke, unit tests, build, and deployment checks finish successfully.
+
+### Next implementation priorities
+
+1. Add route tests for package review role authorization and legal/illegal state transitions.
+2. Validate package manifest structure before package creation/publication.
+3. Validate submitted question IDs and response types against the pinned package version.
+4. Validate event payloads by event type and package contract.
+5. Complete and test the iframe message bridge; reject messages from any unexpected origin/source.
+6. Add vertical-slice fixtures for refresh/resume, duplicate event/submission, invalid question, malformed response, stale package, unauthorized student/teacher, teacher correction, and mastery audit.
+7. Build the canonical lesson schema validator and generator only after the runtime contract is demonstrated.
