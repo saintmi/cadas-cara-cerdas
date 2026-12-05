@@ -1391,3 +1391,167 @@ Not yet verified:
 - Vite production build: PASS.
 
 **Interpretation:** automated CI/backtests are green. This does not certify zero defects or replace live deployment, owner-created super-admin bootstrap, Vercel Blob token setup, and a supervised real-student/teacher pilot.
+
+
+## 23.13 Preview hardening execution log — 5 December 2026
+
+Work continues only on `plan/hobby-preview-readiness`; no branch is created and `main`, production domain, production deployment, and production database are out of scope.
+
+### Verified current baseline
+- PR #1 head commit `ce28fa0343425236ccb2ae413d8c99ec02f57b27` passed the latest observed GitHub Actions run #47458829217.
+- The passing run includes typecheck, generated Better Auth schema, clean PostgreSQL migrations, learning/mastery backtest, Better Auth student/adult login tests, dependency audits, unit tests, and production build.
+- The Vercel preview was reported READY. This is not equivalent to acceptance of all authenticated browser workflows.
+- Deployment layout has one catch-all API function and preserves the 23 named handler paths plus Better Auth wildcard routing (24 logical route entries).
+
+### Remaining acceptance work
+- Gate 1: prove route parity for query strings, HTTP methods, request bodies, malformed JSON, 1 MiB default limit, 4 MiB upload limit, Better Auth raw body, and unknown-route 404 behavior against Preview.
+- Gate 2: owner-controlled super-admin bootstrap; test staff/student provisioning, first-login password change, duplicate identifiers, class scoping, guardian-child isolation, and role escalation denial using non-sensitive preview data.
+- Do not create demo accounts or write preview data until the owner approves the bootstrap procedure and the preview environment is confirmed isolated from production.
+- Do not mark `FOUNDATION_FROZEN`, `VERTICAL_SLICE_PASS`, or `MVLA complete` until the acceptance evidence exists.
+
+
+## 23.14 Runtime isolation finding — 5 December 2026
+
+- Latest CI run #47462005796 completed successfully across all workflow steps: typecheck, Better Auth schema generation, clean PostgreSQL migrations, learning/mastery backtest, Better Auth login flows, dependency audits, unit tests, and production build.
+- Latest Preview deployment for commit `a5784d1ba4ca9e84208baef54048103b07a25f87` is READY. This is not evidence that Preview is isolated or safe for writes.
+- Metadata-only Vercel environment inspection found `DATABASE_URL` shared by Production and Preview and explicitly described as the production Neon connection. `BLOB_READ_WRITE_TOKEN` is shared by Production, Preview, and Development. `BETTER_AUTH_URL`, `BETTER_AUTH_TRUSTED_ORIGINS`, and `CADAS_PROVISIONING_SECRET` also target Production and Preview. No branch-specific Preview overrides exist.
+- Read-only Neon inventory found only the default `main` branch in project `cadas-matematika`; no pre-existing isolated staging branch was available.
+- **Safety hold:** no Preview data writes, super-admin bootstrap, account/class/student creation, package upload/publish, assignment, submission, or progress mutation until an isolated non-production database and Blob target are explicitly approved and configured. Do not read or expose secret values.
+- No Neon branch, database, Blob store, Git branch, production alias, or production data was created or modified during this check.
+- Gate 2 is **BLOCKED** pending owner decision on an isolated non-production target and Preview-specific environment overrides. Do not mark `FOUNDATION_FROZEN`, `VERTICAL_SLICE_PASS`, or `MVLA complete`.
+
+
+---
+
+# 24. CURRENT EXECUTION DIRECTION — APPLICATION FIRST
+
+**Decision confirmed by product owner: 5 December 2026**
+
+This section supersedes any interpretation that the existing HTML package is the application architecture baseline.
+
+## 24.1 System-of-record decision
+
+The CADAS application is the system of record. The application architecture, backend contracts, security model, workflow, data model, and HTML Learning Player define how learning content must integrate.
+
+Existing HTML packages are content references only. They may contain useful academic material and interactions, but they must not dictate application behavior, API shape, persistence, assessment workflow, or security boundaries.
+
+The current H01 HTML is considered approximately 90% useful as a content draft. It is not the acceptance baseline for application readiness and must not be treated as the final integration contract.
+
+## 24.2 Required sequence
+
+1. Complete and verify the application foundation: authentication, role-based access, admin/staff/student/guardian accounts, classes, assignments, package lifecycle, learning sessions, progress, submissions, teacher review, mastery decisions, audit trail, and operational controls.
+2. Complete end-to-end application tests using synthetic packages and synthetic learner data. Validate every role and cross-role isolation without relying on the legacy H01 HTML.
+3. Complete and freeze the official HTML Learning Player integration contract: package manifest, immutable package/version identity, question identity, supported response types, event bridge, submission payload, progress/resume, completion, server validation, and error/retry behavior.
+4. Only after the application and contract pass, revise/rebuild H01 HTML using the existing H01 content as the source material and the frozen application contract as the integration target.
+5. Run item-level academic backtests and full HTML-to-backend integration backtests on the rebuilt H01 package.
+6. Scale content production only after the pilot passes.
+
+## 24.3 Application acceptance before content rebuild
+
+Application acceptance must be demonstrated with synthetic fixtures and include:
+
+- Admin/super-admin sign-in and account administration.
+- Teacher, student, and guardian authentication and scoped access.
+- Class creation, teacher assignment, guardian-child linking, and student provisioning.
+- Package upload, review, approval/publication, immutable version reference, and assignment.
+- Student session start, player load, event capture, answer submission, autosave/progress persistence, resume after refresh/interruption, and completion.
+- Teacher access to submitted evidence, review/correction, and explicit mastery decision.
+- Correct handling of duplicate/replayed requests, unknown question IDs, wrong assignment/session ownership, malformed payloads, and unauthorized cross-class/cross-student access.
+- Audit logging and evidence that student practice scores are not conflated with mastery.
+- Browser E2E on desktop and mobile-sized viewports.
+
+No test may use production data or production-connected Preview resources.
+
+## 24.4 HTML integration contract requirements
+
+The final contract must make the application authoritative for:
+- Package and package-version identity.
+- Assignment and learning-session identity.
+- Canonical question IDs and allowed question set.
+- Supported question/response types and validation rules.
+- Event names and payload schema.
+- Submission idempotency and retry semantics.
+- Progress checkpoints and resume behavior.
+- Completion and teacher-review state transitions.
+- Server-side scoring/assessment boundaries and teacher override.
+
+The browser/player is an untrusted client. The backend must validate session ownership, assignment/package version, question membership, response shape, idempotency, and permitted state transitions. Client-provided scores or mastery claims must not be authoritative.
+
+## 24.5 Admin access and bootstrap
+
+The first super-admin account must be created through the controlled server-side bootstrap process, never through public signup and never by embedding credentials in source code, browser code, Git, logs, or chat.
+
+The existing `scripts/bootstrap-admin.ts` is the designated initial bootstrap path. It requires owner-controlled `CADAS_BOOTSTRAP_ADMIN_EMAIL`, `CADAS_BOOTSTRAP_ADMIN_NAME`, `CADAS_BOOTSTRAP_ADMIN_PASSWORD`, and `CADAS_PROVISIONING_SECRET`; the password must be at least 12 characters and the provisioning secret at least 32 characters. The owner must use a private, approved non-production target for the first login test. Do not run this script against the current Preview configuration while its database and Blob settings are shared with Production.
+
+After bootstrap, verify:
+- The account exists as active `super_admin` in `cadas.app_users`.
+- Adult login uses the registered email (not the student username path).
+- `/api/me` resolves the active CADAS profile and role.
+- The dashboard exposes only the actions authorized for super-admin.
+- Password change and sign-out/sign-in work.
+- No bootstrap password or provisioning secret is returned to the client or logged.
+
+## 24.6 Gate discipline
+
+A successful typecheck, unit suite, migration smoke test, CI run, or Vercel READY state is necessary but not sufficient. Do not mark application-ready, player-contract-frozen, or pilot-ready until the corresponding runtime and E2E evidence exists.
+
+Current Preview isolation finding remains a hard stop for authenticated write tests. No production database, Blob, domain, or user records may be touched as a workaround.
+
+
+---
+
+# 25. NON-NEGOTIABLE OPERATING POLICY — SINGLE PRODUCTION DATABASE AND SINGLE REPOSITORY BRANCH
+
+**Decision explicitly approved by the product owner: 5 December 2026. This policy is binding and must not be changed, weakened, bypassed, or reinterpreted by an agent, developer, CI workflow, deployment automation, or future project document. Only a new explicit written decision from the product owner may amend it.**
+
+## 25.1 One database branch only
+- CADAS uses exactly one Neon database branch: the existing production branch `main` in project `cadas-matematika`.
+- No staging, preview, test, development, temporary, shadow, migration, or experimental Neon branch may be created.
+- No second database branch or replacement database may be introduced as a workaround.
+- All schema migrations are reviewed and tested against disposable local/CI PostgreSQL environments first, then applied in a controlled maintenance window to the one production branch.
+- Do not use tooling that silently creates a temporary Neon branch for migration preparation or query tuning.
+- Before each production migration, record the exact migration files, order, checksums, preflight results, expected schema effects, and rollback/forward-recovery plan. Never improvise destructive SQL.
+- Production data must not be reset, truncated, or deleted to make tests pass.
+
+## 25.2 One repository branch only
+- The repository must have exactly one long-lived branch: `main`.
+- Do not create feature, fix, staging, release, preview, hotfix, or experiment branches.
+- All future repository changes are committed directly to the single `main` branch after local/CI validation and review.
+- Consolidate the current work into `main`; after verifying the consolidation, remove obsolete working branches and close/retire their PRs as appropriate.
+- Do not recreate a second branch after consolidation. This rule can only be changed by a new explicit written owner decision.
+
+## 25.3 Production-first operational model
+- Production is the only persistent CADAS application environment and the only persistent database target.
+- Vercel Preview deployments may be used for build inspection and non-mutating public smoke checks only. They must not perform authenticated writes, bootstrap accounts, provision users, mutate classes, upload/publish packages, assign learning, submit answers, or write progress against the shared production database or Blob store.
+- Authenticated workflow and data-write acceptance tests run against the production deployment only after code/CI, migration preflight, backup/recovery, and security gates pass. Use clearly marked synthetic test identities and records, isolate them by reserved naming/metadata, and remove only those exact test records after evidence capture.
+- Never use real learner/guardian data for test fixtures. Never delete records unless their test ownership is positively verified.
+- Keep Production secrets server-side. Never retrieve, print, commit, or ask the owner to paste passwords or provisioning secrets into chat. Use a private execution channel for bootstrap credentials.
+
+## 25.4 First Super Admin and controlled release
+- The first owner-controlled Super Admin is provisioned using the existing server-side `scripts/bootstrap-admin.ts` mechanism after the production schema and auth configuration have passed preflight.
+- Bootstrap must be idempotent or guarded against duplicate creation; verify target project/branch/database identity before execution.
+- Verify the active `super_admin` profile, email login, `/api/me` role resolution, authorized dashboard actions, password change, sign-out/sign-in, and absence of secrets in responses/logs.
+- Do not claim Admin login is operational until the account has been created and the actual production login flow has been verified.
+- After the controlled production test, preserve the owner account and remove only explicitly identified synthetic test accounts/data.
+
+## 25.5 Supersession and enforcement
+- This section supersedes all earlier statements in this guide that require a separate non-production Neon branch/database, prohibit all production migration/bootstrap after owner approval, or require the first Super Admin to be created in a non-production target.
+- In particular, Sections 23.13, 23.14, 24.3, 24.5, and 24.6 must be read subject to this policy. Their historical findings remain factual records, but their former operational restrictions are no longer current.
+- The application-first sequence in Section 24 remains in force: finish and test the application foundation first; freeze the Player contract next; rebuild H01 HTML afterward.
+- If any script, CI workflow, deployment setting, or tool conflicts with this policy, stop and correct the implementation; do not silently create another branch or database.
+
+
+## 25.6 Production database inventory — read-only audit, 5 December 2026
+- Neon project: `cadas-matematika`; sole branch: `main`; database: `neondb`; PostgreSQL 18.
+- Read-only catalog audit: 34 application tables total, comprising 29 in schema `cadas` and 5 in schema `auth`.
+- Migration ledger already present: CADAS versions `0001`, `0003`, `0004`, `0005`, `0006`, `0007`; Better Auth version `0002`. Do not replay these as a destructive reset or assume an empty schema.
+- Approximate table statistics show existing seed/reference rows in `cadas.academic_levels` (6), `cadas.programs` (1), and `cadas.subjects` (1); user/auth/session, class, assignment, package, learning, submission, and progress tables currently report zero estimated rows. These are PostgreSQL statistics, not exact row counts.
+- The current code branch's CI smoke script applies the same migration set to a clean disposable PostgreSQL instance and verifies 29 CADAS tables, 5 auth tables, and the expected migration ledger.
+- No production migration was run as part of this inventory. The audit was read-only.
+
+
+### 25.7 Vercel environment scope enforcement — 5 December 2026
+- Vercel environment-variable targets were narrowed to `production` only for `DATABASE_URL`, `BLOB_READ_WRITE_TOKEN`, `BETTER_AUTH_SECRET`, `CADAS_PROVISIONING_SECRET`, `BETTER_AUTH_URL`, `BETTER_AUTH_TRUSTED_ORIGINS`, and `CADAS_STUDENT_EMAIL_DOMAIN`.
+- Sensitive values were not retrieved or changed; only environment target scope was changed. Production values remain untouched.
+- New Preview deployments therefore do not receive the Production database, Blob, auth, or provisioning configuration. Existing Preview deployments may retain their prior deployment-time environment snapshot until superseded; do not use them for authenticated operations.
+- Any future Preview deployment is for build/static inspection only. Production is the sole runtime environment with persistent CADAS credentials and storage.

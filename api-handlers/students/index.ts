@@ -1,9 +1,9 @@
-import type { VercelRequest, VercelResponse } from "../../src/lib/vercel-types";
+import type { VercelRequest, VercelResponse } from "../../src/lib/vercel-types.js";
 import { randomBytes, randomUUID } from "node:crypto";
 import { z } from "zod";
-import { auth, pool } from "../../src/lib/auth";
-import { getCadasActor, toRequestHeaders } from "../../src/lib/server-auth";
-import { buildStudentTechnicalEmail } from "../../src/lib/student-identity";
+import { auth, pool } from "../../src/lib/auth.js";
+import { getCadasActor, toRequestHeaders } from "../../src/lib/server-auth.js";
+import { buildStudentTechnicalEmail } from "../../src/lib/student-identity.js";
 
 const inputSchema = z.object({
   name: z.string().trim().min(2).max(120),

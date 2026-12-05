@@ -1,8 +1,8 @@
-import type { VercelRequest, VercelResponse } from "../../src/lib/vercel-types";
+import type { VercelRequest, VercelResponse } from "../../src/lib/vercel-types.js";
 import { createHash } from "node:crypto";
 import { put } from "@vercel/blob";
 import { z } from "zod";
-import { getCadasActor, toRequestHeaders } from "../../src/lib/server-auth";
+import { getCadasActor, toRequestHeaders } from "../../src/lib/server-auth.js";
 
 const schema = z.object({
   packageCode: z.string().trim().min(3).max(80).regex(/^[A-Za-z0-9_-]+$/),

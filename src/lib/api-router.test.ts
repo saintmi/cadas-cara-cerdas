@@ -1,0 +1,41 @@
+import {beforeAll,describe,expect,it} from "vitest";
+import {Readable} from "node:stream";
+import type {VercelRequest} from "./vercel-types";
+let r:typeof import("./api-router");
+beforeAll(async()=>{process.env.DATABASE_URL="postgresql://test:test@localhost:5432/test";process.env.BETTER_AUTH_SECRET="test-secret-that-is-long-enough-for-unit-tests";process.env.CADAS_PROVISIONING_SECRET="test-provisioning-secret-long-enough-for-unit-tests";process.env.BETTER_AUTH_URL="http://localhost:3000";r=await import("./api-router")});
+function req(url:string,body:string){const s=Readable.from(body?[Buffer.from(body)]:[]);Object.assign(s,{url,method:"POST",headers:{"content-type":"application/json"},query:{},body:undefined});return s as unknown as VercelRequest}
+describe("API router",()=>{
+ it("maps every original API route",()=>{
+  expect(r.apiRoutePaths).toHaveLength(24);
+  for(const path of ["/api/account/change-password","/api/assignments","/api/catalog","/api/classes","/api/classes/teachers","/api/competencies","/api/guardians/link","/api/guardians/students","/api/health","/api/learning/events","/api/learning/session","/api/learning/sessions","/api/learning/submissions","/api/me","/api/packages","/api/packages/publish","/api/packages/upload","/api/progress","/api/staff","/api/students","/api/teacher/mastery","/api/teacher/reviews","/api/teacher/submissions","/api/auth/*"]) expect(r.apiRoutePaths).toContain(path);
+  expect(r.resolveApiPath("/api/learning/session/?sessionId=s1")).toBe("/api/learning/session");
+  expect(r.resolveApiPath("/api/auth/sign-in/email")).toBe("/api/auth/sign-in/email");
+ });
+ it("restores the original route and preserves repeated query parameters",()=>{
+  const q=req("/api/dispatch?__cadasPath=learning%2Fsession&sessionId=s1&tag=a&tag=b","");
+  expect(r.restoreOriginalRequestUrl(q)).toBe("/api/learning/session");
+  expect(q.url).toBe("/api/learning/session?sessionId=s1&tag=a&tag=b");
+  r.populateApiQuery(q);
+  expect(q.query.sessionId).toBe("s1");
+  expect(q.query.tag).toEqual(["a","b"]);
+ });
+ it("parses JSON and enforces the normal body limit",async()=>{
+  const q=req("/api/learning/events",'{"event":"answer"}');
+  await r.parseJsonBody(q,1024);
+  expect(q.body).toEqual({event:"answer"});
+  await expect(r.parseJsonBody(req("/api/learning/events",'{"x":"12345"}'),4)).rejects.toMatchObject({statusCode:413});
+ });
+ it("accepts the package upload limit and rejects a payload beyond it",async()=>{
+  const limit=4*1024*1024;
+  const accepted=JSON.stringify({html:"x".repeat(limit-20)});
+  expect(Buffer.byteLength(accepted)).toBeLessThanOrEqual(limit);
+  const q=req("/api/packages/upload",accepted);
+  await r.parseJsonBody(q,limit);
+  expect((q.body as {html:string}).html.length).toBe(limit-20);
+  const oversized=JSON.stringify({html:"x".repeat(limit)});
+  await expect(r.parseJsonBody(req("/api/packages/upload",oversized),limit)).rejects.toMatchObject({statusCode:413});
+ });
+ it("rejects malformed JSON",async()=>{
+  await expect(r.parseJsonBody(req("/api/learning/events","{"),1024)).rejects.toMatchObject({statusCode:400});
+ });
+});
