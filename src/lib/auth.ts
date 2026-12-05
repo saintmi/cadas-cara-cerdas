@@ -2,6 +2,7 @@ import { betterAuth } from "better-auth";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { username } from "better-auth/plugins";
 import { Pool } from "pg";
+import { PostgresDialect } from "kysely";
 
 const databaseUrl = process.env.DATABASE_URL;
 if (!databaseUrl) {
@@ -25,14 +26,17 @@ const trustedOrigins = (process.env.BETTER_AUTH_TRUSTED_ORIGINS ??
 
 export const pool = new Pool({
   connectionString: databaseUrl,
-  options: "-c search_path=auth",
   max: 5,
   idleTimeoutMillis: 10_000,
   connectionTimeoutMillis: 10_000,
 });
 
 export const auth = betterAuth({
-  database: pool,
+  database: {
+    dialect: new PostgresDialect({ pool }),
+    type: "postgres",
+    schemaName: "auth",
+  },
   secret,
   baseURL: process.env.BETTER_AUTH_URL ?? "http://localhost:3000",
   trustedOrigins,
