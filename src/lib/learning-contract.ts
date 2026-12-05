@@ -1,0 +1,60 @@
+import { z } from "zod";
+
+export const packageTypeSchema = z.enum(["core_learning","game_practice","teacher_test","mastery","reinforcement_bridge"]);
+export const responseTypeSchema = z.enum(["single_choice","multiple_choice","short_text","numeric","boolean","matching","ordering","long_text"]);
+
+export const canonicalQuestionSchema = z.object({
+  id: z.string().trim().min(1).max(160),
+  responseType: responseTypeSchema,
+  prompt: z.string().trim().min(1).max(12000),
+  options: z.array(z.object({ id:z.string().min(1).max(80), text:z.string().min(1).max(2000) })).max(30).optional(),
+  required: z.boolean().optional(),
+}).superRefine((q,ctx)=>{
+  if(["single_choice","multiple_choice"].includes(q.responseType) && (!q.options || q.options.length<2)){
+    ctx.addIssue({code:"custom",path:["options"],message:"Choice questions require at least two options"});
+  }
+  if(q.options && new Set(q.options.map(x=>x.id)).size!==q.options.length){
+    ctx.addIssue({code:"custom",path:["options"],message:"Option IDs must be unique"});
+  }
+});
+
+export const canonicalManifestSchema = z.object({
+  schemaVersion: z.literal("1.0"),
+  packageCode: z.string().trim().min(3).max(80),
+  version: z.string().trim().min(1).max(32),
+  packageType: packageTypeSchema,
+  competencies: z.array(z.string().uuid()).max(100),
+  questions: z.array(canonicalQuestionSchema).min(1).max(500),
+}).passthrough().superRefine((manifest,ctx)=>{
+  const ids=manifest.questions.map(q=>q.id);
+  if(new Set(ids).size!==ids.length) ctx.addIssue({code:"custom",path:["questions"],message:"Question IDs must be unique"});
+});
+
+export type CanonicalManifest = z.infer<typeof canonicalManifestSchema>;
+
+export function validateCanonicalManifest(value: unknown) {
+  return canonicalManifestSchema.safeParse(value);
+}
+
+export function findCanonicalQuestion(manifest: unknown, questionId: string) {
+  const parsed=validateCanonicalManifest(manifest);
+  if(!parsed.success) return null;
+  return parsed.data.questions.find(q=>q.id===questionId) ?? null;
+}
+
+const eventPayloadSchemas = {
+  "session.started": z.object({}).passthrough(),
+  "session.resumed": z.object({}).passthrough(),
+  "session.completed": z.object({}).passthrough(),
+  "question.viewed": z.object({questionId:z.string().min(1).max(160)}).passthrough(),
+  "answer.submitted": z.object({questionId:z.string().min(1).max(160)}).passthrough(),
+  "hint.shown": z.object({questionId:z.string().min(1).max(160)}).passthrough(),
+  "explanation.shown": z.object({questionId:z.string().min(1).max(160)}).passthrough(),
+  "game.completed": z.object({activityId:z.string().min(1).max(160)}).passthrough(),
+  "test.started": z.object({}).passthrough(),
+  "test.submitted": z.object({}).passthrough(),
+} as const;
+
+export function validateLearningEventPayload(eventType:keyof typeof eventPayloadSchemas,payload:unknown) {
+  return eventPayloadSchemas[eventType].safeParse(payload);
+}
