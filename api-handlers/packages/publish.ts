@@ -1,7 +1,7 @@
-import type { VercelRequest, VercelResponse } from "../../src/lib/vercel-types";
+import type { VercelRequest, VercelResponse } from "../../src/lib/vercel-types.js";
 import { z } from "zod";
-import { pool } from "../../src/lib/auth";
-import { getCadasActor, toRequestHeaders } from "../../src/lib/server-auth";
+import { pool } from "../../src/lib/auth.js";
+import { getCadasActor, toRequestHeaders } from "../../src/lib/server-auth.js";
 
 const schema = z.object({ packageVersionId: z.string().uuid() });
 

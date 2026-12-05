@@ -1,5 +1,5 @@
-import type { VercelRequest, VercelResponse } from "../src/lib/vercel-types";
-import { auth, pool } from "../src/lib/auth";
+import type { VercelRequest, VercelResponse } from "../src/lib/vercel-types.js";
+import { auth, pool } from "../src/lib/auth.js";
 
 function requestHeaders(req: VercelRequest): Headers {
   const headers = new Headers();

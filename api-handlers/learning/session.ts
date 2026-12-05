@@ -1,6 +1,6 @@
-import type { VercelRequest, VercelResponse } from "../../src/lib/vercel-types";
-import { pool } from "../../src/lib/auth";
-import { getCadasActor, toRequestHeaders } from "../../src/lib/server-auth";
+import type { VercelRequest, VercelResponse } from "../../src/lib/vercel-types.js";
+import { pool } from "../../src/lib/auth.js";
+import { getCadasActor, toRequestHeaders } from "../../src/lib/server-auth.js";
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader("Cache-Control", "no-store");

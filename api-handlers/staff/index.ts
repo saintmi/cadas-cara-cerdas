@@ -1,8 +1,8 @@
-import type { VercelRequest, VercelResponse } from "../../src/lib/vercel-types";
+import type { VercelRequest, VercelResponse } from "../../src/lib/vercel-types.js";
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
-import { auth, pool } from "../../src/lib/auth";
-import { getCadasActor, toRequestHeaders } from "../../src/lib/server-auth";
+import { auth, pool } from "../../src/lib/auth.js";
+import { getCadasActor, toRequestHeaders } from "../../src/lib/server-auth.js";
 
 const schema = z.object({
   name: z.string().trim().min(2).max(120),
