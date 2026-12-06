@@ -68,6 +68,14 @@ describe("Canonical learning contract",()=>{
   expect(contract.validateCanonicalManifest({...valid,questions:[...valid.questions,...valid.questions]}).success).toBe(false);
   expect(contract.findCanonicalQuestion(valid,"Q99")).toBeNull();
  });
+ it("validates matching and ordering response option identities",()=>{
+  const matching={...valid.questions[0],responseType:"matching" as const,options:[{id:"L1",text:"Kiri"},{id:"R1",text:"Kanan"}]};
+  expect(contract.validateResponseForQuestion(matching,{matches:{L1:"R1"}}).success).toBe(true);
+  expect(contract.validateResponseForQuestion(matching,{matches:{L1:"UNKNOWN"}}).success).toBe(false);
+  const ordering={...valid.questions[0],responseType:"ordering" as const,options:[{id:"A",text:"A"},{id:"B",text:"B"}]};
+  expect(contract.validateResponseForQuestion(ordering,{order:["B","A"]}).success).toBe(true);
+  expect(contract.validateResponseForQuestion(ordering,{order:["A","A"]}).success).toBe(false);
+ });
  it("rejects private answer keys from student-facing manifests",()=>{
   expect(contract.validateCanonicalManifest({...valid,answerKey:{Q01:"B"}}).success).toBe(false);
   expect(contract.validateCanonicalManifest({...valid,questions:[{...valid.questions[0],correctAnswer:"4"}]}).success).toBe(false);
