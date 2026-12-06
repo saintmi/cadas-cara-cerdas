@@ -120,3 +120,27 @@ export function validateResponseForQuestion(question: CanonicalManifest["questio
   }
   return parsed;
 }
+
+export function extractCanonicalManifestFromHtml(html: string): { success: true; manifest: unknown } | { success: false; error: string } {
+  const lowerHtml = html.toLowerCase();
+  const doubleMarker = 'id="cadas-manifest"';
+  const singleMarker = "id='cadas-manifest'";
+  const doubleIndex = lowerHtml.indexOf(doubleMarker);
+  const singleIndex = lowerHtml.indexOf(singleMarker);
+  const markerIndexes = [doubleIndex, singleIndex].filter(index => index >= 0);
+  if (markerIndexes.length !== 1) return { success:false, error:"canonical_manifest_missing_or_duplicated" };
+  const manifestIndex = markerIndexes[0];
+  const scriptStart = lowerHtml.lastIndexOf("<script", manifestIndex);
+  const scriptOpenEnd = lowerHtml.indexOf(">", manifestIndex);
+  const scriptCloseStart = lowerHtml.indexOf("</script>", scriptOpenEnd);
+  const scriptOpenTag = scriptStart >= 0 && scriptOpenEnd >= 0 ? lowerHtml.slice(scriptStart, scriptOpenEnd + 1) : "";
+  if (scriptStart < 0 || scriptOpenEnd < 0 || scriptCloseStart < 0 ||
+      !(scriptOpenTag.includes('type="application/cadas+json"') || scriptOpenTag.includes("type='application/cadas+json'"))) {
+    return { success:false, error:"canonical_manifest_missing_or_duplicated" };
+  }
+  try {
+    return { success:true, manifest:JSON.parse(html.slice(scriptOpenEnd + 1, scriptCloseStart)) };
+  } catch {
+    return { success:false, error:"canonical_manifest_invalid_json" };
+  }
+}
