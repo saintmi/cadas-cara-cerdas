@@ -67,9 +67,9 @@ function ChangePassword({ onComplete }: { onComplete: () => void }) {
 
   return (
     <section className="login-card onboarding-card">
-      <p className="login-kicker">LANGKAH PERTAMA</p>
-      <h2>Ganti password awal</h2>
-      <p className="login-description">Demi keamanan, ganti password sementara yang diberikan guru sebelum mulai belajar.</p>
+      <p className="login-kicker">PENGATURAN AKUN</p>
+      <h2>Ubah password</h2>
+      <p className="login-description">Masukkan password saat ini, lalu simpan password baru. Sesi login lain akan diakhiri demi keamanan.</p>
       <form onSubmit={submit}>
         <label htmlFor="current-password">Password awal</label>
         <input id="current-password" type="password" autoComplete="current-password" value={current} onChange={e => setCurrent(e.target.value)} required />
@@ -554,6 +554,13 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
            "Kelola pengguna, kelas, paket materi, dan kegiatan belajar."}
         </p>
         {notice && <p className="form-message success">{notice}</p>}
+        {profile.role === "super_admin" && (
+          <section className="dashboard-panel account-settings-panel">
+            <h2>Pengaturan akun Super Admin</h2>
+            <p className="login-description">Ganti password kapan saja. Password lama tetap harus diverifikasi sebelum perubahan disimpan.</p>
+            <ChangePassword onComplete={() => setNotice("Password akun Super Admin berhasil diperbarui. Sesi lain telah dicabut.")} />
+          </section>
+        )}
         {oneTimePassword && <div className="credential-reveal"><strong>Password awal (ditampilkan sekali)</strong><code>{oneTimePassword}</code><button className="text-button" onClick={() => navigator.clipboard?.writeText(oneTimePassword)}>Salin password</button></div>}
 
         {profile.role === "academic" && academicOverview && (
