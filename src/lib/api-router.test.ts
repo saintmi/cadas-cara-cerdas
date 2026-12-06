@@ -141,5 +141,6 @@ describe("Canonical HTML manifest extraction",()=>{
   expect(extractCanonicalManifestFromHtml('<script type="application/cadas+json" id="cadas-manifest">{}</script><script type="application/cadas+json" id="cadas-manifest">{}</script>').success).toBe(false);
   expect(extractCanonicalManifestFromHtml('<script type="text/plain" id="cadas-manifest">{}</script>').success).toBe(false);
   expect(extractCanonicalManifestFromHtml('<script type="application/cadas+json" id="cadas-manifest">{</script>').success).toBe(false);
+  expect(extractCanonicalManifestFromHtml('<script type="application/cadas+json" id="cadas-manifest">{"schemaVersion":"1.0","packageCode":"CI-PKG","version":"1.0.0","packageType":"core_learning","competencies":[],"questions":[{"id":"Q1","responseType":"short_text","prompt":"Q"}]}</script><script>const correctAnswer = "A";</script>').success).toBe(false);
  });
 });
