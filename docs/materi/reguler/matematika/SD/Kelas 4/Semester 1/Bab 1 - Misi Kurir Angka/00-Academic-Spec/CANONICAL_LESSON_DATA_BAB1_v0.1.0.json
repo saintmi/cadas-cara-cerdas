@@ -1,0 +1,749 @@
+{
+  "schemaVersion": "1.0",
+  "packageCode": "CADAS-MATH-G04-S1-C01",
+  "version": "0.1.0-draft",
+  "locale": "id-ID",
+  "grade": 4,
+  "phase": "B",
+  "semester": 1,
+  "chapterTitle": "Bilangan Cacah sampai 10.000",
+  "status": "FOUNDATION_DRAFT_READY_FOR_MATERIAL_PRODUCTION_REVIEW",
+  "sourceBasis": [
+    {
+      "id": "SRC-BOOK-2022",
+      "title": "Matematika untuk SD/MI Kelas IV",
+      "authors": "Hobri dkk.",
+      "publisher": "Pusat Perbukuan",
+      "year": 2022,
+      "chapter": "Bab 1 — Bilangan Cacah sampai 10.000",
+      "role": "primary",
+      "verification": "bibliographic and chapter mapping recorded in academic crosswalk"
+    },
+    {
+      "id": "SRC-GUIDE-2025",
+      "title": "Panduan Mata Pelajaran Matematika Fase A–F, Revisi 3",
+      "publisher": "Pusat Kurikulum dan Pembelajaran",
+      "year": 2025,
+      "role": "curriculum reinforcement",
+      "verification": "official PDF copy not yet independently inspected; treat details from this source as provisional"
+    }
+  ],
+  "scope": [
+    {
+      "id": "A",
+      "title": "Membaca dan menulis bilangan cacah sampai 10.000",
+      "bookPage": 4,
+      "objectiveIds": [
+        "A-OBJ-01",
+        "A-OBJ-02",
+        "A-OBJ-03"
+      ],
+      "prerequisites": [],
+      "representations": [
+        "kartu digit",
+        "tabel nilai tempat",
+        "nama bilangan"
+      ],
+      "candidateStrategy": "Baca dari ribuan ke satuan; tempatkan setiap digit pada kolom nilai tempat sebelum menulis nama atau lambangnya.",
+      "misconceptions": [
+        "menghilangkan nol pada posisi tengah atau akhir",
+        "membaca digit sebagai deretan tanpa nilai tempat",
+        "tertukar posisi ribuan dan ratusan"
+      ],
+      "evidenceIds": [
+        "A-EV-01",
+        "A-EV-02",
+        "A-EV-03"
+      ],
+      "canonicalExamples": [
+        "3.286",
+        "7.003",
+        "6.570",
+        "1.025"
+      ]
+    },
+    {
+      "id": "B",
+      "title": "Nilai tempat sampai 10.000",
+      "bookPage": 12,
+      "objectiveIds": [
+        "B-OBJ-01",
+        "B-OBJ-02",
+        "B-OBJ-03"
+      ],
+      "prerequisites": [
+        "A"
+      ],
+      "representations": [
+        "tabel ribuan-ratusan-puluhan-satuan",
+        "blok basis sepuluh",
+        "kartu nilai"
+      ],
+      "candidateStrategy": "Tentukan kolom digit terlebih dahulu; nilai digit adalah digit dikalikan nilai tempatnya.",
+      "misconceptions": [
+        "menyebut digit sebagai nilainya",
+        "menganggap nol tidak berfungsi sebagai penanda posisi",
+        "mengabaikan posisi saat membandingkan digit"
+      ],
+      "evidenceIds": [
+        "B-EV-01",
+        "B-EV-02",
+        "B-EV-03"
+      ],
+      "canonicalExamples": [
+        "2.150"
+      ]
+    },
+    {
+      "id": "C",
+      "title": "Membandingkan dan mengurutkan bilangan sampai 10.000",
+      "bookPage": 16,
+      "objectiveIds": [
+        "C-OBJ-01",
+        "C-OBJ-02",
+        "C-OBJ-03"
+      ],
+      "prerequisites": [
+        "A",
+        "B"
+      ],
+      "representations": [
+        "kartu angka",
+        "tabel nilai tempat",
+        "garis bilangan"
+      ],
+      "candidateStrategy": "Bandingkan dari nilai tempat terbesar ke terkecil; berhenti pada posisi pertama yang berbeda.",
+      "misconceptions": [
+        "membandingkan dari digit paling kanan",
+        "menganggap digit terbesar otomatis menentukan bilangan tanpa melihat posisinya"
+      ],
+      "evidenceIds": [
+        "C-EV-01",
+        "C-EV-02",
+        "C-EV-03"
+      ],
+      "canonicalExamples": []
+    },
+    {
+      "id": "D",
+      "title": "Komposisi dan dekomposisi bilangan sampai 10.000",
+      "bookPage": 24,
+      "objectiveIds": [
+        "D-OBJ-01",
+        "D-OBJ-02",
+        "D-OBJ-03"
+      ],
+      "prerequisites": [
+        "A",
+        "B"
+      ],
+      "representations": [
+        "kartu nilai tempat",
+        "tabel nilai tempat",
+        "bentuk panjang"
+      ],
+      "candidateStrategy": "Rangkai atau uraikan bilangan dengan menjaga bobot setiap posisi; bentuk ekuivalen diterima bila nilainya sama.",
+      "misconceptions": [
+        "menjumlahkan digit tanpa bobot posisi",
+        "menghapus posisi bernilai nol",
+        "menganggap hanya satu bentuk uraian yang benar"
+      ],
+      "evidenceIds": [
+        "D-EV-01",
+        "D-EV-02",
+        "D-EV-03"
+      ],
+      "canonicalExamples": [
+        "6.849 = 6.000 + 800 + 40 + 9"
+      ]
+    },
+    {
+      "id": "E",
+      "title": "Penjumlahan bilangan cacah sampai 1.000",
+      "bookPage": 28,
+      "objectiveIds": [
+        "E-OBJ-01",
+        "E-OBJ-02",
+        "E-OBJ-03"
+      ],
+      "prerequisites": [
+        "B",
+        "D"
+      ],
+      "representations": [
+        "blok basis sepuluh",
+        "tabel nilai tempat",
+        "garis bilangan"
+      ],
+      "candidateStrategy": "Susun berdasarkan nilai tempat, gabungkan dari satuan, dan tukar setiap 10 satuan menjadi 1 pada kolom berikutnya bila diperlukan.",
+      "misconceptions": [
+        "menjumlahkan digit tanpa regrouping",
+        "salah menempatkan hasil pertukaran/simpanan",
+        "tidak memeriksa kewajaran hasil"
+      ],
+      "evidenceIds": [
+        "E-EV-01",
+        "E-EV-02",
+        "E-EV-03"
+      ],
+      "canonicalExamples": []
+    },
+    {
+      "id": "F",
+      "title": "Pengurangan bilangan cacah sampai 1.000",
+      "bookPage": 34,
+      "objectiveIds": [
+        "F-OBJ-01",
+        "F-OBJ-02",
+        "F-OBJ-03"
+      ],
+      "prerequisites": [
+        "B",
+        "D",
+        "E"
+      ],
+      "representations": [
+        "blok basis sepuluh",
+        "tabel nilai tempat",
+        "model mengambil dan selisih"
+      ],
+      "candidateStrategy": "Modelkan pengurangan sesuai konteks; lakukan pertukaran antarnilai tempat sebelum mengurangkan kolom yang memerlukan.",
+      "misconceptions": [
+        "membalik urutan pengurangan per digit",
+        "regrouping melintasi nol tanpa memahami pertukaran",
+        "tidak memeriksa dengan penjumlahan"
+      ],
+      "evidenceIds": [
+        "F-EV-01",
+        "F-EV-02",
+        "F-EV-03"
+      ],
+      "canonicalExamples": []
+    },
+    {
+      "id": "G",
+      "title": "Perkalian bilangan cacah sampai 100",
+      "bookPage": 39,
+      "objectiveIds": [
+        "G-OBJ-01",
+        "G-OBJ-02",
+        "G-OBJ-03"
+      ],
+      "prerequisites": [
+        "penjumlahan berulang",
+        "kelompok sama banyak"
+      ],
+      "representations": [
+        "kelompok benda",
+        "array/baris-kolom",
+        "kalimat perkalian"
+      ],
+      "candidateStrategy": "Bangun kelompok sama banyak atau array dahulu, lalu hubungkan banyak kelompok dan isi tiap kelompok ke simbol perkalian.",
+      "misconceptions": [
+        "menghafal tanpa memahami kelompok",
+        "tertukar banyak kelompok dan isi setiap kelompok"
+      ],
+      "evidenceIds": [
+        "G-EV-01",
+        "G-EV-02",
+        "G-EV-03"
+      ],
+      "canonicalExamples": []
+    },
+    {
+      "id": "H",
+      "title": "Pembagian bilangan cacah sampai 100",
+      "bookPage": 44,
+      "objectiveIds": [
+        "H-OBJ-01",
+        "H-OBJ-02",
+        "H-OBJ-03"
+      ],
+      "prerequisites": [
+        "kelompok sama banyak",
+        "perkalian"
+      ],
+      "representations": [
+        "membagi rata",
+        "membentuk kelompok",
+        "hubungan perkalian-pembagian"
+      ],
+      "candidateStrategy": "Tentukan apakah konteks meminta banyak isi per kelompok atau banyak kelompok; modelkan sebelum menulis kalimat pembagian.",
+      "misconceptions": [
+        "tertukar ukuran kelompok dan jumlah kelompok",
+        "mengabaikan sisa atau kewajaran konteks",
+        "tidak memeriksa dengan perkalian"
+      ],
+      "evidenceIds": [
+        "H-EV-01",
+        "H-EV-02",
+        "H-EV-03"
+      ],
+      "canonicalExamples": []
+    },
+    {
+      "id": "I",
+      "title": "Faktor dan kelipatan",
+      "bookPage": 48,
+      "objectiveIds": [
+        "I-OBJ-01",
+        "I-OBJ-02",
+        "I-OBJ-03"
+      ],
+      "prerequisites": [
+        "G",
+        "H"
+      ],
+      "representations": [
+        "array",
+        "pasangan perkalian",
+        "lompatan berulang pada garis bilangan"
+      ],
+      "candidateStrategy": "Faktor membentuk pasangan perkalian dari suatu bilangan; kelipatan diperoleh dari hasil perkalian bilangan itu dengan bilangan cacah.",
+      "misconceptions": [
+        "menukar faktor dan kelipatan",
+        "menganggap anggota deret kelipatan sebagai faktor bilangan awal"
+      ],
+      "evidenceIds": [
+        "I-EV-01",
+        "I-EV-02",
+        "I-EV-03"
+      ],
+      "canonicalExamples": []
+    }
+  ],
+  "objectives": [
+    {
+      "id": "A-OBJ-01",
+      "competencyId": "A",
+      "statement": "Membaca bilangan sampai 10.000 dengan nama bilangan yang tepat.",
+      "level": "understand_apply_explain",
+      "status": "draft_for_handoff"
+    },
+    {
+      "id": "A-OBJ-02",
+      "competencyId": "A",
+      "statement": "Menuliskan lambang bilangan dari nama bilangan yang diberikan.",
+      "level": "understand_apply_explain",
+      "status": "draft_for_handoff"
+    },
+    {
+      "id": "A-OBJ-03",
+      "competencyId": "A",
+      "statement": "Menjelaskan fungsi angka nol pada posisi tertentu.",
+      "level": "understand_apply_explain",
+      "status": "draft_for_handoff"
+    },
+    {
+      "id": "B-OBJ-01",
+      "competencyId": "B",
+      "statement": "Menentukan posisi dan nilai setiap digit sampai 10.000.",
+      "level": "understand_apply_explain",
+      "status": "draft_for_handoff"
+    },
+    {
+      "id": "B-OBJ-02",
+      "competencyId": "B",
+      "statement": "Menyatakan bilangan sebagai ribuan, ratusan, puluhan, dan satuan.",
+      "level": "understand_apply_explain",
+      "status": "draft_for_handoff"
+    },
+    {
+      "id": "B-OBJ-03",
+      "competencyId": "B",
+      "statement": "Menjelaskan perubahan nilai digit ketika posisinya berubah.",
+      "level": "understand_apply_explain",
+      "status": "draft_for_handoff"
+    },
+    {
+      "id": "C-OBJ-01",
+      "competencyId": "C",
+      "statement": "Membandingkan dua bilangan menggunakan >, <, atau =.",
+      "level": "understand_apply_explain",
+      "status": "draft_for_handoff"
+    },
+    {
+      "id": "C-OBJ-02",
+      "competencyId": "C",
+      "statement": "Mengurutkan sekumpulan bilangan secara menaik dan menurun.",
+      "level": "understand_apply_explain",
+      "status": "draft_for_handoff"
+    },
+    {
+      "id": "C-OBJ-03",
+      "competencyId": "C",
+      "statement": "Memberi alasan berdasarkan nilai tempat dari kiri ke kanan.",
+      "level": "understand_apply_explain",
+      "status": "draft_for_handoff"
+    },
+    {
+      "id": "D-OBJ-01",
+      "competencyId": "D",
+      "statement": "Membentuk bilangan dari gabungan nilai tempat.",
+      "level": "understand_apply_explain",
+      "status": "draft_for_handoff"
+    },
+    {
+      "id": "D-OBJ-02",
+      "competencyId": "D",
+      "statement": "Menguraikan bilangan ke bentuk jumlah nilai tempat.",
+      "level": "understand_apply_explain",
+      "status": "draft_for_handoff"
+    },
+    {
+      "id": "D-OBJ-03",
+      "competencyId": "D",
+      "statement": "Menunjukkan bentuk dekomposisi ekuivalen bila sesuai.",
+      "level": "understand_apply_explain",
+      "status": "draft_for_handoff"
+    },
+    {
+      "id": "E-OBJ-01",
+      "competencyId": "E",
+      "statement": "Menyelesaikan penjumlahan sampai 1.000.",
+      "level": "understand_apply_explain",
+      "status": "draft_for_handoff"
+    },
+    {
+      "id": "E-OBJ-02",
+      "competencyId": "E",
+      "statement": "Merepresentasikan penjumlahan dengan nilai tempat atau model visual.",
+      "level": "understand_apply_explain",
+      "status": "draft_for_handoff"
+    },
+    {
+      "id": "E-OBJ-03",
+      "competencyId": "E",
+      "statement": "Menjelaskan regrouping dan memeriksa kewajaran hasil.",
+      "level": "understand_apply_explain",
+      "status": "draft_for_handoff"
+    },
+    {
+      "id": "F-OBJ-01",
+      "competencyId": "F",
+      "statement": "Menyelesaikan pengurangan sampai 1.000.",
+      "level": "understand_apply_explain",
+      "status": "draft_for_handoff"
+    },
+    {
+      "id": "F-OBJ-02",
+      "competencyId": "F",
+      "statement": "Memodelkan pengurangan sebagai mengambil, membandingkan, atau mencari selisih.",
+      "level": "understand_apply_explain",
+      "status": "draft_for_handoff"
+    },
+    {
+      "id": "F-OBJ-03",
+      "competencyId": "F",
+      "statement": "Menjelaskan regrouping dan memeriksa hasil.",
+      "level": "understand_apply_explain",
+      "status": "draft_for_handoff"
+    },
+    {
+      "id": "G-OBJ-01",
+      "competencyId": "G",
+      "statement": "Memodelkan perkalian sebagai kelompok sama banyak atau array.",
+      "level": "understand_apply_explain",
+      "status": "draft_for_handoff"
+    },
+    {
+      "id": "G-OBJ-02",
+      "competencyId": "G",
+      "statement": "Menghubungkan model konkret/gambar dengan kalimat perkalian.",
+      "level": "understand_apply_explain",
+      "status": "draft_for_handoff"
+    },
+    {
+      "id": "G-OBJ-03",
+      "competencyId": "G",
+      "statement": "Menyelesaikan masalah perkalian sampai 100 dan menjelaskan maknanya.",
+      "level": "understand_apply_explain",
+      "status": "draft_for_handoff"
+    },
+    {
+      "id": "H-OBJ-01",
+      "competencyId": "H",
+      "statement": "Memodelkan pembagian sebagai membagi rata dan menentukan banyak kelompok.",
+      "level": "understand_apply_explain",
+      "status": "draft_for_handoff"
+    },
+    {
+      "id": "H-OBJ-02",
+      "competencyId": "H",
+      "statement": "Menghubungkan model konkret/gambar dengan kalimat pembagian.",
+      "level": "understand_apply_explain",
+      "status": "draft_for_handoff"
+    },
+    {
+      "id": "H-OBJ-03",
+      "competencyId": "H",
+      "statement": "Menyelesaikan masalah pembagian sampai 100 dan menjelaskan maknanya.",
+      "level": "understand_apply_explain",
+      "status": "draft_for_handoff"
+    },
+    {
+      "id": "I-OBJ-01",
+      "competencyId": "I",
+      "statement": "Menentukan faktor melalui pasangan perkalian.",
+      "level": "understand_apply_explain",
+      "status": "draft_for_handoff"
+    },
+    {
+      "id": "I-OBJ-02",
+      "competencyId": "I",
+      "statement": "Mengenali dan melanjutkan pola kelipatan.",
+      "level": "understand_apply_explain",
+      "status": "draft_for_handoff"
+    },
+    {
+      "id": "I-OBJ-03",
+      "competencyId": "I",
+      "statement": "Membedakan faktor dan kelipatan dalam konteks.",
+      "level": "understand_apply_explain",
+      "status": "draft_for_handoff"
+    }
+  ],
+  "evidenceBlueprint": [
+    {
+      "type": "concept_representation",
+      "requirement": "At least one observable evidence type per competency; mastery must not be inferred from one response."
+    },
+    {
+      "type": "procedure",
+      "requirement": "At least one observable evidence type per competency; mastery must not be inferred from one response."
+    },
+    {
+      "type": "reasoning",
+      "requirement": "At least one observable evidence type per competency; mastery must not be inferred from one response."
+    },
+    {
+      "type": "transfer",
+      "requirement": "At least one observable evidence type per competency; mastery must not be inferred from one response."
+    },
+    {
+      "type": "diagnostic",
+      "requirement": "At least one observable evidence type per competency; mastery must not be inferred from one response."
+    },
+    {
+      "type": "communication",
+      "requirement": "At least one observable evidence type per competency; mastery must not be inferred from one response."
+    }
+  ],
+  "evidenceItems": [
+    {
+      "id": "A-EV-01",
+      "competencyId": "A",
+      "kind": "concept_representation",
+      "description": "Representasi/model yang menunjukkan makna konsep.",
+      "status": "blueprint_only"
+    },
+    {
+      "id": "A-EV-02",
+      "competencyId": "A",
+      "kind": "procedure",
+      "description": "Respons atau langkah prosedural pada variasi item.",
+      "status": "blueprint_only"
+    },
+    {
+      "id": "A-EV-03",
+      "competencyId": "A",
+      "kind": "reasoning",
+      "description": "Alasan singkat atau penjelasan strategi yang dapat diamati.",
+      "status": "blueprint_only"
+    },
+    {
+      "id": "B-EV-01",
+      "competencyId": "B",
+      "kind": "concept_representation",
+      "description": "Representasi/model yang menunjukkan makna konsep.",
+      "status": "blueprint_only"
+    },
+    {
+      "id": "B-EV-02",
+      "competencyId": "B",
+      "kind": "procedure",
+      "description": "Respons atau langkah prosedural pada variasi item.",
+      "status": "blueprint_only"
+    },
+    {
+      "id": "B-EV-03",
+      "competencyId": "B",
+      "kind": "reasoning",
+      "description": "Alasan singkat atau penjelasan strategi yang dapat diamati.",
+      "status": "blueprint_only"
+    },
+    {
+      "id": "C-EV-01",
+      "competencyId": "C",
+      "kind": "concept_representation",
+      "description": "Representasi/model yang menunjukkan makna konsep.",
+      "status": "blueprint_only"
+    },
+    {
+      "id": "C-EV-02",
+      "competencyId": "C",
+      "kind": "procedure",
+      "description": "Respons atau langkah prosedural pada variasi item.",
+      "status": "blueprint_only"
+    },
+    {
+      "id": "C-EV-03",
+      "competencyId": "C",
+      "kind": "reasoning",
+      "description": "Alasan singkat atau penjelasan strategi yang dapat diamati.",
+      "status": "blueprint_only"
+    },
+    {
+      "id": "D-EV-01",
+      "competencyId": "D",
+      "kind": "concept_representation",
+      "description": "Representasi/model yang menunjukkan makna konsep.",
+      "status": "blueprint_only"
+    },
+    {
+      "id": "D-EV-02",
+      "competencyId": "D",
+      "kind": "procedure",
+      "description": "Respons atau langkah prosedural pada variasi item.",
+      "status": "blueprint_only"
+    },
+    {
+      "id": "D-EV-03",
+      "competencyId": "D",
+      "kind": "reasoning",
+      "description": "Alasan singkat atau penjelasan strategi yang dapat diamati.",
+      "status": "blueprint_only"
+    },
+    {
+      "id": "E-EV-01",
+      "competencyId": "E",
+      "kind": "concept_representation",
+      "description": "Representasi/model yang menunjukkan makna konsep.",
+      "status": "blueprint_only"
+    },
+    {
+      "id": "E-EV-02",
+      "competencyId": "E",
+      "kind": "procedure",
+      "description": "Respons atau langkah prosedural pada variasi item.",
+      "status": "blueprint_only"
+    },
+    {
+      "id": "E-EV-03",
+      "competencyId": "E",
+      "kind": "reasoning",
+      "description": "Alasan singkat atau penjelasan strategi yang dapat diamati.",
+      "status": "blueprint_only"
+    },
+    {
+      "id": "F-EV-01",
+      "competencyId": "F",
+      "kind": "concept_representation",
+      "description": "Representasi/model yang menunjukkan makna konsep.",
+      "status": "blueprint_only"
+    },
+    {
+      "id": "F-EV-02",
+      "competencyId": "F",
+      "kind": "procedure",
+      "description": "Respons atau langkah prosedural pada variasi item.",
+      "status": "blueprint_only"
+    },
+    {
+      "id": "F-EV-03",
+      "competencyId": "F",
+      "kind": "reasoning",
+      "description": "Alasan singkat atau penjelasan strategi yang dapat diamati.",
+      "status": "blueprint_only"
+    },
+    {
+      "id": "G-EV-01",
+      "competencyId": "G",
+      "kind": "concept_representation",
+      "description": "Representasi/model yang menunjukkan makna konsep.",
+      "status": "blueprint_only"
+    },
+    {
+      "id": "G-EV-02",
+      "competencyId": "G",
+      "kind": "procedure",
+      "description": "Respons atau langkah prosedural pada variasi item.",
+      "status": "blueprint_only"
+    },
+    {
+      "id": "G-EV-03",
+      "competencyId": "G",
+      "kind": "reasoning",
+      "description": "Alasan singkat atau penjelasan strategi yang dapat diamati.",
+      "status": "blueprint_only"
+    },
+    {
+      "id": "H-EV-01",
+      "competencyId": "H",
+      "kind": "concept_representation",
+      "description": "Representasi/model yang menunjukkan makna konsep.",
+      "status": "blueprint_only"
+    },
+    {
+      "id": "H-EV-02",
+      "competencyId": "H",
+      "kind": "procedure",
+      "description": "Respons atau langkah prosedural pada variasi item.",
+      "status": "blueprint_only"
+    },
+    {
+      "id": "H-EV-03",
+      "competencyId": "H",
+      "kind": "reasoning",
+      "description": "Alasan singkat atau penjelasan strategi yang dapat diamati.",
+      "status": "blueprint_only"
+    },
+    {
+      "id": "I-EV-01",
+      "competencyId": "I",
+      "kind": "concept_representation",
+      "description": "Representasi/model yang menunjukkan makna konsep.",
+      "status": "blueprint_only"
+    },
+    {
+      "id": "I-EV-02",
+      "competencyId": "I",
+      "kind": "procedure",
+      "description": "Respons atau langkah prosedural pada variasi item.",
+      "status": "blueprint_only"
+    },
+    {
+      "id": "I-EV-03",
+      "competencyId": "I",
+      "kind": "reasoning",
+      "description": "Alasan singkat atau penjelasan strategi yang dapat diamati.",
+      "status": "blueprint_only"
+    }
+  ],
+  "assessmentPolicy": {
+    "gameScoreIsMastery": false,
+    "answerKeysAndRubrics": "Must be stored outside public repository and excluded from student HTML/manifests.",
+    "acceptance": "Accept mathematically equivalent correct responses when they satisfy the prompt.",
+    "thresholds": "Not defined in this public foundation draft; to be configured by authorized academic policy owner.",
+    "teacherDecision": "Teacher retains authority for subjective/transfer evidence and final mastery decision."
+  },
+  "productionHandoff": {
+    "owner": "Tim Produksi Material",
+    "tasks": [
+      "review tujuan, prasyarat, representasi, strategi kandidat, dan miskonsepsi",
+      "membangun item final berdasarkan blueprint",
+      "menyiapkan kunci dan rubrik pada penyimpanan privat",
+      "memproduksi lima master HTML dan video sesuai canonical data",
+      "menjalankan QA visual, UX, dan pilot beban waktu",
+      "mengembalikan koreksi sebagai change request teridentifikasi"
+    ],
+    "excludedFromFoundationBlocker": [
+      "jadwal review guru",
+      "tanda tangan/approval guru",
+      "preferensi visual yang menjadi ranah produksi"
+    ],
+    "unresolvedEvidence": [
+      "Salinan resmi Panduan Matematika Fase A–F revisi 3 perlu disimpan/diinspeksi langsung untuk menutup verifikasi sumber sekunder."
+    ]
+  }
+}
