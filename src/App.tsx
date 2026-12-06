@@ -14,6 +14,7 @@ type Profile = {
 };
 type ClassItem = { id: string; code: string; name: string; subject_name?: string; program_name?: string };
 type Assignment = { id: string; title: string; status: string; package_title?: string; package_type?: string; student_name?: string; session_status?: string | null; answer_count?: number };
+type ScheduleItem = {id:string;class_id:string;class_name:string;class_code:string;subject_name:string;starts_at:string;ends_at:string;delivery_mode:"online"|"offline";location?:string|null};
 type LearningOutboxItem = {
   id: string;
   path: "/api/learning/events" | "/api/learning/submissions";
@@ -255,6 +256,7 @@ function LearningPlayer({ sessionId, onExit }: { sessionId: string; onExit: () =
 function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => void }) {
   const [classes, setClasses] = useState<ClassItem[]>([]);
   const [assignments, setAssignments] = useState<Assignment[]>([]);
+  const [schedules, setSchedules] = useState<ScheduleItem[]>([]);
   const [packageVersions, setPackageVersions] = useState<Array<{package_version_id:string;version:string;package_type:string;publication_status:string;title:string}>>([]);
   const [competencies, setCompetencies] = useState<Array<{id:string;code:string;name:string;subject_id:string;academic_level_id:string|null}>>([]);
   const [competencyForm, setCompetencyForm] = useState({code:"",name:"",subjectId:"",academicLevelId:"",description:""});
@@ -277,10 +279,12 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
   const [staffForm, setStaffForm] = useState({name:"",email:"",role:"teacher"});
   const [studentForm, setStudentForm] = useState({name:"",studentCode:"",classId:""});
   const [classForm, setClassForm] = useState({code:"",name:"",programId:"",subjectId:"",academicLevelId:""});
+  const [scheduleForm, setScheduleForm] = useState({classId:"",startsAt:"",endsAt:"",deliveryMode:"online",location:""});
 
   async function refresh() {
     const tasks: Promise<void>[] = [
       api<{progress:typeof progress}>("/api/progress").then(v => setProgress(v.progress)),
+      api<{schedules:ScheduleItem[]}>("/api/schedules").then(v => setSchedules(v.schedules)),
     ];
     if (profile.role !== "guardian") {
       tasks.push(api<{classes:ClassItem[]}>("/api/classes").then(v => setClasses(v.classes)));
@@ -356,6 +360,28 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
       setClassForm({code:"",name:"",programId:"",subjectId:"",academicLevelId:""});
       await refresh();
     } catch { setNotice("Kelas gagal dibuat. Pastikan kode kelas unik dan data akademik valid."); }
+  }
+
+  async function createSchedule(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setNotice("");
+    try {
+      const startsAt = new Date(scheduleForm.startsAt);
+      const endsAt = new Date(scheduleForm.endsAt);
+      if (!Number.isFinite(startsAt.getTime()) || !Number.isFinite(endsAt.getTime()) || endsAt <= startsAt) {
+        setNotice("Waktu selesai harus setelah waktu mulai.");
+        return;
+      }
+      await api("/api/schedules", {method:"POST",body:JSON.stringify({
+        classId:scheduleForm.classId,
+        startsAt:startsAt.toISOString(),
+        endsAt:endsAt.toISOString(),
+        deliveryMode:scheduleForm.deliveryMode,
+        location:scheduleForm.location || null,
+      })});
+      setNotice("Jadwal kelas berhasil dibuat.");
+      setScheduleForm({classId:"",startsAt:"",endsAt:"",deliveryMode:"online",location:""});
+      await refresh();
+    } catch { setNotice("Jadwal gagal dibuat. Periksa kelas dan waktu yang dipilih."); }
   }
 
   async function linkTeacher(event: FormEvent<HTMLFormElement>) {
@@ -509,6 +535,22 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
         )}
 
         {(profile.role === "super_admin" || profile.role === "admin") && (
+          <section className="dashboard-panel">
+            <h2>Atur jadwal kelas</h2>
+            <form onSubmit={createSchedule}>
+              <div className="form-grid">
+                <div><label>Kelas</label><select required value={scheduleForm.classId} onChange={e=>setScheduleForm({...scheduleForm,classId:e.target.value})}><option value="">Pilih kelas</option>{classes.map(x=><option key={x.id} value={x.id}>{x.name} ({x.code})</option>)}</select></div>
+                <div><label>Mode</label><select value={scheduleForm.deliveryMode} onChange={e=>setScheduleForm({...scheduleForm,deliveryMode:e.target.value})}><option value="online">Online</option><option value="offline">Tatap muka</option></select></div>
+                <div><label>Mulai</label><input type="datetime-local" required value={scheduleForm.startsAt} onChange={e=>setScheduleForm({...scheduleForm,startsAt:e.target.value})}/></div>
+                <div><label>Selesai</label><input type="datetime-local" required value={scheduleForm.endsAt} onChange={e=>setScheduleForm({...scheduleForm,endsAt:e.target.value})}/></div>
+                <div className="form-wide"><label>Lokasi / tautan (opsional)</label><input value={scheduleForm.location} onChange={e=>setScheduleForm({...scheduleForm,location:e.target.value})} placeholder="Ruang kelas atau tautan pertemuan"/></div>
+              </div>
+              <button className="submit-button">Simpan jadwal</button>
+            </form>
+          </section>
+        )}
+
+        {(profile.role === "super_admin" || profile.role === "admin") && (
           <div className="dashboard-grid">
             <section className="dashboard-panel">
               <h2>Buat kelas</h2>
@@ -635,6 +677,10 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
         )}
 
         <div className="dashboard-grid">
+          <section className="dashboard-panel">
+            <div className="panel-heading"><h2>Jadwal pembelajaran</h2><span>{schedules.length}</span></div>
+            {schedules.length ? schedules.map(item=><article className="data-row" key={item.id}><div><strong>{item.class_name} · {item.subject_name}</strong><small>{new Date(item.starts_at).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"})} – {new Date(item.ends_at).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})} · {item.delivery_mode==="online"?"Online":"Tatap muka"}{item.location ? " · "+item.location : ""}</small></div></article>) : <p className="empty-state">Belum ada jadwal yang diterbitkan.</p>}
+          </section>
           {profile.role !== "guardian" && <section className="dashboard-panel">
             <div className="panel-heading"><h2>Kelas</h2><span>{classes.length}</span></div>
             {classes.length ? classes.map(item => <article className="data-row" key={item.id}><div><strong>{item.name}</strong><small>{item.code} · {item.subject_name ?? "Mata pelajaran"}</small></div></article>) : <p className="empty-state">Belum ada kelas yang terhubung dengan akun ini.</p>}
