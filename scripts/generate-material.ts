@@ -19,7 +19,92 @@ const questions = manifest.questions.map((q, i) => {
   const control = options || (q.responseType === "numeric" ? "<input type='number' id='a" + i + "'>" : q.responseType === "boolean" ? "<label><input type='radio' name='q" + i + "' value='true'> Benar</label><label><input type='radio' name='q" + i + "' value='false'> Salah</label>" : "<textarea id='a" + i + "' rows='4'></textarea>");
   return "<article class='card' data-index='" + i + "'><h2>Soal " + (i + 1) + "</h2><p>" + escapeHtml(q.prompt) + "</p>" + control + "<button type='button' class='save'>Simpan jawaban</button></article>";
 }).join("");
-const html = "<!doctype html><html lang='id'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>" + title + "</title><style>:root{font-family:Inter,system-ui,sans-serif;color:#172554;background:#f5f8ff}body{margin:0;padding:24px}.wrap{max-width:850px;margin:auto}.hero{background:linear-gradient(120deg,#10245c,#244b9b);color:white;padding:28px;border-radius:22px}.card{background:white;border:1px solid #dbe5f5;border-radius:18px;padding:22px;margin:18px 0}label{display:block;padding:12px;border:1px solid #d7e1f1;border-radius:12px;margin:9px 0}button{background:#f6b900;border:0;border-radius:12px;padding:12px 20px;font-weight:800;color:#14275a;cursor:pointer}textarea,input[type=number]{padding:12px;width:95%}</style></head><body><main class='wrap'><header class='hero'><small>CADAS · CARA CERDAS</small><h1>" + title + "</h1><p>Kerjakan dengan teliti. Jawaban tersimpan melalui ruang belajar CADAS.</p></header><section id='questions'>" + questions + "</section><p id='status' aria-live='polite'></p><button id='complete'>Selesaikan sesi</button></main><script type='application/cadas+json' id='cadas-manifest'>" + json + "</script><script>(()=>{const m=JSON.parse(document.getElementById('cadas-manifest').textContent);const send=x=>parent.postMessage(x,'*');const status=document.getElementById('status');document.querySelectorAll('.card').forEach(card=>{const i=Number(card.dataset.index),q=m.questions[i];send({type:'CADAS_EVENT',eventType:'question.viewed',payload:{questionId:q.id}});card.querySelector('.save').addEventListener('click',()=>{let response={};if(q.responseType==='single_choice'){const v=card.querySelector('input:checked')?.value;if(!v){status.textContent='Pilih jawaban.';return}response={selectedOption:v}}else if(q.responseType==='multiple_choice'){response={selectedOptions:[...card.querySelectorAll('input:checked')].map(x=>x.value)};if(!response.selectedOptions.length){status.textContent='Pilih jawaban.';return}}else if(q.responseType==='numeric'){response={value:card.querySelector('input').value}}else if(q.responseType==='boolean'){const v=card.querySelector('input:checked')?.value;if(v===undefined){status.textContent='Pilih jawaban.';return}response={value:v==='true'}}else{response={text:card.querySelector('textarea').value}}send({type:'CADAS_SUBMISSION',questionId:q.id,response});status.textContent='Jawaban dikirim untuk disimpan.'})});document.getElementById('complete').addEventListener('click',()=>{send({type:'CADAS_COMPLETE'});status.textContent='Sesi dikirim.'})})();</script></body></html>";
+const runtimeScript = `(() => {
+  const manifest = JSON.parse(document.getElementById("cadas-manifest").textContent || "{}");
+  const status = document.getElementById("status");
+  const complete = document.getElementById("complete");
+  let canSubmit = true;
+  const send = message => parent.postMessage(message, "*");
+  const makeId = () => crypto.randomUUID();
+
+  function applyResponse(question, response) {
+    const index = manifest.questions.findIndex(item => item.id === question.id);
+    const card = document.querySelector('.card[data-index="' + index + '"]');
+    if (!card || !response) return;
+    if (question.responseType === "single_choice") {
+      const input = [...card.querySelectorAll('input[type="radio"]')].find(item => item.value === response.selectedOption);
+      if (input) input.checked = true;
+    } else if (question.responseType === "multiple_choice") {
+      const selected = Array.isArray(response.selectedOptions) ? response.selectedOptions : [];
+      card.querySelectorAll('input[type="checkbox"]').forEach(input => { input.checked = selected.includes(input.value); });
+    } else if (question.responseType === "boolean") {
+      const input = [...card.querySelectorAll('input[type="radio"]')].find(item => String(item.value) === String(response.value));
+      if (input) input.checked = true;
+    } else {
+      const input = card.querySelector("input[type=number],textarea");
+      if (input) input.value = String(response.value ?? response.text ?? "");
+    }
+  }
+
+  window.addEventListener("message", event => {
+    if (event.source !== parent || !event.data || event.data.type !== "CADAS_INIT") return;
+    const init = event.data;
+    canSubmit = init.canSubmit !== false;
+    const answers = init.resumeState && Array.isArray(init.resumeState.answers) ? init.resumeState.answers : [];
+    for (const answer of answers) {
+      const question = manifest.questions.find(item => item.id === answer.question_id);
+      if (question) applyResponse(question, answer.response);
+    }
+    if (!canSubmit) {
+      document.querySelectorAll("input,textarea,button").forEach(element => { element.disabled = true; });
+      status.textContent = "Sesi ini sudah dikirim. Jawaban ditampilkan dalam mode baca saja.";
+    } else if (answers.length) {
+      status.textContent = "Jawaban tersimpan sebelumnya telah dipulihkan. Kamu dapat melanjutkan.";
+    }
+  });
+
+  for (const eventName of ["copy", "cut", "paste", "contextmenu"]) {
+    document.addEventListener(eventName, event => event.preventDefault());
+  }
+  document.addEventListener("keydown", event => {
+    if ((event.ctrlKey || event.metaKey) && ["c", "v", "x"].includes(event.key.toLowerCase())) event.preventDefault();
+  });
+
+  document.querySelectorAll(".card").forEach(card => {
+    const index = Number(card.dataset.index);
+    const question = manifest.questions[index];
+    send({ type: "CADAS_EVENT", eventId: makeId(), eventType: "question.viewed", payload: { questionId: question.id } });
+    card.querySelector(".save").addEventListener("click", () => {
+      if (!canSubmit) return;
+      let response = {};
+      if (question.responseType === "single_choice") {
+        const value = card.querySelector("input:checked")?.value;
+        if (!value) { status.textContent = "Pilih jawaban."; return; }
+        response = { selectedOption: value };
+      } else if (question.responseType === "multiple_choice") {
+        response = { selectedOptions: [...card.querySelectorAll("input:checked")].map(input => input.value) };
+        if (!response.selectedOptions.length) { status.textContent = "Pilih jawaban."; return; }
+      } else if (question.responseType === "numeric") {
+        response = { value: card.querySelector("input").value };
+      } else if (question.responseType === "boolean") {
+        const value = card.querySelector("input:checked")?.value;
+        if (value === undefined) { status.textContent = "Pilih jawaban."; return; }
+        response = { value: value === "true" };
+      } else {
+        response = { text: card.querySelector("textarea").value };
+      }
+      send({ type: "CADAS_SUBMISSION", questionId: question.id, idempotencyKey: makeId(), response });
+      status.textContent = "Jawaban dikirim untuk disimpan.";
+    });
+  });
+
+  complete.addEventListener("click", () => {
+    if (!canSubmit) return;
+    send({ type: "CADAS_COMPLETE", eventId: makeId() });
+    status.textContent = "Sesi dikirim.";
+  });
+})();`;
+const html = `<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>:root{font-family:Inter,system-ui,sans-serif;color:#172554;background:#f5f8ff}body{margin:0;padding:24px}.wrap{max-width:850px;margin:auto}.hero{background:linear-gradient(120deg,#10245c,#244b9b);color:white;padding:28px;border-radius:22px}.card{background:white;border:1px solid #dbe5f5;border-radius:18px;padding:22px;margin:18px 0}label{display:block;padding:12px;border:1px solid #d7e1f1;border-radius:12px;margin:9px 0}button{background:#f6b900;border:0;border-radius:12px;padding:12px 20px;font-weight:800;color:#14275a;cursor:pointer}button:disabled,input:disabled,textarea:disabled{opacity:.6;cursor:not-allowed}textarea,input[type=number]{padding:12px;width:95%}</style></head><body><main class="wrap"><header class="hero"><small>CADAS · CARA CERDAS</small><h1>${title}</h1><p>Kerjakan dengan teliti. Jawaban tersimpan melalui ruang belajar CADAS.</p></header><section id="questions">${questions}</section><p id="status" aria-live="polite"></p><button id="complete">Selesaikan sesi</button></main><script type="application/cadas+json" id="cadas-manifest">${json}</script><script>${runtimeScript}</script></body></html>`;
 const output = resolve(outputArg);
 await mkdir(dirname(output), { recursive: true });
 await writeFile(output, html, "utf8");
