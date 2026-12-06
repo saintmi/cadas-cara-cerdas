@@ -2,7 +2,7 @@
 ## CADAS Matematika Kelas IV SD — Semester 1 — Bab 1: Misi Kurir Angka
 
 - **Dokumen:** SOP-PROD-CADAS-G04-S1-C01
-- **Versi:** 1.0
+- **Versi:** 1.0.1
 - **Tanggal baseline:** 6 Desember 2026
 - **Repositori sumber utama:** `saintmi/cadas-cara-cerdas`
 - **Branch:** `main`
@@ -336,8 +336,8 @@ Salin blok berikut setiap kali fase mengalami revisi/penutupan:
 
 | Fase | Status awal | Bukti / catatan |
 |---|---|---|
-| 0 — Audit baseline | IN PROGRESS | README Bab 1, master plan, rekonstruksi akademik, storyboard, dan prototipe HTML sudah diperiksa; inventory fisik seluruh aset, konflik manifest, dan kontrak Player belum ditutup. |
-| 1 — Academic lock | NOT STARTED | Rekonstruksi akademik v1.0 dan master plan v1.0 tersedia, tetapi masih draft/menunggu review guru/ahli materi. |
+| 0 — Audit baseline | IN PROGRESS | Audit struktur folder Bab 1 dan daftar file enam subfolder selesai. Dua HTML dibaca pada tingkat struktur; inventory aset fisik/checksum, audit repo induk, resolusi konflik angka 5.074 vs 5.608, dan kontrak Player belum ditutup. Tidak ada hasil pencarian literal 5074/5608/5.074/5.608 pada GitHub code search repo; ini bukan bukti bahwa konflik tidak ada. |
+| 1 — Academic lock | IN PROGRESS | Daftar isi dan cakupan A–I telah dicocokkan dengan PDF resmi Buku Siswa Matematika Kelas IV 2022, halaman cetak 1–48 (PDF halaman 12–59). Rincian strategi/metode, canonical items, kunci, rubrik, dan review guru/ahli materi masih perlu dituntaskan. Panduan Matematika Fase A–F revisi 3 belum dapat dibuka melalui sumber repositori saat audit ini. |
 | 2 — Core Learning | IN PROGRESS | HTML H01 v1.0 prototipe A–B; belum terintegrasi dan belum final. |
 | 3 — Game Practice | IN PROGRESS | HTML terpadu v1.0 prototipe tiga assignment; belum terintegrasi dan belum final. |
 | 4 — Teacher Test/Mastery/Reinforcement | NOT STARTED | Belum ada tiga master HTML final. |
@@ -381,3 +381,47 @@ Status `READY FOR PRODUCTION` hanya diberikan jika Fase 0–9 PASS, manifest/che
 | Penerima Tim Produksi Material | | | | |
 
 **Aturan akhir:** jika ada perubahan setelah tanda tangan, catat versi baru dan ulangi pengujian yang terdampak. Jangan menyerahkan paket yang versinya berbeda dari versi yang diuji.
+
+
+## 10. Catatan audit aktual — 6 Desember 2026
+
+### 10.1 Inventory folder Bab 1
+Pemeriksaan GitHub branch `main` menemukan:
+- `00-Academic-Spec/`: master materi v1.0, rekonstruksi akademik v1.0, README, dan SOP.
+- `01-Core-Learning/`: HTML H01 v1.0, README, storyboard produksi ulang v1.0, storyboard/naskah Video 01 v1.0 dan v1.1, serta folder archive dan video.
+- `02-Game-Practice/`: HTML Game Practice v1.0 dan README.
+- `03-Teacher-Test/`, `04-Mastery/`, `05-Reinforcement-Bridge/`: README/specification saja; belum ada master HTML final.
+- Root: README Bab 1.
+
+Inventory ini memeriksa nama dan metadata file melalui GitHub Contents API. Belum merupakan audit isi semua file, binary assets, checksum, atau runtime browser.
+
+### 10.2 Pemeriksaan struktur dua HTML prototipe
+- Core Learning H01 v1.0: 10.231 karakter, doctype HTML ada, satu script inline, tidak ada iframe, tidak ada localStorage/fetch. Judul “CADAS — Rahasia Empat Rumah Angka”; struktur heading mencakup briefing, empat rumah angka, misteri nol, pembentukan bilangan, latihan, checkpoint. Slot video masih placeholder dan belum ada embed.
+- Game Practice v1.0: 7.714 karakter, doctype HTML ada, satu script inline, tidak ada iframe, tidak ada localStorage/fetch. Heading mencakup Kota Arsip, Bengkel Operasi, Taman Pola. Belum ada bukti integrasi Learning Player dari struktur HTML yang diperiksa.
+
+Pemeriksaan ini bukan runtime test, bukan penilaian akademik penuh, dan bukan bukti tidak adanya bug.
+
+### 10.3 Verifikasi sumber akademik
+PDF resmi *Matematika untuk SD/MI Kelas IV* (Hobri dkk., Pusat Perbukuan, 2022), ISBN 978-602-244-908-9, berhasil dibuka. Daftar isi PDF menegaskan urutan A–I dan rentang halaman cetak:
+- A: hlm. 4; B: hlm. 12; C: hlm. 16; D: hlm. 24; E: hlm. 28; F: hlm. 34; G: hlm. 39; H: hlm. 44; I: hlm. 48.
+- Tujuan pembelajaran bab pada hlm. 2 mencakup membaca/menulis sampai 10.000, nilai tempat, membandingkan/mengurutkan, menyusun/menguraikan, operasi sampai batas yang disebut, serta penyelesaian masalah faktor dan kelipatan.
+- Bagian A memberi contoh eksplisit: 3.286 dibaca “tiga ribu dua ratus delapan puluh enam”; 7.003 dibaca “tujuh ribu tiga”; 6.570 dibaca “enam ribu lima ratus tujuh puluh”; 1.025 dibaca “seribu dua puluh lima”. Ini harus menjadi bahan uji untuk nol internal dan konvensi “seribu”.
+- Bagian B memodelkan nilai tempat menggunakan 2.150 (2 ribuan, 1 ratusan, 5 puluhan, 0 satuan).
+- Bagian C memberi metode membandingkan dari ribuan ke ratusan, puluhan, lalu satuan.
+- Bagian D memberi contoh dekomposisi 6.849 = 6.000 + 800 + 40 + 9.
+
+PDF panduan mata pelajaran Matematika Fase A–F revisi 3 (2025) gagal dibuka pada endpoint repositori yang dirujuk ketika audit dilakukan. Statusnya UNVERIFIED; jangan mengklaim sudah divalidasi. Sumber resmi alternatif/akses ulang diperlukan sebelum menyatakan academic lock selesai.
+
+### 10.4 Temuan dan tindakan terbuka
+1. **Kritis akademik:** master plan menyebut pembagian A–B/A–D/E–H/I sebagai desain CADAS, tetapi belum ada bukti validasi beban/waktu. Uji beban dan review guru diperlukan; jangan menganggap baseline 4 pertemuan sudah disetujui.
+2. **Kritis integrasi:** kedua HTML tidak menunjukkan integrasi backend pada inspeksi struktur; kontrak Learning Player harus diambil dari repo aplikasi yang benar sebelum adapter dibuat.
+3. **Media:** folder video ada, tetapi file binary, durasi, codec, ukuran, checksum, dan izin aset belum diaudit. Teaser Canva 15 detik bukan Video 01 instruksional 5–6 menit.
+4. **Konflik angka 5.074/5.608:** tidak ditemukan pada pencarian literal GitHub code search dalam repo saat ini; perlu pencarian melalui seluruh manifest/dokumen induk atau identifikasi sumber angka. Tetap BLOCKING sampai sumber dan rumus ditemukan atau catatan konflik dibuktikan sebagai stale.
+5. **Academic review:** sumber buku siswa A–I sudah diverifikasi, tetapi canonical lesson/item data, answer key, pembahasan, rubrik, dan persetujuan guru belum tersedia sebagai paket final.
+
+### 10.5 Log revisi SOP
+| Versi | Tanggal | Perubahan |
+|---|---|---|
+| 1.0 | 6 Desember 2026 | SOP baseline dibuat. |
+| 1.0.1 | 6 Desember 2026 | Menambahkan inventory aktual folder, inspeksi struktur HTML, verifikasi PDF buku siswa, status sumber panduan 2025, dan blocker fase 0–1. |
+
