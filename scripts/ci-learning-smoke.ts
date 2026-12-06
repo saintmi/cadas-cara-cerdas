@@ -113,6 +113,16 @@ try {
     [ids.versionId, ids.packageId, JSON.stringify(manifest)],
   );
   await client.query(
+    `INSERT INTO cadas.assessment_rubrics(package_version_id,question_id,rubric,created_by)
+     VALUES($1,'Q01',$2::jsonb,$3)`,
+    [ids.versionId,JSON.stringify({maxScore:10,correctOptionIds:["B"]}),ids.teacher],
+  );
+  const privateRubricCheck = await client.query(
+    "SELECT rubric->'correctOptionIds' AS correct_option_ids FROM cadas.assessment_rubrics WHERE package_version_id=$1 AND question_id='Q01' AND active=true",
+    [ids.versionId],
+  );
+  if (privateRubricCheck.rows[0]?.correct_option_ids?.[0] !== "B") throw new Error("Private rubric persistence failed.");
+  await client.query(
     "INSERT INTO cadas.package_competencies(package_version_id,competency_id) VALUES($1,$2)",
     [ids.versionId, ids.competency],
   );
@@ -170,6 +180,22 @@ try {
     [ids.session, ids.student, ids.versionId, ids.event],
   );
   if (firstAnswer.rowCount !== 1 || duplicateAnswer.rowCount !== 0) throw new Error("Answer idempotency failed.");
+
+  await client.query(
+    `INSERT INTO cadas.assessment_results(submission_id,evaluator_type,evaluator_version,score,max_score,outcome,confidence,rationale,rubric_version)
+     SELECT $1,'deterministic','cadas-assessment-v1',10,10,'correct',0.99,
+            '{"questionId":"Q01","method":"single_choice_exact","requiresTeacherReview":false}'::jsonb,1`,
+    [ids.submission],
+  );
+  const scoredEvidence = await client.query(
+    "SELECT ar.score,ar.max_score,ar.outcome,ar.confidence,ar.rubric_version FROM cadas.assessment_results ar WHERE ar.submission_id=$1",
+    [ids.submission],
+  );
+  if (Number(scoredEvidence.rows[0]?.score) !== 10 || Number(scoredEvidence.rows[0]?.max_score) !== 10 ||
+      scoredEvidence.rows[0]?.outcome !== "correct" || Number(scoredEvidence.rows[0]?.rubric_version) !== 1) {
+    throw new Error("Persisted assessment result backtest failed.");
+  }
+
 
   const draftSnapshot = { Q01: { selectedOption: "B" } };
   await client.query(
