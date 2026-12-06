@@ -2,7 +2,7 @@
 ## CADAS Matematika Kelas IV SD — Semester 1 — Bab 1: Misi Kurir Angka
 
 - **Dokumen:** SOP-PROD-CADAS-G04-S1-C01
-- **Versi:** 1.0.1
+- **Versi:** 1.0.2
 - **Tanggal baseline:** 6 Desember 2026
 - **Repositori sumber utama:** `saintmi/cadas-cara-cerdas`
 - **Branch:** `main`
@@ -88,7 +88,7 @@ Langkah:
 - Audit seluruh isi folder Bab 1 dan dokumen induk terkait.
 - Catat path, versi, ukuran, status, dan fungsi setiap artefak.
 - Pisahkan file final, prototipe, arsip, metadata, dan file yang belum tersedia.
-- Periksa konflik data/manifest yang pernah tercatat, termasuk perbedaan angka 5.074 vs 5.608. Jangan memilih salah satu sebelum sumber angka dan rumusnya ditemukan.
+- Abaikan isu typo lama yang sudah dinyatakan CASE CLOSED oleh pemilik produk. Dilarang mengangkatnya kembali dalam audit, diskusi, atau dokumen produksi.
 - Periksa aset media: file fisik, checksum, durasi, resolusi, ukuran, lisensi/izin, bukan sekadar metadata.
 - Catat integrasi Learning Player yang benar-benar tersedia; jangan mengarang endpoint, event, atau payload.
 
@@ -336,10 +336,10 @@ Salin blok berikut setiap kali fase mengalami revisi/penutupan:
 
 | Fase | Status awal | Bukti / catatan |
 |---|---|---|
-| 0 — Audit baseline | IN PROGRESS | Audit struktur folder Bab 1 dan daftar file enam subfolder selesai. Dua HTML dibaca pada tingkat struktur; inventory aset fisik/checksum, audit repo induk, resolusi konflik angka 5.074 vs 5.608, dan kontrak Player belum ditutup. Tidak ada hasil pencarian literal 5074/5608/5.074/5.608 pada GitHub code search repo; ini bukan bukti bahwa konflik tidak ada. |
+| 0 — Audit baseline | IN PROGRESS | Audit struktur folder Bab 1 dan daftar file enam subfolder selesai. Dua HTML lama sempat diperiksa strukturnya lalu dihapus dari branch aktif atas instruksi pemilik produk. Inventory aset fisik/checksum, audit repo induk, dan kontrak Player belum ditutup. Tidak ada hasil pencarian literal 5074/5608/5.074/5.608 pada GitHub code search repo; ini bukan bukti bahwa konflik tidak ada. |
 | 1 — Academic lock | IN PROGRESS | Daftar isi dan cakupan A–I telah dicocokkan dengan PDF resmi Buku Siswa Matematika Kelas IV 2022, halaman cetak 1–48 (PDF halaman 12–59). Rincian strategi/metode, canonical items, kunci, rubrik, dan review guru/ahli materi masih perlu dituntaskan. Panduan Matematika Fase A–F revisi 3 belum dapat dibuka melalui sumber repositori saat audit ini. |
-| 2 — Core Learning | IN PROGRESS | HTML H01 v1.0 prototipe A–B; belum terintegrasi dan belum final. |
-| 3 — Game Practice | IN PROGRESS | HTML terpadu v1.0 prototipe tiga assignment; belum terintegrasi dan belum final. |
+| 2 — Core Learning | IN PROGRESS | HTML prototipe lama dihapus dari branch aktif atas instruksi pemilik produk; Core Learning harus dibangun ulang dari spesifikasi yang disetujui. |
+| 3 — Game Practice | IN PROGRESS | HTML prototipe lama dihapus dari branch aktif atas instruksi pemilik produk; Game Practice harus dibangun ulang dari spesifikasi yang disetujui. |
 | 4 — Teacher Test/Mastery/Reinforcement | NOT STARTED | Belum ada tiga master HTML final. |
 | 5 — Video instruksional utama | NOT STARTED | Storyboard/naskah v1.1 ada; video utama 5–6 menit belum diproduksi. |
 | 6 — YouTube package | NOT STARTED | Belum ada paket video instruksional, thumbnail, SRT, metadata upload, atau URL final. |
@@ -396,8 +396,8 @@ Pemeriksaan GitHub branch `main` menemukan:
 Inventory ini memeriksa nama dan metadata file melalui GitHub Contents API. Belum merupakan audit isi semua file, binary assets, checksum, atau runtime browser.
 
 ### 10.2 Pemeriksaan struktur dua HTML prototipe
-- Core Learning H01 v1.0: 10.231 karakter, doctype HTML ada, satu script inline, tidak ada iframe, tidak ada localStorage/fetch. Judul “CADAS — Rahasia Empat Rumah Angka”; struktur heading mencakup briefing, empat rumah angka, misteri nol, pembentukan bilangan, latihan, checkpoint. Slot video masih placeholder dan belum ada embed.
-- Game Practice v1.0: 7.714 karakter, doctype HTML ada, satu script inline, tidak ada iframe, tidak ada localStorage/fetch. Heading mencakup Kota Arsip, Bengkel Operasi, Taman Pola. Belum ada bukti integrasi Learning Player dari struktur HTML yang diperiksa.
+- Core Learning HTML prototipe lama telah dihapus dari branch aktif. Catatan inspeksi lama hanya historis dan tidak boleh dijadikan dasar reuse.
+- Game Practice HTML prototipe lama telah dihapus dari branch aktif. Catatan inspeksi lama hanya historis dan tidak boleh dijadikan dasar reuse.
 
 Pemeriksaan ini bukan runtime test, bukan penilaian akademik penuh, dan bukan bukti tidak adanya bug.
 
@@ -425,3 +425,24 @@ PDF panduan mata pelajaran Matematika Fase A–F revisi 3 (2025) gagal dibuka pa
 | 1.0 | 6 Desember 2026 | SOP baseline dibuat. |
 | 1.0.1 | 6 Desember 2026 | Menambahkan inventory aktual folder, inspeksi struktur HTML, verifikasi PDF buku siswa, status sumber panduan 2025, dan blocker fase 0–1. |
 
+
+
+## 11. Instruksi pemilik produk — larangan reuse HTML lama
+
+**KEPUTUSAN WAJIB, BERLAKU MULAI 6 DESEMBER 2026**
+
+1. Seluruh hasil HTML Bab 1 yang dibuat sebelum SOP rebuild ini **DILARANG DIGUNAKAN KEMBALI** sebagai source, template, baseline, komponen, atau bahan copy-paste untuk produksi baru.
+2. File prototipe lama Core Learning dan Game Practice v1.0 telah dihapus dari branch aktif `main`. Penghapusan ini tidak menghapus riwayat Git, tetapi file dalam riwayat hanya untuk audit historis dan **tidak boleh dipulihkan atau dipakai ulang**.
+3. Seluruh HTML Bab 1 harus dibangun ulang dari nol berdasarkan spesifikasi akademik yang telah disetujui, canonical data, design system, dan kontrak Learning Player yang sah.
+4. Dilarang mengambil script, markup, CSS, layout, atau interaksi dari HTML lama. Referensi konsep hanya boleh berasal dari dokumen spesifikasi non-HTML yang masih berlaku dan telah diverifikasi.
+5. Setiap master HTML baru harus memiliki identitas versi baru, changelog, test ID, dan hasil backtest sendiri.
+6. Jika file HTML lama muncul kembali dalam branch, paket, folder kerja, atau serah terima, tandai sebagai DEPRECATED/REJECTED dan keluarkan dari paket produksi.
+
+**Status:** instruksi pemilik produk; tidak memerlukan voting atau interpretasi ulang oleh tim.
+
+### Log revisi
+| Versi | Tanggal | Perubahan |
+|---|---|---|
+| 1.0 | 6 Desember 2026 | SOP baseline. |
+| 1.0.1 | 6 Desember 2026 | Bukti audit baseline dan sumber buku dicatat. |
+| 1.0.2 | 6 Desember 2026 | Menutup isu typo lama sebagai CASE CLOSED; menghapus dua HTML prototipe dari branch aktif; menambahkan larangan mutlak reuse dan instruksi rebuild dari nol. |
