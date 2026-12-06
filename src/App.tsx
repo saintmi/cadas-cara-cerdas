@@ -79,13 +79,13 @@ function ChangePassword({ onComplete }: { onComplete: () => void }) {
 
 function LearningPlayer({ sessionId, onExit }: { sessionId: string; onExit: () => void }) {
   const frame = useRef<HTMLIFrameElement>(null);
-  const [resource, setResource] = useState<{content_uri:string;assignment_title:string;manifest:Record<string,unknown>} | null>(null);
+  const [resource, setResource] = useState<{content_uri:string;assignment_title:string;manifest:Record<string,unknown>;resume_state:{answers:Array<{question_id:string;response:Record<string,unknown>;attempt_no:number;submitted_at:string}>;events:Array<{event_id:string;event_type:string;occurred_at:string;payload:Record<string,unknown>}>}} | null>(null);
   const [status, setStatus] = useState("Memuat materi…");
   const [error, setError] = useState("");
 
   useEffect(() => {
     let active = true;
-    api<{session:{content_uri:string;assignment_title:string;manifest:Record<string,unknown>}}>(
+    api<{session:{content_uri:string;assignment_title:string;manifest:Record<string,unknown>;resume_state:{answers:Array<{question_id:string;response:Record<string,unknown>;attempt_no:number;submitted_at:string}>;events:Array<{event_id:string;event_type:string;occurred_at:string;payload:Record<string,unknown>}>}}}>(
       `/api/learning/session?sessionId=${encodeURIComponent(sessionId)}`,
     ).then(result => {
       if (active) { setResource(result.session); setStatus("Materi siap."); }
@@ -175,6 +175,13 @@ function LearningPlayer({ sessionId, onExit }: { sessionId: string; onExit: () =
         title={resource.assignment_title}
         sandbox="allow-scripts allow-forms allow-same-origin"
         referrerPolicy="no-referrer"
+        onLoad={() => {
+          frame.current?.contentWindow?.postMessage({
+            type: "CADAS_INIT",
+            sessionId,
+            resumeState: resource.resume_state,
+          }, trustedOrigin);
+        }}
       />
       <p className="player-note">Progres dan jawaban dikirim ke CADAS melalui jembatan komunikasi yang tervalidasi.</p>
     </main>
