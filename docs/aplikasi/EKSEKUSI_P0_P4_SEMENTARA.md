@@ -241,3 +241,16 @@ Jika salah satu gate PARTIAL, FAIL, NOT_RUN, atau BLOCKED:
 - PR #2 tetap DRAFT; belum ada workflow run CI yang teramati untuk head PR. Tidak ada perubahan ke `main` atau deployment Production.
 
 **Status gate tetap:** P0 PARTIAL, P1 PARTIAL, P2 PARTIAL, P3 NOT_ACCEPTED, P4 NOT_RUN. Release tetap **NO-GO** dan dokumen ini tidak boleh dihapus.
+
+
+### Audit penutup sesi — 6 Desember 2026
+
+- Workflow GitHub Actions **CADAS CI #451** pada commit `743b3d119c14a5aeda0106fba20472bbb24a8fc0`: **SUCCESS**. Job `validate` seluruh 16 langkah berhasil, termasuk typecheck, generate Better Auth schema, migrasi PostgreSQL bersih dan schema smoke, learning evidence/teacher mastery backtest, Better Auth student/adult login smoke, dependency audits, unit tests, synthetic HTML Player generation/backtest, dan production build.
+- Ini merupakan bukti CI untuk SHA branch tersebut; bukan bukti browser E2E atau kelulusan P0–P4 secara keseluruhan.
+- Combined status pada SHA tersebut menunjukkan check Vercel **failure** dengan target yang menyebut `build-rate-limit`. Karena itu deployment preview/production baru tidak dapat dianggap terverifikasi dari status ini. Tidak ada tindakan deploy ulang atau perubahan Production dilakukan.
+- Audit ulang source pada `api-handlers/progress.ts` dan `api-handlers/teacher/mastery.ts` menegaskan gap P3 masih nyata: endpoint progress saat ini menghasilkan agregat evidence/score/review; belum ada enam dimensi terpisah dengan provenance dan delayed retention. Endpoint mastery guru masih memutuskan satu competency dengan dua keputusan (`teacher_confirmed` / `developing`), belum workflow mastery multidimensi dan laporan longitudinal guru/orang tua.
+- Maka status gate yang dapat dipertanggungjawabkan tetap: P0 **PARTIAL**, P1 **PARTIAL**, P2 **PARTIAL**, P3 **NOT_ACCEPTED**, P4 **NOT_RUN**. CI #451 PASS tidak mengubah status acceptance tersebut.
+- Browser E2E pasca-perbaikan tetap belum dijalankan; tidak ada bukti P1/P4 pada browser aktual.
+- Lingkungan Neon disposable `cadas-p0-p4-disposable` dan akun/data uji tidak dihapus karena seluruh gate belum PASS dan environment tersebut masih diperlukan untuk penyelesaian serta reproduksi tes. Dokumen sementara ini juga wajib dipertahankan.
+
+**Keputusan akhir sesi: NO-GO untuk rilis/produksi massal.** Jangan merge PR #2, jangan deploy, jangan menjalankan P5, dan jangan menghapus dokumen atau environment uji. Tidak ada perubahan database maupun deployment Production.
