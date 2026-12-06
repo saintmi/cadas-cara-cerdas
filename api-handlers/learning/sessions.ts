@@ -57,7 +57,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         return res.status(200).json({ session: reopened.rows[0], resumed: true, followUpRequired: true });
       }
       if (prior.status === "in_progress") {
-        return res.status(200).json({ session: prior, resumed: true, followUpRequired: false });
+        return res.status(200).json({ session: prior, resumed: true, followUpRequired: false, readOnly: false });
+      }
+      if (prior.status === "submitted") {
+        return res.status(200).json({ session: prior, resumed: true, followUpRequired: false, readOnly: true });
       }
       return res.status(409).json({ error: "assignment_already_submitted", sessionId: prior.id });
     }
