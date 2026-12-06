@@ -35,6 +35,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "invalid_input", details: z.flattenError(parsed.error) });
+  if (parsed.data.role === "academic") {
+    const feature = await pool.query(
+      "SELECT EXISTS(SELECT 1 FROM cadas.schema_migrations WHERE version='0008_academic_dashboard_role') AS enabled",
+    );
+    if (!feature.rows[0]?.enabled) return res.status(409).json({ error: "academic_role_migration_required" });
+  }
   if (["admin", "academic"].includes(parsed.data.role) && actor.role !== "super_admin") {
     return res.status(403).json({ error: "only_super_admin_can_create_privileged_staff" });
   }
