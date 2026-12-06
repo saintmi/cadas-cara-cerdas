@@ -2877,3 +2877,120 @@ This is a binding release decision and must be preserved in all future handoffs,
 - P5: **ON HOLD** — final HTML production remains prohibited until P0–P4 pass.
 
 **Go/no-go:** NO-GO for operational launch and mass final HTML production. Do not treat source deletion as production verification until the new deployment is READY and the public route returns 404 on the deployed build.
+
+
+---
+
+# 37. OWNER DIRECTIVE — LEGACY HTML PROHIBITION & CURRENT P0–P4 EXECUTION STATUS
+
+**Tanggal pembaruan:** 6 Desember 2026  
+**Status:** MENGIKAT — menggantikan setiap ketentuan terdahulu yang bertentangan  
+**Repository:** `saintmi/cadas-cara-cerdas`  
+**Branch perubahan dokumen:** `work/p0-p4-nonprod`  
+**Baseline kode yang diperiksa:** `e9b257792b07765f7bfee6059f81493f4fe7f09a`  
+**CI pada baseline:** CADAS CI run #452, workflow run `47662160098`, completed / success.
+
+## 37.1 Larangan mutlak penggunaan HTML lama
+
+**SELURUH HTML CADAS LAMA DILARANG DIGUNAKAN KEMBALI DAN DILARANG DIJADIKAN REFERENSI DALAM BENTUK APA PUN.**
+
+Larangan ini mencakup HTML materi, preview, hasil generator, template, contoh, paket, dan artefak HTML yang pernah dibuat sebelum standar aplikasi dan proses produksi baru dinyatakan final.
+
+HTML lama tidak boleh:
+- dipakai untuk mengajar siswa, uji coba siswa, pilot, demo produk, atau publikasi;
+- dijadikan acuan desain, layout, warna, tipografi, navigasi, interaksi, struktur DOM, komponen, atau pengalaman belajar;
+- disalin, dimodifikasi, dikonversi, dipecah, digabung, atau dijadikan dasar regenerasi;
+- dijadikan sumber materi, pertanyaan, opsi jawaban, kunci, rubrik, penjelasan, metode, aset, atau pola pedagogis;
+- dipakai sebagai benchmark visual/fungsional atau sebagai pembanding untuk menyatakan HTML baru sudah benar;
+- diimpor, diunggah, dipublikasikan, atau dihubungkan ke assignment CADAS.
+
+Larangan berlaku walaupun file lama tampak berfungsi, pernah lolos pemeriksaan, atau pernah dipakai dalam aplikasi lain. Status lolos historis tidak memberikan izin penggunaan kembali.
+
+### Perlakuan terhadap artefak lama
+1. Tandai seluruh artefak HTML lama sebagai **LEGACY — PROHIBITED — DO NOT USE / DO NOT REFERENCE**.
+2. Keluarkan artefak tersebut dari alur aplikasi, katalog paket aktif, proses generator, upload, publish, assignment, dan seluruh test fixture aktif.
+3. Jangan membuka atau membaca konten HTML lama untuk menyalin atau mengambil inspirasi. Jika diperlukan inventarisasi file, cukup identifikasi nama/path/metadata tanpa menggunakan kontennya.
+4. Jangan menghapus file historis secara massal sebelum inventarisasi dan konfirmasi bahwa tidak ada ketergantungan operasional; tetapi file tersebut wajib tidak dapat dipilih atau dipublikasikan sebagai materi.
+5. Tidak boleh ada migrasi otomatis yang mengubah HTML lama menjadi materi baru.
+
+### Pengecualian yang sangat terbatas
+HTML sintetis yang **dibuat baru dari nol** khusus untuk pengujian teknis aplikasi boleh digunakan sebagai test fixture. Fixture tersebut:
+- tidak boleh berasal dari, menyalin, atau merujuk HTML lama;
+- hanya berisi konten sintetis yang dibuat untuk menguji kontrak aplikasi;
+- diberi label jelas `SYNTHETIC TEST ONLY — NOT ACADEMIC CONTENT`;
+- tidak boleh dipakai sebagai materi belajar, demo akademik, atau contoh desain;
+- wajib dihapus setelah seluruh backtest yang memerlukannya selesai PASS, termasuk file sementara, upload test, dan record fixture yang dibuat khusus untuk pengujian bila aman dihapus.
+
+Materi HTML baru untuk siswa hanya boleh dibuat setelah P0–P4 lulus, dengan spesifikasi aplikasi final dan sumber kurikulum/akademik canonical yang disetujui. Tidak ada HTML lama yang menjadi input, contoh, atau referensi proses tersebut.
+
+## 37.2 Sumber kebenaran dan urutan keputusan
+
+- Dokumen ini adalah satu-satunya panduan induk aplikasi CADAS.
+- Dokumen eksekusi sementara P0–P4 merupakan log acceptance teknis yang tunduk pada keputusan dan batasan dalam panduan ini.
+- Dokumen akademik canonical yang baru disetujui boleh menjadi sumber isi akademik. HTML lama bukan sumber akademik canonical.
+- Tidak boleh membuat blueprint aplikasi paralel atau menghidupkan kembali keputusan yang sudah digantikan oleh bagian ini.
+- Jika ada konflik, direktif owner di Bagian 34 dan Bagian 37 berlaku; Bagian 37 secara khusus memperketat larangan HTML lama.
+
+## 37.3 Kondisi teknis terkini — dibedakan antara bukti dan gap
+
+### Bukti yang sudah tersedia
+- PR #2 pada branch `work/p0-p4-nonprod` memiliki head SHA `e9b257792b07765f7bfee6059f81493f4fe7f09a` pada pemeriksaan terakhir.
+- CADAS CI run #452 pada SHA tersebut **SUCCESS**. Job validate menyelesaikan typecheck, generate Better Auth schema, migrasi dan smoke PostgreSQL bersih, learning evidence/teacher mastery smoke, Better Auth student/adult login smoke, dependency audits, unit tests, synthetic HTML player generation/backtest, dan production build.
+- CI tersebut bukan bukti authenticated browser E2E dan tidak menutup seluruh acceptance P0–P4.
+- Kode assessment saat ini menghubungkan submission ke evaluator dan menyimpan assessment result dalam transaksi. Rubric yang tidak tersedia diarahkan ke `needs_review`. Evaluator deterministic mendukung response type yang telah diimplementasikan; long text diarahkan ke teacher review.
+- Learning Player dan outbox/bridge tersedia dalam source, tetapi keberadaan kode bukan bukti runtime browser sudah lulus.
+- Branch NeonDB disposable yang diperiksa, project `long-wave-91783789`, hanya memiliki satu branch: `br-blue-mouse-bi9nvrlb` (default `main`). Tidak ada branch NeonDB baru yang dibuat dalam pembaruan ini.
+
+### Gap yang masih nyata
+- **P0:** integrasi runtime RLS belum selesai dibuktikan. `api-handlers/learning/submissions.ts` masih menggunakan shared `pool`; transaksi belum menetapkan actor context untuk policy RLS. Pemisahan koneksi auth/privileged dari koneksi aplikasi ber-role terbatas, transaction-local actor context, dan policy tulis least-privilege harus diselesaikan serta diuji. Role membership/inheritance pada koneksi runtime juga harus dibuktikan dengan query sebagai role aktual, bukan diasumsikan.
+- **P1:** authenticated browser journey login → assignment → HTML Player → answer/checkpoint → submit → resume, sandbox/CSP/origin, package version isolation, offline/reconnect/restart, retry/idempotency, video fallback, responsive, dan kecocokan database belum seluruhnya dibuktikan.
+- **P2:** evaluator dan rubric binding sudah ada pada jalur submission, tetapi benchmark menyeluruh untuk semua response type, partial credit, malformed/boundary input, concurrency/idempotency, alternate valid methods, rubric version/privacy, teacher correction/audit, dan reasoning/step evidence belum lulus menyeluruh. Confidence tidak boleh dibuat-buat atau dianggap terkalibrasi tanpa benchmark.
+- **P3:** enam dimensi learning intelligence harus dihitung terpisah dengan evidence, aturan versi, status insufficient evidence, longitudinal history, dan delayed assessment untuk retention. Kesesuaian Teacher Intelligence Briefing serta Parent Learning Report dengan sumber data dan permission belum dibuktikan secara menyeluruh.
+- **P4:** full operational E2E antar-role dari admin/guru, siswa, evaluator, guru reviewer sampai orang tua belum lulus dengan browser dan database non-production yang sama.
+- **P5:** tetap HOLD. Tidak ada produksi massal HTML siswa sebelum P0–P4 PASS.
+
+## 37.4 Rencana penyelesaian berbasis loop eksekusi — bukan rencana investigasi berulang
+
+Setiap temuan wajib langsung masuk siklus berikut tanpa meminta owner mengulang instruksi:
+
+1. Ambil satu blocker dengan bukti yang dapat direproduksi: file/route/schema/test/log dan expected behavior.
+2. Tentukan akar penyebab; hindari audit ulang yang tidak mengubah keputusan.
+3. Pilih perbaikan paling kecil yang menyelesaikan akar masalah tanpa melemahkan keamanan atau mengubah batas Production.
+4. Implementasikan pada branch kerja non-production yang sudah ada.
+5. Tambahkan regression test untuk bug dan skenario negatif/positif yang terkait.
+6. Jalankan test terdekat, lalu full CI pada commit kandidat.
+7. Untuk behavior browser, jalankan Playwright/browser E2E di runner CI yang mendukung browser; jangan mengganti browser acceptance dengan unit test atau smoke test.
+8. Jika gagal, gunakan log aktual untuk memperbaiki penyebabnya dan ulangi langkah 4–7. Jangan berhenti hanya dengan membuat daftar blocker baru.
+9. Setelah satu gate lulus, lanjutkan gate berikutnya dan jalankan regresi lintas gate.
+10. Ulangi sampai P0, P1, P2, P3, P4 semuanya PASS pada SHA final yang sama. Setelah itu hapus fixture HTML sintetis sementara, verifikasi kebersihan, dan baru pertimbangkan P5.
+
+### Urutan prioritas implementasi
+1. P0 — selesaikan RLS runtime integration dan route/role/ownership security; buktikan dengan runtime role non-BYPASSRLS dan tes cross-user.
+2. P1 — selesaikan serta jalankan authenticated browser E2E, recovery, package binding, sandbox dan bridge.
+3. P2 — tutup rubric lifecycle/privacy, seluruh benchmark evaluator, concurrency, idempotency, teacher review dan audit trail.
+4. P3 — implementasikan dan backtest enam dimensi, longitudinal profile, retention evidence, teacher briefing dan parent report.
+5. P4 — jalankan satu journey operasional penuh antar-role dan cocokkan seluruh hasil dengan database serta audit log.
+6. Full regression — jalankan CI, browser tests, security tests, build dan migration smoke pada SHA final yang sama.
+
+## 37.5 Batas database, branch, dan deployment
+
+- Dilarang membuat branch NeonDB baru. Jumlah branch harus tetap satu pada project/branch kerja yang telah ditentukan.
+- Jangan membuat branch database sementara untuk migration atau backtest.
+- Semua mutasi database untuk pengembangan dan pengujian hanya boleh pada target non-production yang telah ditentukan secara eksplisit.
+- Production DB tidak boleh dimutasi, di-reset, di-seed dengan akun sintetis, atau menerima fixture backtest.
+- Jangan merge ke `main` atau deploy Production sebelum acceptance dan otorisasi rilis yang sesuai.
+- Jika target NeonDB yang akan digunakan tidak jelas, hentikan mutasi dan verifikasi project/branch yang benar terlebih dahulu. Jangan menebak.
+- Jangan menampilkan password, token, connection string, atau secret dalam dokumentasi, log, atau chat.
+
+## 37.6 Kriteria selesai
+
+Pekerjaan P0–P4 dinyatakan selesai hanya bila:
+- P0, P1, P2, P3, dan P4 masing-masing PASS berdasarkan bukti yang bisa diulang.
+- Semua bukti menunjuk ke satu SHA final dan environment non-production yang sama, kecuali pemeriksaan konfigurasi production yang bersifat read-only dan memang diperlukan.
+- Tidak ada blocker teknis High/Critical, acceptance test yang belum dijalankan, atau test yang diam-diam di-skip.
+- Semua journey antar-role dan hasil database cocok.
+- Tidak ada HTML lama digunakan atau dijadikan referensi.
+- Semua HTML sintetis sementara yang diwajibkan untuk dihapus sudah dibersihkan.
+- Tidak ada branch NeonDB tambahan dan tidak ada perubahan Production DB yang tidak diotorisasi.
+
+**Status saat pembaruan ini: P0–P4 BELUM SELESAI / NO-GO. CI #452 PASS adalah bukti validasi source pada satu commit, bukan kelulusan keseluruhan gate. HTML lama: DILARANG DIGUNAKAN DAN DILARANG DIJADIKAN REFERENSI. P5: HOLD.**
