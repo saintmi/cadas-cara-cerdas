@@ -412,10 +412,29 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
           {profile.role === "student" ? "Lanjutkan latihan dan pantau perjalanan belajarmu." :
            profile.role === "teacher" ? "Kelola kelas dan tinjau pekerjaan siswa." :
            profile.role === "guardian" ? "Pantau kelas dan perkembangan belajar anak." :
+           profile.role === "academic" ? "Pantau mutu pembelajaran, evidence kompetensi, dan kualitas paket." :
            "Kelola pengguna, kelas, paket materi, dan kegiatan belajar."}
         </p>
         {notice && <p className="form-message success">{notice}</p>}
         {oneTimePassword && <div className="credential-reveal"><strong>Password awal (ditampilkan sekali)</strong><code>{oneTimePassword}</code><button className="text-button" onClick={() => navigator.clipboard?.writeText(oneTimePassword)}>Salin password</button></div>}
+
+        {profile.role === "academic" && academicOverview && (
+          <section className="dashboard-panel">
+            <h2>Ringkasan akademik</h2>
+            <div className="dashboard-grid">
+              <article className="data-row"><div><strong>{academicOverview.active_students}</strong><small>Siswa aktif</small></div></article>
+              <article className="data-row"><div><strong>{academicOverview.active_teachers}</strong><small>Guru aktif</small></div></article>
+              <article className="data-row"><div><strong>{academicOverview.active_classes}</strong><small>Kelas aktif</small></div></article>
+              <article className="data-row"><div><strong>{academicOverview.active_competencies}</strong><small>Kompetensi</small></div></article>
+              <article className="data-row"><div><strong>{academicOverview.pending_submissions}</strong><small>Jawaban menunggu review</small></div></article>
+              <article className="data-row"><div><strong>{academicOverview.awaiting_mastery_review}</strong><small>Mastery menunggu keputusan guru</small></div></article>
+              <article className="data-row"><div><strong>{academicOverview.teacher_confirmed}</strong><small>Mastery dikonfirmasi guru</small></div></article>
+              <article className="data-row"><div><strong>{academicOverview.developing}</strong><small>Kompetensi perlu penguatan</small></div></article>
+            </div>
+            <h3>Status paket materi</h3>
+            {academicOverview.packageStatuses.map(item=><article className="data-row" key={item.publication_status}><strong>{item.publication_status.replaceAll("_"," ")}</strong><span>{item.total}</span></article>)}
+          </section>
+        )}
 
         {(profile.role === "super_admin" || profile.role === "admin") && (
           <div className="dashboard-grid">
