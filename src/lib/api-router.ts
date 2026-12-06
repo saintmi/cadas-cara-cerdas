@@ -14,7 +14,6 @@ const routes:Record<string,Loader>={
 "/api/guardians/link":()=>import("../../api-handlers/guardians/link.js"),
 "/api/guardians/students":()=>import("../../api-handlers/guardians/students.js"),
 "/api/health":()=>import("../../api-handlers/health.js"),
-"/api/internal/bootstrap-admin":()=>import("../../api-handlers/internal/bootstrap-admin.js"),
 "/api/learning/events":()=>import("../../api-handlers/learning/events.js"),
 "/api/learning/checkpoint":()=>import("../../api-handlers/learning/checkpoint.js"),
 "/api/learning/session":()=>import("../../api-handlers/learning/session.js"),
