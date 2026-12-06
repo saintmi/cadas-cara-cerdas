@@ -49,7 +49,7 @@ The repository contains a React/Vite application, Better Auth 1.7.29, student us
 - `GET/POST /api/packages`, `POST /api/packages/upload`, `POST /api/packages/publish`
 - `GET/POST /api/assignments`
 - `GET/POST /api/learning/sessions`, `GET /api/learning/session`
-- `POST /api/learning/submissions`, `POST /api/learning/events`
+- `POST /api/learning/submissions`, `POST /api/learning/events`, `POST /api/learning/checkpoint`
 - `GET/POST /api/teacher/reviews`, `GET /api/teacher/submissions`, `POST /api/teacher/mastery`, `GET /api/progress`
 - `POST /api/account/change-password`
 
@@ -57,7 +57,22 @@ Every business endpoint requires a Better Auth session and checks the CADAS role
 
 ## Verification boundary
 
-The Neon schema has been applied and structurally verified. Latest GitHub Actions run #186 passed: TypeScript checks, Better Auth schema generation, all migrations on a clean PostgreSQL database, transactional learning-to-mastery flow, student username/adult email authentication smoke tests, production and full dependency audits, unit tests, and production build. A green CI run does not replace a live deployment test with real owner-created accounts and student/teacher pilot data. Vercel deployment remains pending. Vercel Blob package uploads require `BLOB_READ_WRITE_TOKEN`. A real student-to-teacher end-to-end pilot remains a separate gate.
+**Verification snapshot: 6 December 2026**
+
+- GitHub Actions run #416: passed TypeScript typecheck, Better Auth schema generation, all migrations on a clean PostgreSQL database, end-to-end learning evidence and teacher mastery smoke test, real student/adult authentication smoke tests, dependency security audits, unit tests, synthetic HTML5 Player generation/backtest (including video embed, matching/ordering responses, autosave/resume and completion), and production build.
+- Vercel production deployment is READY on `main`; aliases include `lescadas.site`, `www.lescadas.site`, and the Vercel project domains.
+- Neon production schema: 30 CADAS tables. CADAS migrations 0001 and 0003–0008 are recorded in `cadas.schema_migrations`; Better Auth migration 0002 is recorded separately in `auth.schema_migrations`.
+- Vercel production environment has server-side database/auth/provisioning settings and `BLOB_READ_WRITE_TOKEN` configured. Secret values must never be copied into source control or exposed in client code.
+- The pilot catalog currently contains Mathematics, Regular program, and six levels (SD 4–6, SMP 7–9).
+
+**Remaining live-activation gates (not represented as CI failures):**
+
+- Production Neon currently has no user accounts, competencies, learning packages/package versions, classes, assignments, or learning sessions. The first owner-controlled Super Admin must be bootstrapped using an owner-selected email and password; do not invent or commit credentials.
+- After the Super Admin is created, provision the teacher/guardian/student accounts, add approved competencies and the first approved HTML5 package, then create a class and assignment.
+- Execute a real browser-based student → saved answer/checkpoint → session completion → teacher review/mastery → progress report pilot. Synthetic CI coverage is not a substitute for this production-data pilot.
+- Verify the upload/publish flow against the production Blob store with a real package and confirm the published HTML and video work from the student account.
+
+The platform is an MVP under controlled pilot verification, not yet an open production service. A green CI run and READY deployment do not by themselves mean students can begin using it.
 
 
 ## HTML5 Learning Player bridge contract
