@@ -229,3 +229,15 @@ Jika salah satu gate PARTIAL, FAIL, NOT_RUN, atau BLOCKED:
 - P4: **NOT_RUN** — browser journey admin → student → teacher → guardian dan rekonsiliasi database belum lengkap.
 
 **Release decision tetap NO-GO.** Dokumen sementara wajib dipertahankan. P5 tetap HOLD. Jangan hapus akun/data uji sebelum seluruh acceptance test selesai; setelah seluruh P0–P4 PASS, hapus seluruh akun, data, artefak dan environment uji, verifikasi penghapusan, lalu hapus dokumen ini.
+
+
+### Pembaruan bukti lanjutan — head `f83981b8c0d21ebd47dbf28540ff9f7974673647`
+- Evaluator tidak lagi mengeluarkan confidence probabilistik buatan `0.99/0.90`. Hasil deterministic sekarang menyimpan confidence `null`; rubric yang meminta minimum confidence dirutekan ke guru sampai kalibrasi tersedia.
+- Regression tests baru mencakup confidence tidak terkalibrasi, threshold confidence, boolean, ordering, matching exact dan malformed matching.
+- Pada head ini: `npm test` **38/38 PASS**, `npm run typecheck` **PASS**, `npm run build` **PASS**, `npm audit --omit=dev` **0 vulnerabilities**.
+- Pada environment database disposable baru (project `cadas-p0-p4-disposable`), `npm run auth:generate` **PASS**, `npm run test:db` **PASS** (31 tabel CADAS, 5 tabel auth, 8 migrasi CADAS, 1 migrasi auth), `npm run test:auth` **PASS**, dan `npm run test:learning` **PASS** (class scope, package competency, session, event/answer idempotency, checkpoint persistence, teacher review/mastery, guardian assignment/schedule, academic dashboard).
+- DB smoke PASS dijalankan pada commit sebelum perubahan evaluator terakhir; migrasi tidak berubah sesudahnya. DB/auth/learning smoke telah lulus pada disposable DB, tetapi DB smoke penuh perlu diulang dari database kosong untuk mengikat bukti ke head final.
+- Browser E2E pada head terbaru tetap **NOT_RUN**; paket Chromium yang dapat berjalan pada image sandbox ini belum tersedia. Jangan menyamakan API smoke dengan browser E2E.
+- PR #2 tetap DRAFT; belum ada workflow run CI yang teramati untuk head PR. Tidak ada perubahan ke `main` atau deployment Production.
+
+**Status gate tetap:** P0 PARTIAL, P1 PARTIAL, P2 PARTIAL, P3 NOT_ACCEPTED, P4 NOT_RUN. Release tetap **NO-GO** dan dokumen ini tidak boleh dihapus.
