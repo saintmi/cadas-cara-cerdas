@@ -37,6 +37,16 @@ describe("assessCanonicalResponse", () => {
     expect(assessCanonicalResponse(question("long_text"), {text:"reasoned work"}, {questionId:"Q1",maxScore:10}).outcome).toBe("needs_review");
     expect(assessCanonicalResponse(question("numeric"), {value:2}, {questionId:"Q1",maxScore:10}).score).toBeNull();
   });
+  it("routes invalid maximum scores to teacher review", () => {
+    const result = assessCanonicalResponse(question("single_choice"), {selectedOption:"A"}, {questionId:"Q1",maxScore:0,correctOptionIds:["A"]});
+    expect(result.outcome).toBe("needs_review");
+    expect(result.score).toBeNull();
+  });
+  it("penalizes extra matching pairs instead of awarding full credit", () => {
+    const result = assessCanonicalResponse(question("matching"), {matches:{L1:"R1",EXTRA:"R2"}}, {questionId:"Q1",maxScore:10,correctMatches:{L1:"R1"},partialCredit:true});
+    expect(result.score).toBe(0);
+    expect(result.outcome).toBe("incorrect");
+  });
   it("never silently scores a mismatched rubric", () => {
     expect(assessCanonicalResponse(question("single_choice"), {selectedOption:"A"}, {questionId:"OTHER",maxScore:1,correctOptionIds:["A"]}).outcome).toBe("needs_review");
   });
