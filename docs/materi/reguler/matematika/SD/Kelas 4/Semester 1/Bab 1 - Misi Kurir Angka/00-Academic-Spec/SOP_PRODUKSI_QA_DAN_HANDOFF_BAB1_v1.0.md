@@ -2,7 +2,7 @@
 ## CADAS Matematika Kelas IV SD — Semester 1 — Bab 1: Misi Kurir Angka
 
 - **Dokumen:** SOP-PROD-CADAS-G04-S1-C01
-- **Versi:** 1.0.4
+- **Versi:** 1.0.5
 - **Tanggal baseline:** 6 Desember 2026
 - **Repositori sumber utama:** `saintmi/cadas-cara-cerdas`
 - **Branch:** `main`
@@ -22,7 +22,7 @@ Prinsip wajib:
 
 1. **Satu sumber kebenaran:** repo `saintmi/cadas-cara-cerdas`, branch `main`. Jangan membuat repo, branch, database, atau deployment baru untuk pekerjaan ini.
 2. **Baca sebelum mengubah:** audit file dan bukti yang ada; jangan membuat ulang artefak yang masih benar.
-3. **Akademik mendahului visual:** jangan memfinalkan animasi, game, atau bank soal sebelum sumber, cakupan, canonical lesson data, metode, contoh, kunci, dan rubrik disetujui.
+3. **Akademik mendahului visual:** siapkan sumber, cakupan, canonical lesson data, metode, contoh, kunci, dan rubrik secara lengkap serta beri status/bukti yang jujur. Review dan persetujuan guru dilakukan oleh Tim Produksi Material pada tahap handoff/produksi; bukan blocker bagi penyelesaian pekerjaan persiapan oleh penyusun fondasi.
 4. **Satu perubahan, satu bukti:** setiap revisi harus memiliki alasan, file terdampak, versi, pengujian, dan hasil.
 5. **Tidak ada klaim lulus tanpa bukti:** simpan log, checklist, hasil validator, screenshot atau rekaman uji yang relevan.
 6. **Game score bukan nilai akademik:** pisahkan Game State, Academic Evidence, dan Mastery Decision.
@@ -103,9 +103,9 @@ Langkah:
 - Tetapkan variasi soal, jawaban benar, alasan, distraktor, rubrik, dan kriteria penilaian.
 - Validasi semua contoh angka video terhadap canonical data dan Core Learning.
 - Tetapkan kriteria kelulusan/mastery dan bobot hanya setelah keputusan akademik; jangan mengarang threshold.
-- Guru/ahli materi memberi persetujuan tertulis dengan nama peran, tanggal, versi, dan catatan.
+- Siapkan paket review guru: sumber rujukan, pemetaan A–I, tujuan, canonical data, item bank, kunci/rubrik privat, daftar asumsi, dan pertanyaan terbuka. Tim Produksi Material bertanggung jawab mengatur review guru dan mencatat persetujuan/koreksi setelah handoff.
 
-**Gate 1 lulus bila:** seluruh A–I terpetakan; kunci dan pembahasan diverifikasi independen; rubrik dan kebijakan remedial/mastery disetujui; tidak ada konflik akademik terbuka yang memengaruhi produksi.
+**Gate 1 lulus bila pekerjaan fondasi penyusun selesai:** seluruh A–I terpetakan; canonical lesson/item data tersedia; kunci dan pembahasan telah diperiksa konsistensi internalnya; rubrik dan kebijakan remedial/mastery telah disusun; asumsi, batas bukti, serta pertanyaan untuk guru dicatat; paket siap diserahkan untuk review Tim Produksi Material. Persetujuan guru bukan syarat untuk menutup pekerjaan penyusun dan berlangsung sebagai tanggung jawab tim penerima. Jika review menemukan koreksi, tim produksi mengembalikannya sebagai change request teridentifikasi.
 
 ### Fase 2 — Produksi Core Learning
 **Tujuan:** menyelesaikan materi belajar mandiri yang tetap dapat dipahami tanpa video.
@@ -118,7 +118,7 @@ Langkah:
 - Sediakan navigasi, resume/checkpoint, aksesibilitas, dan responsif.
 - Pastikan video hanya pendukung; tidak ada informasi wajib yang hanya tersedia lewat video.
 
-**Gate 2 lulus bila:** semua konten A–B pada Core Learning sesuai spesifikasi, seluruh interaksi bekerja, dan review akademik/UX menyetujui.
+**Gate 2 lulus bila:** semua konten A–B pada Core Learning sesuai spesifikasi fondasi, seluruh interaksi bekerja, dan hasil QA internal tercatat. Review guru/UX oleh Tim Produksi Material dilakukan pada tahap produksi/handoff dan bukan blocker penyusunan fondasi.
 
 ### Fase 3 — Produksi Game Practice
 **Tujuan:** satu pengalaman game berkelanjutan untuk tiga tugas mandiri.
@@ -164,7 +164,7 @@ Langkah:
 - Buat subtitle/caption SRT dari naskah yang disetujui.
 - Simpan master kualitas tinggi dan checksum.
 
-**Gate 5 lulus bila:** guru menyetujui akurasi akademik; editor/QA menyetujui kualitas audio-visual; seluruh teks/angka terbaca dan benar; tidak ada data pribadi siswa.
+**Gate 5 lulus bila:** kesesuaian video terhadap canonical data telah diperiksa internal; editor/QA mencatat kualitas audio-visual; seluruh teks/angka terbaca dan benar; tidak ada data pribadi siswa. Review guru menjadi tanggung jawab Tim Produksi Material setelah menerima paket.
 
 ### Fase 6 — Kompresi media dan YouTube Publishing Package
 **Tujuan:** Tim Produksi Material menerima satu paket siap upload, bukan diminta menulis metadata atau menebak pengaturan sendiri.
@@ -336,7 +336,7 @@ Salin blok berikut setiap kali fase mengalami revisi/penutupan:
 | Fase | Status awal | Bukti / catatan |
 |---|---|---|
 | 0 — Audit baseline | IN PROGRESS | Audit struktur folder Bab 1 dan daftar file enam subfolder selesai. Dua HTML lama sempat diperiksa strukturnya lalu dihapus dari branch aktif atas instruksi pemilik produk. Inventory aset fisik/checksum, audit repo induk, dan kontrak Player belum ditutup. |
-| 1 — Academic lock | IN PROGRESS | Daftar isi dan cakupan A–I telah dicocokkan dengan PDF resmi Buku Siswa Matematika Kelas IV 2022, halaman cetak 1–48 (PDF halaman 12–59). Rincian strategi/metode, canonical items, kunci, rubrik, dan review guru/ahli materi masih perlu dituntaskan. Panduan Matematika Fase A–F revisi 3 belum dapat dibuka melalui sumber repositori saat audit ini. |
+| 1 — Academic lock | IN PROGRESS | Daftar isi dan cakupan A–I telah dicocokkan dengan PDF resmi Buku Siswa Matematika Kelas IV 2022, halaman cetak 1–48 (PDF halaman 12–59). Rincian strategi/metode, canonical items, kunci, dan rubrik masih perlu disiapkan. Review guru/ahli materi adalah tanggung jawab Tim Produksi Material setelah handoff dan tidak menjadi blocker pekerjaan fondasi. Panduan Matematika Fase A–F revisi 3 belum dapat dibuka melalui sumber repositori saat audit ini. |
 | 2 — Core Learning | IN PROGRESS | HTML prototipe lama dihapus dari branch aktif atas instruksi pemilik produk; Core Learning harus dibangun ulang dari spesifikasi yang disetujui. |
 | 3 — Game Practice | IN PROGRESS | HTML prototipe lama dihapus dari branch aktif atas instruksi pemilik produk; Game Practice harus dibangun ulang dari spesifikasi yang disetujui. |
 | 4 — Teacher Test/Mastery/Reinforcement | NOT STARTED | Belum ada tiga master HTML final. |
@@ -520,16 +520,63 @@ Batas bukti: ini adalah pemeriksaan salinan terindeks pada mirror sekunder, buka
 ### Perubahan status gate
 | Gate | Status terbaru | Catatan |
 |---|---|---|
-| AC-02 Tujuan pembelajaran | DRAFT tersedia — menunggu review guru | Tujuan terukur A–I sudah dirumuskan |
+| AC-02 Tujuan pembelajaran | DRAFT tersedia — siap direview Tim Produksi Material | Tujuan terukur A–I sudah dirumuskan; review guru bukan blocker pekerjaan fondasi |
 | AC-03 Canonical lesson data | NOT STARTED | Draft tujuan belum merupakan canonical data produksi |
 | AC-04 Canonical item bank | NOT STARTED | Belum ada item final dengan ID dan review |
 | LP origin architecture | PROPOSED | Rekomendasi tertulis; belum diterapkan atau browser-tested |
 | CI dokumentasi sebelumnya | PASS | Run untuk SOP/matriks/README sebelumnya berhasil |
 | CI dokumen terbaru | RUNNING/QUEUED saat pencatatan | Belum boleh dinyatakan lulus |
 
-Fase 0 dan Fase 1 tetap IN PROGRESS. Tidak ada perubahan status menjadi PASS hanya karena dokumen draft telah dibuat.
+Fase 0 dan Fase 1 tetap IN PROGRESS hanya karena pekerjaan fondasi/artefak dan bukti teknis yang masih harus diselesaikan. Review guru tidak termasuk blocker fase penyusun; review tersebut menjadi tanggung jawab Tim Produksi Material setelah handoff.
 
 ### Log revisi
 | Versi | Tanggal | Perubahan |
 |---|---|---|
 | 1.0.4 | 6 Desember 2026 | Menambahkan keputusan teknis origin Player v0.1, tujuan pembelajaran dan blueprint evidence A–I v0.1, serta status gate terbaru. |
+
+
+## 14. Pembagian tanggung jawab dan aturan blocker — 6 Desember 2026
+
+Keputusan pemilik produk: **review guru bukan blocker bagi penyelesaian pekerjaan fondasi oleh penyusun dokumen/arsitektur di repositori ini.** Review guru adalah tugas Tim Produksi Material setelah paket diserahkan.
+
+### Tanggung jawab penyusun fondasi (pekerjaan di repositori ini)
+- Menuntaskan audit baseline dan inventaris bukti.
+- Menyusun pemetaan akademik A–I dari sumber yang tersedia, tujuan belajar, prasyarat, urutan, metode CADAS, contoh, miskonsepsi, dan batas bilangan.
+- Menyusun canonical lesson data dan canonical question/item data.
+- Menyusun kunci, pembahasan, distraktor, rubrik, dan kriteria mastery/remedial sebagai artefak terpisah dengan pengamanan akses yang sesuai.
+- Memeriksa konsistensi internal, keterlacakan sumber, kelengkapan struktur, dan kesiapan integrasi.
+- Menyusun paket handoff yang mencantumkan asumsi, keterbatasan sumber, pertanyaan untuk guru, serta instruksi review.
+- Menuntaskan kontrak teknis Learning Player dan bukti pengujian yang berada dalam lingkup repositori/aplikasi.
+
+### Tanggung jawab Tim Produksi Material
+- Menunjuk guru/reviewer dan menjalankan review materi.
+- Memberi catatan koreksi akademik, keputusan, dan persetujuan.
+- Melaksanakan produksi turunan/massal, review visual/UX, serta validasi hasil produksi.
+- Mengembalikan koreksi sebagai change request dengan rujukan file, bagian, alasan, dan dampak agar dapat ditindaklanjuti secara terukur.
+
+### Definisi blocker yang sah
+Pekerjaan penyusun hanya boleh berstatus BLOCKED bila ada dependensi nyata yang mencegah tindakan teknis/penyusunan, misalnya sumber wajib tidak dapat diakses dan tidak ada salinan yang sah, kredensial/akses sistem tidak tersedia, keputusan arsitektur yang benar-benar diperlukan belum dapat diambil, atau data inti tidak tersedia sehingga artefak tidak dapat disusun tanpa mengarang.
+
+Hal-hal berikut **bukan blocker** bagi penyusun:
+- Menunggu guru memberi review atau tanda tangan.
+- Menunggu Tim Produksi Material menjadwalkan review.
+- Menunggu keputusan preferensi visual yang menjadi ranah tim produksi.
+- Adanya catatan yang memang harus dibawa sebagai pertanyaan terbuka pada paket handoff, selama asumsi dan dampaknya dinyatakan secara eksplisit.
+
+Jika sumber tertentu belum dapat diverifikasi, tandai klaim terkait sebagai UNVERIFIED dan lanjutkan bagian lain yang didukung bukti. Jangan menghentikan seluruh pekerjaan karena satu sumber yang belum tersedia apabila pekerjaan lain dapat diselesaikan secara jujur.
+
+### Kriteria handoff fondasi
+Paket fondasi dapat dinyatakan READY FOR MATERIAL-PRODUCTION REVIEW ketika:
+1. Artefak fondasi yang menjadi tanggung jawab penyusun tersedia dan terversi.
+2. Keterlacakan sumber dan status verifikasi dicatat.
+3. Kunci/rubrik privat dipisahkan dari materi siswa.
+4. Kontrak integrasi dan batas teknis didokumentasikan.
+5. QA internal serta daftar gap/pertanyaan tersedia.
+6. Tim Produksi Material menerima daftar pekerjaan review dan jalur pengembalian change request.
+
+Status READY FOR MATERIAL-PRODUCTION REVIEW tidak sama dengan READY FOR PUBLIC RELEASE. Persetujuan guru tetap diperlukan pada proses produksi dan penerimaan materi oleh tim yang berwenang, tetapi tidak boleh dipakai untuk menunda penyelesaian pekerjaan fondasi.
+
+### Log revisi
+| Versi | Tanggal | Perubahan |
+|---|---|---|
+| 1.0.5 | 6 Desember 2026 | Menetapkan batas tanggung jawab: review guru menjadi tugas Tim Produksi Material setelah handoff, bukan blocker pekerjaan fondasi; memperjelas gate Fase 1 dan kriteria handoff. |
