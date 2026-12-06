@@ -27,7 +27,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
     await client.query("BEGIN");
     const session = await client.query(
-      `SELECT ls.id,ls.status,pv.manifest
+      `SELECT ls.id,ls.status,ls.client_resume_state,pv.manifest
          FROM cadas.learning_sessions ls
          JOIN cadas.package_versions pv ON pv.id=ls.package_version_id
         WHERE ls.id=$1 AND ls.student_user_id=$2
@@ -39,6 +39,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(404).json({ error: "session_not_found" });
     }
     if (session.rows[0].status !== "in_progress") {
+      const savedDrafts = session.rows[0].client_resume_state?.drafts ?? {};
+      if (session.rows[0].status === "submitted" && JSON.stringify(savedDrafts) === serialized) {
+        await client.query("COMMIT");
+        return res.status(200).json({ saved: true, duplicate: true, draftCount: Object.keys(parsed.data.drafts).length });
+      }
       await client.query("ROLLBACK");
       return res.status(409).json({ error: "session_not_accepting_checkpoints" });
     }
