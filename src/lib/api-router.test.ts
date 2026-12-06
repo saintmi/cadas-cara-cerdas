@@ -45,13 +45,15 @@ describe("API router",()=>{
 describe("Learning Player message origin",()=> {
  it("accepts only the exact HTTPS package origin and rejects the app origin",()=>{
   const appOrigin="https://lescadas.site";
-  expect(bridge.getTrustedLearningOrigin("https://cdn.example.test/cadas/package/index.html",appOrigin)).toBe("https://cdn.example.test");
-  expect(bridge.isTrustedLearningOrigin("https://cdn.example.test","https://cdn.example.test/cadas/package/index.html",appOrigin)).toBe(true);
-  expect(bridge.isTrustedLearningOrigin("https://evil.example.test","https://cdn.example.test/cadas/package/index.html",appOrigin)).toBe(false);
+  const contentUri="https://abc123.public.blob.vercel-storage.com/cadas/package/index.html";
+  expect(bridge.getTrustedLearningOrigin(contentUri,appOrigin)).toBe("https://abc123.public.blob.vercel-storage.com");
+  expect(bridge.isTrustedLearningOrigin("https://abc123.public.blob.vercel-storage.com",contentUri,appOrigin)).toBe(true);
+  expect(bridge.isTrustedLearningOrigin("https://evil.example.test",contentUri,appOrigin)).toBe(false);
+  expect(bridge.isAllowedLearningContentUri("https://evil.example.test/package.html")).toBe(false);
   expect(bridge.isTrustedLearningOrigin("null","https://cdn.example.test/cadas/package/index.html",appOrigin)).toBe(false);
   expect(bridge.isTrustedLearningOrigin("https://lescadas.site","https://lescadas.site/package.html",appOrigin)).toBe(false);
-  expect(bridge.getTrustedLearningOrigin("http://cdn.example.test/package.html",appOrigin)).toBeNull();
-  expect(bridge.getTrustedLearningOrigin("https://user:pass@cdn.example.test/package.html",appOrigin)).toBeNull();
+  expect(bridge.getTrustedLearningOrigin("http://abc.public.blob.vercel-storage.com/package.html",appOrigin)).toBeNull();
+  expect(bridge.getTrustedLearningOrigin("https://user:pass@abc.public.blob.vercel-storage.com/package.html",appOrigin)).toBeNull();
   expect(bridge.getTrustedLearningOrigin("not-a-url",appOrigin)).toBeNull();
  });
 });
