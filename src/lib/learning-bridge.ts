@@ -1,9 +1,22 @@
+export function isAllowedLearningContentUri(contentUri: string): boolean {
+  if (!contentUri) return false;
+  try {
+    const content = new URL(contentUri);
+    return content.protocol === "https:" &&
+      !content.username &&
+      !content.password &&
+      (content.hostname === "public.blob.vercel-storage.com" ||
+       content.hostname.endsWith(".public.blob.vercel-storage.com"));
+  } catch {
+    return false;
+  }
+}
+
 export function getTrustedLearningOrigin(contentUri: string, appOrigin: string): string | null {
-  if (!contentUri || !appOrigin) return null;
+  if (!isAllowedLearningContentUri(contentUri) || !appOrigin) return null;
   try {
     const content = new URL(contentUri);
     const app = new URL(appOrigin);
-    if (content.protocol !== "https:" || content.username || content.password) return null;
     if (content.origin === app.origin) return null;
     return content.origin;
   } catch {
