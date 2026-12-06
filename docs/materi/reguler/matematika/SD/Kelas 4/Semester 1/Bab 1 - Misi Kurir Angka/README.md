@@ -77,6 +77,14 @@ Status: kedua HTML masih prototipe konten. Belum tersambung ke Learning Player, 
 - [Core Learning HTML H01 v1.0](01-Core-Learning/CADAS-MATH-G04-S1-C01-H01_CORE_LEARNING_v1.0.html) — prototipe pembelajaran konsep A–B.
 - [Game Practice HTML terpadu v1.0](02-Game-Practice/CADAS-MATH-G04-S1-C01_GAME_PRACTICE_v1.0.html) — prototipe tiga assignment dalam satu dunia game.
 
-Canva: job clip teaser pixel-art Kota Numeria telah dikirim melalui engine H3 Max. Job ID: `4f182c38-c0b7-408f-a21e-1d55574a3742`. Klip ini hanya teaser 15 detik, bukan video instruksional utama 5–6 menit.
+Canva: teaser pixel-art Kota Numeria tanpa tulisan telah selesai dibuat pada 6 Desember 2026. [Lihat teaser 15 detik](https://www.canva.com/V/VAHc6LdpZHM). Job ID: `1b78643b-3b2f-4cc1-b118-031da6190eaf`. Aset ini hanya teaser promosi, bukan video instruksional utama 5–6 menit.
 
 **Status:** master plan dan draft produksi tersimpan. Core Learning dan Game Practice masih prototipe; belum ada Teacher Test, Mastery, dan Reinforcement HTML final. Belum terintegrasi Learning Player/backend, belum lulus academic review/backtest, dan video utama belum diproduksi.
+
+
+## SOP produksi, QA, YouTube, dan serah terima
+
+Dokumen kendali hidup untuk seluruh fase Bab 1:
+- [SOP Produksi, Integrasi, Pengujian, dan Serah Terima HTML5 v1.0](00-Academic-Spec/SOP_PRODUKSI_QA_DAN_HANDOFF_BAB1_v1.0.md)
+
+SOP menetapkan fase 0–10, quality gates, pencatatan revisi setiap fase, YouTube Publishing Package (MP4 terkompresi, thumbnail, SRT, judul, deskripsi, tag, pengaturan upload), uji penerimaan kedua, dan serah terima kepada Tim Produksi Material. Teaser 15 detik tidak menggantikan Video 01 instruksional 5–6 menit.
