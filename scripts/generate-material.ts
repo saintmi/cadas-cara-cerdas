@@ -23,8 +23,16 @@ const runtimeScript = `(() => {
   const manifest = JSON.parse(document.getElementById("cadas-manifest").textContent || "{}");
   const status = document.getElementById("status");
   const complete = document.getElementById("complete");
-  let canSubmit = true;
+  let canSubmit = false;
   const send = message => parent.postMessage(message, "*");
+  const controls = [...document.querySelectorAll("input,textarea,button")];
+  controls.forEach(element => { element.disabled = true; });
+  function emitViewedEvents() {
+    if (!canSubmit) return;
+    manifest.questions.forEach(question => {
+      send({ type: "CADAS_EVENT", eventId: makeId(), eventType: "question.viewed", payload: { questionId: question.id } });
+    });
+  }
   const makeId = () => crypto.randomUUID();
 
   function applyResponse(question, response) {
@@ -50,13 +58,14 @@ const runtimeScript = `(() => {
     if (event.source !== parent || !event.data || event.data.type !== "CADAS_INIT") return;
     const init = event.data;
     canSubmit = init.canSubmit !== false;
+    controls.forEach(element => { element.disabled = !canSubmit; });
     const answers = init.resumeState && Array.isArray(init.resumeState.answers) ? init.resumeState.answers : [];
     for (const answer of answers) {
       const question = manifest.questions.find(item => item.id === answer.question_id);
       if (question) applyResponse(question, answer.response);
     }
+    emitViewedEvents();
     if (!canSubmit) {
-      document.querySelectorAll("input,textarea,button").forEach(element => { element.disabled = true; });
       status.textContent = "Sesi ini sudah dikirim. Jawaban ditampilkan dalam mode baca saja.";
     } else if (answers.length) {
       status.textContent = "Jawaban tersimpan sebelumnya telah dipulihkan. Kamu dapat melanjutkan.";
@@ -73,7 +82,6 @@ const runtimeScript = `(() => {
   document.querySelectorAll(".card").forEach(card => {
     const index = Number(card.dataset.index);
     const question = manifest.questions[index];
-    send({ type: "CADAS_EVENT", eventId: makeId(), eventType: "question.viewed", payload: { questionId: question.id } });
     card.querySelector(".save").addEventListener("click", () => {
       if (!canSubmit) return;
       let response = {};
@@ -100,6 +108,8 @@ const runtimeScript = `(() => {
 
   complete.addEventListener("click", () => {
     if (!canSubmit) return;
+    canSubmit = false;
+    controls.forEach(element => { element.disabled = true; });
     send({ type: "CADAS_COMPLETE", eventId: makeId() });
     status.textContent = "Sesi dikirim.";
   });
