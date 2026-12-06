@@ -6,6 +6,7 @@ type Loader=()=>Promise<HandlerModule>;
 const routes:Record<string,Loader>={
 "/api/account/change-password":()=>import("../../api-handlers/account/change-password.js"),
 "/api/academic/overview":()=>import("../../api-handlers/academic/overview.js"),
+"/api/academic/rubrics":()=>import("../../api-handlers/academic/rubrics.js"),
 "/api/assignments":()=>import("../../api-handlers/assignments/index.js"),
 "/api/catalog":()=>import("../../api-handlers/catalog.js"),
 "/api/classes":()=>import("../../api-handlers/classes/index.js"),
