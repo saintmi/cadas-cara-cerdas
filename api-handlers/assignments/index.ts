@@ -34,6 +34,24 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           ORDER BY a.available_at NULLS FIRST, a.created_at DESC`,
         [actor.appUserId],
       );
+    } else if (actor.role === "guardian") {
+      result = await pool.query(
+        `SELECT a.*, pv.version, pv.package_type, lp.title AS package_title,
+                su.display_name AS student_name, ls.status AS session_status,
+                COUNT(ans.id)::int AS answer_count
+           FROM cadas.guardian_students gs
+           JOIN cadas.class_members cm ON cm.student_user_id=gs.student_user_id AND cm.left_at IS NULL
+           JOIN cadas.assignments a ON a.class_id=cm.class_id
+           JOIN cadas.package_versions pv ON pv.id=a.package_version_id
+           JOIN cadas.learning_packages lp ON lp.id=pv.package_id
+           JOIN cadas.app_users su ON su.id=gs.student_user_id
+           LEFT JOIN cadas.learning_sessions ls ON ls.assignment_id=a.id AND ls.student_user_id=gs.student_user_id
+           LEFT JOIN cadas.answer_submissions ans ON ans.session_id=ls.id
+          WHERE gs.guardian_user_id=$1 AND a.status NOT IN ('cancelled')
+          GROUP BY a.id,pv.version,pv.package_type,lp.title,su.display_name,ls.status
+          ORDER BY a.due_at NULLS LAST,a.created_at DESC`,
+        [actor.appUserId],
+      );
     } else if (actor.role === "teacher") {
       result = await pool.query(
         `SELECT a.*, pv.version, pv.package_type, lp.title AS package_title
