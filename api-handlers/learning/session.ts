@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from "../../src/lib/vercel-types.js";
 import { pool } from "../../src/lib/auth.js";
 import { getCadasActor, toRequestHeaders } from "../../src/lib/server-auth.js";
+import { isAllowedLearningContentUri } from "../../src/lib/learning-bridge.js";
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader("Cache-Control", "no-store");
@@ -38,6 +39,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(409).json({ error: "session_not_open" });
   }
   if (!row.content_uri) return res.status(409).json({ error: "learning_content_not_attached" });
+  if (!isAllowedLearningContentUri(row.content_uri)) return res.status(409).json({ error: "learning_content_origin_not_allowed" });
   const [answers, events] = await Promise.all([
     pool.query(
       `SELECT question_id,response,attempt_no,submitted_at
