@@ -42,11 +42,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       await client.query("ROLLBACK");
       return res.status(404).json({ error: "session_not_found" });
     }
-    if (session.rows[0].status !== "in_progress") {
-      await client.query("ROLLBACK");
-      return res.status(409).json({ error: "session_not_accepting_answers" });
-    }
-
     const question = findCanonicalQuestion(session.rows[0].manifest, parsed.data.questionId);
     if (!question) {
       await client.query("ROLLBACK");
@@ -66,6 +61,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       await client.query("COMMIT");
       if (!sameOwner) return res.status(409).json({ error: "idempotency_key_conflict" });
       return res.status(200).json({ submission: duplicate.rows[0], duplicate: true });
+    }
+
+    if (session.rows[0].status !== "in_progress") {
+      await client.query("ROLLBACK");
+      return res.status(409).json({ error: "session_not_accepting_answers" });
     }
 
     const attempt = await client.query(
