@@ -39,7 +39,7 @@ export const canonicalManifestSchema = z.object({
   packageCode: z.string().trim().min(3).max(80),
   version: z.string().trim().min(1).max(32),
   packageType: packageTypeSchema,
-  competencies: z.array(z.string().uuid()).max(100),
+  competencies: z.array(z.string().trim().min(1).max(120)).max(100),
   questions: z.array(canonicalQuestionSchema).min(1).max(500),
 }).passthrough().superRefine((manifest,ctx)=>{
   const ids=manifest.questions.map(q=>q.id);
