@@ -200,7 +200,7 @@ function LearningPlayer({ sessionId, onExit }: { sessionId: string; onExit: () =
           response:message.response,
         }, "Jawaban tersimpan.", idempotencyKey);
       } else if (message.type === "CADAS_COMPLETE") {
-        const eventId = crypto.randomUUID();
+        const eventId = messageUuid(message.eventId);
         await queueRequest("/api/learning/events", {
           sessionId,
           eventId,
