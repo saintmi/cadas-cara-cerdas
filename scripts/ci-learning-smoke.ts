@@ -7,8 +7,9 @@ const pool = new Pool({ connectionString });
 const client = await pool.connect();
 
 const ids = {
-  teacher: randomUUID(), student: randomUUID(), subject: randomUUID(),
-  level: randomUUID(), program: randomUUID(), classId: randomUUID(),
+  teacher: randomUUID(), student: randomUUID(), guardian: randomUUID(), academic: randomUUID(),
+  subject: randomUUID(), level: randomUUID(), program: randomUUID(), classId: randomUUID(),
+  schedule: randomUUID(),
   competency: randomUUID(), packageId: randomUUID(), versionId: randomUUID(),
   assignment: randomUUID(), session: randomUUID(), submission: randomUUID(),
   event: randomUUID(),
@@ -28,8 +29,24 @@ try {
   );
   await client.query("INSERT INTO cadas.teacher_profiles(user_id) VALUES($1)", [ids.teacher]);
   await client.query(
+    `INSERT INTO cadas.app_users(id,auth_provider,auth_subject,email,display_name,role,status)
+     VALUES($1,'ci',$2,$3,'CI Guardian','guardian','active')`,
+    [ids.guardian, ids.guardian, `guardian-${ids.guardian}@example.test`],
+  );
+  await client.query("INSERT INTO cadas.guardian_profiles(user_id) VALUES($1)", [ids.guardian]);
+  await client.query(
+    `INSERT INTO cadas.app_users(id,auth_provider,auth_subject,email,display_name,role,status)
+     VALUES($1,'ci',$2,$3,'CI Academic','academic','active')`,
+    [ids.academic, ids.academic, `academic-${ids.academic}@example.test`],
+  );
+  await client.query("INSERT INTO cadas.academic_profiles(user_id) VALUES($1)", [ids.academic]);
+  await client.query(
     "INSERT INTO cadas.student_profiles(user_id,student_code) VALUES($1,$2)",
     [ids.student, `CI-${ids.student.slice(0,8)}`],
+  );
+  await client.query(
+    "INSERT INTO cadas.guardian_students(guardian_user_id,student_user_id,relationship) VALUES($1,$2,'parent')",
+    [ids.guardian, ids.student],
   );
 
   await client.query(
@@ -51,6 +68,11 @@ try {
   );
   await client.query("INSERT INTO cadas.class_members(class_id,student_user_id) VALUES($1,$2)", [ids.classId, ids.student]);
   await client.query("INSERT INTO cadas.class_teachers(class_id,teacher_user_id) VALUES($1,$2)", [ids.classId, ids.teacher]);
+  await client.query(
+    `INSERT INTO cadas.class_schedules(id,class_id,starts_at,ends_at,delivery_mode,location)
+     VALUES($1,$2,now()+interval '1 day',now()+interval '1 day 1 hour','offline','CI Room')`,
+    [ids.schedule, ids.classId],
+  );
 
   await client.query(
     "INSERT INTO cadas.competencies(id,code,subject_id,academic_level_id,name) VALUES($1,$2,$3,$4,'CI Number Sense')",
@@ -206,8 +228,59 @@ try {
     throw new Error("Teacher mastery decision flow failed.");
   }
 
+  const guardianAssignments = await client.query(
+    `SELECT a.id,au.display_name AS student_name,ls.status AS session_status,COUNT(ans.id)::int AS answer_count
+       FROM cadas.guardian_students gs
+       JOIN cadas.class_members cm ON cm.student_user_id=gs.student_user_id AND cm.left_at IS NULL
+       JOIN cadas.assignments a ON a.class_id=cm.class_id
+       JOIN cadas.app_users au ON au.id=gs.student_user_id
+       LEFT JOIN cadas.learning_sessions ls ON ls.assignment_id=a.id AND ls.student_user_id=gs.student_user_id
+       LEFT JOIN cadas.answer_submissions ans ON ans.session_id=ls.id
+      WHERE gs.guardian_user_id=$1 AND a.status NOT IN ('cancelled')
+      GROUP BY a.id,au.display_name,ls.status`,
+    [ids.guardian],
+  );
+  if (guardianAssignments.rowCount !== 1 || guardianAssignments.rows[0].student_name !== "CI Student" || guardianAssignments.rows[0].answer_count !== 1) {
+    throw new Error("Guardian assignment isolation/reporting failed.");
+  }
+  const guardianSchedule = await client.query(
+    `SELECT cs.id FROM cadas.class_schedules cs
+      WHERE EXISTS (
+        SELECT 1 FROM cadas.class_members cm
+        JOIN cadas.guardian_students gs ON gs.student_user_id=cm.student_user_id
+        WHERE cm.class_id=cs.class_id AND cm.left_at IS NULL AND gs.guardian_user_id=$1
+      )`,
+    [ids.guardian],
+  );
+  if (guardianSchedule.rowCount !== 1) throw new Error("Guardian schedule scope failed.");
+
+  const academicOverview = await client.query(
+    `SELECT
+       (SELECT COUNT(*)::int FROM cadas.app_users WHERE role='student' AND status='active') AS active_students,
+       (SELECT COUNT(*)::int FROM cadas.app_users WHERE role='teacher' AND status='active') AS active_teachers,
+       (SELECT COUNT(*)::int FROM cadas.classes WHERE status='active') AS active_classes,
+       (SELECT COUNT(*)::int FROM cadas.competencies) AS active_competencies,
+       (SELECT COUNT(*)::int FROM cadas.answer_submissions s WHERE NOT EXISTS (SELECT 1 FROM cadas.teacher_reviews tr WHERE tr.submission_id=s.id)) AS pending_submissions`,
+  );
+  if (academicOverview.rows[0]?.active_students !== 1 ||
+      academicOverview.rows[0]?.active_teachers !== 1 ||
+      academicOverview.rows[0]?.active_classes !== 1 ||
+      academicOverview.rows[0]?.active_competencies !== 1 ||
+      academicOverview.rows[0]?.pending_submissions !== 0) {
+    throw new Error("Academic dashboard aggregation failed.");
+  }
+  const academicRole = await client.query(
+    `SELECT au.role,ap.user_id FROM cadas.app_users au
+      JOIN cadas.academic_profiles ap ON ap.user_id=au.id WHERE au.id=$1`,
+    [ids.academic],
+  );
+  if (academicRole.rows[0]?.role !== "academic") throw new Error("Academic role migration failed.");
+
+  const scheduleCount = await client.query("SELECT COUNT(*)::int AS total FROM cadas.class_schedules WHERE id=$1", [ids.schedule]);
+  if (scheduleCount.rows[0]?.total !== 1) throw new Error("Class schedule persistence failed.");
+
   await client.query("ROLLBACK");
-  console.log("LEARNING FLOW PASS: class scope, package competency, session, event/answer idempotency, teacher review, and explicit mastery.");
+  console.log("LEARNING FLOW PASS: class scope, package competency, session, event/answer idempotency, teacher review/mastery, guardian assignments/schedules, academic dashboard, and schedule persistence.");
 } catch (error) {
   await client.query("ROLLBACK").catch(() => undefined);
   throw error;
