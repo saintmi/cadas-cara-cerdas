@@ -10,7 +10,7 @@ const ids = {
   teacher: randomUUID(), student: randomUUID(), guardian: randomUUID(), academic: randomUUID(),
   subject: randomUUID(), level: randomUUID(), program: randomUUID(), classId: randomUUID(),
   schedule: randomUUID(),
-  competency: randomUUID(), packageId: randomUUID(), versionId: randomUUID(),
+  competency: randomUUID(), competencyCode: `CI-COMP-${randomUUID().slice(0,8)}`, packageId: randomUUID(), versionId: randomUUID(),
   packageCode: `CI-PKG-${randomUUID().slice(0,8)}`,
   assignment: randomUUID(), session: randomUUID(), submission: randomUUID(),
   event: randomUUID(),
@@ -83,12 +83,12 @@ try {
     "INSERT INTO cadas.learning_packages(id,package_code,subject_id,academic_level_id,title) VALUES($1,$2,$3,$4,'CI Package')",
     [ids.packageId, ids.packageCode, ids.subject, ids.level],
   );
-  const manifest = {
+  const manifestInput = {
     schemaVersion: "1.0",
     packageCode: ids.packageCode,
     version: "1.0.0",
     packageType: "core_learning",
-    competencies: [ids.competency],
+    competencies: [ids.competencyCode],
     questions: [{
       id: "Q01",
       responseType: "single_choice",
@@ -96,6 +96,17 @@ try {
       options: [{ id: "A", text: "Option A" }, { id: "B", text: "Option B" }],
     }],
   };
+  const competencyResolution = await client.query(
+    `SELECT id::text AS id,code FROM cadas.competencies
+      WHERE (id::text = ANY($1::text[]) OR code = ANY($1::text[]))
+        AND subject_id=$2
+        AND (academic_level_id IS NULL OR academic_level_id=$3)`,
+    [manifestInput.competencies,ids.subject,ids.level],
+  );
+  if (competencyResolution.rowCount !== 1 || competencyResolution.rows[0].id !== ids.competency) {
+    throw new Error("Curriculum competency code resolution failed.");
+  }
+  const manifest = { ...manifestInput, competencies: [competencyResolution.rows[0].id] };
   await client.query(
     `INSERT INTO cadas.package_versions(id,package_id,version,package_type,manifest,content_uri,content_sha256,publication_status,published_at)
      VALUES($1,$2,'1.0.0','core_learning',$3::jsonb,'https://example.test/ci.html',repeat('a',64),'published',now())`,
