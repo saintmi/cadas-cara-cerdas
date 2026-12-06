@@ -88,7 +88,6 @@ Langkah:
 - Audit seluruh isi folder Bab 1 dan dokumen induk terkait.
 - Catat path, versi, ukuran, status, dan fungsi setiap artefak.
 - Pisahkan file final, prototipe, arsip, metadata, dan file yang belum tersedia.
-- Abaikan isu typo lama yang sudah dinyatakan CASE CLOSED oleh pemilik produk. Dilarang mengangkatnya kembali dalam audit, diskusi, atau dokumen produksi.
 - Periksa aset media: file fisik, checksum, durasi, resolusi, ukuran, lisensi/izin, bukan sekadar metadata.
 - Catat integrasi Learning Player yang benar-benar tersedia; jangan mengarang endpoint, event, atau payload.
 
@@ -445,7 +444,7 @@ PDF panduan mata pelajaran Matematika Fase A–F revisi 3 (2025) gagal dibuka pa
 |---|---|---|
 | 1.0 | 6 Desember 2026 | SOP baseline. |
 | 1.0.1 | 6 Desember 2026 | Bukti audit baseline dan sumber buku dicatat. |
-| 1.0.2 | 6 Desember 2026 | Menutup isu typo lama sebagai CASE CLOSED; menghapus dua HTML prototipe dari branch aktif; menambahkan larangan mutlak reuse dan instruksi rebuild dari nol. |
+| 1.0.2 | 6 Desember 2026 | Menghapus dua HTML prototipe dari branch aktif; menambahkan larangan mutlak reuse dan instruksi rebuild dari nol. |
 
 
 ## 12. Re-audit repository dan kontrak Learning Player — 6 Desember 2026
