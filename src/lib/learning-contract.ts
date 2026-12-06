@@ -127,8 +127,12 @@ export function extractCanonicalManifestFromHtml(html: string): { success: true;
   const singleMarker = "id='cadas-manifest'";
   const doubleIndex = lowerHtml.indexOf(doubleMarker);
   const singleIndex = lowerHtml.indexOf(singleMarker);
+  const duplicateDouble = doubleIndex >= 0 && lowerHtml.indexOf(doubleMarker, doubleIndex + doubleMarker.length) >= 0;
+  const duplicateSingle = singleIndex >= 0 && lowerHtml.indexOf(singleMarker, singleIndex + singleMarker.length) >= 0;
   const markerIndexes = [doubleIndex, singleIndex].filter(index => index >= 0);
-  if (markerIndexes.length !== 1) return { success:false, error:"canonical_manifest_missing_or_duplicated" };
+  if (markerIndexes.length !== 1 || duplicateDouble || duplicateSingle) {
+    return { success:false, error:"canonical_manifest_missing_or_duplicated" };
+  }
   const manifestIndex = markerIndexes[0];
   const scriptStart = lowerHtml.lastIndexOf("<script", manifestIndex);
   const scriptOpenEnd = lowerHtml.indexOf(">", manifestIndex);
