@@ -26,16 +26,19 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "invalid_input", details: z.flattenError(parsed.error) });
   const lowerHtml = parsed.data.html.toLowerCase();
-  const manifestMarker = 'id="cadas-manifest"';
-  const manifestIndex = lowerHtml.indexOf(manifestMarker);
-  if (manifestIndex < 0 || lowerHtml.indexOf(manifestMarker, manifestIndex + manifestMarker.length) >= 0) {
-    return res.status(400).json({ error: "canonical_manifest_missing_or_duplicated" });
-  }
+  const doubleMarker = 'id="cadas-manifest"';
+  const singleMarker = "id='cadas-manifest'";
+  const doubleIndex = lowerHtml.indexOf(doubleMarker);
+  const singleIndex = lowerHtml.indexOf(singleMarker);
+  const markerIndexes = [doubleIndex, singleIndex].filter(index => index >= 0);
+  if (markerIndexes.length !== 1) return res.status(400).json({ error: "canonical_manifest_missing_or_duplicated" });
+  const manifestIndex = markerIndexes[0];
   const scriptStart = lowerHtml.lastIndexOf("<script", manifestIndex);
   const scriptOpenEnd = lowerHtml.indexOf(">", manifestIndex);
   const scriptCloseStart = lowerHtml.indexOf("</script>", scriptOpenEnd);
+  const scriptOpenTag = scriptStart >= 0 && scriptOpenEnd >= 0 ? lowerHtml.slice(scriptStart, scriptOpenEnd + 1) : "";
   if (scriptStart < 0 || scriptOpenEnd < 0 || scriptCloseStart < 0 ||
-      !lowerHtml.slice(scriptStart, scriptOpenEnd + 1).includes('type="application/cadas+json"')) {
+      !(scriptOpenTag.includes('type="application/cadas+json"') || scriptOpenTag.includes("type='application/cadas+json'"))) {
     return res.status(400).json({ error: "canonical_manifest_missing_or_duplicated" });
   }
   const manifestText = parsed.data.html.slice(scriptOpenEnd + 1, scriptCloseStart);
