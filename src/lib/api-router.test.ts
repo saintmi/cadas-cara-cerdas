@@ -68,6 +68,10 @@ describe("Canonical learning contract",()=>{
   expect(contract.validateCanonicalManifest({...valid,questions:[...valid.questions,...valid.questions]}).success).toBe(false);
   expect(contract.findCanonicalQuestion(valid,"Q99")).toBeNull();
  });
+ it("rejects private answer keys from student-facing manifests",()=>{
+  expect(contract.validateCanonicalManifest({...valid,answerKey:{Q01:"B"}}).success).toBe(false);
+  expect(contract.validateCanonicalManifest({...valid,questions:[{...valid.questions[0],correctAnswer:"4"}]}).success).toBe(false);
+ });
  it("validates event-specific payload requirements",()=>{
   expect(contract.validateLearningEventPayload("question.viewed",{questionId:"Q01"}).success).toBe(true);
   expect(contract.validateLearningEventPayload("question.viewed",{}).success).toBe(false);
