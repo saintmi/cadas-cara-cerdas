@@ -3,6 +3,7 @@ import { z } from "zod";
 import { pool } from "../../src/lib/auth.js";
 import { getCadasActor, toRequestHeaders } from "../../src/lib/server-auth.js";
 import { isAllowedLearningContentUri } from "../../src/lib/learning-bridge.js";
+import { validateCanonicalManifest } from "../../src/lib/learning-contract.js";
 
 const packageTypes = ["core_learning", "game_practice", "teacher_test", "mastery", "reinforcement_bridge"] as const;
 const schema = z.object({
@@ -13,8 +14,8 @@ const schema = z.object({
   version: z.string().trim().min(1).max(32),
   packageType: z.enum(packageTypes),
   manifest: z.record(z.string(), z.unknown()),
-  contentUri: z.string().url().refine(isAllowedLearningContentUri).nullable().optional(),
-  contentSha256: z.string().regex(/^[a-f0-9]{64}$/i).nullable().optional(),
+  contentUri: z.string().url().refine(isAllowedLearningContentUri),
+  contentSha256: z.string().regex(/^[a-f0-9]{64}$/i),
   competencyIds: z.array(z.string().uuid()).max(100).default([]),
 });
 
@@ -52,6 +53,19 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (!["super_admin", "admin"].includes(actor.role)) return res.status(403).json({ error: "forbidden" });
     const parsed = schema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: "invalid_input", details: z.flattenError(parsed.error) });
+    const manifest = validateCanonicalManifest(parsed.data.manifest);
+    if (!manifest.success ||
+        manifest.data.packageCode !== parsed.data.packageCode ||
+        manifest.data.version !== parsed.data.version ||
+        manifest.data.packageType !== parsed.data.packageType) {
+      return res.status(422).json({ error: "canonical_manifest_mismatch_or_private_answer_key" });
+    }
+    const manifestCompetencies = [...manifest.data.competencies].sort();
+    const selectedCompetencies = [...parsed.data.competencyIds].sort();
+    if (manifestCompetencies.length !== selectedCompetencies.length ||
+        manifestCompetencies.some((id, index) => id !== selectedCompetencies[index])) {
+      return res.status(422).json({ error: "manifest_competency_mapping_mismatch" });
+    }
     const client = await pool.connect();
     try {
       await client.query("BEGIN");
