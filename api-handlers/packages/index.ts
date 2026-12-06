@@ -2,6 +2,7 @@ import type { VercelRequest, VercelResponse } from "../../src/lib/vercel-types.j
 import { z } from "zod";
 import { pool } from "../../src/lib/auth.js";
 import { getCadasActor, toRequestHeaders } from "../../src/lib/server-auth.js";
+import { isAllowedLearningContentUri } from "../../src/lib/learning-bridge.js";
 
 const packageTypes = ["core_learning", "game_practice", "teacher_test", "mastery", "reinforcement_bridge"] as const;
 const schema = z.object({
@@ -12,7 +13,7 @@ const schema = z.object({
   version: z.string().trim().min(1).max(32),
   packageType: z.enum(packageTypes),
   manifest: z.record(z.string(), z.unknown()),
-  contentUri: z.string().url().refine(v => v.startsWith("https://")).nullable().optional(),
+  contentUri: z.string().url().refine(isAllowedLearningContentUri).nullable().optional(),
   contentSha256: z.string().regex(/^[a-f0-9]{64}$/i).nullable().optional(),
   competencyIds: z.array(z.string().uuid()).max(100).default([]),
 });
