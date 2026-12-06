@@ -45,7 +45,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           ORDER BY a.created_at DESC`,
         [actor.appUserId],
       );
-    } else if (actor.role === "admin" || actor.role === "super_admin") {
+    } else if (actor.role === "admin" || actor.role === "super_admin" || actor.role === "academic") {
       result = await pool.query(
         `SELECT a.*, pv.version, pv.package_type, lp.title AS package_title
            FROM cadas.assignments a
