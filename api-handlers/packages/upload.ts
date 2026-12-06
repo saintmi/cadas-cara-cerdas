@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { put } from "@vercel/blob";
 import { z } from "zod";
 import { getCadasActor, toRequestHeaders } from "../../src/lib/server-auth.js";
-import { packageTypeSchema, validateCanonicalManifest } from "../../src/lib/learning-contract.js";
+import { extractCanonicalManifestFromHtml, packageTypeSchema, validateCanonicalManifest } from "../../src/lib/learning-contract.js";
 
 const schema = z.object({
   packageCode: z.string().trim().min(3).max(80).regex(/^[A-Za-z0-9_-]+$/),
@@ -25,30 +25,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!["super_admin", "admin"].includes(actor.role)) return res.status(403).json({ error: "forbidden" });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "invalid_input", details: z.flattenError(parsed.error) });
-  const lowerHtml = parsed.data.html.toLowerCase();
-  const doubleMarker = 'id="cadas-manifest"';
-  const singleMarker = "id='cadas-manifest'";
-  const doubleIndex = lowerHtml.indexOf(doubleMarker);
-  const singleIndex = lowerHtml.indexOf(singleMarker);
-  const markerIndexes = [doubleIndex, singleIndex].filter(index => index >= 0);
-  if (markerIndexes.length !== 1) return res.status(400).json({ error: "canonical_manifest_missing_or_duplicated" });
-  const manifestIndex = markerIndexes[0];
-  const scriptStart = lowerHtml.lastIndexOf("<script", manifestIndex);
-  const scriptOpenEnd = lowerHtml.indexOf(">", manifestIndex);
-  const scriptCloseStart = lowerHtml.indexOf("</script>", scriptOpenEnd);
-  const scriptOpenTag = scriptStart >= 0 && scriptOpenEnd >= 0 ? lowerHtml.slice(scriptStart, scriptOpenEnd + 1) : "";
-  if (scriptStart < 0 || scriptOpenEnd < 0 || scriptCloseStart < 0 ||
-      !(scriptOpenTag.includes('type="application/cadas+json"') || scriptOpenTag.includes("type='application/cadas+json'"))) {
-    return res.status(400).json({ error: "canonical_manifest_missing_or_duplicated" });
-  }
-  const manifestText = parsed.data.html.slice(scriptOpenEnd + 1, scriptCloseStart);
-  let manifestValue: unknown;
-  try {
-    manifestValue = JSON.parse(manifestText);
-  } catch {
-    return res.status(400).json({ error: "canonical_manifest_invalid_json" });
-  }
-  const manifest = validateCanonicalManifest(manifestValue);
+  const extracted = extractCanonicalManifestFromHtml(parsed.data.html);
+  if (!extracted.success) return res.status(400).json({ error: extracted.error });
+  const manifest = validateCanonicalManifest(extracted.manifest);
   if (!manifest.success ||
       manifest.data.packageCode !== parsed.data.packageCode ||
       manifest.data.version !== parsed.data.version ||
