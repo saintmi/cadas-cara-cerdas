@@ -2812,3 +2812,31 @@ A task is not complete merely because it was discussed, planned, coded, deployed
 **Current sequence is P0 → P1 → P2 → P3 → P4 → P5. Final HTML mass production stays on hold until P0–P4 pass.**
 
 This is a binding release decision and must be preserved in all future handoffs, progress reports, CI/release checklists and application-development sessions.
+
+
+## 35. IMPLEMENTATION UPDATE — PACKAGE MANIFEST TYPE-SAFETY HARDENING
+
+**Date:** 6 December 2026  
+**Branch:** `main`  
+**Code commits:** `89a361a8d0165fea5cb907d9191e315f82ea2f7d`, `066b64eca2cf2791960f004c93ac58ab2e0939b5`
+
+### Changes made
+
+- Updated `api-handlers/packages/upload.ts` and `api-handlers/packages/index.ts` to narrow the canonical-manifest extraction result through the explicit error-property discriminator (`"error" in extracted`). This addresses the TypeScript union-property diagnostics previously recorded for access to `extracted.error`.
+- No database migration, production data write, deployment configuration change, or HTML material production was performed in this change.
+
+### Verification status
+
+- GitHub commit status for `066b64eca2cf2791960f004c93ac58ab2e0939b5`: **PENDING** at the time of this entry (Vercel check).
+- Typecheck, unit tests, production build, deployment completion and runtime verification for these exact commits: **NOT YET VERIFIED**. Do not mark P0 passed on the basis of the source edit alone.
+
+### Remaining application gaps / blockers
+
+1. **P0 — Production security cleanup and verification:** bootstrap endpoint removal/disablement and temporary provisioning-secret cleanup remain unverified; the earlier production endpoint probe returned 405 for GET, which confirms the route still exists and only rejects that method. Production Super Admin login/role regression and clean build/deploy must be rechecked against the latest commit.
+2. **P1 — Browser-level Learning System acceptance:** authenticated browser journey, package-version isolation, sandbox/bridge runtime, YouTube failure fallback, autosave/restart/offline recovery, duplicate/retry behavior, and role-isolation regression remain NOT_RUN or not evidenced as complete.
+3. **P2 — Assessment Engine:** private answer-key/rubric lifecycle, server-side deterministic scoring, partial-credit rules, method/reasoning evaluation, benchmark corpus and confidence-based teacher routing remain NOT_IMPLEMENTED or PARTIAL.
+4. **P3 — Learning Intelligence:** six-dimension mastery, calibrated AI analysis, longitudinal profile, teacher briefing, parent narrative report and approved delayed-retention policy remain NOT_IMPLEMENTED or PARTIAL. No AI provider key/configuration was verified in the earlier production audit.
+5. **P4 — End-to-end acceptance:** complete authenticated student → assessment → teacher → parent workflow has not been demonstrated with safe non-production test data.
+6. **P5 — Final HTML production:** remains ON HOLD by owner decision in Section 34 until P0–P4 are each independently evidenced as PASS.
+
+**Go/no-go:** NO-GO for operational launch and final HTML mass production. The two package-handler edits are a targeted type-safety correction only; they do not close the broader application gates. Re-run CI and verify the deployed commit before changing any gate status.
