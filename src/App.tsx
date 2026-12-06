@@ -474,8 +474,17 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
       setPackageFile(null);
       setPackageForm({...packageForm,packageCode:"",title:"",competencyIds:[]});
       await refresh();
-    } catch {
-      setNotice("Paket gagal dibuat. Periksa konfigurasi storage, kode paket, dan versi.");
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : "";
+      if (reason.includes("manifest_competency_mapping_mismatch")) {
+        setNotice("Kode kompetensi di manifest HTML harus sama dengan kompetensi yang dipilih pada formulir.");
+      } else if (reason.includes("canonical_manifest")) {
+        setNotice("Manifest HTML tidak valid atau identitas paket tidak cocok. Periksa kode paket, versi, jenis, dan data soal.");
+      } else if (reason.includes("uploaded_html_hash_mismatch")) {
+        setNotice("Isi HTML berubah setelah diunggah. Unggah ulang file materi.");
+      } else {
+        setNotice("Paket gagal dibuat. Periksa storage, koneksi, dan metadata paket.");
+      }
     }
   }
 
