@@ -14,6 +14,11 @@ type Profile = {
 };
 type ClassItem = { id: string; code: string; name: string; subject_name?: string; program_name?: string };
 type Assignment = { id: string; title: string; status: string; package_title?: string; package_type?: string };
+type LearningOutboxItem = {
+  id: string;
+  path: "/api/learning/events" | "/api/learning/submissions";
+  body: Record<string, unknown>;
+};
 
 function messageUuid(value: unknown): string {
   return typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)
@@ -82,6 +87,7 @@ function LearningPlayer({ sessionId, onExit }: { sessionId: string; onExit: () =
   const [resource, setResource] = useState<{content_uri:string;assignment_title:string;manifest:Record<string,unknown>;resume_state:{answers:Array<{question_id:string;response:Record<string,unknown>;attempt_no:number;submitted_at:string}>;events:Array<{event_id:string;event_type:string;occurred_at:string;payload:Record<string,unknown>}>}} | null>(null);
   const [status, setStatus] = useState("Memuat materi…");
   const [error, setError] = useState("");
+  const [pendingCount, setPendingCount] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -97,63 +103,120 @@ function LearningPlayer({ sessionId, onExit }: { sessionId: string; onExit: () =
 
   useEffect(() => {
     let messageQueue = Promise.resolve();
+    let flushing = false;
+    const storageKey = `cadas:learning-outbox:${sessionId}`;
+    let outbox: LearningOutboxItem[] = [];
+    try {
+      const stored = localStorage.getItem(storageKey);
+      const parsed = stored ? JSON.parse(stored) as unknown : [];
+      if (Array.isArray(parsed)) {
+        outbox = parsed.filter((item): item is LearningOutboxItem =>
+          !!item && typeof item === "object" &&
+          typeof (item as LearningOutboxItem).id === "string" &&
+          ["/api/learning/events", "/api/learning/submissions"].includes((item as LearningOutboxItem).path) &&
+          !!(item as LearningOutboxItem).body &&
+          typeof (item as LearningOutboxItem).body === "object" &&
+          (item as LearningOutboxItem).body.sessionId === sessionId
+        );
+      }
+    } catch {
+      outbox = [];
+    }
+    setPendingCount(outbox.length);
+
+    function persistOutbox() {
+      try {
+        if (outbox.length) localStorage.setItem(storageKey, JSON.stringify(outbox));
+        else localStorage.removeItem(storageKey);
+      } catch {
+        setStatus("Penyimpanan sementara perangkat penuh. Jangan tutup materi sebelum koneksi pulih.");
+      }
+      setPendingCount(outbox.length);
+    }
+
+    async function flushOutbox(): Promise<boolean> {
+      if (flushing || !navigator.onLine) return false;
+      flushing = true;
+      try {
+        while (outbox.length) {
+          const item = outbox[0];
+          await api(item.path, { method:"POST", body:JSON.stringify(item.body) });
+          outbox.shift();
+          persistOutbox();
+        }
+        return true;
+      } catch {
+        setStatus("Sebagian aktivitas masih tersimpan sementara di perangkat dan akan dikirim ulang saat koneksi tersedia.");
+        return false;
+      } finally {
+        flushing = false;
+      }
+    }
+
+    async function queueRequest(
+      path: LearningOutboxItem["path"],
+      body: Record<string, unknown>,
+      successMessage: string,
+      id: string,
+    ) {
+      if (!outbox.some(item => item.id === id)) outbox.push({ id, path, body });
+      persistOutbox();
+      const flushed = await flushOutbox();
+      if (flushed && outbox.length === 0) setStatus(successMessage);
+      else setStatus("Aktivitas tersimpan sementara di perangkat; pengiriman akan dilanjutkan saat koneksi pulih.");
+    }
+
     function enqueue(event: MessageEvent) {
       messageQueue = messageQueue.then(() => receive(event)).catch(() => {
         setStatus("Aktivitas belum tersimpan. Periksa koneksi sebelum meninggalkan materi.");
       });
     }
+
     async function receive(event: MessageEvent) {
       if (event.source !== frame.current?.contentWindow) return;
       if (!isTrustedLearningOrigin(event.origin, resource?.content_uri ?? "", window.location.origin)) return;
       if (!event.data || typeof event.data !== "object") return;
       const message = event.data as Record<string, unknown>;
-      try {
-        if (message.type === "CADAS_EVENT") {
-          const eventType = message.eventType;
-          const allowed = ["question.viewed","hint.shown","explanation.shown","game.completed","test.started","test.submitted"];
-          if (typeof eventType !== "string" || !allowed.includes(eventType)) return;
-          await api("/api/learning/events", {
-            method:"POST",
-            body:JSON.stringify({
-              sessionId,
-              eventId: messageUuid(message.eventId),
-              eventType,
-              occurredAt: new Date().toISOString(),
-              payload: message.payload && typeof message.payload === "object" ? message.payload : {},
-            }),
-          });
-          setStatus("Aktivitas belajar tersimpan.");
-        } else if (message.type === "CADAS_SUBMISSION") {
-          if (typeof message.questionId !== "string" || !message.response || typeof message.response !== "object") return;
-          await api("/api/learning/submissions", {
-            method:"POST",
-            body:JSON.stringify({
-              sessionId,
-              questionId:message.questionId,
-              idempotencyKey: messageUuid(message.idempotencyKey),
-              response:message.response,
-            }),
-          });
-          setStatus("Jawaban tersimpan.");
-        } else if (message.type === "CADAS_COMPLETE") {
-          await api("/api/learning/events", {
-            method:"POST",
-            body:JSON.stringify({
-              sessionId,
-              eventId:crypto.randomUUID(),
-              eventType:"session.completed",
-              occurredAt:new Date().toISOString(),
-              payload:{source:"learning_player"},
-            }),
-          });
-          setStatus("Materi selesai dan sudah dikirim untuk proses penilaian.");
-        }
-      } catch {
-        setStatus("Aktivitas belum tersimpan. Periksa koneksi sebelum meninggalkan materi.");
+      if (message.type === "CADAS_EVENT") {
+        const eventType = message.eventType;
+        const allowed = ["question.viewed","hint.shown","explanation.shown","game.completed","test.started","test.submitted"];
+        if (typeof eventType !== "string" || !allowed.includes(eventType)) return;
+        const eventId = messageUuid(message.eventId);
+        await queueRequest("/api/learning/events", {
+          sessionId,
+          eventId,
+          eventType,
+          occurredAt: new Date().toISOString(),
+          payload: message.payload && typeof message.payload === "object" ? message.payload : {},
+        }, "Aktivitas belajar tersimpan.", eventId);
+      } else if (message.type === "CADAS_SUBMISSION") {
+        if (typeof message.questionId !== "string" || !message.response || typeof message.response !== "object") return;
+        const idempotencyKey = messageUuid(message.idempotencyKey);
+        await queueRequest("/api/learning/submissions", {
+          sessionId,
+          questionId:message.questionId,
+          idempotencyKey,
+          response:message.response,
+        }, "Jawaban tersimpan.", idempotencyKey);
+      } else if (message.type === "CADAS_COMPLETE") {
+        const eventId = crypto.randomUUID();
+        await queueRequest("/api/learning/events", {
+          sessionId,
+          eventId,
+          eventType:"session.completed",
+          occurredAt:new Date().toISOString(),
+          payload:{source:"learning_player"},
+        }, "Materi selesai dan sudah dikirim untuk proses penilaian.", eventId);
       }
     }
+
     window.addEventListener("message", enqueue);
-    return () => window.removeEventListener("message", enqueue);
+    window.addEventListener("online", flushOutbox);
+    void flushOutbox();
+    return () => {
+      window.removeEventListener("message", enqueue);
+      window.removeEventListener("online", flushOutbox);
+    };
   }, [sessionId, resource?.content_uri]);
 
   if (error) return <main className="player-shell"><p>{error}</p><button className="submit-button" onClick={onExit}>Kembali</button></main>;
@@ -166,7 +229,7 @@ function LearningPlayer({ sessionId, onExit }: { sessionId: string; onExit: () =
       <header className="player-header">
         <button className="text-button" onClick={onExit}>← Kembali ke dashboard</button>
         <strong>{resource.assignment_title}</strong>
-        <span>{status}</span>
+        <span>{status}{pendingCount > 0 ? ` · ${pendingCount} aktivitas menunggu sinkronisasi` : ""}</span>
       </header>
       <iframe
         ref={frame}
