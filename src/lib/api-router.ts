@@ -25,6 +25,7 @@ const routes:Record<string,Loader>={
 "/api/packages/upload":()=>import("../../api-handlers/packages/upload.js"),
 "/api/progress":()=>import("../../api-handlers/progress.js"),
 "/api/staff":()=>import("../../api-handlers/staff/index.js"),
+"/api/schedules":()=>import("../../api-handlers/schedules/index.js"),
 "/api/students":()=>import("../../api-handlers/students/index.js"),
 "/api/teacher/mastery":()=>import("../../api-handlers/teacher/mastery.js"),
 "/api/teacher/reviews":()=>import("../../api-handlers/teacher/reviews.js"),
