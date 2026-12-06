@@ -24,19 +24,25 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!["super_admin", "admin"].includes(actor.role)) return res.status(403).json({ error: "forbidden" });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "invalid_input", details: z.flattenError(parsed.error) });
-  const manifestMatches = [...parsed.data.html.matchAll(/<script\b(?=[^>]*\btype=["']application\/cadas\+json["'])(?=[^>]*\bid=["']cadas-manifest["'])[^>]*>([\s\S]*?)<\/script>/gi)];
-  if (manifestMatches.length !== 1) return res.status(400).json({ error: "canonical_manifest_missing_or_duplicated" });
+  const lowerHtml = parsed.data.html.toLowerCase();
+  const manifestMarker = 'id="cadas-manifest"';
+  const manifestIndex = lowerHtml.indexOf(manifestMarker);
+  if (manifestIndex < 0 || lowerHtml.indexOf(manifestMarker, manifestIndex + manifestMarker.length) >= 0) {
+    return res.status(400).json({ error: "canonical_manifest_missing_or_duplicated" });
+  }
+  const scriptStart = lowerHtml.lastIndexOf("<script", manifestIndex);
+  const scriptOpenEnd = lowerHtml.indexOf(">", manifestIndex);
+  const scriptCloseStart = lowerHtml.indexOf("</script>", scriptOpenEnd);
+  if (scriptStart < 0 || scriptOpenEnd < 0 || scriptCloseStart < 0 ||
+      !lowerHtml.slice(scriptStart, scriptOpenEnd + 1).includes('type="application/cadas+json"')) {
+    return res.status(400).json({ error: "canonical_manifest_missing_or_duplicated" });
+  }
+  const manifestText = parsed.data.html.slice(scriptOpenEnd + 1, scriptCloseStart);
   let manifestValue: unknown;
   try {
-    manifestValue = JSON.parse(manifestMatches[0][1]);
+    manifestValue = JSON.parse(manifestText);
   } catch {
     return res.status(400).json({ error: "canonical_manifest_invalid_json" });
-  }
-  const manifest = validateCanonicalManifest(manifestValue);
-  if (!manifest.success ||
-      manifest.data.packageCode !== parsed.data.packageCode ||
-      manifest.data.version !== parsed.data.version) {
-    return res.status(422).json({ error: "canonical_manifest_invalid_or_mismatched" });
   }
   if (!process.env.BLOB_READ_WRITE_TOKEN) return res.status(503).json({ error: "package_storage_not_configured" });
 
