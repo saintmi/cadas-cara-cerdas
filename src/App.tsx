@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { authClient } from "./lib/auth-client";
 import { getTrustedLearningOrigin, isTrustedLearningOrigin } from "./lib/learning-bridge";
+import { extractCanonicalManifestFromHtml, validateCanonicalManifest } from "./lib/learning-contract";
 
 type LoginMode = "student" | "adult";
 type Profile = {
@@ -449,9 +450,11 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
     if (!packageFile) { setNotice("Pilih satu file HTML materi terlebih dahulu."); return; }
     try {
       const html = await packageFile.text();
-      const manifestMatch = html.match(/<script\s+type=["']application\/cadas\+json["']\s+id=["']cadas-manifest["']>([\s\S]*?)<\/script>/i);
-      if (!manifestMatch) throw new Error("canonical_manifest_missing");
-      const canonicalManifest = JSON.parse(manifestMatch[1]) as Record<string, unknown>;
+      const extractedManifest = extractCanonicalManifestFromHtml(html);
+      if (!extractedManifest.success) throw new Error(extractedManifest.error);
+      const validatedManifest = validateCanonicalManifest(extractedManifest.manifest);
+      if (!validatedManifest.success) throw new Error("canonical_manifest_invalid");
+      const canonicalManifest = validatedManifest.data as unknown as Record<string, unknown>;
       if (canonicalManifest.packageCode !== packageForm.packageCode || canonicalManifest.version !== packageForm.version || canonicalManifest.packageType !== packageForm.packageType) throw new Error("canonical_manifest_mismatch");
       const uploaded = await api<{contentUri:string;contentSha256:string}>("/api/packages/upload", {
         method:"POST",
