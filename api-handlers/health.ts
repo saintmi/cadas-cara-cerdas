@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from "../src/lib/vercel-types.js";
-import { pool } from "../src/lib/auth.js";
+import { pool } from "../src/lib/database.js";
 
 export default async function handler(_req: VercelRequest, res: VercelResponse) {
   res.setHeader("Cache-Control", "no-store");
