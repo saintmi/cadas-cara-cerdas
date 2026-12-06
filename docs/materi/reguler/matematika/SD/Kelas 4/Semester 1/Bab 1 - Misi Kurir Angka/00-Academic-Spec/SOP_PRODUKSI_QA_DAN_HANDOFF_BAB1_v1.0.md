@@ -2,7 +2,7 @@
 ## CADAS Matematika Kelas IV SD — Semester 1 — Bab 1: Misi Kurir Angka
 
 - **Dokumen:** SOP-PROD-CADAS-G04-S1-C01
-- **Versi:** 1.0.5
+- **Versi:** 1.0.6
 - **Tanggal baseline:** 6 Desember 2026
 - **Repositori sumber utama:** `saintmi/cadas-cara-cerdas`
 - **Branch:** `main`
@@ -521,13 +521,13 @@ Batas bukti: ini adalah pemeriksaan salinan terindeks pada mirror sekunder, buka
 | Gate | Status terbaru | Catatan |
 |---|---|---|
 | AC-02 Tujuan pembelajaran | DRAFT tersedia — siap direview Tim Produksi Material | Tujuan terukur A–I sudah dirumuskan; review guru bukan blocker pekerjaan fondasi |
-| AC-03 Canonical lesson data | NOT STARTED | Draft tujuan belum merupakan canonical data produksi |
-| AC-04 Canonical item bank | NOT STARTED | Belum ada item final dengan ID dan review |
+| AC-03 Canonical lesson data | DRAFT TERSTRUKTUR TERSEDIA | File CANONICAL_LESSON_DATA_BAB1_v0.1.0.json berisi 9 kompetensi, 27 tujuan, 27 blueprint evidence; validasi struktur 6/6 PASS |
+| AC-04 Canonical item bank | BLUEPRINT TERSEDIA; ITEM FINAL BELUM DIBANGUN | ID evidence dan kebutuhan tipe item terdefinisi; item ujian final dan kunci privat merupakan pekerjaan produksi berikutnya |
 | LP origin architecture | PROPOSED | Rekomendasi tertulis; belum diterapkan atau browser-tested |
 | CI dokumentasi sebelumnya | PASS | Run untuk SOP/matriks/README sebelumnya berhasil |
 | CI dokumen terbaru | RUNNING/QUEUED saat pencatatan | Belum boleh dinyatakan lulus |
 
-Fase 0 dan Fase 1 tetap IN PROGRESS hanya karena pekerjaan fondasi/artefak dan bukti teknis yang masih harus diselesaikan. Review guru tidak termasuk blocker fase penyusun; review tersebut menjadi tanggung jawab Tim Produksi Material setelah handoff.
+Fase 0 tetap IN PROGRESS karena audit metadata fisik aset dan audit runtime/deployment belum selesai. Fase 1: fondasi terstruktur A–I dan paket handoff telah tersedia; review guru bukan blocker penyusun dan menjadi tanggung jawab Tim Produksi Material. Item final, kunci/rubrik privat, serta penetapan ambang mastery harus dilengkapi oleh jalur produksi/pemilik kebijakan akademik sebelum rilis.
 
 ### Log revisi
 | Versi | Tanggal | Perubahan |
@@ -580,3 +580,38 @@ Status READY FOR MATERIAL-PRODUCTION REVIEW tidak sama dengan READY FOR PUBLIC R
 | Versi | Tanggal | Perubahan |
 |---|---|---|
 | 1.0.5 | 6 Desember 2026 | Menetapkan batas tanggung jawab: review guru menjadi tugas Tim Produksi Material setelah handoff, bukan blocker pekerjaan fondasi; memperjelas gate Fase 1 dan kriteria handoff. |
+| 1.0.6 | 6 Desember 2026 | Mencatat canonical lesson data A–I dan paket handoff; validasi struktur 6/6 PASS; memperbarui status gate AC-03/AC-04 dan memisahkan sisa tugas produksi dari fondasi. |
+
+
+## 15. Hasil penyelesaian fondasi dan handoff — 6 Desember 2026
+
+### Artefak baru
+- `CANONICAL_LESSON_DATA_BAB1_v0.1.0.json`: 9 kompetensi A–I, 27 tujuan, 27 blueprint evidence, prasyarat, representasi, strategi kandidat, miskonsepsi, dan rujukan halaman.
+- `PAKET_HANDOFF_TIM_MATERIAL_PRODUCTION_BAB1_v0.1.md`: tanggung jawab penerima, daftar produksi, kontrak Learning Player yang terverifikasi, isu keamanan origin, dan kriteria penerimaan.
+- README akademik diperbarui untuk mengindeks kedua artefak.
+
+### Validasi struktur canonical data
+| Pemeriksaan | Hasil |
+|---|---|
+| JSON parse | PASS |
+| 9 kompetensi berurutan A–I | PASS |
+| 27 ID tujuan unik | PASS |
+| Semua tujuan terpetakan ke kompetensi | PASS |
+| 27 ID evidence unik | PASS |
+| Semua evidence terpetakan dan prasyarat dikenal | PASS |
+| **Total** | **6/6 PASS** |
+
+Validasi ini menguji integritas struktur, bukan kebenaran isi matematika atau persetujuan akademik final.
+
+### Status handoff
+**FOUNDATION PACKAGE READY FOR MATERIAL-PRODUCTION REVIEW.** Tim Produksi Material dapat mulai review dan produksi. Pekerjaan yang tersisa di tim penerima adalah item final, kunci/rubrik privat, produksi lima master HTML, video, uji beban, QA, dan backtest. Isu origin Learning Player harus ditutup sebelum integrasi runtime; tidak perlu menghentikan penyusunan materi secara paralel.
+
+### Sisa audit fase 0
+- Audit SHA-256/dimensi/profil warna/lisensi logo secara fisik.
+- Audit runtime aplikasi dan deployment.
+- Verifikasi langsung PDF resmi Panduan Matematika 2025 bila tersedia; klaim yang belum diverifikasi tetap ditandai.
+
+### Log revisi
+| Versi | Tanggal | Perubahan |
+|---|---|---|
+| 1.0.6 | 6 Desember 2026 | Merekam canonical data, hasil validasi struktur, paket handoff, dan status pemisahan tugas produksi dari pekerjaan fondasi. |
