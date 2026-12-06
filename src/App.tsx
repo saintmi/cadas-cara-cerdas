@@ -426,7 +426,7 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
       if (canonicalManifest.packageCode !== packageForm.packageCode || canonicalManifest.version !== packageForm.version || canonicalManifest.packageType !== packageForm.packageType) throw new Error("canonical_manifest_mismatch");
       const uploaded = await api<{contentUri:string;contentSha256:string}>("/api/packages/upload", {
         method:"POST",
-        body:JSON.stringify({packageCode:packageForm.packageCode,version:packageForm.version,html}),
+        body:JSON.stringify({packageCode:packageForm.packageCode,version:packageForm.version,packageType:packageForm.packageType,html}),
       });
       const created = await api<{version:{id:string}}>("/api/packages", {
         method:"POST",
