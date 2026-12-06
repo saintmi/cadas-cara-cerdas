@@ -15,6 +15,12 @@ type Profile = {
 type ClassItem = { id: string; code: string; name: string; subject_name?: string; program_name?: string };
 type Assignment = { id: string; title: string; status: string; package_title?: string; package_type?: string };
 
+function messageUuid(value: unknown): string {
+  return typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)
+    ? value
+    : crypto.randomUUID();
+}
+
 async function api<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, {
     ...init,
@@ -90,6 +96,12 @@ function LearningPlayer({ sessionId, onExit }: { sessionId: string; onExit: () =
   }, [sessionId]);
 
   useEffect(() => {
+    let messageQueue = Promise.resolve();
+    function enqueue(event: MessageEvent) {
+      messageQueue = messageQueue.then(() => receive(event)).catch(() => {
+        setStatus("Aktivitas belum tersimpan. Periksa koneksi sebelum meninggalkan materi.");
+      });
+    }
     async function receive(event: MessageEvent) {
       if (event.source !== frame.current?.contentWindow) return;
       if (!isTrustedLearningOrigin(event.origin, resource?.content_uri ?? "", window.location.origin)) return;
@@ -104,7 +116,7 @@ function LearningPlayer({ sessionId, onExit }: { sessionId: string; onExit: () =
             method:"POST",
             body:JSON.stringify({
               sessionId,
-              eventId: typeof message.eventId === "string" ? message.eventId : crypto.randomUUID(),
+              eventId: messageUuid(message.eventId),
               eventType,
               occurredAt: new Date().toISOString(),
               payload: message.payload && typeof message.payload === "object" ? message.payload : {},
@@ -118,7 +130,7 @@ function LearningPlayer({ sessionId, onExit }: { sessionId: string; onExit: () =
             body:JSON.stringify({
               sessionId,
               questionId:message.questionId,
-              idempotencyKey: typeof message.idempotencyKey === "string" && message.idempotencyKey.length >= 8 && message.idempotencyKey.length <= 160 ? message.idempotencyKey : crypto.randomUUID(),
+              idempotencyKey: messageUuid(message.idempotencyKey),
               response:message.response,
             }),
           });
@@ -140,8 +152,8 @@ function LearningPlayer({ sessionId, onExit }: { sessionId: string; onExit: () =
         setStatus("Aktivitas belum tersimpan. Periksa koneksi sebelum meninggalkan materi.");
       }
     }
-    window.addEventListener("message", receive);
-    return () => window.removeEventListener("message", receive);
+    window.addEventListener("message", enqueue);
+    return () => window.removeEventListener("message", enqueue);
   }, [sessionId, resource?.content_uri]);
 
   if (error) return <main className="player-shell"><p>{error}</p><button className="submit-button" onClick={onExit}>Kembali</button></main>;
