@@ -90,6 +90,7 @@ function LearningPlayer({ sessionId, onExit }: { sessionId: string; onExit: () =
   const [error, setError] = useState("");
   const [pendingCount, setPendingCount] = useState(0);
   const outboxRef = useRef<LearningOutboxItem[]>([]);
+  const pendingDraftsRef = useRef<Record<string, unknown>>({});
 
   useEffect(() => {
     let active = true;
@@ -125,6 +126,10 @@ function LearningPlayer({ sessionId, onExit }: { sessionId: string; onExit: () =
       outbox = [];
     }
     outboxRef.current = outbox;
+    const pendingCheckpoint = outbox.find(item => item.path === "/api/learning/checkpoint");
+    if (pendingCheckpoint && pendingCheckpoint.body.drafts && typeof pendingCheckpoint.body.drafts === "object") {
+      pendingDraftsRef.current = pendingCheckpoint.body.drafts as Record<string, unknown>;
+    }
     setPendingCount(outbox.length);
 
     function persistOutbox() {
@@ -167,6 +172,7 @@ function LearningPlayer({ sessionId, onExit }: { sessionId: string; onExit: () =
       id: string,
     ) {
       const existingIndex = outbox.findIndex(item => item.id === id);
+      if (path === "/api/learning/checkpoint") pendingDraftsRef.current = (body.drafts as Record<string, unknown>) ?? {};
       if (path === "/api/learning/checkpoint" && existingIndex >= 0) outbox[existingIndex] = { id, path, body };
       else if (existingIndex < 0) outbox.push({ id, path, body });
       persistOutbox();
@@ -262,10 +268,11 @@ function LearningPlayer({ sessionId, onExit }: { sessionId: string; onExit: () =
               ...resource.resume_state,
               drafts: {
                 ...resource.resume_state.drafts,
-                ...(outboxRef.current.find(item => item.path === "/api/learning/checkpoint")?.body.drafts as Record<string, unknown> | undefined),
+                ...pendingDraftsRef.current,
               },
             },
           }, trustedOrigin);
+          pendingDraftsRef.current = {};
         }}
       />
       <p className="player-note">Progres dan jawaban dikirim ke CADAS melalui jembatan komunikasi yang tervalidasi.</p>
