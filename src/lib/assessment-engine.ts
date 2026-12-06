@@ -75,9 +75,13 @@ export function assessCanonicalResponse(
     const actual = (response as {matches?:unknown})?.matches;
     if (!actual || typeof actual !== "object" || Array.isArray(actual)) return review("matching_response_unverified");
     const expected = Object.entries(rubric.correctMatches);
-    const matches = expected.filter(([key,value]) => (actual as Record<string,unknown>)[key] === value).length;
-    ratio = rubric.partialCredit ? matches / expected.length
-      : matches === expected.length && Object.keys(actual).length === expected.length ? 1 : 0;
+    const actualPairs = actual as Record<string,unknown>;
+    const matches = expected.filter(([key,value]) => actualPairs[key] === value).length;
+    const extraPairs = Object.keys(actualPairs).filter(key => !Object.hasOwn(rubric.correctMatches ?? {}, key)).length;
+    const wrongPairs = expected.length - matches;
+    const deductions = wrongPairs + extraPairs;
+    ratio = rubric.partialCredit ? clamp((expected.length - deductions) / expected.length, 0, 1)
+      : matches === expected.length && extraPairs === 0 && Object.keys(actualPairs).length === expected.length ? 1 : 0;
     method = rubric.partialCredit ? "matching_pair_partial_credit" : "matching_exact";
   } else if ((question.responseType === "short_text") && rubric.acceptedAnswers?.length) {
     const actual = (response as {text?:unknown})?.text;
