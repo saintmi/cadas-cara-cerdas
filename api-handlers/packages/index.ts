@@ -60,27 +60,33 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         manifest.data.packageType !== parsed.data.packageType) {
       return res.status(422).json({ error: "canonical_manifest_mismatch_or_private_answer_key" });
     }
-    const manifestCompetencies = [...manifest.data.competencies].sort();
-    const selectedCompetencies = [...parsed.data.competencyIds].sort();
-    if (manifestCompetencies.length !== selectedCompetencies.length ||
-        manifestCompetencies.some((id, index) => id !== selectedCompetencies[index])) {
-      return res.status(422).json({ error: "manifest_competency_mapping_mismatch" });
-    }
     const client = await pool.connect();
     try {
       await client.query("BEGIN");
-      if (parsed.data.competencyIds.length) {
-        const validCompetencies = await client.query(
-          `SELECT id FROM cadas.competencies
-            WHERE id = ANY($1::uuid[])
-              AND subject_id=$2
-              AND (academic_level_id IS NULL OR academic_level_id=$3)`,
-          [parsed.data.competencyIds, parsed.data.subjectId, parsed.data.academicLevelId],
-        );
-        if (validCompetencies.rowCount !== parsed.data.competencyIds.length) {
-          throw new Error("competency_subject_or_level_mismatch");
-        }
+      const competencyRows = await client.query(
+        `SELECT id::text AS id,code
+           FROM cadas.competencies
+          WHERE (id::text = ANY($1::text[]) OR code = ANY($1::text[]))
+            AND subject_id=$2
+            AND (academic_level_id IS NULL OR academic_level_id=$3)`,
+        [manifest.data.competencies, parsed.data.subjectId, parsed.data.academicLevelId],
+      );
+      const competencyLookup = new Map<string,string>();
+      for (const row of competencyRows.rows) {
+        competencyLookup.set(row.id, row.id);
+        competencyLookup.set(row.code, row.id);
       }
+      const resolvedCompetencyIds = manifest.data.competencies.map(value => competencyLookup.get(value));
+      const selectedCompetencies = [...parsed.data.competencyIds].sort();
+      const resolvedSorted = resolvedCompetencyIds.filter((value): value is string => Boolean(value)).sort();
+      if (resolvedSorted.length !== manifest.data.competencies.length ||
+          new Set(resolvedSorted).size !== resolvedSorted.length ||
+          resolvedSorted.length !== selectedCompetencies.length ||
+          resolvedSorted.some((id,index) => id !== selectedCompetencies[index])) {
+        await client.query("ROLLBACK");
+        return res.status(422).json({ error: "manifest_competency_mapping_mismatch" });
+      }
+      const normalizedManifest = { ...manifest.data, competencies: resolvedSorted };
       const existingPackage = await client.query(
         "SELECT * FROM cadas.learning_packages WHERE package_code=$1 FOR UPDATE",
         [parsed.data.packageCode],
@@ -108,7 +114,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
            (package_id,version,package_type,manifest,content_uri,content_sha256,publication_status)
          VALUES($1,$2,$3,$4::jsonb,$5,$6,'draft') RETURNING *`,
         [packageRow.id, parsed.data.version, parsed.data.packageType,
-         JSON.stringify(parsed.data.manifest), parsed.data.contentUri ?? null, parsed.data.contentSha256 ?? null],
+         JSON.stringify(normalizedManifest), parsed.data.contentUri, parsed.data.contentSha256],
       );
       for (const competencyId of parsed.data.competencyIds) {
         await client.query(
