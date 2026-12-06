@@ -2718,3 +2718,97 @@ The application foundation, Player persistence path, schedule flow, guardian vie
 - A successful CI run is not browser acceptance. Authenticated browser E2E still requires the first Super Admin and a safe test dataset; synthetic accounts must not be written into Production without authorization.
 
 **Production activation is pending owner approval:** apply migration 0008 if the Academic role is to be enabled, then bootstrap the first Super Admin with the owner's chosen email and a temporary password. Until those steps and browser acceptance are complete, do not declare CADAS LES operationally launched.
+
+---
+
+# 34. OWNER DECISION — SINGLE SOURCE OF TRUTH & HTML PRODUCTION RELEASE GATE
+
+**Decision date:** 6 December 2026  
+**Decision status:** APPROVED — BINDING  
+**Authority:** CADAS project owner  
+**This section supersedes any earlier or later informal discussion that suggests starting final HTML material production before the application gates below are complete.**
+
+## 34.1 Single authoritative application guide
+
+This file, `docs/aplikasi/PANDUAN_UTAMA_APLIKASI_CADAS.md`, is the **single authoritative guide for CADAS application development, progress, technical priorities, and release gates**.
+
+The separate Library document `/CADAS/CADAS-APPLICATION-HTML-LEARNING-PLATFORM-BLUEPRINT-v1.1.md` is a duplicate working document and must not be used as a competing specification. Its relevant owner decisions are consolidated into this guide. The separate Library copy is to be deleted after the consolidated GitHub document is committed and verified.
+
+No parallel application blueprint, progress tracker, or alternative roadmap may issue conflicting development instructions. Supporting technical specifications, test reports, migration notes, and academic content documents may exist, but this guide controls their application-development ordering and release decisions.
+
+## 34.2 Final HTML material production is on hold
+
+The owner has determined that existing HTML material is not accepted as production-final. Existing HTML/preview/generator outputs must be treated as development fixtures or unaccepted candidates unless separately accepted through the final package acceptance process.
+
+**Mass production and release of final student-facing HTML materials are prohibited until all application gates P0–P4 below are verified as passed.**
+
+This does not prohibit use of synthetic/test HTML fixtures for application development, Player integration, contract testing, AI assessment benchmarks, or end-to-end tests. Such fixtures must be clearly labeled as synthetic/test assets and must not be presented as approved academic production content.
+
+## 34.3 Mandatory work sequence and release gates
+
+| Gate | Scope | Minimum evidence required to close |
+|---|---|---|
+| P0 — Application stabilization and security | Resolve production build/type errors; remove one-time bootstrap endpoint and temporary provisioning secrets after Super Admin setup; audit authentication, role/permission, endpoint security, migrations and deployment configuration. | Clean typecheck/build; CI green; bootstrap endpoint absent/disabled; temporary secrets removed; Super Admin login and role authorization regression pass; production deployment verified. |
+| P1 — Complete student Learning System | Assignment lifecycle; package/version binding; HTML Learning Player; validated sandbox and bridge; YouTube embed/fallback; response contracts; autosave/resume; offline/reconnect and browser restart; retry/idempotency; server-authoritative answer/progress persistence; student/teacher/guardian views and permissions. | Authenticated browser E2E with safe non-production test data; database evidence for saved drafts, submitted answers, events and session states; refresh/restart/offline recovery; authorization and package-version isolation tests. |
+| P2 — Complete Assessment Engine | Private answer-key/rubric lifecycle; deterministic scoring where possible; input processing; step extraction; validation; method identification; reasoning evaluation; rubric scoring; confidence/uncertainty handling; teacher review routing; immutable assessment evidence and audit trail. | Benchmark corpus and executable tests covering correct/incorrect answers, correct final answer with invalid steps, partial credit, alternative valid methods, malformed/ambiguous input and low-confidence cases; no answer-key leakage to student HTML; teacher correction traceability. |
+| P3 — Complete Student Learning Intelligence and AI Analysis | Six distinct dimensions: Concept Mastery, Standard Method Mastery, Fast Method Mastery, Independent Problem Solving, Exam Fluency, and Retention; accuracy, speed, error patterns/misconceptions, longitudinal profile, evidence-based intervention recommendations, Teacher Intelligence Briefing and Parent Learning Report. | Versioned calculation/assessment policies; evidence-backed profile histories; calibrated confidence benchmarks; delayed retention evidence using an approved academic interval; teacher and parent reports demonstrably grounded in student evidence; no unsupported conclusions. |
+| P4 — Full end-to-end acceptance | One complete student-to-teacher/parent operational learning journey using authenticated browser, actual app services, database and AI assessment service, with synthetic or explicitly approved pilot data. | Repeatable E2E evidence from login → assignment → HTML learning → answer/checkpoint → submit → assessment → AI analysis → teacher review/intervention → parent report; regression, security, recovery and deployment checks pass. |
+
+No gate may be marked PASS based solely on code presence, a green deployment state, unit/synthetic tests that do not cover the stated behavior, or an earlier report. Use evidence status language consistently: VERIFIED, IMPLEMENTED, TESTED_PASS, PARTIAL, NOT_IMPLEMENTED, NOT_RUN, BLOCKED, DATA_BLOCKED, or UNKNOWN.
+
+## 34.4 P5 — Final HTML production and acceptance
+
+P5 may begin only after P0, P1, P2, P3 and P4 have all been individually verified as passed.
+
+Before mass HTML production:
+1. Freeze the canonical HTML manifest, package identity/version contract, response/event contract, Learning SDK/bridge, publication lifecycle and security policy.
+2. Freeze the canonical content and academic method references that the material-production team is authorized to use.
+3. Verify that all required question types and answer evidence can be consumed by the Assessment Engine and Learning Intelligence.
+4. Establish deterministic validators, AI benchmark hooks, static checks and browser-level runtime tests.
+5. Ensure every generated package is versioned, traceable to competencies and assessment configuration, and can be uploaded, reviewed, approved and published without bypass.
+6. Keep academic content review and approval within the material-production/academic workflow. Teacher review of live student submissions remains a distinct application workflow and must not be treated as a blocker to unrelated application-foundation work.
+
+Every final HTML package must pass:
+- canonical manifest and metadata validation;
+- content/question/answer-contract integrity and package-version consistency;
+- private answer-key and secret leakage checks;
+- responsive visual and accessibility checks;
+- video embed and unavailable-video fallback tests;
+- all applicable interactive question/response modes;
+- save/resume/retry/session completion integration;
+- sandbox, origin, CSP and bridge security checks;
+- backend assessment and learning-evidence integration;
+- regression and package-specific backtests.
+
+Until P5 acceptance is completed, a package remains a draft/candidate and is not production approved.
+
+## 34.5 Non-negotiable product and AI boundaries
+
+- CADAS is human-led learning. Teachers and the academic team own learning design and academic decisions.
+- AI is used for assessment, evidence analysis, learning diagnosis and reporting. AI is not the student's direct teacher and must not replace teacher-led instruction.
+- AI conclusions must be traceable to submitted work, events, validated assessment results, policy/model versions and confidence.
+- A correct final answer does not automatically prove correct reasoning or mastery.
+- An incorrect final answer does not automatically invalidate all intermediate reasoning; partial credit must be supported where the rubric allows it.
+- Alternative academically valid methods must be accepted as valid. They do not automatically prove mastery of the official CADAS method.
+- Low-confidence or unverifiable work must be marked for teacher verification, not silently graded wrong or treated as certain.
+- AI cannot autonomously alter official curriculum, CADAS methods, rubrics, or approved content.
+
+## 34.6 Progress reporting and change control
+
+The execution log in this guide must be updated after every material implementation/test/release cycle. Each update must record:
+- date and exact commit SHA;
+- files/routes/migrations affected;
+- requirement and gate IDs addressed;
+- exact commands or CI workflow/run references;
+- test outcome including PASS/FAIL/SKIP and exit code;
+- production versus non-production environment;
+- database target and whether it was read-only or mutated;
+- remaining gaps, blockers and next action.
+
+A task is not complete merely because it was discussed, planned, coded, deployed, or reported as complete earlier. Re-check current source and evidence whenever status is in doubt. Do not silently move work between gates or start P5 because a prior HTML preview exists.
+
+## 34.7 Current owner decision
+
+**Current sequence is P0 → P1 → P2 → P3 → P4 → P5. Final HTML mass production stays on hold until P0–P4 pass.**
+
+This is a binding release decision and must be preserved in all future handoffs, progress reports, CI/release checklists and application-development sessions.
