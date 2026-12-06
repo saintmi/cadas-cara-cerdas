@@ -4,7 +4,7 @@ export type CadasActor = {
   authUserId: string;
   appUserId: string;
   displayName: string;
-  role: "super_admin" | "admin" | "teacher" | "guardian" | "student";
+  role: "super_admin" | "admin" | "academic" | "teacher" | "guardian" | "student";
 };
 
 export async function getCadasActor(headers: Headers): Promise<CadasActor | null> {
