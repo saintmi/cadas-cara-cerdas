@@ -2649,3 +2649,43 @@ Commits:
 ### Current go/no-go
 
 The canonical schema and first generator path exist and backend package/response/event integrity checks are implemented. This is sufficient for a controlled synthetic package test and generator iteration, but **not yet approval for mass academic content production**. Mass production remains blocked until the full vertical slice, teacher reporting, adaptive learning policy, and H01 source decisions are accepted.
+
+
+## 33.4 Implementation cycle — 6 December 2026
+
+### Implemented on the sole main branch
+
+- Learning Player now accepts messages only from its exact, HTTPS Vercel Blob content origin and the expected iframe window. Same-origin app URLs and opaque origins are rejected. The iframe sandbox permits the validated external content origin while retaining script/form/navigation restrictions.
+- Player messages are serialized. Answer submissions and learning events use UUID idempotency keys; duplicate answer retries remain safe after session submission.
+- A local outbox persists unsent events, submissions, and draft checkpoints in the browser. It retries when connectivity returns and preserves the latest checkpoint snapshot.
+- Added server-authoritative draft checkpoint persistence through `POST /api/learning/checkpoint`. The Player restores submitted answers and incomplete drafts after refresh. A submitted session reopens read-only; duplicate completion/checkpoint retries are safe.
+- The generated HTML Player now supports resume initialization, autosave of incomplete answers, single/multiple choice, numeric, boolean, short/long text, matching, and ordering responses. It blocks copy/cut/paste/context-menu actions in the generated learning page.
+- The generator supports optional YouTube privacy-enhanced embeds using a validated 11-character video ID.
+- Canonical manifest validation now rejects private answer-key fields. Package upload extracts and validates exactly one embedded canonical manifest server-side; package identity, type, version, competency mapping, and trusted Blob content URL are checked before package persistence.
+- Teacher review, session status, progress update, and audit insertion now run in one database transaction.
+- Added guardian-scoped assignment and schedule views. Parents can see their linked children's assigned learning, session status, answer count, progress, and class schedule.
+- Added class schedule management with role-scoped visibility and admin-only creation.
+- Added a read-only Academic Dashboard and an additive migration `0008_academic_dashboard_role.sql`. Academic account provisioning is feature-gated and remains hidden until the migration is applied. The academic role cannot create or publish packages, assign classes, or make teacher mastery decisions.
+
+### Verification evidence
+
+- GitHub Actions run #389 passed on commit `30644bfae2e0bd25f05cc35c7af9d724dfb7487c`.
+- CI completed TypeScript typecheck, clean PostgreSQL migration/schema smoke, learning-flow smoke, Better Auth student/adult login smoke, dependency security audits, unit tests, generated HTML player smoke, and production build.
+- Clean database smoke verified 30 CADAS tables, 5 Better Auth tables, and migrations 0001 plus 0003–0008.
+- Learning-flow smoke verified class scoping, package competency linkage, session uniqueness, event/answer idempotency, draft checkpoint persistence, teacher review/mastery, guardian assignment/schedule scope, academic dashboard aggregation, and schedule persistence.
+- Generated HTML smoke verified manifest, video embed, resume initialization, draft checkpoint, all supported response modes, completion handling, and copy/paste restrictions.
+- Production Neon was inspected read-only. It has only the existing `main` branch; its ledger currently contains 0001 and 0003–0007. No production database writes or migrations were performed. The production database currently has no app-user or package-version rows, so there are no existing package URLs to invalidate during this audit.
+
+### Still not accepted / requires a separate evidence gate
+
+1. **Production schema migration:** migration 0008 is committed and CI-tested but has not been applied to Neon Production. The Academic Dashboard account option therefore remains intentionally disabled in production.
+2. **Browser-level end-to-end acceptance:** CI verifies API/data contracts and generated HTML, but a real authenticated browser run through production login → assignment → Player → autosave/offline recovery → teacher review → parent report has not yet been completed. Do not use the production database for synthetic test users.
+3. **Private answer-key lifecycle and deterministic scoring:** student HTML/manifests now reject answer-key fields, but a private answer-key/rubric upload and evaluation service still need to be implemented. Teacher review remains authoritative; no scoring thresholds have been invented.
+4. **Placement and adaptive learning:** placement/diagnostic instruments, approved sequencing policy, and adaptive session planning are not yet implemented as an evidenced engine.
+5. **Learning intelligence:** the six dimensions (concept, standard method, fast method, independent problem solving, exam fluency, retention), calibrated AI assessment, teacher intelligence briefing, and parent-facing narrative intervention report are not yet complete.
+6. **Retention policy:** delayed follow-up evidence is not implemented because the academic owner has not supplied an approved retention interval.
+7. **H01 production package:** the existing H01 preview HTML is a preview, not a canonical upload package. It does not contain the required `cadas-manifest` block. The material-production handoff must produce the canonical manifest and final media package; teacher review remains a production-team responsibility, not a blocker for application foundation work.
+
+### Current go/no-go
+
+The application foundation, Player persistence path, schedule flow, guardian view, and generator have materially improved and pass CI. **CADAS is not yet declared fully operational or ready for mass academic production.** Production migration, authenticated browser acceptance, private answer-key/scoring, placement/adaptive planning, AI/retention policy, and H01 package acceptance remain explicit gates.
