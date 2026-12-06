@@ -16,7 +16,7 @@ const schema = z.object({
   manifest: z.record(z.string(), z.unknown()),
   contentUri: z.string().url().refine(isAllowedLearningContentUri),
   contentSha256: z.string().regex(/^[a-f0-9]{64}$/i),
-  competencyIds: z.array(z.string().uuid()).max(100).default([]),
+  competencyIds: z.array(z.string().uuid()).min(1).max(100),
 });
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
