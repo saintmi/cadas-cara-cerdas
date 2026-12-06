@@ -105,5 +105,18 @@ export function validateResponseForQuestion(question: CanonicalManifest["questio
       return { success:false as const, error:"unknown_or_duplicate_option_id" };
     }
   }
+  if (question.responseType === "ordering") {
+    const order = (parsed.data as {order:string[]}).order;
+    if (new Set(order).size !== order.length || order.some(id => !optionIds.has(id))) {
+      return { success:false as const, error:"unknown_or_duplicate_order_option_id" };
+    }
+  }
+  if (question.responseType === "matching") {
+    const matches = (parsed.data as {matches:Record<string,string>}).matches;
+    const pairs = Object.entries(matches);
+    if (!pairs.length || pairs.some(([left,right]) => !optionIds.has(left) || !optionIds.has(right))) {
+      return { success:false as const, error:"unknown_or_empty_matching_option_id" };
+    }
+  }
   return parsed;
 }
