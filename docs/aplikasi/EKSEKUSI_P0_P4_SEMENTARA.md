@@ -191,3 +191,66 @@ Jika salah satu gate PARTIAL, FAIL, NOT_RUN, atau BLOCKED:
   - P3: NOT_ACCEPTED — six independent mastery dimensions, calibrated learning profile, delayed retention, teacher briefing and parent narrative report not evidenced by the inspected evaluator/CI smoke.
   - P4: NOT_RUN — complete authenticated browser operational journey not executed.
 - Current release decision: **NO-GO**. Do not delete this temporary execution document. P5 remains HOLD.
+
+
+## 9. Catatan eksekusi lanjutan — 6 Desember 2026
+
+**Branch:** `work/p0-p4-nonprod`  
+**Commit kandidat saat PR draft dibuat:** `f112036967210320c1bf85bbcba77c218c7ac27d`  
+**PR verifikasi:** #2 (DRAFT; tidak digabungkan ke main).
+
+### Perbaikan source
+- `api-handlers/learning/submissions.ts` dan `src/lib/assessment-engine.ts`: ID pertanyaan dari kolom rubric sekarang diikat ke objek rubric sebelum evaluator dipanggil. Ini memperbaiki temuan browser sebelumnya: rubric tersimpan tetapi evaluator menolaknya dengan `rubric_question_mismatch`.
+- `src/lib/assessment-engine.test.ts`: ditambahkan regression test untuk binding question ID dan hasil pilihan ganda benar.
+- `src/App.tsx`: antrean outbox kembali di-drain jika event baru masuk ketika flush sebelumnya masih berjalan; mencegah event akhir tertinggal sampai pemicu online berikutnya.
+- `src/lib/learning-bridge.ts`: tipe untuk flag Vite development ditambahkan agar typecheck konsisten.
+
+### Bukti tes pada branch kerja
+- `npm test`: **34/34 PASS** (3 test files).
+- `npm run typecheck`: **PASS**.
+- `npm run build`: **PASS** (Vite production build).
+- `npm ci`: audit dependency melaporkan **0 vulnerabilities**.
+- Neon branch yang dipakai untuk akun/data uji terverifikasi bernama `nonprod`; tidak ada perubahan ke branch produksi.
+- Runtime health endpoint pada server non-production mengembalikan HTTP 200 dan database connected.
+
+### Temuan dan tes yang belum lulus / belum dapat dibuktikan
+- Browser run sebelum patch berhasil membuka dashboard dan HTML Player, serta mengirim submission; run tersebut menemukan bug rubric mismatch. Browser regression setelah patch belum selesai.
+- Sandbox browser baru tidak memiliki dependency OS Chromium yang kompatibel (Amazon Linux; `apt-get` tidak tersedia). Browser E2E pada commit patch karena itu **NOT_RUN**, bukan PASS.
+- `npm run test:db` tidak selesai: script mensyaratkan artefak `tmp-better-auth-schema.sql` yang belum dihasilkan pada sandbox ini. Jangan menganggapnya sebagai kegagalan migrasi aplikasi; jalankan workflow CI resmi pada commit PR untuk pengujian DB bersih.
+- CI run untuk head PR #2 belum ditemukan pada saat catatan ini dibuat. CI #446 pada main dan CI #445 pada baseline tidak membuktikan perubahan branch kerja.
+- Audit source P3 mengonfirmasi `api-handlers/progress.ts` hanya menghitung evidence agregat, skor, jumlah jawaban, dan status review. Belum ada kalkulasi enam dimensi Concept/Standard Method/Fast Method/Independent Problem Solving/Exam Fluency/Retention, delayed retention, atau teacher/parent narrative report yang dapat diterima.
+- `api-handlers/teacher/mastery.ts` hanya menerima keputusan `teacher_confirmed` atau `developing` untuk satu competency; belum menjadi sistem mastery multidimensi.
+
+### Status aktual setelah eksekusi lanjutan
+- P0: **PARTIAL** — typecheck/build/runtime health pass; audit seluruh role/API, proxy/IP, bootstrap secret dan security regression belum lengkap.
+- P1: **PARTIAL** — source player/outbox tersedia; browser regression sesudah patch, offline/restart, version isolation, sandbox dan video fallback belum terbukti.
+- P2: **PARTIAL** — rubric binding regression unit test pass; benchmark lengkap semua response types, private rubric exposure, confidence calibration dan teacher correction lifecycle belum terbukti.
+- P3: **NOT_ACCEPTED** — enam dimensi dan laporan longitudinal belum diimplementasikan/diuji.
+- P4: **NOT_RUN** — browser journey admin → student → teacher → guardian dan rekonsiliasi database belum lengkap.
+
+**Release decision tetap NO-GO.** Dokumen sementara wajib dipertahankan. P5 tetap HOLD. Jangan hapus akun/data uji sebelum seluruh acceptance test selesai; setelah seluruh P0–P4 PASS, hapus seluruh akun, data, artefak dan environment uji, verifikasi penghapusan, lalu hapus dokumen ini.
+
+
+### Pembaruan bukti lanjutan — head `f83981b8c0d21ebd47dbf28540ff9f7974673647`
+- Evaluator tidak lagi mengeluarkan confidence probabilistik buatan `0.99/0.90`. Hasil deterministic sekarang menyimpan confidence `null`; rubric yang meminta minimum confidence dirutekan ke guru sampai kalibrasi tersedia.
+- Regression tests baru mencakup confidence tidak terkalibrasi, threshold confidence, boolean, ordering, matching exact dan malformed matching.
+- Pada head ini: `npm test` **38/38 PASS**, `npm run typecheck` **PASS**, `npm run build` **PASS**, `npm audit --omit=dev` **0 vulnerabilities**.
+- Pada environment database disposable baru (project `cadas-p0-p4-disposable`), `npm run auth:generate` **PASS**, `npm run test:db` **PASS** (31 tabel CADAS, 5 tabel auth, 8 migrasi CADAS, 1 migrasi auth), `npm run test:auth` **PASS**, dan `npm run test:learning` **PASS** (class scope, package competency, session, event/answer idempotency, checkpoint persistence, teacher review/mastery, guardian assignment/schedule, academic dashboard).
+- DB smoke PASS dijalankan pada commit sebelum perubahan evaluator terakhir; migrasi tidak berubah sesudahnya. DB/auth/learning smoke telah lulus pada disposable DB, tetapi DB smoke penuh perlu diulang dari database kosong untuk mengikat bukti ke head final.
+- Browser E2E pada head terbaru tetap **NOT_RUN**; paket Chromium yang dapat berjalan pada image sandbox ini belum tersedia. Jangan menyamakan API smoke dengan browser E2E.
+- PR #2 tetap DRAFT; belum ada workflow run CI yang teramati untuk head PR. Tidak ada perubahan ke `main` atau deployment Production.
+
+**Status gate tetap:** P0 PARTIAL, P1 PARTIAL, P2 PARTIAL, P3 NOT_ACCEPTED, P4 NOT_RUN. Release tetap **NO-GO** dan dokumen ini tidak boleh dihapus.
+
+
+### Audit penutup sesi — 6 Desember 2026
+
+- Workflow GitHub Actions **CADAS CI #451** pada commit `743b3d119c14a5aeda0106fba20472bbb24a8fc0`: **SUCCESS**. Job `validate` seluruh 16 langkah berhasil, termasuk typecheck, generate Better Auth schema, migrasi PostgreSQL bersih dan schema smoke, learning evidence/teacher mastery backtest, Better Auth student/adult login smoke, dependency audits, unit tests, synthetic HTML Player generation/backtest, dan production build.
+- Ini merupakan bukti CI untuk SHA branch tersebut; bukan bukti browser E2E atau kelulusan P0–P4 secara keseluruhan.
+- Combined status pada SHA tersebut menunjukkan check Vercel **failure** dengan target yang menyebut `build-rate-limit`. Karena itu deployment preview/production baru tidak dapat dianggap terverifikasi dari status ini. Tidak ada tindakan deploy ulang atau perubahan Production dilakukan.
+- Audit ulang source pada `api-handlers/progress.ts` dan `api-handlers/teacher/mastery.ts` menegaskan gap P3 masih nyata: endpoint progress saat ini menghasilkan agregat evidence/score/review; belum ada enam dimensi terpisah dengan provenance dan delayed retention. Endpoint mastery guru masih memutuskan satu competency dengan dua keputusan (`teacher_confirmed` / `developing`), belum workflow mastery multidimensi dan laporan longitudinal guru/orang tua.
+- Maka status gate yang dapat dipertanggungjawabkan tetap: P0 **PARTIAL**, P1 **PARTIAL**, P2 **PARTIAL**, P3 **NOT_ACCEPTED**, P4 **NOT_RUN**. CI #451 PASS tidak mengubah status acceptance tersebut.
+- Browser E2E pasca-perbaikan tetap belum dijalankan; tidak ada bukti P1/P4 pada browser aktual.
+- Lingkungan Neon disposable `cadas-p0-p4-disposable` dan akun/data uji tidak dihapus karena seluruh gate belum PASS dan environment tersebut masih diperlukan untuk penyelesaian serta reproduksi tes. Dokumen sementara ini juga wajib dipertahankan.
+
+**Keputusan akhir sesi: NO-GO untuk rilis/produksi massal.** Jangan merge PR #2, jangan deploy, jangan menjalankan P5, dan jangan menghapus dokumen atau environment uji. Tidak ada perubahan database maupun deployment Production.

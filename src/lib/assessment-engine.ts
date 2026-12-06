@@ -23,6 +23,13 @@ export type AssessmentDecision = {
   rationale: Record<string, unknown>;
 };
 
+export function bindQuestionRubric(
+  questionId: string,
+  rubric: Omit<PrivateQuestionRubric, "questionId">,
+): PrivateQuestionRubric {
+  return { ...rubric, questionId };
+}
+
 const normalizeText = (value: string) => value.normalize("NFKC").trim().toLocaleLowerCase("id-ID").replace(/\s+/g, " ");
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
@@ -95,8 +102,11 @@ export function assessCanonicalResponse(
   if (ratio === null) return review("assessment_unresolved");
   const score = Math.round(maxScore * ratio * 1000) / 1000;
   const outcome = ratio === 1 ? "correct" : ratio > 0 ? "partially_correct" : "incorrect";
-  const confidence = outcome === "partially_correct" ? 0.9 : 0.99;
-  if (rubric.minimumConfidence !== undefined && confidence < rubric.minimumConfidence) return review("confidence_below_rubric_threshold");
+  // Deterministic rule execution is not a calibrated probability of student understanding.
+  // Never publish a made-up confidence score. If a rubric explicitly requires a
+  // confidence threshold, route it to a teacher until a calibrated model exists.
+  const confidence = null;
+  if (rubric.minimumConfidence !== undefined) return review("confidence_calibration_unavailable");
   return {
     evaluatorType: method.includes("partial") || method.includes("normalized") || method.includes("tolerance") ? "rubric" : "deterministic",
     score, maxScore, outcome, confidence,

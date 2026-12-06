@@ -3,7 +3,7 @@ import { z } from "zod";
 import { pool } from "../../src/lib/auth.js";
 import { getCadasActor, toRequestHeaders } from "../../src/lib/server-auth.js";
 import { findCanonicalQuestion, validateResponseForQuestion } from "../../src/lib/learning-contract.js";
-import { assessCanonicalResponse } from "../../src/lib/assessment-engine.js";
+import { assessCanonicalResponse, bindQuestionRubric } from "../../src/lib/assessment-engine.js";
 
 const schema = z.object({
   sessionId: z.string().uuid(),
@@ -104,12 +104,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(200).json({ submission: row, duplicate: true });
     }
     const rubricResult = await client.query(
-      `SELECT rubric,version FROM cadas.assessment_rubrics
+      `SELECT question_id,rubric,version FROM cadas.assessment_rubrics
         WHERE package_version_id=$1 AND question_id=$2 AND active=true`,
       [session.rows[0].package_version_id,parsed.data.questionId],
     );
     const decision = rubricResult.rowCount
-      ? assessCanonicalResponse(question,parsed.data.response,rubricResult.rows[0].rubric)
+      ? assessCanonicalResponse(question,parsed.data.response,bindQuestionRubric(rubricResult.rows[0].question_id,rubricResult.rows[0].rubric))
       : {
           evaluatorType: "rubric" as const, score: null, maxScore: null,
           outcome: "needs_review" as const, confidence: null,
