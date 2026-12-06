@@ -461,7 +461,6 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
         method:"POST",
         body:JSON.stringify({
           ...packageForm,
-          manifest:{...canonicalManifest,filename:packageFile.name,format:"html5",bridgeVersion:"1"},
           contentUri:uploaded.contentUri,
           contentSha256:uploaded.contentSha256,
           competencyIds:packageForm.competencyIds,
