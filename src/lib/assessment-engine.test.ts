@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assessCanonicalResponse } from "./assessment-engine";
+import { assessCanonicalResponse, bindQuestionRubric } from "./assessment-engine";
 import type { CanonicalManifest } from "./learning-contract";
 
 const question = (responseType: CanonicalManifest["questions"][number]["responseType"]) => ({
@@ -11,6 +11,12 @@ describe("assessCanonicalResponse", () => {
   it("scores a correct single choice deterministically", () => {
     const result = assessCanonicalResponse(question("single_choice"), {selectedOption:"B"}, {questionId:"Q1",maxScore:10,correctOptionIds:["B"]});
     expect(result).toMatchObject({score:10,maxScore:10,outcome:"correct",evaluatorType:"deterministic"});
+  });
+  it("binds the database question id to a stored rubric before scoring", () => {
+    const storedRubric = { maxScore: 1, correctOptionIds: ["B"] };
+    const bound = bindQuestionRubric("Q1", storedRubric);
+    expect(assessCanonicalResponse(question("single_choice"), {selectedOption:"B"}, bound))
+      .toMatchObject({score:1,maxScore:1,outcome:"correct"});
   });
   it("does not award credit for a wrong single choice", () => {
     const result = assessCanonicalResponse(question("single_choice"), {selectedOption:"A"}, {questionId:"Q1",maxScore:10,correctOptionIds:["B"]});
