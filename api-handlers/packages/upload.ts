@@ -24,7 +24,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!["super_admin", "admin"].includes(actor.role)) return res.status(403).json({ error: "forbidden" });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "invalid_input", details: z.flattenError(parsed.error) });
-  const manifestMatches = [...parsed.data.html.matchAll(/<script\\b(?=[^>]*\\btype=["']application\\/cadas\\+json["'])(?=[^>]*\\bid=["']cadas-manifest["'])[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+  const manifestMatches = [...parsed.data.html.matchAll(/<script\b(?=[^>]*\btype=["']application\/cadas\+json["'])(?=[^>]*\bid=["']cadas-manifest["'])[^>]*>([\s\S]*?)<\/script>/gi)];
   if (manifestMatches.length !== 1) return res.status(400).json({ error: "canonical_manifest_missing_or_duplicated" });
   let manifestValue: unknown;
   try {
