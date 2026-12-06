@@ -64,7 +64,7 @@ Alokasi 4 pertemuan/1 minggu belum disetujui. Uji beban perlu dilakukan sebelum 
 
 | ID | Deliverable | Status | Bukti yang diperlukan |
 |---|---|---|---|
-| AC-01 | Crosswalk cakupan A–I | PARTIAL PASS | Buku 2022 dan pemetaan Fase B 2025 telah dicocokkan; simpan salinan resmi 2025 |
+| AC-01 | Crosswalk cakupan A–I | PASS — desk verification | Buku 2022 dan PDF panduan resmi 2025 pada repositori Kemendikdasmen telah dicocokkan pada capaian Fase B dan uraian materi esensial; verifikasi halaman/isi tercatat pada sumber resmi di bawah |
 | AC-02 | Tujuan pembelajaran operasional dan prasyarat tiap bagian | IN PROGRESS | Rumusan terukur dan review guru |
 | AC-03 | Canonical lesson data A–I | NOT STARTED | Data terstruktur, versioned, sumber dan contoh per kompetensi |
 | AC-04 | Canonical question/item bank | NOT STARTED | Blueprint dan item per kompetensi, tingkat kesulitan, ID stabil |
@@ -87,4 +87,4 @@ Repository ini bersifat publik. Karena itu, kunci jawaban, rubrik privat, dan at
 
 ## 9. Kesimpulan
 
-Cakupan A–I Bab 1 konsisten dengan materi esensial Fase B pada panduan 2025. Namun, Fase 1 belum dapat dinyatakan PASS karena canonical lesson/item data, kunci/pembahasan privat, rubrik, validasi beban, dan persetujuan guru/ahli materi belum selesai.
+Cakupan A–I Bab 1 konsisten dengan capaian dan materi esensial Fase B pada panduan resmi 2025. AC-01 lulus pemeriksaan silang sumber. Ini tidak menutup item bank, kunci/pembahasan privat, rubrik, validasi beban, atau persetujuan akademik; semuanya tetap menjadi deliverable produksi/otoritas akademik dan bukan alasan menghentikan pembuatan HTML preview.
