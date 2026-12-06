@@ -89,10 +89,11 @@ function LearningPlayer({ sessionId, onExit }: { sessionId: string; onExit: () =
   const [status, setStatus] = useState("Memuat materi…");
   const [error, setError] = useState("");
   const [pendingCount, setPendingCount] = useState(0);
+  const outboxRef = useRef<LearningOutboxItem[]>([]);
 
   useEffect(() => {
     let active = true;
-    api<{session:{content_uri:string;assignment_title:string;can_submit:boolean;resume_state:{answers:Array<{question_id:string;response:Record<string,unknown>;attempt_no:number;submitted_at:string}>;events:Array<{event_id:string;event_type:string;occurred_at:string;payload:Record<string,unknown>}>}}}>(
+    api<{session:{content_uri:string;assignment_title:string;can_submit:boolean;resume_state:{answers:Array<{question_id:string;response:Record<string,unknown>;attempt_no:number;submitted_at:string}>;events:Array<{event_id:string;event_type:string;occurred_at:string;payload:Record<string,unknown>}>;drafts:Record<string,unknown>}}}>(
       `/api/learning/session?sessionId=${encodeURIComponent(sessionId)}`,
     ).then(result => {
       if (active) { setResource(result.session); setStatus("Materi siap."); }
@@ -123,9 +124,11 @@ function LearningPlayer({ sessionId, onExit }: { sessionId: string; onExit: () =
     } catch {
       outbox = [];
     }
+    outboxRef.current = outbox;
     setPendingCount(outbox.length);
 
     function persistOutbox() {
+      outboxRef.current = outbox;
       try {
         if (outbox.length) localStorage.setItem(storageKey, JSON.stringify(outbox));
         else localStorage.removeItem(storageKey);
