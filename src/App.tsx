@@ -148,6 +148,7 @@ function LearningPlayer({ sessionId, onExit }: { sessionId: string; onExit: () =
     async function flushOutbox(): Promise<boolean> {
       if (flushing || !navigator.onLine) return false;
       flushing = true;
+      let succeeded = true;
       try {
         while (outbox.length) {
           const item = outbox[0];
@@ -159,13 +160,22 @@ function LearningPlayer({ sessionId, onExit }: { sessionId: string; onExit: () =
           outbox.shift();
           persistOutbox();
         }
-        return true;
       } catch {
+        succeeded = false;
         setStatus("Sebagian aktivitas masih tersimpan sementara di perangkat dan akan dikirim ulang saat koneksi tersedia.");
-        return false;
       } finally {
         flushing = false;
       }
+
+      // A second message can be queued while the active flush is finishing.
+      // Drain that tail immediately instead of waiting for another online event.
+      if (succeeded && outbox.length > 0 && navigator.onLine) {
+        return flushOutbox();
+      }
+      if (succeeded && outbox.length === 0) {
+        setStatus("Aktivitas belajar tersinkronisasi.");
+      }
+      return succeeded;
     }
 
     async function queueRequest(
