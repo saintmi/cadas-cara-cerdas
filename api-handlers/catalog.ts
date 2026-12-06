@@ -10,7 +10,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
   const actor = await getCadasActor(toRequestHeaders(req.headers));
   if (!actor) return res.status(401).json({ error: "unauthorized" });
-  if (!["super_admin", "admin", "teacher"].includes(actor.role)) return res.status(403).json({ error: "forbidden" });
+  if (!["super_admin", "admin", "academic", "teacher"].includes(actor.role)) return res.status(403).json({ error: "forbidden" });
 
   const [subjects, programs, levels] = await Promise.all([
     pool.query("SELECT id,code,name FROM cadas.subjects WHERE is_active=true ORDER BY name"),
