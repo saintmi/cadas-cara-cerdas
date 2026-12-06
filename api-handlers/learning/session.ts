@@ -15,7 +15,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const result = await pool.query(
     `SELECT ls.id, ls.status, ls.package_version_id, ls.client_resume_state,
-            pv.version, pv.package_type, pv.manifest, pv.content_uri, pv.content_sha256,
+            pv.version, pv.package_type, pv.content_uri, pv.content_sha256,
             a.title AS assignment_title
        FROM cadas.learning_sessions ls
        JOIN cadas.assignments a ON a.id=ls.assignment_id
