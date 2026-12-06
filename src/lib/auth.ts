@@ -3,6 +3,7 @@ import { APIError, createAuthMiddleware } from "better-auth/api";
 import { username } from "better-auth/plugins";
 import { Pool } from "pg";
 import { PostgresDialect } from "kysely";
+import { normalizeDatabaseConnectionString } from "./database-url.js";
 
 const databaseUrl = process.env.DATABASE_URL;
 if (!databaseUrl) {
@@ -25,7 +26,7 @@ const trustedOrigins = (process.env.BETTER_AUTH_TRUSTED_ORIGINS ??
   .filter(Boolean);
 
 export const pool = new Pool({
-  connectionString: databaseUrl,
+  connectionString: normalizeDatabaseConnectionString(databaseUrl),
   max: 5,
   idleTimeoutMillis: 10_000,
   connectionTimeoutMillis: 10_000,
