@@ -77,7 +77,7 @@ try {
 
   await client.query(
     "INSERT INTO cadas.competencies(id,code,subject_id,academic_level_id,name) VALUES($1,$2,$3,$4,'CI Number Sense')",
-    [ids.competency, `CI-${ids.competency.slice(0,8)}`, ids.subject, ids.level],
+    [ids.competency, ids.competencyCode, ids.subject, ids.level],
   );
   await client.query(
     "INSERT INTO cadas.learning_packages(id,package_code,subject_id,academic_level_id,title) VALUES($1,$2,$3,$4,'CI Package')",
