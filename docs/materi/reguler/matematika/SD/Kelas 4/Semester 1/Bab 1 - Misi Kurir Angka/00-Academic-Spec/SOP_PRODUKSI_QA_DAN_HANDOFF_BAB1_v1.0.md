@@ -1,0 +1,383 @@
+# SOP Produksi, Integrasi, Pengujian, dan Serah Terima HTML5
+## CADAS Matematika Kelas IV SD — Semester 1 — Bab 1: Misi Kurir Angka
+
+- **Dokumen:** SOP-PROD-CADAS-G04-S1-C01
+- **Versi:** 1.0
+- **Tanggal baseline:** 6 Desember 2026
+- **Repositori sumber utama:** `saintmi/cadas-cara-cerdas`
+- **Branch:** `main`
+- **Lokasi paket:** `docs/materi/reguler/matematika/SD/Kelas 4/Semester 1/Bab 1 - Misi Kurir Angka/`
+- **Package family:** `CADAS-MATH-G04-S1-C01`
+- **Status dokumen:** AKTIF — SOP BASELINE; paket Bab 1 masih DRAFT/BLOCKED.
+
+> Dokumen ini adalah catatan kendali hidup. Setiap perubahan keputusan, revisi artefak, hasil pengujian, dan penyelesaian fase wajib dicatat di sini sebelum pekerjaan berpindah fase. Jangan menandai pekerjaan selesai hanya karena file sudah dibuat.
+
+---
+
+## 1. Tujuan dan aturan kendali
+
+SOP ini mengatur satu siklus lengkap Bab 1: rekonstruksi akademik, produksi lima master HTML, produksi video pembelajaran, integrasi Learning Player/backend, QA, backtest, uji penerimaan kedua, dan serah terima ke Tim Produksi Material untuk produksi massal.
+
+Prinsip wajib:
+
+1. **Satu sumber kebenaran:** repo `saintmi/cadas-cara-cerdas`, branch `main`. Jangan membuat repo, branch, database, atau deployment baru untuk pekerjaan ini.
+2. **Baca sebelum mengubah:** audit file dan bukti yang ada; jangan membuat ulang artefak yang masih benar.
+3. **Akademik mendahului visual:** jangan memfinalkan animasi, game, atau bank soal sebelum sumber, cakupan, canonical lesson data, metode, contoh, kunci, dan rubrik disetujui.
+4. **Satu perubahan, satu bukti:** setiap revisi harus memiliki alasan, file terdampak, versi, pengujian, dan hasil.
+5. **Tidak ada klaim lulus tanpa bukti:** simpan log, checklist, hasil validator, screenshot atau rekaman uji yang relevan.
+6. **Game score bukan nilai akademik:** pisahkan Game State, Academic Evidence, dan Mastery Decision.
+7. **Kunci/rubrik privat:** jangan mengirim kunci jawaban atau rubrik guru ke HTML publik siswa.
+8. **Learning Player/backend adalah otoritas:** browser storage hanya cache/offline queue yang secara eksplisit diizinkan; bukan sumber data akademik utama.
+9. **Jangan kurangi cakupan untuk mengejar tenggat:** bila beban A–I tidak realistis dalam baseline satu minggu, ubah jadwal menjadi dua minggu/8 pertemuan sesuai master plan; jangan menghilangkan kompetensi.
+10. **Tidak ada produksi massal sebelum gate akhir:** Tim Produksi Material hanya menerima paket yang sudah melewati dua kali pemeriksaan akhir sebagaimana SOP ini.
+
+## 2. Acuan dan ruang lingkup akademik
+
+Acuan utama adalah buku siswa *Matematika untuk SD/MI Kelas IV* (Hobri dkk., Pusat Perbukuan, 2022), Bab 1, diperkuat *Panduan Mata Pelajaran Matematika Fase A–F* revisi 3 (2025). Dokumen rekonstruksi akademik dan master plan CADAS yang berada di folder `00-Academic-Spec/` menjadi turunan operasional yang harus ditinjau guru/ahli materi.
+
+Bab 1 mencakup sembilan bagian A–I:
+
+| Kode | Cakupan |
+|---|---|
+| A | Membaca dan menulis bilangan cacah sampai 10.000 |
+| B | Menentukan dan menggunakan nilai tempat sampai 10.000 |
+| C | Membandingkan dan mengurutkan bilangan sampai 10.000 |
+| D | Komposisi dan dekomposisi bilangan sampai 10.000 |
+| E | Penjumlahan bilangan cacah sampai 1.000 |
+| F | Pengurangan bilangan cacah sampai 1.000 |
+| G | Perkalian bilangan cacah sampai 100 |
+| H | Pembagian bilangan cacah sampai 100 |
+| I | Faktor dan kelipatan |
+
+Pembagian operasional CADAS (bukan pembagian resmi buku/kurikulum):
+- Core Learning: fokus awal A–B.
+- Tugas Mandiri 1 / Training Camp: A–D.
+- Tugas Mandiri 2 / Delivery Route: E–H.
+- Tugas Mandiri 3 / Final Expedition: I + integrasi A–H.
+- Offline / Teacher Workshop: transfer, klarifikasi strategi, ujian utama, dan keputusan tindak lanjut.
+
+Baseline master plan: 4 pertemuan (3 online mandiri + 1 offline). Bila pilot menunjukkan cakupan tidak realistis, perpanjang menjadi dua minggu/8 pertemuan (6 online + 2 offline) tanpa mengurangi isi akademik.
+
+## 3. Arsitektur deliverable
+
+Bab 1 harus memiliki lima master HTML. Kelimanya bukan berarti setiap siswa wajib membuka semua jalur; Mastery dan Reinforcement diberikan kondisional berdasarkan bukti dan keputusan guru.
+
+| No. | Deliverable | Isi minimum | Status awal 6 Des 2026 |
+|---:|---|---|---|
+| 1 | Core Learning HTML | Materi teks/visual, video utama embed, demonstrasi, worked examples, guided practice, checkpoint | Prototipe v1.0 |
+| 2 | Game Practice HTML | Satu dunia game berkelanjutan, tiga assignment terpisah, level/checkpoint/evidence ID | Prototipe v1.0 |
+| 3 | Teacher Test HTML | Ujian utama offline, tugas transfer, rubrik guru privat, pencatatan hasil | Belum tersedia sebagai master final |
+| 4 | Mastery HTML | Pengayaan/transfer tingkat lanjut, diberikan kondisional | Belum tersedia sebagai master final |
+| 5 | Reinforcement / Bridge HTML | Remedial bertarget per kompetensi, verifikasi pascaremedial | Belum tersedia sebagai master final |
+
+Struktur folder paket:
+- `00-Academic-Spec/` — sumber, pemetaan kompetensi, canonical lesson/item data, metode, kunci privat, rubrik, approval.
+- `01-Core-Learning/` — Core Learning HTML, storyboard/naskah, video, subtitle, thumbnail, YouTube package.
+- `02-Game-Practice/` — Game Practice HTML, level, assignment config, assets.
+- `03-Teacher-Test/` — Teacher Test HTML dan rubrik privat.
+- `04-Mastery/` — Mastery HTML dan spesifikasi pengayaan.
+- `05-Reinforcement-Bridge/` — remedial, bridge, verifikasi.
+- Root paket — `README.md`, `package-manifest.json`, dan dokumen SOP ini atau tautannya.
+
+## 4. Fase kerja dan quality gates
+
+### Fase 0 — Audit repo dan baseline
+**Tujuan:** mengetahui kondisi aktual, menghindari regenerasi yang tidak perlu, dan mengunci daftar artefak.
+
+Langkah:
+- Audit seluruh isi folder Bab 1 dan dokumen induk terkait.
+- Catat path, versi, ukuran, status, dan fungsi setiap artefak.
+- Pisahkan file final, prototipe, arsip, metadata, dan file yang belum tersedia.
+- Periksa konflik data/manifest yang pernah tercatat, termasuk perbedaan angka 5.074 vs 5.608. Jangan memilih salah satu sebelum sumber angka dan rumusnya ditemukan.
+- Periksa aset media: file fisik, checksum, durasi, resolusi, ukuran, lisensi/izin, bukan sekadar metadata.
+- Catat integrasi Learning Player yang benar-benar tersedia; jangan mengarang endpoint, event, atau payload.
+
+**Gate 0 lulus bila:** inventory lengkap, konflik kritis diberi pemilik/aksi, dan tidak ada klaim file tersedia tanpa pemeriksaan fisik.
+
+### Fase 1 — Academic lock
+**Tujuan:** menyetujui isi akademik sebelum produksi massal.
+
+Langkah:
+- Cocokkan cakupan A–I dengan sumber buku dan panduan kurikulum.
+- Validasi tujuan belajar, prasyarat, urutan, metode CADAS, contoh, miskonsepsi, dan batas bilangan.
+- Bangun canonical lesson data dan canonical question/item data terpisah dari tampilan HTML.
+- Tetapkan variasi soal, jawaban benar, alasan, distraktor, rubrik, dan kriteria penilaian.
+- Validasi semua contoh angka video terhadap canonical data dan Core Learning.
+- Tetapkan kriteria kelulusan/mastery dan bobot hanya setelah keputusan akademik; jangan mengarang threshold.
+- Guru/ahli materi memberi persetujuan tertulis dengan nama peran, tanggal, versi, dan catatan.
+
+**Gate 1 lulus bila:** seluruh A–I terpetakan; kunci dan pembahasan diverifikasi independen; rubrik dan kebijakan remedial/mastery disetujui; tidak ada konflik akademik terbuka yang memengaruhi produksi.
+
+### Fase 2 — Produksi Core Learning
+**Tujuan:** menyelesaikan materi belajar mandiri yang tetap dapat dipahami tanpa video.
+
+Langkah:
+- Bangun berdasarkan canonical lesson data yang telah dikunci.
+- Pastikan video utama fokus A dan fondasi B; jangan memasukkan C–I ke Video 01.
+- Sertakan penjelasan teks, visual, tabel nilai tempat, contoh bertahap, kesalahan umum, guided practice, checkpoint.
+- Sinkronkan notasi Indonesia dan angka dengan sumber canonical.
+- Sediakan navigasi, resume/checkpoint, aksesibilitas, dan responsif.
+- Pastikan video hanya pendukung; tidak ada informasi wajib yang hanya tersedia lewat video.
+
+**Gate 2 lulus bila:** semua konten A–B pada Core Learning sesuai spesifikasi, seluruh interaksi bekerja, dan review akademik/UX menyetujui.
+
+### Fase 3 — Produksi Game Practice
+**Tujuan:** satu pengalaman game berkelanjutan untuk tiga tugas mandiri.
+
+Langkah:
+- Pertahankan dunia Ekspedisi Kota Numeria, identitas karakter, peta, dan checkpoint antar assignment.
+- Assignment 1 Training Camp: A–D.
+- Assignment 2 Delivery Route: E–H.
+- Assignment 3 Final Expedition: I + integrasi A–H.
+- Setiap assignment memiliki ID, due date/status, checkpoint, dan evidence ID sendiri.
+- Mini-game reusable; jangan memecah menjadi tiga produk game yang tidak saling terhubung.
+- Pastikan reward/waktu/nyawa/skor hanya game state, tidak menentukan mastery.
+- Kurangi petunjuk secara bertahap dan catat kemandirian siswa.
+
+**Gate 3 lulus bila:** semua level dapat dituntaskan, checkpoint terisolasi per assignment, dan evidence akademik terpisah dari game state.
+
+### Fase 4 — Teacher Test, Mastery, Reinforcement
+**Tujuan:** menyelesaikan tiga master HTML yang tersisa.
+
+Langkah:
+- Teacher Test dikendalikan guru untuk ujian utama offline; sertakan tugas transfer dan penilaian lisan/praktik.
+- Kunci dan rubrik guru disimpan privat, tidak di-embed pada HTML publik siswa.
+- Mastery adalah jalur pengayaan kondisional, mengukur fleksibilitas strategi dan transfer, bukan kecepatan timer.
+- Reinforcement/Bridge ditargetkan pada kompetensi yang belum stabil; konkret/visual → terbimbing → mandiri → verifikasi.
+- Sediakan maksimal satu ujian ulang bila kebijakan akademik menyetujui; verifikasi pascaremedial untuk kompetensi yang belum dikuasai.
+- Jangan membuat semua siswa wajib mengerjakan Mastery atau remedial.
+
+**Gate 4 lulus bila:** kelima master HTML tersedia, skenario pemberian kondisional diuji, serta penilaian guru tetap memiliki kewenangan dan jejak audit.
+
+### Fase 5 — Produksi video instruksional utama
+**Tujuan:** menghasilkan video 5–6 menit yang akurat dan sinkron dengan Core Learning.
+
+**Penting: bedakan dua aset berikut.**
+- **Teaser Canva Kota Numeria 15 detik:** aset promosi/branding; bukan video pembelajaran utama dan tidak menggantikan Video 01.
+- **Video 01 “Rahasia Empat Rumah Angka” 5–6 menit:** video instruksional wajib untuk Core Learning; fokus membaca/menulis bilangan sampai 10.000 dan nilai tempat.
+
+Langkah:
+- Bekukan storyboard dan naskah setelah review akademik.
+- Buat character sheet KURI/DIGI dan aset empat rumah angka yang reusable.
+- Gunakan angka/contoh hanya dari canonical data.
+- Teks, angka, notasi, logo, dan subtitle harus ditambahkan/ditinjau melalui overlay presisi; jangan mempercayakan teks numerik final pada generative video tanpa pemeriksaan frame.
+- Render master 16:9; periksa seluruh frame, narasi, sinkronisasi, audio, ejaan, angka, logo, CTA, dan durasi.
+- Buat subtitle/caption SRT dari naskah yang disetujui.
+- Simpan master kualitas tinggi dan checksum.
+
+**Gate 5 lulus bila:** guru menyetujui akurasi akademik; editor/QA menyetujui kualitas audio-visual; seluruh teks/angka terbaca dan benar; tidak ada data pribadi siswa.
+
+### Fase 6 — Kompresi media dan YouTube Publishing Package
+**Tujuan:** Tim Produksi Material menerima satu paket siap upload, bukan diminta menulis metadata atau menebak pengaturan sendiri.
+
+**Rekomendasi:** video instruksional utama diunggah ke YouTube setelah lolos review, awalnya sebagai **Unlisted** untuk pemeriksaan. Setelah persetujuan pemilik kanal, ubah menjadi Public atau pertahankan Unlisted sesuai kebijakan distribusi. Teaser 15 detik boleh menjadi aset promosi terpisah; jangan menggantikan video instruksional.
+
+#### 6.1 File media yang harus diserahkan
+- Master video asli kualitas tertinggi.
+- File web/upload MP4 H.264, 16:9, 1080p bila master mendukung; audio AAC stereo.
+- Versi web terkompresi dengan kualitas visual yang masih terbaca pada ponsel; catat codec, resolusi, bitrate, ukuran, durasi.
+- Thumbnail JPG/PNG 1280×720, rasio 16:9, teks pendek yang telah diperiksa manual, logo resmi, kontras kuat, ukuran file sesuai batas YouTube saat upload.
+- Subtitle `.srt` dan naskah final.
+- Preview poster/fallback dan URL embed setelah video tersedia.
+- Checksum SHA-256 untuk file final dan daftar aset.
+
+Nilai bitrate/ukuran final ditetapkan berdasarkan hasil uji visual dan playback; jangan mengorbankan keterbacaan angka, teks, atau diagram demi ukuran file. Simpan master; jangan menimpa master dengan hasil kompresi.
+
+#### 6.2 Metadata YouTube wajib
+Sertakan dokumen `YOUTUBE_UPLOAD_SHEET.md` atau lembar metadata berisi:
+- Nama file final dan versi.
+- Judul YouTube (maksimum 100 karakter).
+- Deskripsi final siap tempel, termasuk tujuan video dan CTA resmi `https://lescadas.site/`.
+- Daftar tag relevan; jangan memasukkan tag yang tidak relevan.
+- Thumbnail final.
+- Playlist tujuan.
+- Bahasa video dan bahasa judul/deskripsi.
+- Subtitle/caption SRT.
+- Chapter timestamps bila video cukup panjang dan chapter memang membantu.
+- Pengaturan komentar dan embedding.
+- Audience setting: tim kanal wajib menentukan secara benar apakah konten dibuat khusus untuk anak-anak (Made for Kids) berdasarkan sasaran konten dan ketentuan YouTube; jangan menebak atau memilih demi jangkauan.
+- Visibility awal: Unlisted untuk review; perubahan ke Public hanya setelah approval tertulis.
+- Tanggal/jadwal publikasi bila sudah disetujui.
+- End screen/cards hanya bila relevan dan tersedia pada kanal.
+- Catatan hak cipta musik, ilustrasi, font, karakter, dan aset.
+
+#### 6.3 Checklist upload untuk tim
+1. Login ke kanal resmi yang ditunjuk organisasi.
+2. Upload file MP4 yang tercantum di upload sheet.
+3. Tempel judul dan deskripsi persis dari sheet.
+4. Unggah thumbnail final.
+5. Tambahkan subtitle SRT dan verifikasi sinkronisasi.
+6. Isi playlist, bahasa, audience setting, komentar, dan embedding sesuai sheet.
+7. Set visibility ke Unlisted.
+8. Simpan draft dan kirim URL untuk QA.
+9. QA memeriksa playback, thumbnail, metadata, caption, audience setting, dan embed.
+10. Pemilik kanal memberi approval; hanya pemilik/role yang berwenang mengubah visibility ke Public.
+11. Catat URL video final dan ID video di `package-manifest.json` dan Core Learning HTML.
+12. Uji embed di HTML5 desktop/mobile dan uji fallback.
+
+**Gate 6 lulus bila:** paket upload lengkap; file terkompresi lolos uji visual; metadata siap tempel; upload Unlisted telah diuji; URL final terpasang dan embed berhasil. Jika video harus tetap privat, gunakan hosting/akses yang disetujui; jangan memasukkan URL placeholder.
+
+### Fase 7 — Integrasi Learning Player dan backend
+**Tujuan:** semua interaksi menghasilkan progres dan evidence sesuai kontrak aplikasi yang sah.
+
+Langkah:
+- Gunakan hanya kontrak event/API/payload yang sudah disahkan dan tersedia di repo/aplikasi.
+- Pin package ID, package version, assignment ID, item ID, evidence ID.
+- Pisahkan Game State, Academic Evidence, dan Mastery Decision.
+- Uji login/otorisasi, pemuatan paket, resume, checkpoint, event jawaban, retry/hint, assignment boundary, submit, sync retry, dan duplicate submission.
+- Uji koneksi terputus, offline queue, pemulihan, dan konflik sinkronisasi.
+- Pastikan tidak ada kunci/rubrik privat dalam source/HTML/network payload siswa.
+- Pastikan guru dapat melihat evidence dan mencatat keputusan/tindak lanjut.
+
+**Gate 7 lulus bila:** integrasi memakai kontrak nyata; seluruh event penting terekam satu kali secara konsisten; data dapat dipulihkan; tidak ada kebocoran kunci/rubrik.
+
+### Fase 8 — QA teknis dan backtest internal
+**Tujuan:** menguji seluruh paket sebelum uji penerimaan.
+
+Kelompok uji wajib:
+- **Akademik:** seluruh kompetensi A–I, variasi jawaban benar, salah umum, alasan, kunci, pembahasan, distraktor, notasi angka Indonesia.
+- **HTML/runtime:** semua halaman, tombol, navigasi, validasi input, timer bila ada, audio/video, error handling.
+- **Responsif:** ponsel kecil, ponsel besar, tablet, desktop; portrait dan landscape yang relevan.
+- **Input:** touch, mouse, keyboard, fokus, reduced motion, kontras, label kontrol.
+- **State:** refresh, keluar-masuk, resume, checkpoint, assignment berbeda, user berbeda.
+- **Data:** payload, deduplikasi, offline queue, sync retry, urutan event, integritas hasil.
+- **Keamanan:** kunci/rubrik privat, otorisasi, manipulasi skor, akses lintas siswa.
+- **Media:** kompresi, subtitle, thumbnail, YouTube metadata, embed, fallback.
+- **Regresi:** semua bug yang pernah diperbaiki diuji ulang.
+
+Semua test case memiliki ID, langkah, expected result, actual result, status PASS/FAIL/BLOCKED, bukti, dan issue ID. Bug kritis/tinggi harus ditutup dan diuji ulang. Tidak boleh mengubah status FAIL menjadi PASS hanya dengan menghapus test case.
+
+**Gate 8 lulus bila:** seluruh test wajib PASS; tidak ada bug kritis/tinggi terbuka; semua pengecualian memiliki keputusan tertulis dan tidak menghalangi keselamatan/akurasi/kelengkapan.
+
+### Fase 9 — Uji penerimaan kedua / Final Production Readiness Review
+**Tujuan:** pemeriksaan independen sekali lagi sebelum paket diserahkan ke Tim Produksi Material.
+
+Reviewer tidak boleh hanya membaca laporan pembuat. Reviewer menjalankan paket dari awal seperti siswa, guru, dan admin produksi.
+
+Checklist:
+- Reopen semua lima master HTML dari paket bersih.
+- Uji alur siswa dari Core Learning hingga tiga assignment.
+- Uji Teacher Test dan alur penilaian guru.
+- Uji kondisi Mastery dan Reinforcement yang diberikan/tidak diberikan.
+- Periksa seluruh soal, kunci, pembahasan, rubrik, dan canonical data.
+- Uji simpan, resume, sync, dan pemulihan.
+- Putar video dari HTML, periksa YouTube package dan URL.
+- Cocokkan manifest, versi, checksum, file fisik, dan README.
+- Pastikan tidak ada file sementara, log rahasia, kredensial, atau aset yang tidak berizin.
+- Catat seluruh temuan, perbaiki, lalu jalankan regression test yang terdampak.
+
+**Gate 9 lulus bila:** reviewer independen menandatangani checklist; semua temuan kritis/tinggi tertutup; versi dan checksum cocok; tidak ada perubahan setelah review tanpa mengulang tes yang terdampak.
+
+### Fase 10 — Serah terima Tim Produksi Material
+**Tujuan:** tim produksi massal menerima paket final yang jelas, lengkap, dapat direplikasi, dan tidak memerlukan keputusan akademik/teknis baru.
+
+Paket serah terima minimal:
+- Lima master HTML dan seluruh aset.
+- Canonical lesson/item data dan versi yang disetujui.
+- Panduan guru, kunci/rubrik privat, serta aturan assignment kondisional dengan akses terbatas.
+- Video master, video kompresi, thumbnail, SRT, deskripsi, judul, tag, upload sheet, dan instruksi YouTube.
+- `package-manifest.json` berisi versi, daftar file, checksum, dependensi, URL video, dan status approval.
+- SOP ini, checklist QA, laporan backtest, daftar known limitations (idealnya kosong untuk blocker), dan changelog.
+- Instruksi produksi massal: file yang boleh disalin, field yang harus diganti per bab/kelas, elemen yang tidak boleh diubah, dan prosedur validasi setiap hasil turunan.
+
+Tim produksi wajib membuat satu salinan uji (pilot copy) dari master, lalu menjalankan smoke test sebelum batch massal. Perubahan konten/soal setelah handoff harus kembali ke academic review dan versioning; jangan mengedit salinan produksi secara liar.
+
+**Gate 10 lulus bila:** penerima mengonfirmasi kelengkapan, mampu mereproduksi satu pilot copy, memahami prosedur YouTube, dan menerima versi/checksum yang sama.
+
+## 5. Kebijakan versioning dan revisi
+
+Gunakan SemVer untuk paket:
+- MAJOR: perubahan struktur/kontrak yang tidak kompatibel.
+- MINOR: kompetensi/fitur/aktivitas baru yang kompatibel.
+- PATCH: perbaikan teks, bug, atau aset tanpa mengubah kontrak.
+
+Aturan:
+- Jangan menimpa versi yang sudah disetujui; simpan riwayat perubahan.
+- Setiap perubahan canonical data harus memperbarui seluruh artefak turunan yang terdampak (HTML, video, soal, rubrik, metadata) dan menjalankan tes ulang.
+- Perubahan angka, istilah, kunci, pembahasan, atau urutan metode selalu memicu review akademik.
+- Perubahan event/API/payload memicu review integrasi dan regresi.
+- Perubahan video/thumbnail/subtitle/metadata memicu pemeriksaan media dan upload package.
+- Setiap commit harus fokus dan memiliki pesan yang menjelaskan perubahan.
+
+## 6. Mekanisme update SOP pada setiap fase
+
+Sebelum fase dimulai, ubah status fase menjadi IN PROGRESS dan catat PIC serta input yang tersedia. Setelah fase:
+1. Catat tanggal selesai.
+2. Catat file yang dibuat/diubah dan versi.
+3. Catat keputusan baru dan alasan.
+4. Catat hasil test, jumlah PASS/FAIL/BLOCKED, dan bukti.
+5. Catat blocker dan pemilik tindak lanjut.
+6. Ubah status fase hanya setelah gate terpenuhi.
+7. Perbarui README dan `package-manifest.json` bila status paket, file, versi, atau URL berubah.
+8. Commit SOP bersama perubahan yang relevan ke branch `main`.
+
+Status yang diizinkan: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `PASS`, `WAIVED (approved)`. Waiver harus punya alasan, approver, tanggal, dan dampak; tidak boleh digunakan untuk menutupi bug kritis, kesalahan akademik, atau kehilangan data.
+
+### Form catatan fase
+Salin blok berikut setiap kali fase mengalami revisi/penutupan:
+
+| Field | Catatan |
+|---|---|
+| Tanggal / fase | |
+| PIC / reviewer | |
+| Status sebelum → sesudah | |
+| Artefak dan versi | |
+| Ringkasan perubahan | |
+| Keputusan / alasan | |
+| Test ID dan hasil | |
+| Bukti / lokasi log | |
+| Blocker / issue owner | |
+| Commit SHA | |
+| Approval gate | |
+
+## 7. Baseline status dan log perubahan
+
+### Status awal yang telah diverifikasi dari dokumen repo pada 6 Desember 2026
+
+| Fase | Status awal | Bukti / catatan |
+|---|---|---|
+| 0 — Audit baseline | IN PROGRESS | README Bab 1, master plan, rekonstruksi akademik, storyboard, dan prototipe HTML sudah diperiksa; inventory fisik seluruh aset, konflik manifest, dan kontrak Player belum ditutup. |
+| 1 — Academic lock | NOT STARTED | Rekonstruksi akademik v1.0 dan master plan v1.0 tersedia, tetapi masih draft/menunggu review guru/ahli materi. |
+| 2 — Core Learning | IN PROGRESS | HTML H01 v1.0 prototipe A–B; belum terintegrasi dan belum final. |
+| 3 — Game Practice | IN PROGRESS | HTML terpadu v1.0 prototipe tiga assignment; belum terintegrasi dan belum final. |
+| 4 — Teacher Test/Mastery/Reinforcement | NOT STARTED | Belum ada tiga master HTML final. |
+| 5 — Video instruksional utama | NOT STARTED | Storyboard/naskah v1.1 ada; video utama 5–6 menit belum diproduksi. |
+| 6 — YouTube package | NOT STARTED | Belum ada paket video instruksional, thumbnail, SRT, metadata upload, atau URL final. |
+| 7 — Learning Player/backend | BLOCKED | HTML prototipe belum terhubung; kontrak integrasi harus diverifikasi dari aplikasi/repo. |
+| 8 — QA/backtest | NOT STARTED | Belum ada laporan backtest final. |
+| 9 — Uji penerimaan kedua | NOT STARTED | Menunggu Fase 8. |
+| 10 — Handoff produksi massal | NOT STARTED | Menunggu seluruh gate sebelumnya. |
+
+### Catatan aset video yang tidak boleh tertukar
+- **Teaser 15 detik:** video Canva wordless pixel-art Kota Numeria, selesai dibuat 6 Desember 2026. URL: https://www.canva.com/V/VAHc6LdpZHM. Job ID: `1b78643b-3b2f-4cc1-b118-031da6190eaf`. Aset promosi; bukan Video 01.
+- **Video 01 instruksional:** “Rahasia Empat Rumah Angka”, target 5–6 menit, 8 adegan; storyboard/naskah v1.1. Belum diproduksi dan belum diunggah.
+- Logo CADAS resmi ditambahkan sebagai aset Canva terpisah; jangan meminta AI video menggambar ulang logo.
+
+### Log revisi dokumen
+
+| Versi | Tanggal | Perubahan |
+|---|---|---|
+| 1.0 | 6 Desember 2026 | SOP baseline dibuat; menambahkan fase YouTube package, kompresi media, uji penerimaan kedua, dan serah terima produksi massal. |
+
+## 8. Kriteria status rilis Bab 1
+
+Status rilis paket hanya boleh berubah melalui urutan:
+
+`DRAFT` → `ACADEMIC REVIEW` → `TECHNICAL QA` → `BACKTEST` → `FINAL ACCEPTANCE` → `READY FOR PRODUCTION`
+
+Status `READY FOR PRODUCTION` hanya diberikan jika Fase 0–9 PASS, manifest/checksum benar, dan semua approver yang diwajibkan telah menyetujui. Fase 10 adalah bukti penerimaan tim produksi. Tidak ada status otomatis hanya karena semua file sudah berada di GitHub.
+
+---
+
+## 9. Checklist tanda tangan akhir
+
+| Peran | Nama / identitas | Versi yang disetujui | Tanggal | Status |
+|---|---|---|---|---|
+| Reviewer akademik | | | | |
+| Guru reviewer | | | | |
+| Reviewer teknis / Learning Player | | | | |
+| QA / backtest | | | | |
+| Pemilik produk CADAS | | | | |
+| Penerima Tim Produksi Material | | | | |
+
+**Aturan akhir:** jika ada perubahan setelah tanda tangan, catat versi baru dan ulangi pengujian yang terdampak. Jangan menyerahkan paket yang versinya berbeda dari versi yang diuji.
