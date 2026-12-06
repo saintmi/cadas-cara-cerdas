@@ -31,11 +31,13 @@ export function assessCanonicalResponse(
   response: unknown,
   rubric: PrivateQuestionRubric,
 ): AssessmentDecision {
-  const maxScore = Number.isFinite(rubric.maxScore) && rubric.maxScore > 0 ? rubric.maxScore : 1;
+  const validMaxScore = Number.isFinite(rubric.maxScore) && rubric.maxScore > 0;
+  const maxScore = validMaxScore ? rubric.maxScore : 0;
   const review = (reason: string): AssessmentDecision => ({
     evaluatorType: "rubric", score: null, maxScore, outcome: "needs_review", confidence: null,
     rationale: { reason, questionId: question.id, requiresTeacherReview: true },
   });
+  if (!validMaxScore) return review("rubric_max_score_invalid");
   if (rubric.questionId !== question.id) return review("rubric_question_mismatch");
   if (question.responseType === "long_text") return review("long_text_requires_teacher_rubric_review");
 
