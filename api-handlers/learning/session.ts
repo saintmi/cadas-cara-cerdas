@@ -38,5 +38,27 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(409).json({ error: "session_not_open" });
   }
   if (!row.content_uri) return res.status(409).json({ error: "learning_content_not_attached" });
-  return res.status(200).json({ session: row });
+  const [answers, events] = await Promise.all([
+    pool.query(
+      `SELECT question_id,response,attempt_no,submitted_at
+         FROM cadas.answer_submissions
+        WHERE session_id=$1
+        ORDER BY submitted_at,attempt_no`,
+      [sessionId],
+    ),
+    pool.query(
+      `SELECT event_id,event_type,occurred_at,payload
+         FROM cadas.learning_events
+        WHERE session_id=$1
+        ORDER BY occurred_at
+        LIMIT 500`,
+      [sessionId],
+    ),
+  ]);
+  return res.status(200).json({
+    session: {
+      ...row,
+      resume_state: { answers: answers.rows, events: events.rows },
+    },
+  });
 }
