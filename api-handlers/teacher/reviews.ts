@@ -47,25 +47,36 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(200).json({ reviews: result.rows });
   }
 
-  if (req.method === "POST") {
-    if (actor.role !== "teacher") return res.status(403).json({ error: "teacher_only" });
-    const parsed = schema.safeParse(req.body);
-    if (!parsed.success) return res.status(400).json({ error: "invalid_input", details: z.flattenError(parsed.error) });
-    const access = await pool.query(
-      `SELECT s.id
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "GET, POST");
+    return res.status(405).json({ error: "method_not_allowed" });
+  }
+  if (actor.role !== "teacher") return res.status(403).json({ error: "teacher_only" });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "invalid_input", details: z.flattenError(parsed.error) });
+
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const access = await client.query(
+      `SELECT s.id, s.session_id
          FROM cadas.answer_submissions s
          JOIN cadas.learning_sessions ls ON ls.id=s.session_id
          JOIN cadas.assignments a ON a.id=ls.assignment_id
         WHERE s.id=$1
-          AND ($2 IN ('super_admin','admin') OR EXISTS (
+          AND EXISTS (
             SELECT 1 FROM cadas.class_teachers ct
-             WHERE ct.class_id=a.class_id AND ct.teacher_user_id=$3
-          ))
-        LIMIT 1`,
-      [parsed.data.submissionId, actor.role, actor.appUserId],
+             WHERE ct.class_id=a.class_id AND ct.teacher_user_id=$2
+          )
+        FOR UPDATE OF s`,
+      [parsed.data.submissionId, actor.appUserId],
     );
-    if (!access.rowCount) return res.status(404).json({ error: "submission_not_found_or_forbidden" });
-    const result = await pool.query(
+    if (!access.rowCount) {
+      await client.query("ROLLBACK");
+      return res.status(404).json({ error: "submission_not_found_or_forbidden" });
+    }
+
+    const result = await client.query(
       `INSERT INTO cadas.teacher_reviews
          (submission_id, teacher_user_id, decision, corrected_score, notes)
        VALUES ($1,$2,$3,$4,$5)
@@ -73,40 +84,40 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
        RETURNING *`,
       [parsed.data.submissionId, actor.appUserId, parsed.data.decision, parsed.data.correctedScore ?? null, parsed.data.notes ?? null],
     );
-    if (!result.rowCount) return res.status(409).json({ error: "submission_already_reviewed" });
+    if (!result.rowCount) {
+      await client.query("ROLLBACK");
+      return res.status(409).json({ error: "submission_already_reviewed" });
+    }
+
     if (parsed.data.decision === "needs_follow_up") {
-      await pool.query(
+      await client.query(
         `UPDATE cadas.learning_sessions ls
             SET status='needs_teacher_review'
-           FROM cadas.answer_submissions s
-          WHERE s.session_id=ls.id AND s.id=$1`,
-        [parsed.data.submissionId],
+           WHERE ls.id=$1`,
+        [access.rows[0].session_id],
       );
-      await pool.query(
+      await client.query(
         `UPDATE cadas.student_progress sp
             SET status='developing',updated_at=now()
            FROM cadas.learning_sessions ls
            JOIN cadas.package_competencies pc ON pc.package_version_id=ls.package_version_id
-           JOIN cadas.answer_submissions s ON s.session_id=ls.id
-          WHERE s.id=$1 AND sp.student_user_id=ls.student_user_id
+          WHERE ls.id=$1 AND sp.student_user_id=ls.student_user_id
             AND sp.competency_id=pc.competency_id`,
-        [parsed.data.submissionId],
+        [access.rows[0].session_id],
       );
     } else {
-      await pool.query(
+      await client.query(
         `UPDATE cadas.learning_sessions ls
             SET status='assessed'
-           WHERE ls.id=(SELECT session_id FROM cadas.answer_submissions WHERE id=$1)
+           WHERE ls.id=$1
              AND NOT EXISTS (
                SELECT 1 FROM cadas.answer_submissions s
                 WHERE s.session_id=ls.id
                   AND NOT EXISTS (SELECT 1 FROM cadas.teacher_reviews tr WHERE tr.submission_id=s.id)
              )`,
-        [parsed.data.submissionId],
+        [access.rows[0].session_id],
       );
-    }
-    if (parsed.data.decision !== "needs_follow_up") {
-      await pool.query(
+      await client.query(
         `INSERT INTO cadas.student_progress
            (student_user_id,competency_id,status,evidence_count,last_evidence_at)
          SELECT ls.student_user_id,pc.competency_id,'ready_for_review',
@@ -114,7 +125,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
            FROM cadas.learning_sessions ls
            JOIN cadas.package_competencies pc ON pc.package_version_id=ls.package_version_id
            JOIN cadas.answer_submissions s ON s.session_id=ls.id
-          WHERE ls.id=(SELECT session_id FROM cadas.answer_submissions WHERE id=$1)
+          WHERE ls.id=$1
             AND NOT EXISTS (
               SELECT 1 FROM cadas.answer_submissions pending
                WHERE pending.session_id=ls.id
@@ -132,17 +143,21 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
                evidence_count=GREATEST(cadas.student_progress.evidence_count,EXCLUDED.evidence_count),
                last_evidence_at=GREATEST(cadas.student_progress.last_evidence_at,EXCLUDED.last_evidence_at),
                updated_at=now()`,
-        [parsed.data.submissionId],
+        [access.rows[0].session_id],
       );
     }
-    await pool.query(
+
+    await client.query(
       `INSERT INTO cadas.audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
        VALUES($1,'submission.teacher_reviewed','answer_submission',$2,$3::jsonb)`,
       [actor.appUserId, parsed.data.submissionId, JSON.stringify({ decision: parsed.data.decision, reviewId: result.rows[0].id })],
     );
+    await client.query("COMMIT");
     return res.status(201).json({ review: result.rows[0] });
+  } catch {
+    await client.query("ROLLBACK").catch(() => undefined);
+    return res.status(500).json({ error: "teacher_review_failed" });
+  } finally {
+    client.release();
   }
-
-  res.setHeader("Allow", "GET, POST");
-  return res.status(405).json({ error: "method_not_allowed" });
 }
