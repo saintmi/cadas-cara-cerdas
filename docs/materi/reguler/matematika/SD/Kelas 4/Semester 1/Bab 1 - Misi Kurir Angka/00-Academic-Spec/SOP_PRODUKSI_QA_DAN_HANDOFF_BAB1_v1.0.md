@@ -336,7 +336,7 @@ Salin blok berikut setiap kali fase mengalami revisi/penutupan:
 
 | Fase | Status awal | Bukti / catatan |
 |---|---|---|
-| 0 — Audit baseline | IN PROGRESS | Audit struktur folder Bab 1 dan daftar file enam subfolder selesai. Dua HTML lama sempat diperiksa strukturnya lalu dihapus dari branch aktif atas instruksi pemilik produk. Inventory aset fisik/checksum, audit repo induk, dan kontrak Player belum ditutup. Tidak ada hasil pencarian literal 5074/5608/5.074/5.608 pada GitHub code search repo; ini bukan bukti bahwa konflik tidak ada. |
+| 0 — Audit baseline | IN PROGRESS | Audit struktur folder Bab 1 dan daftar file enam subfolder selesai. Dua HTML lama sempat diperiksa strukturnya lalu dihapus dari branch aktif atas instruksi pemilik produk. Inventory aset fisik/checksum, audit repo induk, dan kontrak Player belum ditutup. |
 | 1 — Academic lock | IN PROGRESS | Daftar isi dan cakupan A–I telah dicocokkan dengan PDF resmi Buku Siswa Matematika Kelas IV 2022, halaman cetak 1–48 (PDF halaman 12–59). Rincian strategi/metode, canonical items, kunci, rubrik, dan review guru/ahli materi masih perlu dituntaskan. Panduan Matematika Fase A–F revisi 3 belum dapat dibuka melalui sumber repositori saat audit ini. |
 | 2 — Core Learning | IN PROGRESS | HTML prototipe lama dihapus dari branch aktif atas instruksi pemilik produk; Core Learning harus dibangun ulang dari spesifikasi yang disetujui. |
 | 3 — Game Practice | IN PROGRESS | HTML prototipe lama dihapus dari branch aktif atas instruksi pemilik produk; Game Practice harus dibangun ulang dari spesifikasi yang disetujui. |
@@ -416,7 +416,7 @@ PDF panduan mata pelajaran Matematika Fase A–F revisi 3 (2025) gagal dibuka pa
 1. **Kritis akademik:** master plan menyebut pembagian A–B/A–D/E–H/I sebagai desain CADAS, tetapi belum ada bukti validasi beban/waktu. Uji beban dan review guru diperlukan; jangan menganggap baseline 4 pertemuan sudah disetujui.
 2. **Kritis integrasi:** kedua HTML tidak menunjukkan integrasi backend pada inspeksi struktur; kontrak Learning Player harus diambil dari repo aplikasi yang benar sebelum adapter dibuat.
 3. **Media:** folder video ada, tetapi file binary, durasi, codec, ukuran, checksum, dan izin aset belum diaudit. Teaser Canva 15 detik bukan Video 01 instruksional 5–6 menit.
-4. **Konflik angka 5.074/5.608:** tidak ditemukan pada pencarian literal GitHub code search dalam repo saat ini; perlu pencarian melalui seluruh manifest/dokumen induk atau identifikasi sumber angka. Tetap BLOCKING sampai sumber dan rumus ditemukan atau catatan konflik dibuktikan sebagai stale.
+
 5. **Academic review:** sumber buku siswa A–I sudah diverifikasi, tetapi canonical lesson/item data, answer key, pembahasan, rubrik, dan persetujuan guru belum tersedia sebagai paket final.
 
 ### 10.5 Log revisi SOP
