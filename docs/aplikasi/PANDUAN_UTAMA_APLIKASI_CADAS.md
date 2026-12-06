@@ -2689,3 +2689,32 @@ The canonical schema and first generator path exist and backend package/response
 ### Current go/no-go
 
 The application foundation, Player persistence path, schedule flow, guardian view, and generator have materially improved and pass CI. **CADAS is not yet declared fully operational or ready for mass academic production.** Production migration, authenticated browser acceptance, private answer-key/scoring, placement/adaptive planning, AI/retention policy, and H01 package acceptance remain explicit gates.
+
+
+## 33.5 Final hardening and production activation — 6 December 2026
+
+### Additional integrity and security controls
+
+- PostgreSQL connection strings using legacy `sslmode=prefer`, `require`, or `verify-ca` are normalized to explicit `verify-full`. The health endpoint now uses the same shared connection pool as application APIs.
+- Package creation no longer trusts a client-supplied manifest. The server downloads the uploaded public Blob, verifies its SHA-256 against the upload receipt, extracts the canonical manifest from the actual HTML, and validates it again before inserting the package version.
+- Manifest competency values may use curriculum competency codes. Package creation resolves those codes against the selected subject and academic level, verifies the selected competency IDs, and stores normalized database IDs.
+- The HTML parser rejects missing/duplicate/malformed manifest blocks, private answer-key fields inside the manifest, and common answer-key assignments in other inline scripts.
+- Package uploads use immutable unique Blob paths, allowing safe retries without overwriting an already published HTML asset.
+- The initial Super Admin bootstrap script now sets `must_change_password=true`; the first owner must change the temporary password after sign-in.
+
+### Latest verification
+
+- GitHub Actions run #415 passed on commit `c0d9f7809e0066129e41f749664835892a6101f5`.
+- All CI stages passed: typecheck, clean database migration smoke, learning-flow smoke, Better Auth student/adult authentication smoke, dependency audits, unit tests, generated HTML backtest, and production build.
+- The generated HTML backtest includes video, draft autosave, resume hydration, matching/ordering, submission, completion, and copy/paste restrictions.
+- The learning-flow smoke includes competency-code resolution and draft checkpoint persistence.
+
+### Production activation status
+
+- Production Neon currently has zero application users, zero package versions, zero assignments, and zero learning sessions. No existing learner data or package content is at risk from the code changes.
+- Production schema ledger is still at migrations 0001 and 0003–0007. Migration 0008 remains unapplied; the Academic role is deliberately hidden and server-side provisioning is blocked until that migration is applied.
+- Vercel Production has the core database, Blob, Better Auth, provisioning, and domain variables. No `CADAS_BOOTSTRAP_ADMIN_EMAIL`, `CADAS_BOOTSTRAP_ADMIN_PASSWORD`, or `CADAS_BOOTSTRAP_ADMIN_NAME` values are configured. The initial Super Admin account has therefore not been created.
+- No Gemini/AI assessment provider key is configured in the CADAS LES production environment. AI assessment and teacher-facing AI analysis are not being represented as working features.
+- A successful CI run is not browser acceptance. Authenticated browser E2E still requires the first Super Admin and a safe test dataset; synthetic accounts must not be written into Production without authorization.
+
+**Production activation is pending owner approval:** apply migration 0008 if the Academic role is to be enabled, then bootstrap the first Super Admin with the owner's chosen email and a temporary password. Until those steps and browser acceptance are complete, do not declare CADAS LES operationally launched.
