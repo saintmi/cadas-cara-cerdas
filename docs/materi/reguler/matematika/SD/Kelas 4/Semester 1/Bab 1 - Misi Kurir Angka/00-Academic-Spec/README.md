@@ -16,3 +16,9 @@ Canonical Lesson Data adalah sumber tunggal untuk angka, prompt, opsi, jawaban, 
 
 - [Keputusan Teknis Learning Player Origin v0.1](KEPUTUSAN_TEKNIS_LEARNING_PLAYER_ORIGIN_v0.1.md) — rekomendasi arsitektur origin terpisah dan acceptance test browser; belum diimplementasikan.
 - [Tujuan Pembelajaran dan Blueprint Evidence Bab 1 v0.1](TUJUAN_PEMBELAJARAN_DAN_BLUEPRINT_EVIDENCE_BAB1_v0.1.md) — tujuan draft A–I, prasyarat, jenis evidence, dan miskonsepsi yang perlu diuji; menunggu review guru.
+
+
+## Paket fondasi dan handoff — 6 Desember 2026
+
+- [Canonical Lesson Data Bab 1 v0.1.0](CANONICAL_LESSON_DATA_BAB1_v0.1.0.json) — struktur data A–I, 27 tujuan, 27 blueprint evidence, prasyarat, representasi, miskonsepsi, dan aturan keamanan penilaian.
+- [Paket Handoff Tim Material Production v0.1](PAKET_HANDOFF_TIM_MATERIAL_PRODUCTION_BAB1_v0.1.md) — daftar artefak, tugas penerima, kontrak Learning Player yang diverifikasi, isu integrasi, dan kriteria penerimaan.
