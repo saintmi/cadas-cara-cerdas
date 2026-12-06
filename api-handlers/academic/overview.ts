@@ -1,0 +1,58 @@
+import type { VercelRequest, VercelResponse } from "../../src/lib/vercel-types.js";
+import { pool } from "../../src/lib/auth.js";
+import { getCadasActor, toRequestHeaders } from "../../src/lib/server-auth.js";
+
+export default async function handler(req: VercelRequest, res: VercelResponse) {
+  res.setHeader("Cache-Control", "no-store");
+  if (req.method !== "GET") {
+    res.setHeader("Allow", "GET");
+    return res.status(405).json({ error: "method_not_allowed" });
+  }
+  const actor = await getCadasActor(toRequestHeaders(req.headers));
+  if (!actor) return res.status(401).json({ error: "unauthorized" });
+  if (actor.role !== "academic") return res.status(403).json({ error: "academic_only" });
+
+  const [people, classes, packages, submissions, progress, competencies] = await Promise.all([
+    pool.query(
+      `SELECT
+         COUNT(*) FILTER (WHERE role='student' AND status='active')::int AS active_students,
+         COUNT(*) FILTER (WHERE role='teacher' AND status='active')::int AS active_teachers
+       FROM cadas.app_users`,
+    ),
+    pool.query(
+      `SELECT COUNT(*)::int AS active_classes
+         FROM cadas.classes WHERE status='active'`,
+    ),
+    pool.query(
+      `SELECT publication_status,COUNT(*)::int AS total
+         FROM cadas.package_versions GROUP BY publication_status ORDER BY publication_status`,
+    ),
+    pool.query(
+      `SELECT COUNT(*)::int AS pending_submissions
+         FROM cadas.answer_submissions s
+        WHERE NOT EXISTS (
+          SELECT 1 FROM cadas.teacher_reviews tr WHERE tr.submission_id=s.id
+        )`,
+    ),
+    pool.query(
+      `SELECT
+         COUNT(*) FILTER (WHERE status='ready_for_review')::int AS awaiting_mastery_review,
+         COUNT(*) FILTER (WHERE status='teacher_confirmed')::int AS teacher_confirmed,
+         COUNT(*) FILTER (WHERE status='developing')::int AS developing
+       FROM cadas.student_progress`,
+    ),
+    pool.query(`SELECT COUNT(*)::int AS active_competencies FROM cadas.competencies`),
+  ]);
+
+  return res.status(200).json({
+    overview: {
+      ...people.rows[0],
+      ...classes.rows[0],
+      ...submissions.rows[0],
+      ...progress.rows[0],
+      ...competencies.rows[0],
+      packageStatuses: packages.rows,
+    },
+    generatedAt: new Date().toISOString(),
+  });
+}
