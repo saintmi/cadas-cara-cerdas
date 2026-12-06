@@ -2,7 +2,7 @@
 ## CADAS Matematika Kelas IV SD — Semester 1 — Bab 1: Misi Kurir Angka
 
 - **Dokumen:** SOP-PROD-CADAS-G04-S1-C01
-- **Versi:** 1.0.3
+- **Versi:** 1.0.4
 - **Tanggal baseline:** 6 Desember 2026
 - **Repositori sumber utama:** `saintmi/cadas-cara-cerdas`
 - **Branch:** `main`
@@ -509,3 +509,27 @@ Batas bukti: ini adalah pemeriksaan salinan terindeks pada mirror sekunder, buka
 | Versi | Tanggal | Perubahan |
 |---|---|---|
 | 1.0.3 | 6 Desember 2026 | Re-audit Git tree, inventaris media, penghapusan arsip HTML lama, verifikasi source kontrak Player, pencatatan blocker sandbox/origin, dan pembaruan status sumber kurikulum 2025. |
+
+
+## 13. Pembaruan lanjutan — 6 Desember 2026
+
+### Dokumen yang ditambahkan
+- `KEPUTUSAN_TEKNIS_LEARNING_PLAYER_ORIGIN_v0.1.md`: mendokumentasikan akar masalah origin iframe dan rekomendasi origin konten terpisah, allowlist eksplisit, serta 10 browser acceptance tests. Status PROPOSED; belum ada perubahan runtime dan belum diklaim selesai.
+- `TUJUAN_PEMBELAJARAN_DAN_BLUEPRINT_EVIDENCE_BAB1_v0.1.md`: tujuan draft terukur, prasyarat, evidence, dan miskonsepsi untuk A–I. Status DRAFT; memerlukan review guru.
+
+### Perubahan status gate
+| Gate | Status terbaru | Catatan |
+|---|---|---|
+| AC-02 Tujuan pembelajaran | DRAFT tersedia — menunggu review guru | Tujuan terukur A–I sudah dirumuskan |
+| AC-03 Canonical lesson data | NOT STARTED | Draft tujuan belum merupakan canonical data produksi |
+| AC-04 Canonical item bank | NOT STARTED | Belum ada item final dengan ID dan review |
+| LP origin architecture | PROPOSED | Rekomendasi tertulis; belum diterapkan atau browser-tested |
+| CI dokumentasi sebelumnya | PASS | Run untuk SOP/matriks/README sebelumnya berhasil |
+| CI dokumen terbaru | RUNNING/QUEUED saat pencatatan | Belum boleh dinyatakan lulus |
+
+Fase 0 dan Fase 1 tetap IN PROGRESS. Tidak ada perubahan status menjadi PASS hanya karena dokumen draft telah dibuat.
+
+### Log revisi
+| Versi | Tanggal | Perubahan |
+|---|---|---|
+| 1.0.4 | 6 Desember 2026 | Menambahkan keputusan teknis origin Player v0.1, tujuan pembelajaran dan blueprint evidence A–I v0.1, serta status gate terbaru. |
