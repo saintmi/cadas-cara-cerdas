@@ -39,6 +39,10 @@ const runtimeScript = `(() => {
   const status = document.getElementById("status");
   const complete = document.getElementById("complete");
   let canSubmit = false;
+  let sessionId = "";
+  let drafts = {};
+  let draftTimer = null;
+  const submitted = new Set();
   const send = message => parent.postMessage(message, "*");
   const controls = [...document.querySelectorAll("input,textarea,button")];
   controls.forEach(element => { element.disabled = true; });
@@ -75,21 +79,88 @@ const runtimeScript = `(() => {
     }
   }
 
+  function applyDraft(question, draft) {
+    if (draft && typeof draft.draftText === "string") {
+      const index = manifest.questions.findIndex(item => item.id === question.id);
+      const card = document.querySelector('.card[data-index="' + index + '"]');
+      const input = card?.querySelector("input[type=number],textarea");
+      if (input) input.value = draft.draftText;
+    } else {
+      applyResponse(question, draft);
+    }
+  }
+
+  function readDraft(question, card) {
+    if (question.responseType === "single_choice") {
+      const value = card.querySelector('input[type="radio"]:checked')?.value;
+      return value ? { selectedOption: value } : null;
+    }
+    if (question.responseType === "multiple_choice") {
+      const values = [...card.querySelectorAll('input[type="checkbox"]:checked')].map(input => input.value);
+      return values.length ? { selectedOptions: values } : null;
+    }
+    if (question.responseType === "boolean") {
+      const value = card.querySelector('input[type="radio"]:checked')?.value;
+      return value === undefined ? null : { value: value === "true" };
+    }
+    const input = card.querySelector("input[type=number],textarea");
+    return input && input.value !== "" ? { draftText: input.value } : null;
+  }
+
+  function scheduleCheckpoint(immediate = false) {
+    if (draftTimer) clearTimeout(draftTimer);
+    const save = () => {
+      const next = { ...drafts };
+      document.querySelectorAll(".card").forEach(card => {
+        const question = manifest.questions[Number(card.dataset.index)];
+        if (!question || submitted.has(question.id)) return;
+        const draft = readDraft(question, card);
+        if (draft === null) delete next[question.id];
+        else next[question.id] = draft;
+      });
+      drafts = next;
+      if (sessionId) send({ type: "CADAS_CHECKPOINT", drafts });
+    };
+    if (immediate) save();
+    else draftTimer = setTimeout(save, 600);
+  }
+
   window.addEventListener("message", event => {
-    if (event.source !== parent || !event.data || event.data.type !== "CADAS_INIT") return;
+    if (event.source !== parent || !event.data) return;
+    if (event.data.type === "CADAS_SUBMITTED") {
+      canSubmit = false;
+      controls.forEach(element => { element.disabled = true; });
+      status.textContent = "Sesi sudah terkirim. Jawaban ditampilkan dalam mode baca saja.";
+      return;
+    }
+    if (event.data.type !== "CADAS_INIT") return;
     const init = event.data;
+    sessionId = init.sessionId;
     canSubmit = init.canSubmit !== false;
     controls.forEach(element => { element.disabled = !canSubmit; });
     const answers = init.resumeState && Array.isArray(init.resumeState.answers) ? init.resumeState.answers : [];
     for (const answer of answers) {
       const question = manifest.questions.find(item => item.id === answer.question_id);
-      if (question) applyResponse(question, answer.response);
+      if (question) {
+        applyResponse(question, answer.response);
+        submitted.add(question.id);
+      }
+    }
+    drafts = init.resumeState && init.resumeState.drafts && typeof init.resumeState.drafts === "object"
+      ? { ...init.resumeState.drafts }
+      : {};
+    for (const [questionId, draft] of Object.entries(drafts)) {
+      const question = manifest.questions.find(item => item.id === questionId);
+      if (question) {
+        applyDraft(question, draft);
+        submitted.delete(questionId);
+      }
     }
     emitViewedEvents();
     if (!canSubmit) {
       status.textContent = "Sesi ini sudah dikirim. Jawaban ditampilkan dalam mode baca saja.";
-    } else if (answers.length) {
-      status.textContent = "Jawaban tersimpan sebelumnya telah dipulihkan. Kamu dapat melanjutkan.";
+    } else if (answers.length || Object.keys(drafts).length) {
+      status.textContent = "Jawaban dan progres tersimpan sebelumnya telah dipulihkan. Kamu dapat melanjutkan.";
     }
   });
 
@@ -103,6 +174,16 @@ const runtimeScript = `(() => {
   document.querySelectorAll(".card").forEach(card => {
     const index = Number(card.dataset.index);
     const question = manifest.questions[index];
+    card.addEventListener("input", () => {
+      if (!canSubmit) return;
+      submitted.delete(question.id);
+      scheduleCheckpoint();
+    });
+    card.addEventListener("change", () => {
+      if (!canSubmit) return;
+      submitted.delete(question.id);
+      scheduleCheckpoint();
+    });
     card.querySelector(".save").addEventListener("click", () => {
       if (!canSubmit) return;
       let response = {};
@@ -131,12 +212,21 @@ const runtimeScript = `(() => {
         response = { text: card.querySelector("textarea").value };
       }
       send({ type: "CADAS_SUBMISSION", questionId: question.id, idempotencyKey: makeId(), response });
+      submitted.add(question.id);
+      delete drafts[question.id];
+      scheduleCheckpoint(true);
       status.textContent = "Jawaban dikirim untuk disimpan.";
     });
   });
 
+  window.addEventListener("pagehide", () => {
+    if (canSubmit) scheduleCheckpoint(true);
+  });
+
   complete.addEventListener("click", () => {
     if (!canSubmit) return;
+    if (draftTimer) clearTimeout(draftTimer);
+    scheduleCheckpoint(true);
     canSubmit = false;
     controls.forEach(element => { element.disabled = true; });
     send({ type: "CADAS_COMPLETE", eventId: makeId() });
