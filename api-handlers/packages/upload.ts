@@ -3,11 +3,12 @@ import { createHash } from "node:crypto";
 import { put } from "@vercel/blob";
 import { z } from "zod";
 import { getCadasActor, toRequestHeaders } from "../../src/lib/server-auth.js";
-import { validateCanonicalManifest } from "../../src/lib/learning-contract.js";
+import { packageTypeSchema, validateCanonicalManifest } from "../../src/lib/learning-contract.js";
 
 const schema = z.object({
   packageCode: z.string().trim().min(3).max(80).regex(/^[A-Za-z0-9_-]+$/),
   version: z.string().trim().min(1).max(32).regex(/^[A-Za-z0-9._-]+$/),
+  packageType: packageTypeSchema,
   html: z.string().min(20).max(4_000_000),
 });
 
