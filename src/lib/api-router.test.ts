@@ -11,7 +11,7 @@ function req(url:string,body:string){const s=Readable.from(body?[Buffer.from(bod
 describe("API router",()=>{
  it("maps every original API route",()=>{
   expect(r.apiRoutePaths).toHaveLength(29);
-  for(const path of ["/api/account/change-password","/api/academic/overview","/api/assignments","/api/catalog","/api/classes","/api/classes/teachers","/api/competencies","/api/guardians/link","/api/guardians/students","/api/health","/api/learning/events","/api/learning/checkpoint","/api/learning/session","/api/learning/sessions","/api/learning/submissions","/api/me","/api/packages","/api/packages/publish","/api/packages/review","/api/packages/upload","/api/progress","/api/staff","/api/schedules","/api/students","/api/teacher/mastery","/api/teacher/reviews","/api/teacher/submissions","/api/auth/*"]) expect(r.apiRoutePaths).toContain(path);
+  for(const path of ["/api/account/change-password","/api/academic/overview","/api/academic/rubrics","/api/assignments","/api/catalog","/api/classes","/api/classes/teachers","/api/competencies","/api/guardians/link","/api/guardians/students","/api/health","/api/learning/events","/api/learning/checkpoint","/api/learning/session","/api/learning/sessions","/api/learning/submissions","/api/me","/api/packages","/api/packages/publish","/api/packages/review","/api/packages/upload","/api/progress","/api/staff","/api/schedules","/api/students","/api/teacher/mastery","/api/teacher/reviews","/api/teacher/submissions","/api/auth/*"]) expect(r.apiRoutePaths).toContain(path);
   expect(r.resolveApiPath("/api/learning/session/?sessionId=s1")).toBe("/api/learning/session");
   expect(r.resolveApiPath("/api/auth/sign-in/email")).toBe("/api/auth/sign-in/email");
  });
