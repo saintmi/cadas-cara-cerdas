@@ -34,7 +34,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
          AND cm.left_at IS NULL
          AND ct.teacher_user_id=$1
     )`;
-  } else if (actor.role === "admin" || actor.role === "super_admin") {
+  } else if (actor.role === "admin" || actor.role === "super_admin" || actor.role === "academic") {
     scope = "TRUE";
   } else {
     return res.status(403).json({ error: "forbidden" });
