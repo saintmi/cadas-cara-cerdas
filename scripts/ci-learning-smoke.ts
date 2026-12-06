@@ -11,6 +11,7 @@ const ids = {
   subject: randomUUID(), level: randomUUID(), program: randomUUID(), classId: randomUUID(),
   schedule: randomUUID(),
   competency: randomUUID(), packageId: randomUUID(), versionId: randomUUID(),
+  packageCode: `CI-PKG-${randomUUID().slice(0,8)}`,
   assignment: randomUUID(), session: randomUUID(), submission: randomUUID(),
   event: randomUUID(),
 };
@@ -80,12 +81,25 @@ try {
   );
   await client.query(
     "INSERT INTO cadas.learning_packages(id,package_code,subject_id,academic_level_id,title) VALUES($1,$2,$3,$4,'CI Package')",
-    [ids.packageId, `CI-${ids.packageId.slice(0,8)}`, ids.subject, ids.level],
+    [ids.packageId, ids.packageCode, ids.subject, ids.level],
   );
+  const manifest = {
+    schemaVersion: "1.0",
+    packageCode: ids.packageCode,
+    version: "1.0.0",
+    packageType: "core_learning",
+    competencies: [ids.competency],
+    questions: [{
+      id: "Q01",
+      responseType: "single_choice",
+      prompt: "CI question",
+      options: [{ id: "A", text: "Option A" }, { id: "B", text: "Option B" }],
+    }],
+  };
   await client.query(
     `INSERT INTO cadas.package_versions(id,package_id,version,package_type,manifest,content_uri,content_sha256,publication_status,published_at)
-     VALUES($1,$2,'1.0.0','core_learning','{}'::jsonb,'https://example.test/ci.html',repeat('a',64),'published',now())`,
-    [ids.versionId, ids.packageId],
+     VALUES($1,$2,'1.0.0','core_learning',$3::jsonb,'https://example.test/ci.html',repeat('a',64),'published',now())`,
+    [ids.versionId, ids.packageId, JSON.stringify(manifest)],
   );
   await client.query(
     "INSERT INTO cadas.package_competencies(package_version_id,competency_id) VALUES($1,$2)",
@@ -145,6 +159,22 @@ try {
     [ids.session, ids.student, ids.versionId, ids.event],
   );
   if (firstAnswer.rowCount !== 1 || duplicateAnswer.rowCount !== 0) throw new Error("Answer idempotency failed.");
+
+  const draftSnapshot = { Q01: { selectedOption: "B" } };
+  await client.query(
+    `UPDATE cadas.learning_sessions
+        SET client_resume_state=jsonb_set(COALESCE(client_resume_state,'{}'::jsonb),'{drafts}',$2::jsonb,true),
+            last_activity_at=now()
+      WHERE id=$1`,
+    [ids.session,JSON.stringify(draftSnapshot)],
+  );
+  const resumedDrafts = await client.query(
+    "SELECT client_resume_state->'drafts' AS drafts FROM cadas.learning_sessions WHERE id=$1",
+    [ids.session],
+  );
+  if (resumedDrafts.rows[0]?.drafts?.Q01?.selectedOption !== "B") {
+    throw new Error("Learning draft checkpoint persistence failed.");
+  }
 
   await client.query(
     `INSERT INTO cadas.teacher_reviews(submission_id,teacher_user_id,decision,notes)
@@ -280,7 +310,7 @@ try {
   if (scheduleCount.rows[0]?.total !== 1) throw new Error("Class schedule persistence failed.");
 
   await client.query("ROLLBACK");
-  console.log("LEARNING FLOW PASS: class scope, package competency, session, event/answer idempotency, teacher review/mastery, guardian assignments/schedules, academic dashboard, and schedule persistence.");
+  console.log("LEARNING FLOW PASS: class scope, package competency, session, event/answer idempotency, draft checkpoint persistence, teacher review/mastery, guardian assignments/schedules, academic dashboard, and schedule persistence.");
 } catch (error) {
   await client.query("ROLLBACK").catch(() => undefined);
   throw error;
