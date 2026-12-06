@@ -23,7 +23,7 @@ export type AssessmentDecision = {
   rationale: Record<string, unknown>;
 };
 
-const normalizeText = (value: string) => value.normalize("NFKC").trim().toLocaleLowerCase("id-ID").replace(/\\s+/g, " ");
+const normalizeText = (value: string) => value.normalize("NFKC").trim().toLocaleLowerCase("id-ID").replace(/\s+/g, " ");
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 export function assessCanonicalResponse(
