@@ -138,6 +138,21 @@ export function extractCanonicalManifestFromHtml(html: string): { success: true;
       !(scriptOpenTag.includes('type="application/cadas+json"') || scriptOpenTag.includes("type='application/cadas+json'"))) {
     return { success:false, error:"canonical_manifest_missing_or_duplicated" };
   }
+  const privateKeyPattern = /(?:["']?(?:answerKey|correctAnswer|correctOption|correctOptions|expectedAnswer|solutionKey|scoringKey|correctChoice)["']?\\s*[:=])/i;
+  let cursor = 0;
+  while (true) {
+    const open = lowerHtml.indexOf("<script", cursor);
+    if (open < 0) break;
+    const openEnd = lowerHtml.indexOf(">", open);
+    const close = lowerHtml.indexOf("</script>", openEnd);
+    if (openEnd < 0 || close < 0) break;
+    const openTag = lowerHtml.slice(open, openEnd + 1);
+    const isManifestScript = open === scriptStart;
+    if (!isManifestScript && privateKeyPattern.test(html.slice(openEnd + 1, close))) {
+      return { success:false, error:"private_answer_key_detected_in_student_html" };
+    }
+    cursor = close + 9;
+  }
   try {
     return { success:true, manifest:JSON.parse(html.slice(scriptOpenEnd + 1, scriptCloseStart)) };
   } catch {
