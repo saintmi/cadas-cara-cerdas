@@ -20,7 +20,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method === "GET") {
     let query: string;
     let params: unknown[];
-    if (actor.role === "super_admin" || actor.role === "admin") {
+    if (actor.role === "super_admin" || actor.role === "admin" || actor.role === "academic") {
       query = `SELECT c.*, s.name AS subject_name, p.name AS program_name
                  FROM cadas.classes c
                  JOIN cadas.subjects s ON s.id=c.subject_id
