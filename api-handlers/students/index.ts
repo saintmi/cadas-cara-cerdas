@@ -17,7 +17,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!actor) return res.status(401).json({ error: "unauthorized" });
 
   if (req.method === "GET") {
-    if (!["super_admin", "admin", "teacher"].includes(actor.role)) return res.status(403).json({ error: "forbidden" });
+    if (!["super_admin", "admin", "academic", "teacher"].includes(actor.role)) return res.status(403).json({ error: "forbidden" });
     const result = actor.role === "teacher"
       ? await pool.query(
           `SELECT DISTINCT au.id, au.display_name, sp.student_code, c.id AS class_id, c.name AS class_name
