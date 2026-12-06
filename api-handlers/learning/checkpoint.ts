@@ -4,6 +4,15 @@ import { pool } from "../../src/lib/auth.js";
 import { getCadasActor, toRequestHeaders } from "../../src/lib/server-auth.js";
 import { validateCanonicalManifest } from "../../src/lib/learning-contract.js";
 
+function stableJson(value: unknown): string {
+  if (Array.isArray(value)) return "[" + value.map(stableJson).join(",") + "]";
+  if (value && typeof value === "object") {
+    const entries = Object.entries(value).sort(([a],[b]) => a.localeCompare(b));
+    return "{" + entries.map(([key,item]) => JSON.stringify(key) + ":" + stableJson(item)).join(",") + "}";
+  }
+  return JSON.stringify(value);
+}
+
 const schema = z.object({
   sessionId: z.string().uuid(),
   drafts: z.record(z.string().trim().min(1).max(160), z.unknown()).refine(value => Object.keys(value).length <= 500),
@@ -40,7 +49,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
     if (session.rows[0].status !== "in_progress") {
       const savedDrafts = session.rows[0].client_resume_state?.drafts ?? {};
-      if (session.rows[0].status === "submitted" && JSON.stringify(savedDrafts) === serialized) {
+      if (session.rows[0].status === "submitted" && stableJson(savedDrafts) === stableJson(parsed.data.drafts)) {
         await client.query("COMMIT");
         return res.status(200).json({ saved: true, duplicate: true, draftCount: Object.keys(parsed.data.drafts).length });
       }
