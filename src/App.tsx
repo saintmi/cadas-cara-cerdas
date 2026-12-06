@@ -13,7 +13,7 @@ type Profile = {
   must_change_password?: boolean;
 };
 type ClassItem = { id: string; code: string; name: string; subject_name?: string; program_name?: string };
-type Assignment = { id: string; title: string; status: string; package_title?: string; package_type?: string };
+type Assignment = { id: string; title: string; status: string; package_title?: string; package_type?: string; student_name?: string; session_status?: string | null; answer_count?: number };
 type LearningOutboxItem = {
   id: string;
   path: "/api/learning/events" | "/api/learning/submissions";
@@ -304,6 +304,7 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
       tasks.push(api<{students:Array<{id:string;display_name:string;student_code:string}>}>("/api/students").then(v => setStudents(v.students)));
       tasks.push(api<{submissions:Array<{submission_id:string;student_name:string;student_code:string;question_id:string;assignment_title:string}>}>("/api/teacher/submissions").then(v => setPending(v.submissions)));
     } else if (profile.role === "guardian") {
+      tasks.push(api<{assignments:Assignment[]}>("/api/assignments").then(v => setAssignments(v.assignments)));
       tasks.push(api<{children:Array<{id:string;display_name:string;student_code:string;class_name?:string;relationship:string}>}>("/api/guardians/students").then(v => setChildren(v.children)));
     }
     await Promise.all(tasks);
@@ -638,9 +639,9 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
             <div className="panel-heading"><h2>Kelas</h2><span>{classes.length}</span></div>
             {classes.length ? classes.map(item => <article className="data-row" key={item.id}><div><strong>{item.name}</strong><small>{item.code} · {item.subject_name ?? "Mata pelajaran"}</small></div></article>) : <p className="empty-state">Belum ada kelas yang terhubung dengan akun ini.</p>}
           </section>}
-          {profile.role !== "guardian" && <section className="dashboard-panel">
-            <div className="panel-heading"><h2>{profile.role === "student" ? "Tugas belajar" : "Tugas kelas"}</h2><span>{assignments.length}</span></div>
-            {assignments.length ? assignments.map(item => <article className="data-row" key={item.id}><div><strong>{item.title}</strong><small>{item.package_title ?? "Paket belajar"} · {item.status}</small></div>{profile.role === "student" && <button className="small-button" disabled={busyId === item.id} onClick={() => startAssignment(item.id)}>{busyId === item.id ? "Memuat…" : "Mulai"}</button>}</article>) : <p className="empty-state">Belum ada tugas yang tersedia.</p>}
+          <section className="dashboard-panel">
+            <div className="panel-heading"><h2>{profile.role === "student" ? "Tugas belajar" : profile.role === "guardian" ? "Tugas anak" : "Tugas kelas"}</h2><span>{assignments.length}</span></div>
+            {assignments.length ? assignments.map((item,i) => <article className="data-row" key={item.id+"-"+(item.student_name ?? i)}><div><strong>{item.title}</strong><small>{item.student_name ? item.student_name+" · " : ""}{item.package_title ?? "Paket belajar"} · {item.session_status ?? item.status}{item.answer_count ? " · "+item.answer_count+" jawaban" : ""}</small></div>{profile.role === "student" && <button className="small-button" disabled={busyId === item.id} onClick={() => startAssignment(item.id)}>{busyId === item.id ? "Memuat…" : "Mulai / lanjutkan"}</button>}</article>) : <p className="empty-state">Belum ada tugas yang tersedia.</p>}
           </section>}
           {profile.role === "teacher" && <section className="dashboard-panel">
             <div className="panel-heading"><h2>Jawaban menunggu review</h2><span>{pending.length}</span></div>
