@@ -26,7 +26,12 @@ const videoBlock = /^[A-Za-z0-9_-]{11}$/.test(videoId)
   : "";
 const questions = manifest.questions.map((q, i) => {
   const options = (q.options ?? []).map(o => "<label><input type='" + (q.responseType === "single_choice" ? "radio" : "checkbox") + "' name='q" + i + "' value='" + escapeHtml(o.id) + "'> " + escapeHtml(o.text) + "</label>").join("");
-  const control = options || (q.responseType === "numeric" ? "<input type='number' id='a" + i + "'>" : q.responseType === "boolean" ? "<label><input type='radio' name='q" + i + "' value='true'> Benar</label><label><input type='radio' name='q" + i + "' value='false'> Salah</label>" : "<textarea id='a" + i + "' rows='4'></textarea>");
+  const choices = (q.options ?? []).map(o => "<span class='choice-id'><strong>" + escapeHtml(o.id) + "</strong> · " + escapeHtml(o.text) + "</span>").join("");
+  const control = q.responseType === "matching"
+    ? "<p>Masukkan pasangan ID pilihan dengan format ID-kiri=ID-kanan, satu pasangan per baris.</p>" + choices + "<textarea id='a" + i + "' rows='4'></textarea>"
+    : q.responseType === "ordering"
+      ? "<p>Masukkan ID pilihan sesuai urutan yang benar, satu ID per baris.</p>" + choices + "<textarea id='a" + i + "' rows='4'></textarea>"
+      : options || (q.responseType === "numeric" ? "<input type='number' id='a" + i + "'>" : q.responseType === "boolean" ? "<label><input type='radio' name='q" + i + "' value='true'> Benar</label><label><input type='radio' name='q" + i + "' value='false'> Salah</label>" : "<textarea id='a" + i + "' rows='4'></textarea>");
   return "<article class='card' data-index='" + i + "'><h2>Soal " + (i + 1) + "</h2><p>" + escapeHtml(q.prompt) + "</p>" + control + "<button type='button' class='save'>Simpan jawaban</button></article>";
 }).join("");
 const runtimeScript = `(() => {
@@ -58,6 +63,12 @@ const runtimeScript = `(() => {
     } else if (question.responseType === "boolean") {
       const input = [...card.querySelectorAll('input[type="radio"]')].find(item => String(item.value) === String(response.value));
       if (input) input.checked = true;
+    } else if (question.responseType === "matching") {
+      const input = card.querySelector("textarea");
+      if (input) input.value = Object.entries(response.matches ?? {}).map(([left,right]) => left + "=" + right).join("\\n");
+    } else if (question.responseType === "ordering") {
+      const input = card.querySelector("textarea");
+      if (input) input.value = (response.order ?? []).join("\\n");
     } else {
       const input = card.querySelector("input[type=number],textarea");
       if (input) input.value = String(response.value ?? response.text ?? "");
@@ -108,6 +119,14 @@ const runtimeScript = `(() => {
         const value = card.querySelector("input:checked")?.value;
         if (value === undefined) { status.textContent = "Pilih jawaban."; return; }
         response = { value: value === "true" };
+      } else if (question.responseType === "matching") {
+        const matches = Object.fromEntries(card.querySelector("textarea").value.split("\\n").map(line => line.trim()).filter(Boolean).map(line => line.split("=").map(value => value.trim())).filter(pair => pair.length === 2 && pair[0] && pair[1]));
+        if (!Object.keys(matches).length) { status.textContent = "Isi pasangan ID kiri dan kanan."; return; }
+        response = { matches };
+      } else if (question.responseType === "ordering") {
+        const order = card.querySelector("textarea").value.split(/[\\n,]+/).map(value => value.trim()).filter(Boolean);
+        if (!order.length) { status.textContent = "Masukkan urutan ID pilihan."; return; }
+        response = { order };
       } else {
         response = { text: card.querySelector("textarea").value };
       }
