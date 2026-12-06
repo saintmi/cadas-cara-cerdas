@@ -1,3 +1,9 @@
+declare global {
+  interface ImportMeta {
+    readonly env?: { readonly DEV?: boolean };
+  }
+}
+
 function isLocalDevelopment(): boolean {
   const serverDevelopment =
     typeof process !== "undefined" && process.env.NODE_ENV !== "production";
