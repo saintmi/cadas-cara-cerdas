@@ -191,3 +191,41 @@ Jika salah satu gate PARTIAL, FAIL, NOT_RUN, atau BLOCKED:
   - P3: NOT_ACCEPTED — six independent mastery dimensions, calibrated learning profile, delayed retention, teacher briefing and parent narrative report not evidenced by the inspected evaluator/CI smoke.
   - P4: NOT_RUN — complete authenticated browser operational journey not executed.
 - Current release decision: **NO-GO**. Do not delete this temporary execution document. P5 remains HOLD.
+
+
+## 9. Catatan eksekusi lanjutan — 6 Desember 2026
+
+**Branch:** `work/p0-p4-nonprod`  
+**Commit kandidat saat PR draft dibuat:** `f112036967210320c1bf85bbcba77c218c7ac27d`  
+**PR verifikasi:** #2 (DRAFT; tidak digabungkan ke main).
+
+### Perbaikan source
+- `api-handlers/learning/submissions.ts` dan `src/lib/assessment-engine.ts`: ID pertanyaan dari kolom rubric sekarang diikat ke objek rubric sebelum evaluator dipanggil. Ini memperbaiki temuan browser sebelumnya: rubric tersimpan tetapi evaluator menolaknya dengan `rubric_question_mismatch`.
+- `src/lib/assessment-engine.test.ts`: ditambahkan regression test untuk binding question ID dan hasil pilihan ganda benar.
+- `src/App.tsx`: antrean outbox kembali di-drain jika event baru masuk ketika flush sebelumnya masih berjalan; mencegah event akhir tertinggal sampai pemicu online berikutnya.
+- `src/lib/learning-bridge.ts`: tipe untuk flag Vite development ditambahkan agar typecheck konsisten.
+
+### Bukti tes pada branch kerja
+- `npm test`: **34/34 PASS** (3 test files).
+- `npm run typecheck`: **PASS**.
+- `npm run build`: **PASS** (Vite production build).
+- `npm ci`: audit dependency melaporkan **0 vulnerabilities**.
+- Neon branch yang dipakai untuk akun/data uji terverifikasi bernama `nonprod`; tidak ada perubahan ke branch produksi.
+- Runtime health endpoint pada server non-production mengembalikan HTTP 200 dan database connected.
+
+### Temuan dan tes yang belum lulus / belum dapat dibuktikan
+- Browser run sebelum patch berhasil membuka dashboard dan HTML Player, serta mengirim submission; run tersebut menemukan bug rubric mismatch. Browser regression setelah patch belum selesai.
+- Sandbox browser baru tidak memiliki dependency OS Chromium yang kompatibel (Amazon Linux; `apt-get` tidak tersedia). Browser E2E pada commit patch karena itu **NOT_RUN**, bukan PASS.
+- `npm run test:db` tidak selesai: script mensyaratkan artefak `tmp-better-auth-schema.sql` yang belum dihasilkan pada sandbox ini. Jangan menganggapnya sebagai kegagalan migrasi aplikasi; jalankan workflow CI resmi pada commit PR untuk pengujian DB bersih.
+- CI run untuk head PR #2 belum ditemukan pada saat catatan ini dibuat. CI #446 pada main dan CI #445 pada baseline tidak membuktikan perubahan branch kerja.
+- Audit source P3 mengonfirmasi `api-handlers/progress.ts` hanya menghitung evidence agregat, skor, jumlah jawaban, dan status review. Belum ada kalkulasi enam dimensi Concept/Standard Method/Fast Method/Independent Problem Solving/Exam Fluency/Retention, delayed retention, atau teacher/parent narrative report yang dapat diterima.
+- `api-handlers/teacher/mastery.ts` hanya menerima keputusan `teacher_confirmed` atau `developing` untuk satu competency; belum menjadi sistem mastery multidimensi.
+
+### Status aktual setelah eksekusi lanjutan
+- P0: **PARTIAL** — typecheck/build/runtime health pass; audit seluruh role/API, proxy/IP, bootstrap secret dan security regression belum lengkap.
+- P1: **PARTIAL** — source player/outbox tersedia; browser regression sesudah patch, offline/restart, version isolation, sandbox dan video fallback belum terbukti.
+- P2: **PARTIAL** — rubric binding regression unit test pass; benchmark lengkap semua response types, private rubric exposure, confidence calibration dan teacher correction lifecycle belum terbukti.
+- P3: **NOT_ACCEPTED** — enam dimensi dan laporan longitudinal belum diimplementasikan/diuji.
+- P4: **NOT_RUN** — browser journey admin → student → teacher → guardian dan rekonsiliasi database belum lengkap.
+
+**Release decision tetap NO-GO.** Dokumen sementara wajib dipertahankan. P5 tetap HOLD. Jangan hapus akun/data uji sebelum seluruh acceptance test selesai; setelah seluruh P0–P4 PASS, hapus seluruh akun, data, artefak dan environment uji, verifikasi penghapusan, lalu hapus dokumen ini.
