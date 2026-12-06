@@ -237,7 +237,7 @@ function LearningPlayer({ sessionId, onExit }: { sessionId: string; onExit: () =
         className="learning-frame"
         src={resource.content_uri}
         title={resource.assignment_title}
-        sandbox="allow-scripts allow-forms allow-same-origin"
+        sandbox="allow-scripts allow-forms allow-same-origin allow-presentation"
         referrerPolicy="no-referrer"
         onLoad={() => {
           frame.current?.contentWindow?.postMessage({
