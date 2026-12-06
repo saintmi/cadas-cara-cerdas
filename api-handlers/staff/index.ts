@@ -7,7 +7,7 @@ import { getCadasActor, toRequestHeaders } from "../../src/lib/server-auth.js";
 const schema = z.object({
   name: z.string().trim().min(2).max(120),
   email: z.string().trim().email().max(254),
-  role: z.enum(["admin", "teacher", "guardian"]),
+  role: z.enum(["admin", "academic", "teacher", "guardian"]),
   employeeCode: z.string().trim().min(2).max(40).optional(),
   phone: z.string().trim().max(30).optional(),
 });
@@ -22,7 +22,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const result = await pool.query(
       `SELECT id, display_name, email, role, status, created_at
          FROM cadas.app_users
-        WHERE role IN ('super_admin','admin','teacher','guardian')
+        WHERE role IN ('super_admin','admin','academic','teacher','guardian')
         ORDER BY role, display_name`,
       [],
     );
@@ -35,8 +35,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "invalid_input", details: z.flattenError(parsed.error) });
-  if (parsed.data.role === "admin" && actor.role !== "super_admin") {
-    return res.status(403).json({ error: "only_super_admin_can_create_admin" });
+  if (["admin", "academic"].includes(parsed.data.role) && actor.role !== "super_admin") {
+    return res.status(403).json({ error: "only_super_admin_can_create_privileged_staff" });
   }
 
   const email = parsed.data.email.toLowerCase();
@@ -79,6 +79,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         await client.query(
           "INSERT INTO cadas.guardian_profiles(user_id, phone) VALUES($1,$2)",
           [appUserId, parsed.data.phone ?? null],
+        );
+      } else if (parsed.data.role === "academic") {
+        await client.query(
+          "INSERT INTO cadas.academic_profiles(user_id, employee_code) VALUES($1,$2)",
+          [appUserId, parsed.data.employeeCode ?? null],
         );
       }
 
