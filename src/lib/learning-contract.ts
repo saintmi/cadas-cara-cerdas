@@ -1,5 +1,21 @@
 import { z } from "zod";
 
+const privateAnswerKeyNames = new Set([
+  "answer", "answers", "answerkey", "correct", "iscorrect",
+  "correctanswer", "correctanswers", "correctoption", "correctoptions",
+  "correctoptionid", "correctoptionids", "correctchoice", "correctchoices",
+  "expectedanswer", "expectedanswers", "solutionkey", "scoringkey",
+]);
+
+function containsPrivateAnswerKey(value: unknown): boolean {
+  if (Array.isArray(value)) return value.some(containsPrivateAnswerKey);
+  if (!value || typeof value !== "object") return false;
+  return Object.entries(value).some(([key, child]) => {
+    const normalized = key.toLowerCase().replace(/[^a-z0-9]/g, "");
+    return privateAnswerKeyNames.has(normalized) || containsPrivateAnswerKey(child);
+  });
+}
+
 export const packageTypeSchema = z.enum(["core_learning","game_practice","teacher_test","mastery","reinforcement_bridge"]);
 export const responseTypeSchema = z.enum(["single_choice","multiple_choice","short_text","numeric","boolean","matching","ordering","long_text"]);
 
@@ -28,6 +44,7 @@ export const canonicalManifestSchema = z.object({
 }).passthrough().superRefine((manifest,ctx)=>{
   const ids=manifest.questions.map(q=>q.id);
   if(new Set(ids).size!==ids.length) ctx.addIssue({code:"custom",path:["questions"],message:"Question IDs must be unique"});
+  if(containsPrivateAnswerKey(manifest)) ctx.addIssue({code:"custom",path:["questions"],message:"Private answer keys must not be embedded in student HTML"});
 });
 
 export type CanonicalManifest = z.infer<typeof canonicalManifestSchema>;
