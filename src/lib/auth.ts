@@ -1,14 +1,9 @@
 import { betterAuth } from "better-auth";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { username } from "better-auth/plugins";
-import { Pool } from "pg";
 import { PostgresDialect } from "kysely";
-import { normalizeDatabaseConnectionString } from "./database-url.js";
-
-const databaseUrl = process.env.DATABASE_URL;
-if (!databaseUrl) {
-  throw new Error("DATABASE_URL is required by the authentication service.");
-}
+import { pool } from "./database.js";
+export { pool } from "./database.js";
 
 const secret = process.env.BETTER_AUTH_SECRET;
 if (!secret || secret.length < 32) {
@@ -24,13 +19,6 @@ const trustedOrigins = (process.env.BETTER_AUTH_TRUSTED_ORIGINS ??
   .split(",")
   .map((origin) => origin.trim())
   .filter(Boolean);
-
-export const pool = new Pool({
-  connectionString: normalizeDatabaseConnectionString(databaseUrl),
-  max: 5,
-  idleTimeoutMillis: 10_000,
-  connectionTimeoutMillis: 10_000,
-});
 
 export const auth = betterAuth({
   database: {
