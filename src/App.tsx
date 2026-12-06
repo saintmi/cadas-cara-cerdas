@@ -198,6 +198,7 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
   const [pending, setPending] = useState<Array<{submission_id:string;student_name:string;student_code:string;question_id:string;assignment_title:string}>>([]);
   const [staff, setStaff] = useState<Array<{id:string;display_name:string;email:string;role:string}>>([]);
   const [catalog, setCatalog] = useState<{subjects:Array<{id:string;name:string}>;programs:Array<{id:string;name:string}>;academicLevels:Array<{id:string;education_level:string;grade:number}>}>({subjects:[],programs:[],academicLevels:[]});
+  const [academicOverview, setAcademicOverview] = useState<{active_students:number;active_teachers:number;active_classes:number;pending_submissions:number;awaiting_mastery_review:number;teacher_confirmed:number;developing:number;active_competencies:number;packageStatuses:Array<{publication_status:string;total:number}>} | null>(null);
   const [notice, setNotice] = useState("");
   const [oneTimePassword, setOneTimePassword] = useState("");
   const [busyId, setBusyId] = useState("");
@@ -220,6 +221,12 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
       tasks.push(api<{students:Array<{id:string;display_name:string;student_code:string}>}>("/api/students").then(v => setStudents(v.students)));
       tasks.push(api<{accounts:Array<{id:string;display_name:string;email:string;role:string}>}>("/api/staff").then(v => setStaff(v.accounts)));
       tasks.push(api<typeof catalog>("/api/catalog").then(setCatalog));
+    } else if (profile.role === "academic") {
+      tasks.push(api<{packages:Array<{package_version_id:string;version:string;package_type:string;publication_status:string;title:string}>}>("/api/packages").then(v => setPackageVersions(v.packages)));
+      tasks.push(api<{competencies:typeof competencies}>("/api/competencies").then(v => setCompetencies(v.competencies)));
+      tasks.push(api<{students:Array<{id:string;display_name:string;student_code:string}>}>("/api/students").then(v => setStudents(v.students)));
+      tasks.push(api<typeof catalog>("/api/catalog").then(setCatalog));
+      tasks.push(api<{overview:NonNullable<typeof academicOverview>}>("/api/academic/overview").then(v => setAcademicOverview(v.overview)));
     } else if (profile.role === "teacher") {
       tasks.push(api<{packages:Array<{package_version_id:string;version:string;package_type:string;publication_status:string;title:string}>}>("/api/packages").then(v => setPackageVersions(v.packages)));
       tasks.push(api<{competencies:typeof competencies}>("/api/competencies").then(v => setCompetencies(v.competencies)));
@@ -428,7 +435,7 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
               <form onSubmit={createStaff}>
                 <label>Nama lengkap</label><input required value={staffForm.name} onChange={e=>setStaffForm({...staffForm,name:e.target.value})}/>
                 <label>Email aktif</label><input type="email" required value={staffForm.email} onChange={e=>setStaffForm({...staffForm,email:e.target.value})}/>
-                <label>Peran</label><select value={staffForm.role} onChange={e=>setStaffForm({...staffForm,role:e.target.value})}><option value="teacher">Guru</option><option value="guardian">Orang tua</option>{profile.role==="super_admin"&&<option value="admin">Admin</option>}</select>
+                <label>Peran</label><select value={staffForm.role} onChange={e=>setStaffForm({...staffForm,role:e.target.value})}><option value="teacher">Guru</option><option value="guardian">Orang tua</option>{profile.role==="super_admin"&&<><option value="admin">Admin</option><option value="academic">Akademik</option></>}</select>
                 <button className="submit-button">Buat akun staf</button>
               </form>
             </section>
