@@ -92,6 +92,13 @@ SOP menetapkan fase 0–10, quality gates, pencatatan revisi setiap fase, YouTub
 
 ## Update audit baseline — 6 Desember 2026
 
-Audit folder Bab 1 telah memeriksa struktur enam subfolder dan membaca dokumen master akademik, README komponen, serta struktur dua HTML prototipe. PDF resmi Buku Siswa Matematika Kelas IV 2022 berhasil diverifikasi untuk cakupan A–I. Detail bukti, batas pemeriksaan, dan blocker dicatat pada [SOP Produksi, QA, dan Handoff v1.0.1](00-Academic-Spec/SOP_PRODUKSI_QA_DAN_HANDOFF_BAB1_v1.0.md).
+Audit folder Bab 1 telah memeriksa struktur enam subfolder dan membaca dokumen master akademik, README komponen, serta struktur dua HTML prototipe. PDF resmi Buku Siswa Matematika Kelas IV 2022 berhasil diverifikasi untuk cakupan A–I. Detail bukti, batas pemeriksaan, dan blocker dicatat pada [SOP Produksi, QA, dan Handoff v1.0.2](00-Academic-Spec/SOP_PRODUKSI_QA_DAN_HANDOFF_BAB1_v1.0.md).
 
-**Status fase:** Fase 0 masih IN PROGRESS; Fase 1 IN PROGRESS. Belum ada academic lock atau persetujuan produksi. HTML tetap prototipe; integrasi Player, audit aset fisik, penyelesaian konflik angka 5.074/5.608, canonical item data, dan review guru masih terbuka.
+**Status fase:** Fase 0 masih IN PROGRESS; Fase 1 IN PROGRESS. Belum ada academic lock atau persetujuan produksi. HTML tetap prototipe; integrasi Player, audit aset fisik, penyelesaian isu typo lama yang telah dinyatakan CASE CLOSED, canonical item data, dan review guru masih terbuka.
+
+
+## Instruksi wajib: rebuild HTML dari nol
+
+Seluruh HTML Bab 1 versi lama **DILARANG DIGUNAKAN KEMBALI** sebagai source, template, baseline, atau bahan copy-paste. File prototipe lama Core Learning dan Game Practice v1.0 telah dihapus dari branch aktif `main`. Riwayat Git dipertahankan hanya untuk audit historis dan tidak boleh dipulihkan untuk produksi. Kedua master HTML wajib dibangun ulang dari nol setelah spesifikasi akademik dan kontrak integrasi disetujui.
+
+Lihat [SOP v1.0.2 — Instruksi larangan reuse HTML lama](00-Academic-Spec/SOP_PRODUKSI_QA_DAN_HANDOFF_BAB1_v1.0.md).
