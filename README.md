@@ -77,11 +77,14 @@ The platform is an MVP under controlled pilot verification, not yet an open prod
 
 ## HTML5 Learning Player bridge contract
 
-Published HTML runs in an iframe with `sandbox="allow-scripts allow-forms"` and no same-origin privilege. Do not connect package HTML directly to NeonDB or call internal APIs from the iframe. Send structured messages to the parent window:
+Published HTML is loaded only from the approved Vercel Blob public-content hostname in a cross-origin iframe with `sandbox="allow-scripts allow-forms allow-same-origin allow-presentation"`. The content origin must remain different from the CADAS app origin; the parent rejects untrusted origins and unexpected message sources. Do not allow arbitrary HTML hosts, same-origin package URLs, direct NeonDB access, or direct API calls from package HTML.
+
+Send structured messages to the parent window:
 
 - Event: `{ type: "CADAS_EVENT", eventType: "question.viewed" | "hint.shown" | "explanation.shown" | "game.completed" | "test.started" | "test.submitted", payload: {...} }`
-- Answer: `{ type: "CADAS_SUBMISSION", questionId: "stable-question-id", response: {...} }`
-- Completion: `{ type: "CADAS_COMPLETE" }`
+- Answer: `{ type: "CADAS_SUBMISSION", questionId: "stable-question-id", idempotencyKey: "uuid", response: {...} }`
+- Draft checkpoint: `{ type: "CADAS_CHECKPOINT", drafts: {...} }`
+- Completion: `{ type: "CADAS_COMPLETE", eventId: "uuid" }`
 
 Example:
 
@@ -89,8 +92,9 @@ Example:
 window.parent.postMessage({
   type: "CADAS_SUBMISSION",
   questionId: "Q01",
+  idempotencyKey: crypto.randomUUID(),
   response: { selectedOption: "B" }
 }, "*");
 ```
 
-The parent application generates idempotency identifiers, validates message shape, and forwards data to authenticated endpoints. Never include passwords, email addresses, or other unnecessary student personal data in package messages. The server remains authoritative for session ownership and storage.
+The parent verifies the iframe origin and source window, validates message shape, generates or verifies idempotency identifiers, and forwards data to authenticated endpoints. Draft checkpoints are saved server-side and restored when the student resumes; the player becomes read-only after completion is acknowledged. Never include passwords, email addresses, or other unnecessary student personal data in package messages. The server remains authoritative for session ownership, canonical question validation, answers, and progress.
