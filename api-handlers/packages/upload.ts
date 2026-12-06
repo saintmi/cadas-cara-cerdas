@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { put } from "@vercel/blob";
 import { z } from "zod";
 import { getCadasActor, toRequestHeaders } from "../../src/lib/server-auth.js";
+import { validateCanonicalManifest } from "../../src/lib/learning-contract.js";
 
 const schema = z.object({
   packageCode: z.string().trim().min(3).max(80).regex(/^[A-Za-z0-9_-]+$/),
@@ -23,6 +24,20 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!["super_admin", "admin"].includes(actor.role)) return res.status(403).json({ error: "forbidden" });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "invalid_input", details: z.flattenError(parsed.error) });
+  const manifestMatches = [...parsed.data.html.matchAll(/<script\\b(?=[^>]*\\btype=["']application\\/cadas\\+json["'])(?=[^>]*\\bid=["']cadas-manifest["'])[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+  if (manifestMatches.length !== 1) return res.status(400).json({ error: "canonical_manifest_missing_or_duplicated" });
+  let manifestValue: unknown;
+  try {
+    manifestValue = JSON.parse(manifestMatches[0][1]);
+  } catch {
+    return res.status(400).json({ error: "canonical_manifest_invalid_json" });
+  }
+  const manifest = validateCanonicalManifest(manifestValue);
+  if (!manifest.success ||
+      manifest.data.packageCode !== parsed.data.packageCode ||
+      manifest.data.version !== parsed.data.version) {
+    return res.status(422).json({ error: "canonical_manifest_invalid_or_mismatched" });
+  }
   if (!process.env.BLOB_READ_WRITE_TOKEN) return res.status(503).json({ error: "package_storage_not_configured" });
 
   const hash = createHash("sha256").update(parsed.data.html, "utf8").digest("hex");
