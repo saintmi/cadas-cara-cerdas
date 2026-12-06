@@ -3,6 +3,7 @@ import { z } from "zod";
 import { pool } from "../../src/lib/auth.js";
 import { getCadasActor, toRequestHeaders } from "../../src/lib/server-auth.js";
 import { findCanonicalQuestion, validateResponseForQuestion } from "../../src/lib/learning-contract.js";
+import { assessCanonicalResponse } from "../../src/lib/assessment-engine.js";
 
 const schema = z.object({
   sessionId: z.string().uuid(),
@@ -102,12 +103,32 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (!sameOwner) return res.status(409).json({ error: "idempotency_key_conflict" });
       return res.status(200).json({ submission: row, duplicate: true });
     }
+    const rubricResult = await client.query(
+      `SELECT rubric,version FROM cadas.assessment_rubrics
+        WHERE package_version_id=$1 AND question_id=$2 AND active=true`,
+      [session.rows[0].package_version_id,parsed.data.questionId],
+    );
+    const decision = rubricResult.rowCount
+      ? assessCanonicalResponse(question,parsed.data.response,rubricResult.rows[0].rubric)
+      : {
+          evaluatorType: "rubric" as const, score: null, maxScore: null,
+          outcome: "needs_review" as const, confidence: null,
+          rationale: { questionId: parsed.data.questionId, reason: "private_rubric_not_configured", requiresTeacherReview: true },
+        };
+    const assessment = await client.query(
+      `INSERT INTO cadas.assessment_results
+         (submission_id,evaluator_type,evaluator_version,score,max_score,outcome,confidence,rationale,rubric_version)
+       VALUES($1,$2,'cadas-assessment-v1',$3,$4,$5,$6,$7::jsonb,$8)
+       RETURNING id,evaluator_type,score,max_score,outcome,confidence,rationale,created_at`,
+      [inserted.rows[0].id,decision.evaluatorType,decision.score,decision.maxScore,decision.outcome,
+       decision.confidence,JSON.stringify(decision.rationale),rubricResult.rowCount?rubricResult.rows[0].version:null],
+    );
     await client.query(
       "UPDATE cadas.learning_sessions SET last_activity_at=now() WHERE id=$1",
       [parsed.data.sessionId],
     );
     await client.query("COMMIT");
-    return res.status(201).json({ submission: inserted.rows[0], duplicate: false });
+    return res.status(201).json({ submission: inserted.rows[0], assessment: assessment.rows[0], duplicate: false });
   } catch {
     await client.query("ROLLBACK").catch(() => undefined);
     return res.status(500).json({ error: "submission_failed" });
