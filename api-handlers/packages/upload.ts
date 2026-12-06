@@ -45,6 +45,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   } catch {
     return res.status(400).json({ error: "canonical_manifest_invalid_json" });
   }
+  const manifest = validateCanonicalManifest(manifestValue);
+  if (!manifest.success ||
+      manifest.data.packageCode !== parsed.data.packageCode ||
+      manifest.data.version !== parsed.data.version ||
+      manifest.data.packageType !== parsed.data.packageType) {
+    return res.status(422).json({ error: "canonical_manifest_invalid_or_mismatched" });
+  }
   if (!process.env.BLOB_READ_WRITE_TOKEN) return res.status(503).json({ error: "package_storage_not_configured" });
 
   const hash = createHash("sha256").update(parsed.data.html, "utf8").digest("hex");
