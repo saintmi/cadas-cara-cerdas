@@ -84,14 +84,14 @@ function ChangePassword({ onComplete }: { onComplete: () => void }) {
 
 function LearningPlayer({ sessionId, onExit }: { sessionId: string; onExit: () => void }) {
   const frame = useRef<HTMLIFrameElement>(null);
-  const [resource, setResource] = useState<{content_uri:string;assignment_title:string;manifest:Record<string,unknown>;can_submit:boolean;resume_state:{answers:Array<{question_id:string;response:Record<string,unknown>;attempt_no:number;submitted_at:string}>;events:Array<{event_id:string;event_type:string;occurred_at:string;payload:Record<string,unknown>}>}} | null>(null);
+  const [resource, setResource] = useState<{content_uri:string;assignment_title:string;can_submit:boolean;resume_state:{answers:Array<{question_id:string;response:Record<string,unknown>;attempt_no:number;submitted_at:string}>;events:Array<{event_id:string;event_type:string;occurred_at:string;payload:Record<string,unknown>}>}} | null>(null);
   const [status, setStatus] = useState("Memuat materi…");
   const [error, setError] = useState("");
   const [pendingCount, setPendingCount] = useState(0);
 
   useEffect(() => {
     let active = true;
-    api<{session:{content_uri:string;assignment_title:string;manifest:Record<string,unknown>;can_submit:boolean;resume_state:{answers:Array<{question_id:string;response:Record<string,unknown>;attempt_no:number;submitted_at:string}>;events:Array<{event_id:string;event_type:string;occurred_at:string;payload:Record<string,unknown>}>}}}>(
+    api<{session:{content_uri:string;assignment_title:string;can_submit:boolean;resume_state:{answers:Array<{question_id:string;response:Record<string,unknown>;attempt_no:number;submitted_at:string}>;events:Array<{event_id:string;event_type:string;occurred_at:string;payload:Record<string,unknown>}>}}}>(
       `/api/learning/session?sessionId=${encodeURIComponent(sessionId)}`,
     ).then(result => {
       if (active) { setResource(result.session); setStatus("Materi siap."); }
