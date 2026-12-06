@@ -38,8 +38,8 @@ try {
     }
     await pool.query(
       `INSERT INTO cadas.app_users
-         (auth_provider, auth_subject, email, display_name, role, status)
-       VALUES ('better-auth', $1, $2, $3, 'super_admin', 'active')`,
+         (auth_provider, auth_subject, email, display_name, role, status, must_change_password)
+       VALUES ('better-auth', $1, $2, $3, 'super_admin', 'active', true)`,
       [authSubject, email, name],
     );
     console.log("Initial CADAS super admin created. Keep the password in a secure password manager.");
