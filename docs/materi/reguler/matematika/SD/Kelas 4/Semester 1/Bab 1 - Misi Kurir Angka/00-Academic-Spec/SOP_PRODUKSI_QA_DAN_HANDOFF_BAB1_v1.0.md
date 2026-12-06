@@ -2,7 +2,7 @@
 ## CADAS Matematika Kelas IV SD — Semester 1 — Bab 1: Misi Kurir Angka
 
 - **Dokumen:** SOP-PROD-CADAS-G04-S1-C01
-- **Versi:** 1.0.2
+- **Versi:** 1.0.3
 - **Tanggal baseline:** 6 Desember 2026
 - **Repositori sumber utama:** `saintmi/cadas-cara-cerdas`
 - **Branch:** `main`
