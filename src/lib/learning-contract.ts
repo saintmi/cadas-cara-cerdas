@@ -23,9 +23,9 @@ export const canonicalQuestionSchema = z.object({
   id: z.string().trim().min(1).max(160),
   responseType: responseTypeSchema,
   prompt: z.string().trim().min(1).max(12000),
-  options: z.array(z.object({ id:z.string().min(1).max(80), text:z.string().min(1).max(2000) })).max(30).optional(),
+  options: z.array(z.object({ id:z.string().min(1).max(80), text:z.string().min(1).max(2000) }).passthrough()).max(30).optional(),
   required: z.boolean().optional(),
-}).superRefine((q,ctx)=>{
+}).passthrough().superRefine((q,ctx)=>{
   if(["single_choice","multiple_choice"].includes(q.responseType) && (!q.options || q.options.length<2)){
     ctx.addIssue({code:"custom",path:["options"],message:"Choice questions require at least two options"});
   }
