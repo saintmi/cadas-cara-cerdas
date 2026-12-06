@@ -8,8 +8,8 @@ beforeAll(async()=>{process.env.DATABASE_URL="postgresql://test:test@localhost:5
 function req(url:string,body:string){const s=Readable.from(body?[Buffer.from(body)]:[]);Object.assign(s,{url,method:"POST",headers:{"content-type":"application/json"},query:{},body:undefined});return s as unknown as VercelRequest}
 describe("API router",()=>{
  it("maps every original API route",()=>{
-  expect(r.apiRoutePaths).toHaveLength(27);
-  for(const path of ["/api/account/change-password","/api/academic/overview","/api/assignments","/api/catalog","/api/classes","/api/classes/teachers","/api/competencies","/api/guardians/link","/api/guardians/students","/api/health","/api/learning/events","/api/learning/session","/api/learning/sessions","/api/learning/submissions","/api/me","/api/packages","/api/packages/publish","/api/packages/review","/api/packages/upload","/api/progress","/api/staff","/api/schedules","/api/students","/api/teacher/mastery","/api/teacher/reviews","/api/teacher/submissions","/api/auth/*"]) expect(r.apiRoutePaths).toContain(path);
+  expect(r.apiRoutePaths).toHaveLength(28);
+  for(const path of ["/api/account/change-password","/api/academic/overview","/api/assignments","/api/catalog","/api/classes","/api/classes/teachers","/api/competencies","/api/guardians/link","/api/guardians/students","/api/health","/api/learning/events","/api/learning/checkpoint","/api/learning/session","/api/learning/sessions","/api/learning/submissions","/api/me","/api/packages","/api/packages/publish","/api/packages/review","/api/packages/upload","/api/progress","/api/staff","/api/schedules","/api/students","/api/teacher/mastery","/api/teacher/reviews","/api/teacher/submissions","/api/auth/*"]) expect(r.apiRoutePaths).toContain(path);
   expect(r.resolveApiPath("/api/learning/session/?sessionId=s1")).toBe("/api/learning/session");
   expect(r.resolveApiPath("/api/auth/sign-in/email")).toBe("/api/auth/sign-in/email");
  });
