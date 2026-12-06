@@ -14,6 +14,16 @@ if (!parsed.success) {
 const manifest = parsed.data;
 const json = JSON.stringify(manifest).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026");
 const title = escapeHtml(String((manifest as Record<string, unknown>).title ?? manifest.packageCode));
+const videoMeta = (manifest as Record<string, unknown>).video;
+const videoId = videoMeta && typeof videoMeta === "object" && "videoId" in videoMeta
+  ? String((videoMeta as {videoId:unknown}).videoId ?? "")
+  : "";
+const videoTitle = videoMeta && typeof videoMeta === "object" && "title" in videoMeta
+  ? escapeHtml(String((videoMeta as {title:unknown}).title ?? "Video pembelajaran"))
+  : "Video pembelajaran";
+const videoBlock = /^[A-Za-z0-9_-]{11}$/.test(videoId)
+  ? "<section class='video-wrap'><h2>" + videoTitle + "</h2><iframe src='https://www.youtube-nocookie.com/embed/" + videoId + "' title='" + videoTitle + "' loading='lazy' allow='accelerometer; autoplay; encrypted-media; picture-in-picture' allowfullscreen></iframe></section>"
+  : "";
 const questions = manifest.questions.map((q, i) => {
   const options = (q.options ?? []).map(o => "<label><input type='" + (q.responseType === "single_choice" ? "radio" : "checkbox") + "' name='q" + i + "' value='" + escapeHtml(o.id) + "'> " + escapeHtml(o.text) + "</label>").join("");
   const control = options || (q.responseType === "numeric" ? "<input type='number' id='a" + i + "'>" : q.responseType === "boolean" ? "<label><input type='radio' name='q" + i + "' value='true'> Benar</label><label><input type='radio' name='q" + i + "' value='false'> Salah</label>" : "<textarea id='a" + i + "' rows='4'></textarea>");
@@ -114,7 +124,7 @@ const runtimeScript = `(() => {
     status.textContent = "Sesi dikirim.";
   });
 })();`;
-const html = `<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>:root{font-family:Inter,system-ui,sans-serif;color:#172554;background:#f5f8ff}body{margin:0;padding:24px}.wrap{max-width:850px;margin:auto}.hero{background:linear-gradient(120deg,#10245c,#244b9b);color:white;padding:28px;border-radius:22px}.card{background:white;border:1px solid #dbe5f5;border-radius:18px;padding:22px;margin:18px 0}label{display:block;padding:12px;border:1px solid #d7e1f1;border-radius:12px;margin:9px 0}button{background:#f6b900;border:0;border-radius:12px;padding:12px 20px;font-weight:800;color:#14275a;cursor:pointer}button:disabled,input:disabled,textarea:disabled{opacity:.6;cursor:not-allowed}textarea,input[type=number]{padding:12px;width:95%}</style></head><body><main class="wrap"><header class="hero"><small>CADAS · CARA CERDAS</small><h1>${title}</h1><p>Kerjakan dengan teliti. Jawaban tersimpan melalui ruang belajar CADAS.</p></header><section id="questions">${questions}</section><p id="status" aria-live="polite"></p><button id="complete">Selesaikan sesi</button></main><script type="application/cadas+json" id="cadas-manifest">${json}</script><script>${runtimeScript}</script></body></html>`;
+const html = `<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>:root{font-family:Inter,system-ui,sans-serif;color:#172554;background:#f5f8ff}body{margin:0;padding:24px}.wrap{max-width:850px;margin:auto}.hero{background:linear-gradient(120deg,#10245c,#244b9b);color:white;padding:28px;border-radius:22px}.card{background:white;border:1px solid #dbe5f5;border-radius:18px;padding:22px;margin:18px 0}.video-wrap{background:white;border:1px solid #dbe5f5;border-radius:18px;padding:18px;margin:18px 0}.video-wrap iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px}label{display:block;padding:12px;border:1px solid #d7e1f1;border-radius:12px;margin:9px 0}button{background:#f6b900;border:0;border-radius:12px;padding:12px 20px;font-weight:800;color:#14275a;cursor:pointer}button:disabled,input:disabled,textarea:disabled{opacity:.6;cursor:not-allowed}textarea,input[type=number]{padding:12px;width:95%}</style></head><body><main class="wrap"><header class="hero"><small>CADAS · CARA CERDAS</small><h1>${title}</h1><p>Kerjakan dengan teliti. Jawaban tersimpan melalui ruang belajar CADAS.</p></header>${videoBlock}<section id="questions">${questions}</section><p id="status" aria-live="polite"></p><button id="complete">Selesaikan sesi</button></main><script type="application/cadas+json" id="cadas-manifest">${json}</script><script>${runtimeScript}</script></body></html>`;
 const output = resolve(outputArg);
 await mkdir(dirname(output), { recursive: true });
 await writeFile(output, html, "utf8");
