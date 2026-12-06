@@ -5,7 +5,8 @@ let r:typeof import("./api-router");
 let bridge:typeof import("./learning-bridge");
 let contract:typeof import("./learning-contract");
 let normalizeDatabaseConnectionString:typeof import("./database-url").normalizeDatabaseConnectionString;
-beforeAll(async()=>{process.env.DATABASE_URL="postgresql://test:test@localhost:5432/test";process.env.BETTER_AUTH_SECRET="test-secret-that-is-long-enough-for-unit-tests";process.env.CADAS_PROVISIONING_SECRET="test-provisioning-secret-long-enough-for-unit-tests";process.env.BETTER_AUTH_URL="http://localhost:3000";r=await import("./api-router");bridge=await import("./learning-bridge");contract=await import("./learning-contract");normalizeDatabaseConnectionString=(await import("./database-url")).normalizeDatabaseConnectionString});
+let extractCanonicalManifestFromHtml:typeof import("./learning-contract").extractCanonicalManifestFromHtml;
+beforeAll(async()=>{process.env.DATABASE_URL="postgresql://test:test@localhost:5432/test";process.env.BETTER_AUTH_SECRET="test-secret-that-is-long-enough-for-unit-tests";process.env.CADAS_PROVISIONING_SECRET="test-provisioning-secret-long-enough-for-unit-tests";process.env.BETTER_AUTH_URL="http://localhost:3000";r=await import("./api-router");bridge=await import("./learning-bridge");contract=await import("./learning-contract");normalizeDatabaseConnectionString=(await import("./database-url")).normalizeDatabaseConnectionString;extractCanonicalManifestFromHtml=(await import("./learning-contract")).extractCanonicalManifestFromHtml});
 function req(url:string,body:string){const s=Readable.from(body?[Buffer.from(body)]:[]);Object.assign(s,{url,method:"POST",headers:{"content-type":"application/json"},query:{},body:undefined});return s as unknown as VercelRequest}
 describe("API router",()=>{
  it("maps every original API route",()=>{
@@ -125,5 +126,20 @@ describe("PostgreSQL connection SSL mode",()=>{
  it("preserves explicit local and modern SSL modes",()=>{
   expect(new URL(normalizeDatabaseConnectionString("postgresql://user:pass@localhost/db?sslmode=disable")).searchParams.get("sslmode")).toBe("disable");
   expect(new URL(normalizeDatabaseConnectionString("postgresql://user:pass@host/db?sslmode=verify-full")).searchParams.get("sslmode")).toBe("verify-full");
+ });
+});
+
+describe("Canonical HTML manifest extraction",()=>{
+ it("extracts a typed manifest regardless of attribute order or quote style",()=>{
+  const manifest={schemaVersion:"1.0",packageCode:"CI-PKG",version:"1.0.0",packageType:"core_learning",competencies:[],questions:[{id:"Q1",responseType:"short_text",prompt:"Question"}]};
+  const json=JSON.stringify(manifest);
+  expect(extractCanonicalManifestFromHtml('<script type="application/cadas+json" id="cadas-manifest">'+json+'</script>').success).toBe(true);
+  expect(extractCanonicalManifestFromHtml("<script id='cadas-manifest' type='application/cadas+json'>"+json+"</script>").success).toBe(true);
+ });
+ it("rejects missing, duplicated, wrongly typed, and malformed manifests",()=>{
+  expect(extractCanonicalManifestFromHtml("<html></html>").success).toBe(false);
+  expect(extractCanonicalManifestFromHtml('<script type="application/cadas+json" id="cadas-manifest">{}</script><script type="application/cadas+json" id="cadas-manifest">{}</script>').success).toBe(false);
+  expect(extractCanonicalManifestFromHtml('<script type="text/plain" id="cadas-manifest">{}</script>').success).toBe(false);
+  expect(extractCanonicalManifestFromHtml('<script type="application/cadas+json" id="cadas-manifest">{</script>').success).toBe(false);
  });
 });
