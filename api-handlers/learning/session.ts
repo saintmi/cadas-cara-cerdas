@@ -60,7 +60,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   return res.status(200).json({
     session: {
       ...row,
-      resume_state: { answers: answers.rows, events: events.rows },
+      resume_state: { answers: answers.rows, events: events.rows, drafts: row.client_resume_state?.drafts ?? {} },
       can_submit: row.status === "in_progress",
     },
   });
