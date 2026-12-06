@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { authClient } from "./lib/auth-client";
-import { isTrustedLearningOrigin } from "./lib/learning-bridge";
+import { getTrustedLearningOrigin, isTrustedLearningOrigin } from "./lib/learning-bridge";
 
 type LoginMode = "student" | "adult";
 type Profile = {
@@ -92,7 +92,7 @@ function LearningPlayer({ sessionId, onExit }: { sessionId: string; onExit: () =
   useEffect(() => {
     async function receive(event: MessageEvent) {
       if (event.source !== frame.current?.contentWindow) return;
-      if (!isTrustedLearningOrigin(event.origin, resource?.content_uri ?? "")) return;
+      if (!isTrustedLearningOrigin(event.origin, resource?.content_uri ?? "", window.location.origin)) return;
       if (!event.data || typeof event.data !== "object") return;
       const message = event.data as Record<string, unknown>;
       try {
@@ -118,7 +118,7 @@ function LearningPlayer({ sessionId, onExit }: { sessionId: string; onExit: () =
             body:JSON.stringify({
               sessionId,
               questionId:message.questionId,
-              idempotencyKey:crypto.randomUUID(),
+              idempotencyKey: typeof message.idempotencyKey === "string" && message.idempotencyKey.length >= 8 && message.idempotencyKey.length <= 160 ? message.idempotencyKey : crypto.randomUUID(),
               response:message.response,
             }),
           });
@@ -146,6 +146,8 @@ function LearningPlayer({ sessionId, onExit }: { sessionId: string; onExit: () =
 
   if (error) return <main className="player-shell"><p>{error}</p><button className="submit-button" onClick={onExit}>Kembali</button></main>;
   if (!resource) return <main className="loading-screen">{status}</main>;
+  const trustedOrigin = getTrustedLearningOrigin(resource.content_uri, window.location.origin);
+  if (!trustedOrigin) return <main className="player-shell"><p>Alamat materi tidak aman atau tidak valid. Hubungi administrator.</p><button className="submit-button" onClick={onExit}>Kembali</button></main>;
 
   return (
     <main className="player-shell">
@@ -159,7 +161,7 @@ function LearningPlayer({ sessionId, onExit }: { sessionId: string; onExit: () =
         className="learning-frame"
         src={resource.content_uri}
         title={resource.assignment_title}
-        sandbox="allow-scripts allow-forms"
+        sandbox="allow-scripts allow-forms allow-same-origin"
         referrerPolicy="no-referrer"
       />
       <p className="player-note">Progres dan jawaban dikirim ke CADAS melalui jembatan komunikasi yang tervalidasi.</p>
