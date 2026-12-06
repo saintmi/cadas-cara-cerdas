@@ -17,7 +17,7 @@ type Assignment = { id: string; title: string; status: string; package_title?: s
 type ScheduleItem = {id:string;class_id:string;class_name:string;class_code:string;subject_name:string;starts_at:string;ends_at:string;delivery_mode:"online"|"offline";location?:string|null};
 type LearningOutboxItem = {
   id: string;
-  path: "/api/learning/events" | "/api/learning/submissions";
+  path: "/api/learning/events" | "/api/learning/submissions" | "/api/learning/checkpoint";
   body: Record<string, unknown>;
 };
 
@@ -85,7 +85,7 @@ function ChangePassword({ onComplete }: { onComplete: () => void }) {
 
 function LearningPlayer({ sessionId, onExit }: { sessionId: string; onExit: () => void }) {
   const frame = useRef<HTMLIFrameElement>(null);
-  const [resource, setResource] = useState<{content_uri:string;assignment_title:string;can_submit:boolean;resume_state:{answers:Array<{question_id:string;response:Record<string,unknown>;attempt_no:number;submitted_at:string}>;events:Array<{event_id:string;event_type:string;occurred_at:string;payload:Record<string,unknown>}>}} | null>(null);
+  const [resource, setResource] = useState<{content_uri:string;assignment_title:string;can_submit:boolean;resume_state:{answers:Array<{question_id:string;response:Record<string,unknown>;attempt_no:number;submitted_at:string}>;events:Array<{event_id:string;event_type:string;occurred_at:string;payload:Record<string,unknown>}>;drafts:Record<string,unknown>}} | null>(null);
   const [status, setStatus] = useState("Memuat materi…");
   const [error, setError] = useState("");
   const [pendingCount, setPendingCount] = useState(0);
@@ -114,7 +114,7 @@ function LearningPlayer({ sessionId, onExit }: { sessionId: string; onExit: () =
         outbox = parsed.filter((item): item is LearningOutboxItem =>
           !!item && typeof item === "object" &&
           typeof (item as LearningOutboxItem).id === "string" &&
-          ["/api/learning/events", "/api/learning/submissions"].includes((item as LearningOutboxItem).path) &&
+          ["/api/learning/events", "/api/learning/submissions", "/api/learning/checkpoint"].includes((item as LearningOutboxItem).path) &&
           !!(item as LearningOutboxItem).body &&
           typeof (item as LearningOutboxItem).body === "object" &&
           (item as LearningOutboxItem).body.sessionId === sessionId
@@ -160,7 +160,9 @@ function LearningPlayer({ sessionId, onExit }: { sessionId: string; onExit: () =
       successMessage: string,
       id: string,
     ) {
-      if (!outbox.some(item => item.id === id)) outbox.push({ id, path, body });
+      const existingIndex = outbox.findIndex(item => item.id === id);
+      if (path === "/api/learning/checkpoint" && existingIndex >= 0) outbox[existingIndex] = { id, path, body };
+      else if (existingIndex < 0) outbox.push({ id, path, body });
       persistOutbox();
       const flushed = await flushOutbox();
       if (flushed && outbox.length === 0) setStatus(successMessage);
@@ -190,6 +192,12 @@ function LearningPlayer({ sessionId, onExit }: { sessionId: string; onExit: () =
           occurredAt: new Date().toISOString(),
           payload: message.payload && typeof message.payload === "object" ? message.payload : {},
         }, "Aktivitas belajar tersimpan.", eventId);
+      } else if (message.type === "CADAS_CHECKPOINT") {
+        if (!message.drafts || typeof message.drafts !== "object" || Array.isArray(message.drafts)) return;
+        await queueRequest("/api/learning/checkpoint", {
+          sessionId,
+          drafts: message.drafts as Record<string, unknown>,
+        }, "Progres sementara tersimpan.", `checkpoint-${sessionId}`);
       } else if (message.type === "CADAS_SUBMISSION") {
         if (typeof message.questionId !== "string" || !message.response || typeof message.response !== "object") return;
         const idempotencyKey = messageUuid(message.idempotencyKey);
@@ -244,7 +252,13 @@ function LearningPlayer({ sessionId, onExit }: { sessionId: string; onExit: () =
             type: "CADAS_INIT",
             sessionId,
             canSubmit: resource.can_submit,
-            resumeState: resource.resume_state,
+            resumeState: {
+              ...resource.resume_state,
+              drafts: {
+                ...resource.resume_state.drafts,
+                ...(outboxRef.current.find(item => item.path === "/api/learning/checkpoint")?.body.drafts as Record<string, unknown> | undefined),
+              },
+            },
           }, trustedOrigin);
         }}
       />
