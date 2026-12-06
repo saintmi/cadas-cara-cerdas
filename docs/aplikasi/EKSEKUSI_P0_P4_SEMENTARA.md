@@ -170,3 +170,24 @@ Jika salah satu gate PARTIAL, FAIL, NOT_RUN, atau BLOCKED:
 
 **NO-GO sampai semua acceptance criteria P0–P4 terbukti PASS pada satu SHA final.**  
 **P5 final HTML mass production tetap HOLD.**
+
+
+### 2026-12-06 — CI #446 dan verifikasi deployment dokumentasi
+
+- Execution document commit: `2929cc18fea626949044b768be7e952c6ecda5b3`.
+- GitHub Actions run #446 (`47652178106`) pada SHA tersebut: **SUCCESS**. Job `validate` menyelesaikan seluruh 16 langkah termasuk typecheck, Better Auth schema generation, clean PostgreSQL migration/smoke, learning-flow smoke, Better Auth login smoke, production/full dependency audit, unit tests, synthetic HTML generation/backtest, dan production build.
+- Vercel deployment `dpl_k54zqMUTu3XbL5QpgaNA6BnLhWcf` pada SHA yang sama: **READY / production**. Ini terjadi otomatis karena dokumen sementara ditambahkan ke `main`; perubahan commit hanya dokumentasi, tidak mengubah kode aplikasi atau database. Build log menunjukkan `npm run build`, TypeScript typecheck, dan Vite build selesai.
+- Catatan: CI #446 tetap bukan browser E2E. Script `scripts/ci-learning-smoke.ts` membuat fixture sintetis di dalam transaksi lalu rollback; ia menguji persistence/query invariants dan scope, tetapi tidak menjalankan login browser → HTML Player → offline/restart → teacher/guardian UI.
+- Source yang diperiksa:
+  - `api-handlers/learning/submissions.ts`: submission sudah memanggil evaluator dan menyimpan `assessment_results` dalam transaksi; tanpa rubric, hasil masuk `needs_review`. Jalur duplicate idempotency mengembalikan submission tanpa object assessment pada response duplicate, sehingga perlu diuji terhadap kontrak UI.
+  - `src/lib/assessment-engine.ts`: deterministic evaluator mendukung single/multiple choice, numeric, boolean, ordering, matching, dan short text; long text diarahkan ke review. Confidence masih hard-coded (0.99/0.90), bukan hasil kalibrasi benchmark. Step extraction, reasoning evaluation, dan method identification tidak terbukti di evaluator ini.
+  - `api-handlers/academic/rubrics.ts`: rubric versioning, deactivation of previous active version, and audit log exist. Two-person approval, explicit rollback, and complete reviewer/correction lifecycle are not yet evidenced.
+  - `src/lib/server-auth.ts`: session mapped to active app user and role. Per-route scope still requires route-by-route review.
+  - `src/App.tsx`: browser player/outbox and trusted-origin message handling exist in source; actual browser behavior under offline/restart/sandbox/video failure remains NOT_RUN.
+- Status setelah CI #446:
+  - P0: PARTIAL — source CI and build pass; production bootstrap-secret cleanup, proxy/IP behavior, role-by-role endpoint authorization and runtime security regression not fully evidenced.
+  - P1: PARTIAL — player/outbox source and server smoke exist; authenticated browser E2E, sandbox, version isolation, offline/restart and responsive acceptance NOT_RUN.
+  - P2: PARTIAL — deterministic scoring and private rubric persistence exist; comprehensive benchmark, confidence calibration, step/reasoning/method analysis and review lifecycle NOT fully evidenced.
+  - P3: NOT_ACCEPTED — six independent mastery dimensions, calibrated learning profile, delayed retention, teacher briefing and parent narrative report not evidenced by the inspected evaluator/CI smoke.
+  - P4: NOT_RUN — complete authenticated browser operational journey not executed.
+- Current release decision: **NO-GO**. Do not delete this temporary execution document. P5 remains HOLD.
