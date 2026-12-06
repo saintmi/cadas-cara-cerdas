@@ -1,9 +1,18 @@
-export function isTrustedLearningOrigin(origin: string, contentUri: string): boolean {
-  if (!origin || !contentUri) return false;
+export function getTrustedLearningOrigin(contentUri: string, appOrigin: string): string | null {
+  if (!contentUri || !appOrigin) return null;
   try {
-    const expected = new URL(contentUri);
-    return expected.protocol === "https:" && origin === expected.origin;
+    const content = new URL(contentUri);
+    const app = new URL(appOrigin);
+    if (content.protocol !== "https:" || content.username || content.password) return null;
+    if (content.origin === app.origin) return null;
+    return content.origin;
   } catch {
-    return false;
+    return null;
   }
+}
+
+export function isTrustedLearningOrigin(origin: string, contentUri: string, appOrigin: string): boolean {
+  if (!origin || origin === "null") return false;
+  const expectedOrigin = getTrustedLearningOrigin(contentUri, appOrigin);
+  return expectedOrigin !== null && origin === expectedOrigin;
 }
