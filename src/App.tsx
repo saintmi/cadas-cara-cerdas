@@ -270,7 +270,7 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
   const [children, setChildren] = useState<Array<{id:string;display_name:string;student_code:string;class_name?:string;relationship:string}>>([]);
   const [pending, setPending] = useState<Array<{submission_id:string;student_name:string;student_code:string;question_id:string;assignment_title:string}>>([]);
   const [staff, setStaff] = useState<Array<{id:string;display_name:string;email:string;role:string}>>([]);
-  const [catalog, setCatalog] = useState<{subjects:Array<{id:string;name:string}>;programs:Array<{id:string;name:string}>;academicLevels:Array<{id:string;education_level:string;grade:number}>}>({subjects:[],programs:[],academicLevels:[]});
+  const [catalog, setCatalog] = useState<{subjects:Array<{id:string;name:string}>;programs:Array<{id:string;name:string}>;academicLevels:Array<{id:string;education_level:string;grade:number}>;features?:{academicRole:boolean}}>({subjects:[],programs:[],academicLevels:[]});
   const [academicOverview, setAcademicOverview] = useState<{active_students:number;active_teachers:number;active_classes:number;pending_submissions:number;awaiting_mastery_review:number;teacher_confirmed:number;developing:number;active_competencies:number;packageStatuses:Array<{publication_status:string;total:number}>} | null>(null);
   const [notice, setNotice] = useState("");
   const [oneTimePassword, setOneTimePassword] = useState("");
@@ -568,7 +568,7 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
               <form onSubmit={createStaff}>
                 <label>Nama lengkap</label><input required value={staffForm.name} onChange={e=>setStaffForm({...staffForm,name:e.target.value})}/>
                 <label>Email aktif</label><input type="email" required value={staffForm.email} onChange={e=>setStaffForm({...staffForm,email:e.target.value})}/>
-                <label>Peran</label><select value={staffForm.role} onChange={e=>setStaffForm({...staffForm,role:e.target.value})}><option value="teacher">Guru</option><option value="guardian">Orang tua</option>{profile.role==="super_admin"&&<><option value="admin">Admin</option><option value="academic">Akademik</option></>}</select>
+                <label>Peran</label><select value={staffForm.role} onChange={e=>setStaffForm({...staffForm,role:e.target.value})}><option value="teacher">Guru</option><option value="guardian">Orang tua</option>{profile.role==="super_admin"&&<><option value="admin">Admin</option>{catalog.features?.academicRole && <option value="academic">Akademik</option>}</>}</select>
                 <button className="submit-button">Buat akun staf</button>
               </form>
             </section>
