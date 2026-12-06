@@ -36,7 +36,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       );
       return res.status(200).json({ packages: result.rows });
     }
-    if (!["super_admin", "admin", "teacher"].includes(actor.role)) return res.status(403).json({ error: "forbidden" });
+    if (!["super_admin", "admin", "academic", "teacher"].includes(actor.role)) return res.status(403).json({ error: "forbidden" });
     const result = await pool.query(
       `SELECT lp.*, pv.id AS package_version_id, pv.version, pv.package_type, pv.publication_status
          FROM cadas.learning_packages lp
