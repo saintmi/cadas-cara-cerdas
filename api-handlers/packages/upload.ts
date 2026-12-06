@@ -26,7 +26,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "invalid_input", details: z.flattenError(parsed.error) });
   const extracted = extractCanonicalManifestFromHtml(parsed.data.html);
-  if (!extracted.success) return res.status(400).json({ error: extracted.error });
+  if ("error" in extracted) return res.status(400).json({ error: extracted.error });
   const manifest = validateCanonicalManifest(extracted.manifest);
   if (!manifest.success ||
       manifest.data.packageCode !== parsed.data.packageCode ||
