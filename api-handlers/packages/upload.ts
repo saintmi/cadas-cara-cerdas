@@ -41,7 +41,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
     const blob = await put(pathname, parsed.data.html, {
       access: "public",
-      addRandomSuffix: false,
+      addRandomSuffix: true,
       allowOverwrite: false,
       contentType: "text/html; charset=utf-8",
       token: process.env.BLOB_READ_WRITE_TOKEN,
