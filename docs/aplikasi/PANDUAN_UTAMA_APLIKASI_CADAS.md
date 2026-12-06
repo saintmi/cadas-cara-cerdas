@@ -2840,3 +2840,40 @@ This is a binding release decision and must be preserved in all future handoffs,
 6. **P5 — Final HTML production:** remains ON HOLD by owner decision in Section 34 until P0–P4 are each independently evidenced as PASS.
 
 **Go/no-go:** NO-GO for operational launch and final HTML mass production. The two package-handler edits are a targeted type-safety correction only; they do not close the broader application gates. Re-run CI and verify the deployed commit before changing any gate status.
+
+
+## 36. FOLLOW-UP IMPLEMENTATION — P0 BOOTSTRAP ROUTE REMOVAL & PRODUCTION SCHEMA RECHECK
+
+**Date:** 6 December 2026  
+**Branch:** `main`  
+**Commits:** `43be89e4d09e9e5a8b8321bb5c1a235e43c8be93`, `044282937ee9bb256073f4eca465d412050b3c01`, `802323b32584a3bf7f5aeec3319e3a99444d9306`
+
+### P0 changes
+
+- Removed `/api/internal/bootstrap-admin` from the API route registry.
+- Removed the one-time `api-handlers/internal/bootstrap-admin.ts` handler after the initial Super Admin account had already been provisioned.
+- Updated the API router contract test to require 28 registered routes and assert that the bootstrap route is absent.
+- Confirmed by read-only query on the correct Production Neon project `dark-silence-00178421`, branch `br-misty-snow-bicc290w`, database `neondb`, that migration ledger includes `0008_academic_dashboard_role` applied at `2026-12-06T06:34:46.910Z`. The earlier Section 35 statement that 0008 was unapplied is superseded by this production read-back.
+
+### Current verification
+
+- The prior baseline commit `9d0d7d451ddff1e760b1ed9341df2b406f1fdb15` has CADAS CI run #425: **completed / success**.
+- New route-removal commits #426–#428 were pushed and their CI runs were **in progress** at the time of this entry; production deployment and route runtime checks for these exact commits are therefore **NOT YET VERIFIED**.
+- Vercel Production environment listing confirms `CADAS_BOOTSTRAP_ADMIN_PASSWORD` remains configured (rotated value is not disclosed). The connector available in this execution does not expose an environment-variable deletion action. Do not claim the variable was removed. `CADAS_PROVISIONING_SECRET` remains required by `src/lib/auth.ts` to restrict Better Auth public sign-up; it must not be removed without replacing the sign-up gate with an equally secure mechanism.
+
+### Further code audit findings
+
+- `api-handlers/learning/submissions.ts` validates response structure, canonical question membership, ownership, session state and idempotency, then persists the answer. It does **not** create a row in `cadas.assessment_results` or evaluate an answer against a private rubric/key.
+- The production schema already has `cadas.assessment_results`, but no verified private answer-key/rubric storage lifecycle or scoring service was found in the inspected source. P2 therefore remains a real implementation gap, not just an unconfigured feature.
+- `src/lib/auth.ts` still uses `CADAS_PROVISIONING_SECRET` as the server-side gate for `/sign-up/email`; this key is operationally distinct from the removed HTTP bootstrap route.
+
+### Updated gate status
+
+- P0: bootstrap HTTP route and handler **REMOVED IN SOURCE**; route regression test updated; latest CI/deployment still pending. Bootstrap password environment variable removal **BLOCKED BY TOOL CAPABILITY** (no delete-env action exposed); provisioning secret retained because it still protects account registration. P0 is not yet fully PASS.
+- P1: **PARTIAL / NOT ACCEPTED** — API persistence contracts exist, but authenticated browser E2E and offline/restart/bridge/security acceptance remain outstanding.
+- P2: **NOT IMPLEMENTED / PARTIAL** — private answer-key/rubric lifecycle and assessment execution remain outstanding.
+- P3: **NOT IMPLEMENTED / PARTIAL** — six-dimension learning intelligence, calibrated AI analysis, teacher briefing, parent narrative report and approved retention interval remain outstanding.
+- P4: **NOT RUN** — complete authenticated student-to-teacher/parent E2E remains outstanding.
+- P5: **ON HOLD** — final HTML production remains prohibited until P0–P4 pass.
+
+**Go/no-go:** NO-GO for operational launch and mass final HTML production. Do not treat source deletion as production verification until the new deployment is READY and the public route returns 404 on the deployed build.
