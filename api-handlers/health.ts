@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from "../src/lib/vercel-types.js";
-import { neon } from "@neondatabase/serverless";
+import { pool } from "../src/lib/auth.js";
 
 export default async function handler(_req: VercelRequest, res: VercelResponse) {
   res.setHeader("Cache-Control", "no-store");
@@ -8,8 +8,7 @@ export default async function handler(_req: VercelRequest, res: VercelResponse) 
   }
 
   try {
-    const sql = neon(process.env.DATABASE_URL);
-    await sql`select 1`;
+    await pool.query("SELECT 1");
     return res.status(200).json({ status: "ok", database: "connected" });
   } catch {
     return res.status(503).json({ status: "error", database: "unavailable" });
