@@ -77,6 +77,9 @@ describe("Canonical learning contract",()=>{
   expect(contract.validateResponseForQuestion(ordering,{order:["B","A"]}).success).toBe(true);
   expect(contract.validateResponseForQuestion(ordering,{order:["A","A"]}).success).toBe(false);
  });
+ it("accepts curriculum competency codes in the HTML manifest",()=>{
+  expect(contract.validateCanonicalManifest({...valid,competencies:["M4-S1-B1-A"]}).success).toBe(true);
+ });
  it("rejects private answer keys from student-facing manifests",()=>{
   expect(contract.validateCanonicalManifest({...valid,answerKey:{Q01:"B"}}).success).toBe(false);
   expect(contract.validateCanonicalManifest({...valid,questions:[{...valid.questions[0],correctAnswer:"4"}]}).success).toBe(false);
