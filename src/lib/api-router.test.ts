@@ -4,7 +4,8 @@ import type {VercelRequest} from "./vercel-types";
 let r:typeof import("./api-router");
 let bridge:typeof import("./learning-bridge");
 let contract:typeof import("./learning-contract");
-beforeAll(async()=>{process.env.DATABASE_URL="postgresql://test:test@localhost:5432/test";process.env.BETTER_AUTH_SECRET="test-secret-that-is-long-enough-for-unit-tests";process.env.CADAS_PROVISIONING_SECRET="test-provisioning-secret-long-enough-for-unit-tests";process.env.BETTER_AUTH_URL="http://localhost:3000";r=await import("./api-router");bridge=await import("./learning-bridge");contract=await import("./learning-contract")});
+let normalizeDatabaseConnectionString:typeof import("./database-url").normalizeDatabaseConnectionString;
+beforeAll(async()=>{process.env.DATABASE_URL="postgresql://test:test@localhost:5432/test";process.env.BETTER_AUTH_SECRET="test-secret-that-is-long-enough-for-unit-tests";process.env.CADAS_PROVISIONING_SECRET="test-provisioning-secret-long-enough-for-unit-tests";process.env.BETTER_AUTH_URL="http://localhost:3000";r=await import("./api-router");bridge=await import("./learning-bridge");contract=await import("./learning-contract");normalizeDatabaseConnectionString=(await import("./database-url")).normalizeDatabaseConnectionString});
 function req(url:string,body:string){const s=Readable.from(body?[Buffer.from(body)]:[]);Object.assign(s,{url,method:"POST",headers:{"content-type":"application/json"},query:{},body:undefined});return s as unknown as VercelRequest}
 describe("API router",()=>{
  it("maps every original API route",()=>{
@@ -110,5 +111,16 @@ describe("Canonical option integrity",()=>{
   expect(contract.validateResponseForQuestion(multi,{selectedOptions:["A","C"]}).success).toBe(false);
   expect(contract.validateResponseForQuestion(multi,{selectedOptions:["A","A"]}).success).toBe(false);
   expect(contract.validateResponseForQuestion(multi,{selectedOptions:["A","B"]}).success).toBe(true);
+ });
+});
+
+describe("PostgreSQL connection SSL mode",()=>{
+ it("upgrades legacy SSL aliases to verify-full",()=>{
+  const url=normalizeDatabaseConnectionString("postgresql://user:pass@host/db?sslmode=require");
+  expect(new URL(url).searchParams.get("sslmode")).toBe("verify-full");
+ });
+ it("preserves explicit local and modern SSL modes",()=>{
+  expect(new URL(normalizeDatabaseConnectionString("postgresql://user:pass@localhost/db?sslmode=disable")).searchParams.get("sslmode")).toBe("disable");
+  expect(new URL(normalizeDatabaseConnectionString("postgresql://user:pass@host/db?sslmode=verify-full")).searchParams.get("sslmode")).toBe("verify-full");
  });
 });
