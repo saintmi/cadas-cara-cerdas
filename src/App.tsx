@@ -145,6 +145,9 @@ function LearningPlayer({ sessionId, onExit }: { sessionId: string; onExit: () =
         while (outbox.length) {
           const item = outbox[0];
           await api(item.path, { method:"POST", body:JSON.stringify(item.body) });
+          if (item.path === "/api/learning/events" && item.body.eventType === "session.completed" && trustedOrigin) {
+            frame.current?.contentWindow?.postMessage({ type:"CADAS_SUBMITTED" }, trustedOrigin);
+          }
           outbox.shift();
           persistOutbox();
         }
