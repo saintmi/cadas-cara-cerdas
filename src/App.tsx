@@ -91,6 +91,7 @@ function LearningPlayer({ sessionId, onExit }: { sessionId: string; onExit: () =
   const [pendingCount, setPendingCount] = useState(0);
   const outboxRef = useRef<LearningOutboxItem[]>([]);
   const pendingDraftsRef = useRef<Record<string, unknown>>({});
+  const completionCommittedRef = useRef(false);
 
   useEffect(() => {
     let active = true;
@@ -150,8 +151,9 @@ function LearningPlayer({ sessionId, onExit }: { sessionId: string; onExit: () =
         while (outbox.length) {
           const item = outbox[0];
           await api(item.path, { method:"POST", body:JSON.stringify(item.body) });
-          if (item.path === "/api/learning/events" && item.body.eventType === "session.completed" && trustedOrigin) {
-            frame.current?.contentWindow?.postMessage({ type:"CADAS_SUBMITTED" }, trustedOrigin);
+          if (item.path === "/api/learning/events" && item.body.eventType === "session.completed") {
+            completionCommittedRef.current = true;
+            if (trustedOrigin) frame.current?.contentWindow?.postMessage({ type:"CADAS_SUBMITTED" }, trustedOrigin);
           }
           outbox.shift();
           persistOutbox();
@@ -263,7 +265,7 @@ function LearningPlayer({ sessionId, onExit }: { sessionId: string; onExit: () =
           frame.current?.contentWindow?.postMessage({
             type: "CADAS_INIT",
             sessionId,
-            canSubmit: resource.can_submit,
+            canSubmit: resource.can_submit && !completionCommittedRef.current && !outboxRef.current.some(item => item.path === "/api/learning/events" && item.body.eventType === "session.completed"),
             resumeState: {
               ...resource.resume_state,
               drafts: {
