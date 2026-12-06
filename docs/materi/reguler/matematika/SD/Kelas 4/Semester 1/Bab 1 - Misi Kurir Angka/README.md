@@ -50,11 +50,11 @@ Sumber isi bab adalah buku siswa resmi Matematika Kelas IV 2022 Bab 1 dan Pandua
 
 - [Rekonstruksi Akademik Bab 1 v1.0](00-Academic-Spec/REKONSTRUKSI_AKADEMIK_BAB1_v1.0.md)
 - [Storyboard dan naskah Video 01 v1.0](01-Core-Learning/VIDEO01_STORYBOARD_DAN_NASKAH_v1.0.md)
-- [HTML5 Core Learning v1.0](01-Core-Learning/CADAS-MATH-G04-S1-C01-H01_CORE_LEARNING_v1.0.html)
+- HTML Core Learning v1.0 terdahulu telah dikeluarkan dari branch aktif; tidak menjadi acuan produksi.
 
 Pembagian CADAS: Core Learning A–B; Mandiri 1 A–D; Mandiri 2 E–H; Mandiri 3 I + integrasi; offline bersama guru untuk transfer, klarifikasi, dan keputusan tindak lanjut. Ini adalah rancangan operasional CADAS, bukan pembagian resmi buku.
 
-HTML5 v1.0 adalah prototipe konten/UX mandiri, belum terhubung ke Learning Player, belum menyimpan evidence resmi, dan slot video belum diisi URL YouTube. Status rilis tetap DRAFT sampai review akademik, integrasi, backtest, produksi video, dan QA selesai.
+Artefak HTML terdahulu sudah tidak tersedia pada branch aktif dan dilarang dipulihkan atau digunakan kembali. Produksi HTML baru menunggu academic lock serta penyelesaian kontrak Learning Player.
 
 ## Master Materi Bab 1 — keputusan operasional v1.0
 
@@ -65,36 +65,32 @@ Baseline operasional: 4 pertemuan (3 online mandiri + 1 offline guru), 5 master 
 
 Produksi baru:
 - [Storyboard + naskah video H01 v1.1](01-Core-Learning/VIDEO01_STORYBOARD_DAN_NASKAH_v1.1.md)
-- [Core Learning HTML H01 v1.0](01-Core-Learning/CADAS-MATH-G04-S1-C01-H01_CORE_LEARNING_v1.0.html)
-- [Game Practice HTML terpadu v1.0](02-Game-Practice/CADAS-MATH-G04-S1-C01_GAME_PRACTICE_v1.0.html)
-
-Status: kedua HTML masih prototipe konten. Belum tersambung ke Learning Player, belum memiliki penyimpanan evidence resmi, dan belum lolos review akademik/backtest final.
+Kedua artefak HTML terdahulu telah dikeluarkan dari branch aktif. Tidak ada HTML produksi Bab 1 yang disetujui saat ini.
 
 ## Master plan v1.0 dan produksi tahap pertama
 
 - [Master Materi Bab 1 Kelas 4 Semester 1 v1.0](00-Academic-Spec/MASTER_MATERI_BAB1_KELAS4_SEMESTER1_v1.0.md) — menetapkan baseline 4 pertemuan (3 online + 1 offline), 5 master HTML, 1 video utama, ujian dan remedial adaptif.
 - [Storyboard dan naskah video H01 v1.1](01-Core-Learning/VIDEO01_STORYBOARD_DAN_NASKAH_v1.1.md) — 8 adegan, 5–6 menit, sinkron dengan contoh pada Core Learning.
-- [Core Learning HTML H01 v1.0](01-Core-Learning/CADAS-MATH-G04-S1-C01-H01_CORE_LEARNING_v1.0.html) — prototipe pembelajaran konsep A–B.
-- [Game Practice HTML terpadu v1.0](02-Game-Practice/CADAS-MATH-G04-S1-C01_GAME_PRACTICE_v1.0.html) — prototipe tiga assignment dalam satu dunia game.
+- Core Learning dan Game Practice akan dibangun ulang dari nol setelah academic lock dan kontrak Player disahkan.
 
 Canva: teaser pixel-art Kota Numeria tanpa tulisan telah selesai dibuat pada 6 Desember 2026. [Lihat teaser 15 detik](https://www.canva.com/V/VAHc6LdpZHM). Job ID: `1b78643b-3b2f-4cc1-b118-031da6190eaf`. Aset ini hanya teaser promosi, bukan video instruksional utama 5–6 menit.
 
-**Status:** master plan dan draft produksi tersimpan. Core Learning dan Game Practice masih prototipe; belum ada Teacher Test, Mastery, dan Reinforcement HTML final. Belum terintegrasi Learning Player/backend, belum lulus academic review/backtest, dan video utama belum diproduksi.
+**Status:** master plan dan draft produksi tersimpan. Belum ada master HTML Bab 1 yang disetujui. Teacher Test, Mastery, dan Reinforcement belum diproduksi. Integrasi, academic review/backtest, dan video utama belum selesai.
 
 
 ## SOP produksi, QA, YouTube, dan serah terima
 
 Dokumen kendali hidup untuk seluruh fase Bab 1:
-- [SOP Produksi, Integrasi, Pengujian, dan Serah Terima HTML5 v1.0](00-Academic-Spec/SOP_PRODUKSI_QA_DAN_HANDOFF_BAB1_v1.0.md)
+- [SOP Produksi, Integrasi, Pengujian, dan Serah Terima HTML5 v1.0.3](00-Academic-Spec/SOP_PRODUKSI_QA_DAN_HANDOFF_BAB1_v1.0.md)
 
 SOP menetapkan fase 0–10, quality gates, pencatatan revisi setiap fase, YouTube Publishing Package (MP4 terkompresi, thumbnail, SRT, judul, deskripsi, tag, pengaturan upload), uji penerimaan kedua, dan serah terima kepada Tim Produksi Material. Teaser 15 detik tidak menggantikan Video 01 instruksional 5–6 menit.
 
 
 ## Update audit baseline — 6 Desember 2026
 
-Audit folder Bab 1 telah memeriksa struktur enam subfolder dan membaca dokumen master akademik, README komponen, serta struktur dua HTML prototipe. PDF resmi Buku Siswa Matematika Kelas IV 2022 berhasil diverifikasi untuk cakupan A–I. Detail bukti, batas pemeriksaan, dan blocker dicatat pada [SOP Produksi, QA, dan Handoff v1.0.2](00-Academic-Spec/SOP_PRODUKSI_QA_DAN_HANDOFF_BAB1_v1.0.md).
+Audit awal folder Bab 1 telah memeriksa struktur enam subfolder dan dokumen spesifikasi. PDF resmi Buku Siswa Matematika Kelas IV 2022 berhasil diverifikasi untuk cakupan A–I. Pembaruan audit repository dan blocker integrasi dicatat dalam SOP aktif.
 
-**Status fase:** Fase 0 masih IN PROGRESS; Fase 1 IN PROGRESS. Belum ada academic lock atau persetujuan produksi. HTML tetap prototipe; integrasi Player, audit aset fisik, penyelesaian isu typo lama yang telah dinyatakan CASE CLOSED, canonical item data, dan review guru masih terbuka.
+**Status fase:** Fase 0 masih IN PROGRESS; Fase 1 masih IN PROGRESS. Belum ada academic lock atau persetujuan produksi. Audit lanjutan menemukan aset arsip lama yang kemudian dihapus, dan satu blocker teknis pada kombinasi sandbox iframe dengan validasi origin. Canonical item data dan review guru juga masih terbuka.
 
 
 ## Instruksi wajib: rebuild HTML dari nol
