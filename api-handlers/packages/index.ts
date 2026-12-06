@@ -69,7 +69,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(422).json({ error: "uploaded_html_hash_mismatch" });
     }
     const extracted = extractCanonicalManifestFromHtml(uploadedHtml);
-    if (!extracted.success) return res.status(422).json({ error: extracted.error });
+    if ("error" in extracted) return res.status(422).json({ error: extracted.error });
     const manifest = validateCanonicalManifest(extracted.manifest);
     if (!manifest.success ||
         manifest.data.packageCode !== parsed.data.packageCode ||
