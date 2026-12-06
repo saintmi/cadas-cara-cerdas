@@ -34,7 +34,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   );
   if (!result.rowCount) return res.status(404).json({ error: "session_not_found" });
   const row = result.rows[0];
-  if (actor.role === "student" && row.status !== "in_progress") {
+  if (actor.role === "student" && !["in_progress", "submitted"].includes(row.status)) {
     return res.status(409).json({ error: "session_not_open" });
   }
   if (!row.content_uri) return res.status(409).json({ error: "learning_content_not_attached" });
@@ -59,6 +59,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     session: {
       ...row,
       resume_state: { answers: answers.rows, events: events.rows },
+      can_submit: row.status === "in_progress",
     },
   });
 }
