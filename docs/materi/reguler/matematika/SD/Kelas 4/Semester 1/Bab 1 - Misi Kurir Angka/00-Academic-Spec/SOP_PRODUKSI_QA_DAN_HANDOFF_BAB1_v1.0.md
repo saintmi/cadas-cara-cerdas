@@ -446,3 +446,67 @@ PDF panduan mata pelajaran Matematika Fase A–F revisi 3 (2025) gagal dibuka pa
 | 1.0 | 6 Desember 2026 | SOP baseline. |
 | 1.0.1 | 6 Desember 2026 | Bukti audit baseline dan sumber buku dicatat. |
 | 1.0.2 | 6 Desember 2026 | Menutup isu typo lama sebagai CASE CLOSED; menghapus dua HTML prototipe dari branch aktif; menambahkan larangan mutlak reuse dan instruksi rebuild dari nol. |
+
+
+## 12. Re-audit repository dan kontrak Learning Player — 6 Desember 2026
+
+### 12.1 Inventaris repository aktif
+Pemeriksaan ulang Git tree branch `main` setelah penghapusan artefak lama:
+- Total: 110 file terlacak pada snapshot sebelum pembersihan arsip.
+- Folder Bab 1 memiliki enam subfolder utama: Academic Spec, Core Learning, Game Practice, Teacher Test, Mastery, dan Reinforcement Bridge.
+- Aset media biner yang terdeteksi sebelum pembersihan: logo CADAS PNG (1.352.624 byte) dan satu arsip HTML lama terkompresi (10.988 byte).
+- Arsip HTML lama dihapus dari branch aktif melalui commit `6aed34701e115aa898f3101c153c32a56b9691c7`. Tidak boleh dipulihkan atau dipakai.
+- Setelah penghapusan, satu-satunya aset media biner yang terdeteksi di repository adalah logo CADAS PNG. Tidak ditemukan file video/audio, thumbnail, subtitle, atau ilustrasi Bab 1 yang siap produksi.
+- Git blob SHA logo: `d993cc18f9f789c3c8181aff72e7b6ef79a5a0ee`. SHA-256 file fisik, dimensi, profil warna, dan bukti lisensi/persetujuan penggunaan belum dicatat; audit aset fisik belum PASS.
+
+### 12.2 Kontrak Learning Player yang berhasil diverifikasi dari source
+File yang diperiksa:
+- `src/App.tsx` — komponen LearningPlayer dan penerima postMessage.
+- `src/lib/learning-bridge.ts` — validasi origin.
+- `src/lib/learning-contract.ts` — manifest, event, dan response schema.
+- `api-handlers/learning/session.ts`, `sessions.ts`, `events.ts`, `submissions.ts`.
+- `api-handlers/packages/index.ts`, `upload.ts`, `review.ts`, `publish.ts`.
+- `scripts/ci-learning-smoke.ts` dan `src/lib/api-router.test.ts`.
+
+Kontrak yang benar-benar tersedia:
+1. HTML materi dimuat dari `content_uri` melalui iframe.
+2. Iframe saat ini memakai `sandbox="allow-scripts allow-forms"` dan `referrerPolicy="no-referrer"`.
+3. Pesan dari konten: `CADAS_EVENT` (eventType + eventId + payload), `CADAS_SUBMISSION` (questionId + response), dan `CADAS_COMPLETE`.
+4. Parent mengirim event ke `POST /api/learning/events`, jawaban ke `POST /api/learning/submissions`, serta menyelesaikan sesi dengan `session.completed`.
+5. Endpoint session: `POST/GET /api/learning/sessions` dan `GET /api/learning/session?sessionId=...`.
+6. Event yang diterima mencakup session.started/resumed/completed, question.viewed, answer.submitted, hint.shown, explanation.shown, game.completed, test.started, test.submitted. Pesan iframe yang saat ini diteruskan parent dibatasi pada question.viewed, hint.shown, explanation.shown, game.completed, test.started, test.submitted; event session.completed dibuat oleh parent.
+7. Submission memerlukan sessionId, questionId, UUID idempotencyKey, dan response. Backend memvalidasi questionId serta response terhadap manifest versi paket yang dipin.
+8. Manifest canonical membutuhkan schemaVersion 1.0, packageCode, version, packageType, competency UUIDs, dan minimal satu question. Jenis respons yang didukung: single_choice, multiple_choice, short_text, numeric, boolean, matching, ordering, long_text.
+9. Upload HTML menghasilkan SHA-256 dan content URI; review memvalidasi manifest serta kesesuaian kompetensi, approval memerlukan super_admin, lalu publikasi dilakukan terpisah.
+10. Backend membatasi session berdasarkan siswa/kelas dan memakai idempotency untuk event dan submission.
+
+### 12.3 Blocker integrasi yang ditemukan
+**BLOCKER — sandbox iframe menghasilkan origin opaque.** Iframe memakai sandbox tanpa `allow-same-origin`, sedangkan parent menolak pesan kecuali `event.origin` sama persis dengan origin HTTPS dari `content_uri`. Pada iframe sandbox dengan origin opaque, browser mengirim origin sebagai `null`; karena itu pesan dari paket dapat ditolak oleh pemeriksaan `isTrustedLearningOrigin`. Unit test saat ini hanya menguji fungsi origin dengan string origin biasa dan belum menguji perilaku browser iframe sandbox nyata.
+
+Tindakan wajib sebelum integrasi paket:
+- Putuskan arsitektur origin aman untuk konten (host konten harus benar-benar terpisah dari origin aplikasi bila `allow-same-origin` akan dipakai), atau rancang handshake/capability yang tervalidasi tanpa mempercayai pesan dari origin opaque.
+- Tambahkan browser integration test nyata untuk postMessage dari iframe sandbox.
+- Jangan melonggarkan validasi menjadi menerima origin `null` tanpa autentikasi pesan alternatif yang kuat.
+- Dokumentasikan versi kontrak final dan jalankan regresi setelah perubahan.
+
+### 12.4 Hasil dan status fase
+| Area | Hasil |
+|---|---|
+| Inventaris Git tree dan struktur Bab 1 | PASS untuk inventaris nama/metadata |
+| Penghapusan arsip HTML lama dari branch aktif | PASS — commit tercatat |
+| Inventaris media | PARTIAL — file terdeteksi, metadata fisik/lisensi/checksum belum lengkap |
+| Pemeriksaan source Learning Player/API | PASS untuk pembacaan source |
+| Kesesuaian runtime postMessage browser | BLOCKED — sandbox/origin mismatch belum diuji dan perlu keputusan desain |
+| Audit runtime aplikasi dan deployment | NOT RUN dalam audit ini |
+| Fase 0 | IN PROGRESS — belum memenuhi seluruh gate |
+| Fase 1 | IN PROGRESS — sumber buku dan panduan Fase B telah ditelaah, canonical data dan persetujuan guru belum tersedia |
+
+### 12.5 Pemeriksaan sumber kurikulum 2025
+PDF panduan resmi pada endpoint repositori `repositori.kemendikdasmen.go.id/33608/1/...` masih tidak dapat diunduh langsung pada sesi ini. Salinan teks dokumen yang terindeks pada mirror sekunder Scribd memperlihatkan identitas dokumen BSKAP Kemendikdasmen 2025 dan pemetaan Fase B: bilangan cacah sampai 10.000, membaca/menulis, nilai tempat, membandingkan/mengurutkan, komposisi/dekomposisi, penjumlahan/pengurangan sampai 1.000, perkalian/pembagian sampai 100, serta faktor dan kelipatan. Rujukan mirror: https://id.scribd.com/document/921104352/5-Final-Panduan-Mata-Pelajaran-Matematika-12-09-2025-Revisi-3
+
+Batas bukti: ini adalah pemeriksaan salinan terindeks pada mirror sekunder, bukan verifikasi unduhan PDF dari repositori resmi. Untuk academic lock, salinan resmi harus diarsipkan dan diperiksa langsung atau disediakan oleh pemilik proyek.
+
+### 12.6 Log revisi
+| Versi | Tanggal | Perubahan |
+|---|---|---|
+| 1.0.3 | 6 Desember 2026 | Re-audit Git tree, inventaris media, penghapusan arsip HTML lama, verifikasi source kontrak Player, pencatatan blocker sandbox/origin, dan pembaruan status sumber kurikulum 2025. |
