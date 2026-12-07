@@ -241,6 +241,22 @@ async function main() {
     "teacher provisioning into a class they do not teach must be denied by RLS",
   );
 
+  // --- every cadas table is FORCE RLS protected and runtime has no DELETE grant ---
+  const rlsCoverage = await asActor(null, null,
+    `SELECT count(*)::int AS unsafe
+       FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+      WHERE n.nspname='cadas' AND c.relkind='r'
+        AND (NOT c.relrowsecurity OR NOT c.relforcerowsecurity)`);
+  assert(rlsCoverage.rows[0].unsafe === 0,
+    "every cadas table must have ENABLE and FORCE ROW LEVEL SECURITY");
+  const deleteGrants = await asActor(null, null,
+    `SELECT count(*)::int AS unsafe
+       FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+      WHERE n.nspname='cadas' AND c.relkind='r'
+        AND has_table_privilege(current_user,c.oid,'DELETE')`);
+  assert(deleteGrants.rows[0].unsafe === 0,
+    "cadas_app_runtime must not have DELETE privilege on any cadas table");
+
   // --- default deny with no actor context ---
   const noActor = await asActor(null, null, "SELECT count(*)::int AS n FROM cadas.app_users");
   assert(noActor.rows[0].n === 0, "with no actor context set, no app_users rows should be visible");
