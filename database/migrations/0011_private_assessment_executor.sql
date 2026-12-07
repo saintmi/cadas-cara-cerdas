@@ -250,8 +250,7 @@ BEGIN
 
   RETURN v_result;
 END;
-$function$
-
+$function$;
 
 -- PostgreSQL requires CREATE on the containing schema when changing function owner.
 GRANT cadas_assessment_executor TO CURRENT_USER;
