@@ -310,7 +310,8 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
   const [progress, setProgress] = useState<Array<{student_user_id:string;competency_id:string;student_name:string;student_code:string;competency_name:string;subject_name:string;education_level?:string;grade?:number;status:string;evidence_count:number}>>([]);
   const [learningReports, setLearningReports] = useState<LearningIntelligenceReport[]>([]);
   const [children, setChildren] = useState<Array<{id:string;display_name:string;student_code:string;class_name?:string;relationship:string}>>([]);
-  const [pending, setPending] = useState<Array<{submission_id:string;student_name:string;student_code:string;question_id:string;assignment_title:string}>>([]);
+  const [pending, setPending] = useState<Array<{submission_id:string;student_name:string;student_code:string;question_id:string;assignment_title:string;assessment_score:number|null;max_score:number|null;previous_review_decision?:string|null}>>([]);
+  const [reviewScores, setReviewScores] = useState<Record<string,string>>({});
   const [staff, setStaff] = useState<Array<{id:string;display_name:string;email:string;role:string}>>([]);
   const [catalog, setCatalog] = useState<{subjects:Array<{id:string;name:string}>;programs:Array<{id:string;name:string}>;academicLevels:Array<{id:string;education_level:string;grade:number}>;features?:{academicRole:boolean}}>({subjects:[],programs:[],academicLevels:[]});
   const [academicOverview, setAcademicOverview] = useState<{active_students:number;active_teachers:number;active_classes:number;pending_submissions:number;awaiting_mastery_review:number;teacher_confirmed:number;developing:number;active_competencies:number;packageStatuses:Array<{publication_status:string;total:number}>} | null>(null);
@@ -536,11 +537,12 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
     finally { setBusyId(""); }
   }
 
-  async function reviewSubmission(submissionId: string, decision: "confirmed" | "needs_follow_up") {
+  async function reviewSubmission(submissionId: string, decision: "confirmed" | "corrected" | "needs_follow_up", correctedScore?: number) {
     setBusyId(submissionId); setNotice("");
     try {
-      await api("/api/teacher/reviews",{method:"POST",body:JSON.stringify({submissionId,decision})});
-      setNotice("Review guru tersimpan.");
+      await api("/api/teacher/reviews",{method:"POST",body:JSON.stringify({submissionId,decision,...(correctedScore===undefined?{}:{correctedScore})})});
+      setNotice("Review guru tersimpan dan riwayat keputusan diperbarui.");
+      setReviewScores(current=>{const next={...current};delete next[submissionId];return next;});
       await refresh();
     } catch { setNotice("Review tidak dapat disimpan."); }
     finally { setBusyId(""); }
@@ -751,7 +753,7 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
           </section>
           {profile.role === "teacher" && <section className="dashboard-panel">
             <div className="panel-heading"><h2>Jawaban menunggu review</h2><span>{pending.length}</span></div>
-            {pending.length ? pending.map(x=><article className="data-row" key={x.submission_id}><div><strong>{x.student_name} · {x.student_code}</strong><small>{x.assignment_title} · {x.question_id}</small></div><div className="row-actions"><button className="small-button" disabled={busyId===x.submission_id} onClick={()=>reviewSubmission(x.submission_id,"confirmed")}>Konfirmasi</button><button className="small-button secondary" disabled={busyId===x.submission_id} onClick={()=>reviewSubmission(x.submission_id,"needs_follow_up")}>Tindak lanjut</button></div></article>) : <p className="empty-state">Tidak ada jawaban yang menunggu review.</p>}
+            {pending.length ? pending.map(x=><article className="data-row review-row" key={x.submission_id}><div><strong>{x.student_name} · {x.student_code}</strong><small>{x.assignment_title} · {x.question_id} · Nilai otomatis: {x.assessment_score===null?"perlu review":String(x.assessment_score)+" / "+String(x.max_score??"—")}{x.previous_review_decision?" · review sebelumnya: "+x.previous_review_decision:""}</small></div><div className="row-actions"><button className="small-button" disabled={busyId===x.submission_id} onClick={()=>reviewSubmission(x.submission_id,"confirmed")}>Konfirmasi</button><input className="review-score-input" aria-label={"Nilai koreksi 0 sampai 100 untuk "+x.question_id} type="number" min="0" max="100" step="0.1" placeholder="Nilai 0–100" value={reviewScores[x.submission_id]??""} onChange={e=>setReviewScores(current=>({...current,[x.submission_id]:e.target.value}))}/><button className="small-button" disabled={busyId===x.submission_id||reviewScores[x.submission_id]===undefined||reviewScores[x.submission_id]===""||!Number.isFinite(Number(reviewScores[x.submission_id]))||Number(reviewScores[x.submission_id])<0||Number(reviewScores[x.submission_id])>100} onClick={()=>reviewSubmission(x.submission_id,"corrected",Number(reviewScores[x.submission_id]))}>Simpan koreksi</button><button className="small-button secondary" disabled={busyId===x.submission_id} onClick={()=>reviewSubmission(x.submission_id,"needs_follow_up")}>Tindak lanjut</button></div></article>) : <p className="empty-state">Tidak ada jawaban yang menunggu review.</p>}
           </section>}
           <section className="dashboard-panel">
             <div className="panel-heading"><h2>{profile.role === "student" ? "Perkembangan kompetensi" : "Ringkasan progres kompetensi"}</h2><span>{progress.length}</span></div>
