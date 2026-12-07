@@ -31,9 +31,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       client.query(
         `SELECT COUNT(*)::int AS pending_submissions
            FROM cadas.answer_submissions s
-          WHERE NOT EXISTS (
-            SELECT 1 FROM cadas.teacher_reviews tr WHERE tr.submission_id=s.id
-          )`,
+           LEFT JOIN LATERAL (
+             SELECT decision FROM cadas.teacher_reviews tr
+              WHERE tr.submission_id=s.id
+              ORDER BY tr.review_sequence DESC LIMIT 1
+           ) latest ON true
+          WHERE latest.decision IS NULL OR latest.decision='needs_follow_up'`,
       ),
       client.query(
         `SELECT
