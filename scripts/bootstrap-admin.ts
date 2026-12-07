@@ -1,4 +1,5 @@
-import { auth, pool } from "../src/lib/auth";
+import { auth } from "../src/lib/auth";
+import { pool } from "../src/lib/database";
 
 const email = process.env.CADAS_BOOTSTRAP_ADMIN_EMAIL?.trim().toLowerCase();
 const password = process.env.CADAS_BOOTSTRAP_ADMIN_PASSWORD;
