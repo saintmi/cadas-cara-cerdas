@@ -16,6 +16,10 @@ GRANT EXECUTE ON FUNCTION cadas.can_manage_student_competency(uuid,uuid) TO cada
 GRANT EXECUTE ON FUNCTION cadas.is_valid_canonical_response(uuid,text,jsonb) TO cadas_app_runtime;
 GRANT EXECUTE ON FUNCTION cadas.can_access_student(uuid) TO cadas_app_runtime;
 GRANT EXECUTE ON FUNCTION cadas.can_access_class(uuid) TO cadas_app_runtime;
+-- The isolated evaluator runs inside the student's actor transaction. Its table RLS
+-- policies call these two visibility helpers, so grant only the required EXECUTE rights.
+GRANT EXECUTE ON FUNCTION cadas.can_access_student(uuid) TO cadas_assessment_executor;
+GRANT EXECUTE ON FUNCTION cadas.can_access_class(uuid) TO cadas_assessment_executor;
 
 RESET ROLE;
 REVOKE cadas_rls_guard FROM CURRENT_USER;
