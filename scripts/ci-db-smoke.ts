@@ -69,6 +69,7 @@ try {
     "0015_revoke_public_rls_helper_execution",
     "0016_assessment_executor_visibility_helpers",
     "0017_append_only_teacher_review_history",
+    "0018_monotonic_teacher_review_sequence",
   ];
   const actualCadas = cadasVersions.rows.map((row) => row.version);
   if (JSON.stringify(actualCadas) !== JSON.stringify(expectedCadas)) {
