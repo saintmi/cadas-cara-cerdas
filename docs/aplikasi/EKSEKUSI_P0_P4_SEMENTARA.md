@@ -544,3 +544,16 @@ Setelah addendum maraton di atas, Vercel Git integration menghasilkan satu deplo
 - `GET /api/me` dan `GET /api/assignments`: HTTP 401 `unauthorized` untuk pengunjung anonim, sesuai perilaku yang diharapkan.
 
 Deployment ini memperbarui bukti runtime Preview dibanding catatan sebelumnya yang hanya menyebut SHA 902380. Namun deployment tersebut masih bukan source head terbaru `e77e2a9654843a38d27f47c729710942ff6d1788` (dan bukan head dokumentasi saat ini). Karena itu ia membuktikan konektivitas runtime database dan respons autentikasi anonim, bukan penerimaan browser terautentikasi untuk perubahan terbaru. Status P1/P4 tetap seperti pada tabel gate di atas.
+
+
+### Re-verifikasi source head dan Preview — 7 Desember 2026, 14:50 UTC
+
+- Source head branch/PR #2: `79d2cbdf192bf0f713597b53f378bae775912b12`.
+- CI run #478459 pada source head tersebut: **SUCCESS, 22/22 steps**, tanpa failed step. Mencakup typecheck, generate Better Auth schema, clean PostgreSQL migrations + DB smoke, learning evidence/teacher mastery, real restricted-role RLS, Better Auth student/adult auth smoke, dependency audits, unit tests, synthetic HTML player backtest, dan production build.
+- Deployment Preview terbaru dibuat eksplisit dari source SHA yang sama: `dpl_E7KW3RfV9r4J1xv5NfbPe27GSD7R`, state **READY**. URL: https://cadas-cara-cerdas-dhp1zar4m-appmi.vercel.app
+- Build Preview menjalankan `npm run build`, typecheck, dan Vite build berhasil; 197 modul ditransformasi.
+- Dengan akses Preview resmi yang terlindungi Vercel, `GET /api/health` memberi HTTP 200 `{"status":"ok","database":"connected"}`; `GET /api/auth/get-session` memberi HTTP 200 dan `null` untuk pengunjung anonim; halaman utama memberi HTTP 200 dan memuat bundle JS/CSS source SHA tersebut.
+- Percobaan curl langsung tanpa sesi Vercel menghasilkan redirect SSO (302); ini proteksi deployment, bukan kegagalan aplikasi. Pemeriksaan konten dilakukan melalui akses Preview yang terotorisasi.
+- Tidak ada kredensial akun pengguna yang tersedia untuk melakukan login browser sebagai admin/guru/siswa/guardian. Karena itu authenticated browser acceptance dan perjalanan multi-peran tidak boleh ditandai PASS hanya berdasarkan health/auth smoke anonim.
+
+Gate tetap: P0 PASS pada disposable + CI; P1 PARTIAL; P2 PARTIAL; P3 PARTIAL; P4 NOT RUN. Release tetap NO-GO, PR #2 Draft, tanpa merge, tanpa perubahan main, dan tanpa deployment Production. Migrasi 0013–0016 belum diterapkan ke Production.
