@@ -53,14 +53,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(422).json({ error: "question_not_in_package_or_manifest_invalid" });
     }
 
+    const occurredAt = parsed.data.occurredAt ?? new Date().toISOString();
     const duplicate = await client.query(
-      "SELECT id,event_id,event_type,received_at,student_user_id,session_id FROM cadas.learning_events WHERE event_id=$1",
-      [parsed.data.eventId],
+      `SELECT id,event_id,event_type,received_at,student_user_id,session_id,
+              (event_type=$2 AND payload=$3::jsonb AND occurred_at=$4::timestamptz) AS same_request
+         FROM cadas.learning_events WHERE event_id=$1`,
+      [parsed.data.eventId,parsed.data.eventType,JSON.stringify(parsed.data.payload),occurredAt],
     );
     if (duplicate.rowCount) {
       const row = duplicate.rows[0];
       const sameOwner = row.student_user_id === actor.appUserId && row.session_id === parsed.data.sessionId;
-      if (!sameOwner) return res.status(409).json({ error: "event_id_conflict" });
+      if (!sameOwner || !row.same_request) return res.status(409).json({ error: "event_id_conflict" });
       return res.status(200).json({ event: row, duplicate: true });
     }
 
@@ -82,19 +85,21 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         parsed.data.sessionId,
         actor.appUserId,
         parsed.data.eventType,
-        parsed.data.occurredAt ?? new Date().toISOString(),
+        occurredAt,
         JSON.stringify(parsed.data.payload),
       ],
     );
 
     if (!inserted.rowCount) {
       const concurrent = await client.query(
-        "SELECT id,event_id,event_type,received_at,student_user_id,session_id FROM cadas.learning_events WHERE event_id=$1",
-        [parsed.data.eventId],
+        `SELECT id,event_id,event_type,received_at,student_user_id,session_id,
+                (event_type=$2 AND payload=$3::jsonb AND occurred_at=$4::timestamptz) AS same_request
+           FROM cadas.learning_events WHERE event_id=$1`,
+        [parsed.data.eventId,parsed.data.eventType,JSON.stringify(parsed.data.payload),occurredAt],
       );
       const row = concurrent.rows[0];
       const sameOwner = row && row.student_user_id === actor.appUserId && row.session_id === parsed.data.sessionId;
-        if (!sameOwner) return res.status(409).json({ error: "event_id_conflict" });
+      if (!sameOwner || !row.same_request) return res.status(409).json({ error: "event_id_conflict" });
       return res.status(200).json({ event: row, duplicate: true });
     }
 
