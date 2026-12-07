@@ -72,16 +72,25 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       );
       if (!access.rowCount) return res.status(404).json({ error: "submission_not_found_or_forbidden" });
 
-      const result = await client.query(
-        `INSERT INTO cadas.teacher_reviews
-           (submission_id, teacher_user_id, decision, corrected_score, notes)
-         VALUES ($1,$2,$3,$4,$5)
-         ON CONFLICT (submission_id,teacher_user_id) DO NOTHING
-         RETURNING *`,
-        [parsed.data.submissionId, actor.appUserId, parsed.data.decision,
-         parsed.data.correctedScore ?? null, parsed.data.notes ?? null],
+      const prior = await client.query(
+        `SELECT id,decision,corrected_score FROM cadas.teacher_reviews
+          WHERE submission_id=$1 AND teacher_user_id=$2 FOR UPDATE`,
+        [parsed.data.submissionId,actor.appUserId],
       );
-      if (!result.rowCount) return res.status(409).json({ error: "submission_already_reviewed" });
+      const result = prior.rowCount
+        ? await client.query(
+            `UPDATE cadas.teacher_reviews
+                SET decision=$2,corrected_score=$3,notes=$4,created_at=now()
+              WHERE id=$1 RETURNING *`,
+            [prior.rows[0].id,parsed.data.decision,parsed.data.correctedScore ?? null,parsed.data.notes ?? null],
+          )
+        : await client.query(
+            `INSERT INTO cadas.teacher_reviews
+               (submission_id, teacher_user_id, decision, corrected_score, notes)
+             VALUES ($1,$2,$3,$4,$5) RETURNING *`,
+            [parsed.data.submissionId, actor.appUserId, parsed.data.decision,
+             parsed.data.correctedScore ?? null, parsed.data.notes ?? null],
+          );
 
       if (parsed.data.decision === "needs_follow_up") {
         await client.query(
@@ -140,7 +149,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         `INSERT INTO cadas.audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
          VALUES($1,'submission.teacher_reviewed','answer_submission',$2,$3::jsonb)`,
         [actor.appUserId, parsed.data.submissionId,
-         JSON.stringify({ decision: parsed.data.decision, reviewId: result.rows[0].id })],
+         JSON.stringify({ decision: parsed.data.decision, reviewId: result.rows[0].id, priorDecision: prior.rows[0]?.decision ?? null, priorCorrectedScore: prior.rows[0]?.corrected_score ?? null, correctedScore: parsed.data.correctedScore ?? null })],
       );
       return res.status(201).json({ review: result.rows[0] });
     });
