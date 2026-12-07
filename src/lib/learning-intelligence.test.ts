@@ -17,7 +17,7 @@ describe("Learning Intelligence evidence rules",()=>{
  it("counts standard and fast method events separately",()=>{
   const events=["method.standard_used","method.fast_used"].map(eventType=>({studentUserId:"student-1",competencyId:"c1",sessionId:"s1",eventType,occurredAt:"2026-01-01T00:00:00Z",payload:{methodId:"M1",questionId:"Q1"}}));
   const [report]=buildLearningIntelligence({competencies:[competency],assessments:[],events,sessions:[]},[student]);
-  expect(report.competencies[0].dimensions.find(x=>x.key==="standard_method")).toMatchObject({status:"evidence_available",value:1,unit:"events",evidenceCount:1});
+  expect(report.competencies[0].dimensions.find(x=>x.key==="standard_method")).toMatchObject({status:"insufficient_evidence",value:1,unit:"events",evidenceCount:1});
   expect(report.competencies[0].dimensions.find(x=>x.key==="fast_method")).toMatchObject({status:"evidence_available",value:1,unit:"events",evidenceCount:1});
  });
  it("does not equate missing help events with independent solving",()=>{
@@ -27,7 +27,7 @@ describe("Learning Intelligence evidence rules",()=>{
  it("uses only submitted timed tests with elapsed milliseconds",()=>{
   const events=[{studentUserId:"student-1",competencyId:"c1",sessionId:"s1",eventType:"test.submitted",occurredAt:"2026-01-01T00:00:00Z",payload:{elapsedMs:1000}},{studentUserId:"student-1",competencyId:"c1",sessionId:"s1",eventType:"test.submitted",occurredAt:"2026-01-01T00:00:00Z",payload:{elapsedMs:3000}}];
   const [report]=buildLearningIntelligence({competencies:[competency],assessments:[],events,sessions:[]},[student]);
-  expect(report.competencies[0].dimensions.find(x=>x.key==="exam_fluency")).toMatchObject({status:"evidence_available",value:2000,unit:"milliseconds",evidenceCount:2});
+  expect(report.competencies[0].dimensions.find(x=>x.key==="exam_fluency")).toMatchObject({status:"insufficient_evidence",value:2000,unit:"milliseconds",evidenceCount:2});
   expect(report.competencies[0].dimensions.find(x=>x.key==="exam_fluency")?.interpretation).toContain("benchmark durasi belum ditetapkan");
  });
  it("requires a seven-day gap and different sessions for retention",()=>{
@@ -68,7 +68,7 @@ describe("Learning Intelligence evidence rules",()=>{
    {studentUserId:"student-1",competencyId:"c1",sessionId:"s1",eventType:"hint.shown",occurredAt:"invalid",payload:{questionId:"Q1"}},
   ];
   const [report]=buildLearningIntelligence({competencies:[competency],assessments:[assessment("s1","2026-01-01T00:00:00Z")],events,sessions:[]},[student]);
-  expect(report.competencies[0].dimensions.find(x=>x.key==="independent_solving")).toMatchObject({status:"evidence_available",evidenceCount:1,evidence:{answeredQuestions:1,assistedQuestions:1}});
+  expect(report.competencies[0].dimensions.find(x=>x.key==="independent_solving")).toMatchObject({status:"needs_support",evidenceCount:1,evidence:{answeredQuestions:1,assistedQuestions:1}});
  });
  it("keeps timed evidence insufficient when elapsed time is not finite",()=>{
   const event={studentUserId:"student-1",competencyId:"c1",sessionId:"s1",eventType:"test.submitted",occurredAt:"2026-01-01T00:00:00Z",payload:{elapsedMs:Number.POSITIVE_INFINITY}};
