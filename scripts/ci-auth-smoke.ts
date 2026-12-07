@@ -13,6 +13,10 @@ async function post(path: string, body: Record<string, unknown>, extraHeaders: R
     headers: {
       "content-type": "application/json",
       origin: baseUrl,
+      // CI calls Better Auth in-process, outside Vercel's edge proxy. Supply a
+      // reserved documentation IP so the real rate limiter uses a deterministic
+      // per-client bucket instead of logging the missing-forwarded-IP fallback.
+      "x-forwarded-for": "203.0.113.10",
       ...extraHeaders,
     },
     body: JSON.stringify(body),
