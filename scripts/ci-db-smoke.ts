@@ -29,7 +29,7 @@ try {
 
   await applyFile(join(migrationsDir, "0002_better_auth_core.sql"));
   const files = (await readdir(migrationsDir))
-    .filter((name) => /^000[3-9]_.*\.sql$/.test(name))
+    .filter((name) => /^00(0[3-9]|[1-9]\d)_.*\.sql$/.test(name))
     .sort();
   for (const file of files) await applyFile(join(migrationsDir, file));
 
@@ -61,6 +61,7 @@ try {
     "0007_teacher_mastery_decisions",
     "0008_academic_dashboard_role",
     "0009_private_assessment_rubrics",
+    "0010_row_level_security",
   ];
   const actualCadas = cadasVersions.rows.map((row) => row.version);
   if (JSON.stringify(actualCadas) !== JSON.stringify(expectedCadas)) {
@@ -68,6 +69,20 @@ try {
   }
   if (!authVersions.rows.some((row) => row.version === "0002_better_auth_core")) {
     throw new Error("Better Auth migration ledger is missing 0002.");
+  }
+
+  const unprotected = await client.query(
+    `SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+      WHERE n.nspname='cadas' AND c.relkind='r' AND (c.relrowsecurity=false OR c.relforcerowsecurity=false)`,
+  );
+  if (unprotected.rowCount !== 0) {
+    throw new Error(`Tables missing ENABLE+FORCE ROW LEVEL SECURITY: ${unprotected.rows.map((r) => r.relname).join(",")}`);
+  }
+  const runtimeRole = await client.query(
+    "SELECT rolsuper, rolbypassrls, rolcanlogin FROM pg_roles WHERE rolname='cadas_app_runtime'",
+  );
+  if (runtimeRole.rowCount !== 1 || runtimeRole.rows[0].rolsuper !== false || runtimeRole.rows[0].rolbypassrls !== false || runtimeRole.rows[0].rolcanlogin !== true) {
+    throw new Error(`cadas_app_runtime role missing or has unsafe attributes: ${JSON.stringify(runtimeRole.rows[0])}`);
   }
 
   await client.query("SELECT 1 FROM cadas.app_users");

@@ -15,6 +15,7 @@
     "test:db": "tsx scripts/ci-db-smoke.ts",
     "test:auth": "tsx scripts/ci-auth-smoke.ts",
     "test:learning": "tsx scripts/ci-learning-smoke.ts",
+    "test:rls": "tsx scripts/ci-rls-smoke.ts",
     "material:generate": "tsx scripts/generate-material.ts"
   },
   "dependencies": {

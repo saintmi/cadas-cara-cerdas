@@ -50,10 +50,24 @@ jobs:
         env:
           DATABASE_URL: postgres://cadas:cadas_ci_password@localhost:5432/cadas
         run: npm run test:db
+      - name: Set CI-only password for the restricted RLS runtime role
+        # The runtime role itself is created by migration 0010 with no password (secrets don't
+        # belong in a committed migration); this is a throwaway, ephemeral CI database, so a
+        # hardcoded CI-only password here is the same pattern already used for
+        # BETTER_AUTH_SECRET/CADAS_PROVISIONING_SECRET above.
+        env:
+          DATABASE_URL: postgres://cadas:cadas_ci_password@localhost:5432/cadas
+        run: |
+          node --input-type=module -e "import {Pool} from 'pg'; const p=new Pool({connectionString:process.env.DATABASE_URL}); await p.query(\"ALTER ROLE cadas_app_runtime WITH PASSWORD 'ci-only-runtime-role-password'\"); await p.end();"
       - name: Backtest end-to-end learning evidence and teacher mastery
         env:
           DATABASE_URL: postgres://cadas:cadas_ci_password@localhost:5432/cadas
         run: npm run test:learning
+      - name: Prove Row-Level Security with the real restricted runtime role
+        env:
+          DATABASE_URL: postgres://cadas:cadas_ci_password@localhost:5432/cadas
+          CADAS_RUNTIME_DATABASE_URL: postgres://cadas_app_runtime:ci-only-runtime-role-password@localhost:5432/cadas
+        run: npm run test:rls
       - name: Test real Better Auth student and adult login flows
         env:
           DATABASE_URL: postgres://cadas:cadas_ci_password@localhost:5432/cadas
