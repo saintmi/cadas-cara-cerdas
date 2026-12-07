@@ -254,7 +254,11 @@ async function main() {
        FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
       WHERE n.nspname='cadas' AND p.proname = ANY($1::text[])
         AND p.prosecdef AND pg_get_userbyid(p.proowner)='cadas_rls_guard'
-        AND COALESCE(p.proconfig,'{}'::text[]) @> ARRAY['row_security=on']`,
+        AND COALESCE(p.proconfig,'{}'::text[]) @> ARRAY['row_security=on']
+        AND NOT EXISTS (
+          SELECT 1 FROM aclexplode(COALESCE(p.proacl,acldefault('f',p.proowner))) a
+           WHERE a.grantee=0 AND a.privilege_type='EXECUTE'
+        )`,
     [["resolve_auth_actor","can_assign_student_to_class","can_manage_student_competency","is_valid_canonical_response","can_access_student","can_access_class"]]);
   assert(guardFunctions.rows[0].owned === 6,
     "all six SECURITY DEFINER RLS helpers must be owned by the restricted guard role with row_security=on");
