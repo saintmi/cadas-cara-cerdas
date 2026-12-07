@@ -144,7 +144,10 @@ async function setupFixtures() {
     const manifest = {
       schemaVersion: "1.0", packageCode: ids.packageCode, version: "1.0.0", packageType: "core_learning",
       competencies: [ids.competency],
-      questions: [{ id: "Q01", responseType: "single_choice", prompt: "RLS question", options: [{ id: "A", text: "A" }, { id: "B", text: "B" }] }],
+      questions: [
+        { id: "Q01", responseType: "single_choice", prompt: "RLS question", options: [{ id: "A", text: "A" }, { id: "B", text: "B" }] },
+        { id: "Q02", responseType: "multiple_choice", prompt: "RLS multiple choice", options: [{ id: "A", text: "A" }, { id: "B", text: "B" }, { id: "C", text: "C" }] },
+      ],
     };
     await client.query(
       `INSERT INTO cadas.package_versions(id,package_id,version,package_type,manifest,content_uri,content_sha256,publication_status,published_at)
@@ -283,6 +286,22 @@ async function main() {
      VALUES($1,$2,$3,$4,'in_progress') RETURNING id`,
     [ids.sessionA, ids.assignment, ids.studentA, ids.versionId]);
   assert(sessionInsert.rowCount === 1, "student A's own, legitimate session insert must succeed");
+
+  // --- database RLS validates canonical answer shape even when API validation is bypassed ---
+  await expectDenied(
+    () => asActor(ids.studentA, "student",
+      `INSERT INTO cadas.answer_submissions(session_id,student_user_id,package_version_id,question_id,attempt_no,idempotency_key,response)
+       VALUES($1,$2,$3,'Q02',1,$4,'{"selectedOptions":["A","A"]}'::jsonb)`,
+      [ids.sessionA, ids.studentA, ids.versionId, `rls-duplicate-option-${randomUUID()}`]),
+    "duplicate multiple-choice option IDs must be rejected by the database RLS check",
+  );
+  await expectDenied(
+    () => asActor(ids.studentA, "student",
+      `INSERT INTO cadas.answer_submissions(session_id,student_user_id,package_version_id,question_id,attempt_no,idempotency_key,response)
+       VALUES($1,$2,$3,'Q01',1,$4,'{"selectedOption":"UNKNOWN"}'::jsonb)`,
+      [ids.sessionA, ids.studentA, ids.versionId, `rls-unknown-option-${randomUUID()}`]),
+    "unknown canonical option IDs must be rejected by the database RLS check",
+  );
 
   // --- student B cannot insert an answer into student A's session, even naming themself ---
   await expectDenied(
