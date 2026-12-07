@@ -1,4 +1,5 @@
-import { auth, pool } from "./auth.js";
+import { auth } from "./auth.js";
+import { resolveCadasActorByAuthSubject } from "./actor-resolver.js";
 
 export type CadasActor = {
   authUserId: string;
@@ -11,22 +12,13 @@ export async function getCadasActor(headers: Headers): Promise<CadasActor | null
   const session = await auth.api.getSession({ headers });
   if (!session) return null;
 
-  const result = await pool.query(
-    `SELECT id, display_name, role, status
-       FROM cadas.app_users
-      WHERE auth_provider = 'better-auth' AND auth_subject = $1
-      LIMIT 1`,
-    [session.user.id],
-  );
-  const row = result.rows[0] as
-    | { id: string; display_name: string; role: CadasActor["role"]; status: string }
-    | undefined;
+  const row = await resolveCadasActorByAuthSubject(session.user.id);
   if (!row || row.status !== "active") return null;
 
   return {
     authUserId: session.user.id,
-    appUserId: row.id,
-    displayName: row.display_name,
+    appUserId: row.appUserId,
+    displayName: row.displayName,
     role: row.role,
   };
 }
