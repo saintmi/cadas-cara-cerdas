@@ -250,19 +250,23 @@ async function main() {
       WHERE n.nspname='cadas' AND p.proname = ANY($1::text[])
         AND p.prosecdef AND pg_get_userbyid(p.proowner)='cadas_rls_guard'
         AND COALESCE(p.proconfig,'{}'::text[]) @> ARRAY['row_security=on']`,
-    [["resolve_auth_actor","can_assign_student_to_class","can_manage_student_competency","is_valid_canonical_response"]]);
-  assert(guardFunctions.rows[0].owned === 4,
-    "all SECURITY DEFINER RLS helpers must be owned by the restricted guard role with row_security=on");
+    [["resolve_auth_actor","can_assign_student_to_class","can_manage_student_competency","is_valid_canonical_response","can_access_student","can_access_class"]]);
+  assert(guardFunctions.rows[0].owned === 6,
+    "all six SECURITY DEFINER RLS helpers must be owned by the restricted guard role with row_security=on");
   const guardPrivileges = await asActor(null, null,
     `SELECT has_table_privilege('cadas_rls_guard','cadas.app_users','SELECT') AS can_read_identity,
             has_table_privilege('cadas_rls_guard','cadas.app_users','INSERT') AS can_write_identity,
             has_table_privilege('cadas_rls_guard','cadas.package_versions','SELECT') AS can_read_manifest,
             has_table_privilege('cadas_rls_guard','cadas.package_versions','UPDATE') AS can_write_manifest,
+            has_table_privilege('cadas_rls_guard','cadas.guardian_students','SELECT') AS can_read_guardian_links,
+            has_table_privilege('cadas_rls_guard','cadas.guardian_students','UPDATE') AS can_write_guardian_links,
             has_schema_privilege('cadas_rls_guard','cadas','CREATE') AS can_create_objects`);
   assert(guardPrivileges.rows[0].can_read_identity === true &&
     guardPrivileges.rows[0].can_write_identity === false &&
     guardPrivileges.rows[0].can_read_manifest === true &&
     guardPrivileges.rows[0].can_write_manifest === false &&
+    guardPrivileges.rows[0].can_read_guardian_links === true &&
+    guardPrivileges.rows[0].can_write_guardian_links === false &&
     guardPrivileges.rows[0].can_create_objects === false,
     "guard role must have only the explicit read privileges required by helper functions");
   await expectDenied(
