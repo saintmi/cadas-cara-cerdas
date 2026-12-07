@@ -362,3 +362,15 @@ Jika salah satu gate PARTIAL, FAIL, NOT_RUN, atau BLOCKED:
 - P4: **NOT_RUN** — authenticated admin → student → teacher → guardian browser journey and DB/UI reconciliation not performed.
 
 **Release decision: NO-GO.** Jangan merge PR #2, jangan ubah `main`, jangan hubungkan Preview ke database Production, jangan jalankan P5, dan jangan hapus dokumen sementara atau database disposable selama gate masih belum PASS.
+
+
+
+### Pembaruan status setelah regresi Learning Intelligence — 7 Desember 2026
+
+- Pada head `c2f351f`, GitHub Actions run #541 (**SUCCESS**) meluluskan seluruh 18 langkah CI: typecheck, clean migrations/DB smoke, learning flow, restricted-role RLS, Better Auth auth smoke, dependency audit, unit tests, synthetic player smoke, dan production build.
+- Regresi tambahan yang dibuat sesudahnya memvalidasi perilaku fail-closed dan menambah test boundaries untuk invalid over-score, malformed retention timestamp, same-session repeat, dan non-finite timing. Perbaikan sumber membatasi akurasi yang ditampilkan sampai 100%, mengabaikan evidence dengan score di luar rentang/invalid timestamp, serta hanya memakai event metode/waktu sebagai metadata evidence dan tidak menampilkannya sebagai mastery terverifikasi.
+- Working-copy pada head terbaru `c6ff94b`: **48/48 unit tests PASS, typecheck PASS, production build PASS**. Ini validasi lokal pada checkout yang disinkronkan ke branch; CI run untuk head ini belum dikonfirmasi selesai.
+- Indikator metode standar/cepat dan kelancaran tes masih belum punya rubrik keberhasilan yang tervalidasi; statusnya sengaja tetap `insufficient_evidence`. Retention baru memiliki unit-test aturan 7 hari dan valid timestamp, belum longitudinal backtest pada sesi yang benar-benar tertunda. Oleh sebab itu P3 masih PARTIAL, bukan PASS.
+- P4 tetap NOT_RUN: deployment Preview belum dapat dikonfirmasi memakai credential disposable yang benar dan repository belum memiliki browser E2E Playwright. Jangan menafsirkan CI smoke atau unit tests sebagai full browser journey.
+
+**Status gate pada pembaruan ini:** P0 PARTIAL; P1 PARTIAL; P2 PARTIAL; P3 PARTIAL; P4 NOT_RUN. **Release tetap NO-GO.**
