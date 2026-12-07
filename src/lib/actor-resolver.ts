@@ -51,3 +51,8 @@ export async function resolveCadasActorByAuthSubject(authSubject: string): Promi
     status: row.status,
   };
 }
+
+/** Connectivity probe against the restricted application runtime database role. */
+export async function pingRuntimeDatabase(): Promise<void> {
+  await getResolverPool().query("SELECT 1");
+}
