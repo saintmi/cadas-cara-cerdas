@@ -62,13 +62,25 @@ const numberOrNull = (value: number | string | null): number | null => {
   return Number.isFinite(parsed) ? parsed : null;
 };
 const unique = (values: string[]) => new Set(values.filter(Boolean));
-const daysBetween = (a: string, b: string) => Math.abs(new Date(b).getTime() - new Date(a).getTime()) / 86_400_000;
+const daysBetweenForward = (earlier: string, later: string): number | null => {
+  const start = Date.parse(earlier);
+  const end = Date.parse(later);
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end < start) return null;
+  return (end - start) / 86_400_000;
+};
 
 function dimensionsFor(competency: IntelligenceCompetency, input: Input): LearningDimension[] {
   const assessments = input.assessments.filter(x => x.studentUserId === competency.studentUserId && x.competencyId === competency.competencyId);
   const events = input.events.filter(x => x.studentUserId === competency.studentUserId && x.competencyId === competency.competencyId);
   const sessions = input.sessions.filter(x => x.studentUserId === competency.studentUserId && x.competencyId === competency.competencyId);
-  const scored = assessments.filter(x => ["correct","partially_correct","incorrect"].includes(x.outcome) && numberOrNull(x.score) !== null && numberOrNull(x.maxScore) !== null && (numberOrNull(x.maxScore) ?? 0) > 0);
+  const scored = assessments.filter(x => {
+    const score = numberOrNull(x.score);
+    const maxScore = numberOrNull(x.maxScore);
+    return ["correct","partially_correct","incorrect"].includes(x.outcome)
+      && score !== null && maxScore !== null && maxScore > 0
+      && score >= 0 && score <= maxScore
+      && Number.isFinite(Date.parse(x.submittedAt));
+  });
   const totalScore = scored.reduce((sum,x) => sum + (numberOrNull(x.score) ?? 0),0);
   const totalMax = scored.reduce((sum,x) => sum + (numberOrNull(x.maxScore) ?? 0),0);
   const conceptPercent = totalMax > 0 ? Math.round(totalScore / totalMax * 1000) / 10 : null;
@@ -90,7 +102,10 @@ function dimensionsFor(competency: IntelligenceCompetency, input: Input): Learni
   for (const list of byQuestion.values()) {
     const ordered = [...list].sort((a,b) => new Date(a.submittedAt).getTime() - new Date(b.submittedAt).getTime());
     for (let i=1;i<ordered.length;i++) {
-      if (ordered[i].outcome === "correct" && ordered[i-1].outcome === "correct" && daysBetween(ordered[i-1].submittedAt,ordered[i].submittedAt) >= 7 && ordered[i-1].sessionId !== ordered[i].sessionId) {
+      const gapDays = daysBetweenForward(ordered[i-1].submittedAt, ordered[i].submittedAt);
+      if (ordered[i].outcome === "correct" && ordered[i-1].outcome === "correct"
+          && gapDays !== null && gapDays >= 7
+          && ordered[i-1].sessionId !== ordered[i].sessionId) {
         delayedCorrect++;
       }
     }
