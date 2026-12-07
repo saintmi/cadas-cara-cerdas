@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from "../../src/lib/vercel-types.js";
 import { z } from "zod";
-import { auth, pool } from "../../src/lib/auth.js";
+import { auth } from "../../src/lib/auth.js";
+import { withActor } from "../../src/lib/app-db.js";
 import { getCadasActor, toRequestHeaders } from "../../src/lib/server-auth.js";
 
 const schema = z.object({
@@ -22,20 +23,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
     await auth.api.changePassword({
       headers: toRequestHeaders(req.headers),
-      body: {
-        currentPassword: parsed.data.currentPassword,
-        newPassword: parsed.data.newPassword,
-        revokeOtherSessions: true,
-      },
+      body: { currentPassword: parsed.data.currentPassword, newPassword: parsed.data.newPassword, revokeOtherSessions: true },
     });
-    await pool.query(
-      "UPDATE cadas.app_users SET must_change_password=false, updated_at=now() WHERE id=$1",
-      [actor.appUserId],
-    );
-    await pool.query(
-      "UPDATE cadas.student_profiles SET must_change_password=false WHERE user_id=$1",
-      [actor.appUserId],
-    );
+    await withActor(actor, async (client) => {
+      await client.query(
+        "UPDATE cadas.app_users SET must_change_password=false,updated_at=now() WHERE id=$1",
+        [actor.appUserId],
+      );
+      await client.query(
+        "UPDATE cadas.student_profiles SET must_change_password=false WHERE user_id=$1",
+        [actor.appUserId],
+      );
+    });
     return res.status(200).json({ success: true });
   } catch {
     return res.status(400).json({ error: "password_change_failed" });
