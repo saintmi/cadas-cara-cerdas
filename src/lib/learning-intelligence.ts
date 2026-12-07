@@ -73,7 +73,7 @@ function dimensionsFor(competency: IntelligenceCompetency, input: Input): Learni
   const assessments = input.assessments.filter(x => x.studentUserId === competency.studentUserId && x.competencyId === competency.competencyId);
   const events = input.events.filter(x => x.studentUserId === competency.studentUserId && x.competencyId === competency.competencyId);
   const sessions = input.sessions.filter(x => x.studentUserId === competency.studentUserId && x.competencyId === competency.competencyId);
-  const scored = assessments.filter(x => {
+  const validAssessments = assessments.filter(x => {
     const score = numberOrNull(x.score);
     const maxScore = numberOrNull(x.maxScore);
     return ["correct","partially_correct","incorrect"].includes(x.outcome)
@@ -81,6 +81,7 @@ function dimensionsFor(competency: IntelligenceCompetency, input: Input): Learni
       && score >= 0 && score <= maxScore
       && Number.isFinite(Date.parse(x.submittedAt));
   });
+  const scored = validAssessments;
   const totalScore = scored.reduce((sum,x) => sum + (numberOrNull(x.score) ?? 0),0);
   const totalMax = scored.reduce((sum,x) => sum + (numberOrNull(x.maxScore) ?? 0),0);
   const conceptPercent = totalMax > 0 ? Math.round(totalScore / totalMax * 1000) / 10 : null;
@@ -93,26 +94,27 @@ function dimensionsFor(competency: IntelligenceCompetency, input: Input): Learni
   const timed = events.filter(x => x.eventType === "test.submitted" && typeof x.payload.elapsedMs === "number" && Number.isFinite(x.payload.elapsedMs) && x.payload.elapsedMs >= 0);
   const avgElapsed = timed.length ? Math.round(timed.reduce((sum,x) => sum + Number(x.payload.elapsedMs),0) / timed.length) : null;
   const byQuestion = new Map<string, IntelligenceAssessment[]>();
-  for (const item of assessments) {
+  for (const item of validAssessments) {
     const list = byQuestion.get(item.questionId) ?? [];
     list.push(item);
     byQuestion.set(item.questionId,list);
   }
   let delayedCorrect = 0;
   for (const list of byQuestion.values()) {
-    const ordered = list
-      .map(item => ({...item, timestamp: Date.parse(item.submittedAt)}))
-      .filter(item => Number.isFinite(item.timestamp))
-      .sort((a,b) => a.timestamp - b.timestamp);
+    const bySession = new Map<string, typeof list[number]>();
+    for (const item of list) {
+      const previous = bySession.get(item.sessionId);
+      if (!previous || Date.parse(item.submittedAt) > Date.parse(previous.submittedAt)) {
+        bySession.set(item.sessionId,item);
+      }
+    }
+    const ordered = [...bySession.values()].sort((a,b) => Date.parse(a.submittedAt) - Date.parse(b.submittedAt));
     for (let i=1;i<ordered.length;i++) {
       const previous = ordered[i-1];
       const current = ordered[i];
-      const gapDays = daysBetweenForward(previous.submittedAt, current.submittedAt);
-      if (current.outcome === "correct" && previous.outcome === "correct"
-          && gapDays !== null && gapDays >= 7
-          && previous.sessionId !== current.sessionId) {
-        delayedCorrect++;
-      }
+      const gapDays = daysBetweenForward(previous.submittedAt,current.submittedAt);
+      if (previous.outcome === "correct" && current.outcome === "correct"
+          && gapDays !== null && gapDays >= 7) delayedCorrect++;
     }
   }
   const dim = (key: LearningDimension["key"],label: string,status: LearningDimension["status"],value:number|null,unit:LearningDimension["unit"],evidenceCount:number,interpretation:string,evidence:LearningDimension["evidence"]):LearningDimension =>
