@@ -59,3 +59,18 @@ CREATE POLICY p0_insert_student_profiles ON cadas.student_profiles FOR INSERT
 
 -- Reassert that no runtime application role can delete identities or profiles.
 REVOKE DELETE ON cadas.app_users, cadas.student_profiles FROM cadas_app_runtime;
+
+-- Fail closed for every current application table, including tables added after 0010's
+-- explicit inventory. A newly introduced cadas.* table must never silently bypass RLS.
+DO $rls$
+DECLARE
+  target_table text;
+BEGIN
+  FOR target_table IN
+    SELECT tablename FROM pg_tables WHERE schemaname = 'cadas'
+  LOOP
+    EXECUTE format('ALTER TABLE cadas.%I ENABLE ROW LEVEL SECURITY', target_table);
+    EXECUTE format('ALTER TABLE cadas.%I FORCE ROW LEVEL SECURITY', target_table);
+  END LOOP;
+END
+$rls$;
