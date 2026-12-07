@@ -26,8 +26,8 @@ try {
   }, html);
   const frame = page.frameLocator("#player");
   await page.waitForFunction(() => {
-    const document = document.querySelector("#player")?.contentDocument;
-    return document?.readyState === "complete" && !!document.querySelector(".save");
+    const iframeDocument = document.querySelector("#player")?.contentDocument;
+    return iframeDocument?.readyState === "complete" && !!iframeDocument.querySelector(".save");
   });
   const sendInit = async resumeState => page.evaluate(state => {
     const iframe = document.querySelector("#player");
