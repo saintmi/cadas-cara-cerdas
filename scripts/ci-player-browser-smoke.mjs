@@ -10,9 +10,9 @@ const html = await readFile(htmlPath, "utf8");
 const browser = await chromium.launch({ headless: true });
 const failures = [];
 const observedMessages = [];
+const page = await browser.newPage();
+page.on("pageerror", error => failures.push(error.message));
 try {
-  const page = await browser.newPage();
-  page.on("pageerror", error => failures.push(error.message));
   await page.setContent(`<!doctype html><html><body><iframe id="player" title="CADAS learning player"></iframe></body></html>`);
   await page.evaluate(source => {
     window.__cadasMessages = [];
@@ -33,11 +33,6 @@ try {
     }, "*");
   }, resumeState);
   const first = frame.locator(".card").first();
-  const radio = first.locator('input[type="radio"]').first();
-  const checkbox = first.locator('input[type="checkbox"]').first();
-  if (await radio.count()) await radio.check();
-  else if (await checkbox.count()) await checkbox.check();
-  else await first.locator("input[type=number],textarea").first().fill("42");
   // The generator intentionally locks the UI until it receives host initialization.
   if (!(await first.locator(".save").isDisabled())) {
     throw new Error("Player controls must remain locked until CADAS_INIT.");
@@ -45,6 +40,11 @@ try {
   await sendInit({ answers: [], drafts: {} });
   if (await first.locator(".save").isDisabled()) throw new Error("CADAS_INIT did not unlock player controls.");
 
+  const radio = first.locator('input[type="radio"]').first();
+  const checkbox = first.locator('input[type="checkbox"]').first();
+  if (await radio.count()) await radio.check();
+  else if (await checkbox.count()) await checkbox.check();
+  else await first.locator("input[type=number],textarea").first().fill("42");
   await first.locator(".save").click();
   await page.waitForFunction(() => window.__cadasMessages.some(message => message.type === "CADAS_SUBMISSION"), null, { timeout: 5000 });
   observedMessages.push(...await page.evaluate(() => window.__cadasMessages));
@@ -84,15 +84,10 @@ try {
     "completion-bridge", "no-page-errors",
   ] }, null, 2));
 } catch (error) {
-  const messages = await (async () => {
-    try { return await pageMessages(); } catch { return []; }
-  })();
+  const messages = await page.evaluate(() => window.__cadasMessages ?? []).catch(() => []);
   console.error(JSON.stringify({ error: error instanceof Error ? error.message : String(error), observedMessages: messages, pageErrors: failures }, null, 2));
   throw error;
 } finally {
   await browser.close();
 }
 
-async function pageMessages() {
-  return [];
-}
