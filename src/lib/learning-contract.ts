@@ -69,7 +69,9 @@ const eventPayloadSchemas = {
   "explanation.shown": z.object({questionId:z.string().min(1).max(160)}).passthrough(),
   "game.completed": z.object({activityId:z.string().min(1).max(160)}).passthrough(),
   "test.started": z.object({}).passthrough(),
-  "test.submitted": z.object({}).passthrough(),
+  "test.submitted": z.object({ elapsedMs:z.number().int().nonnegative().optional(), questionCount:z.number().int().positive().optional() }).passthrough(),
+  "method.standard_used": z.object({ questionId:z.string().min(1).max(160), methodId:z.string().min(1).max(120) }).passthrough(),
+  "method.fast_used": z.object({ questionId:z.string().min(1).max(160), methodId:z.string().min(1).max(120) }).passthrough(),
 } as const;
 
 export function validateLearningEventPayload(eventType:keyof typeof eventPayloadSchemas,payload:unknown) {
