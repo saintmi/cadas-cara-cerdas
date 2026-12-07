@@ -77,7 +77,7 @@ async function asActor(
 const ids = {
   studentA: randomUUID(), studentB: randomUUID(), teacher: randomUUID(),
   teacherOther: randomUUID(), guardian: randomUUID(), admin: randomUUID(),
-  subject: randomUUID(), level: randomUUID(), program: randomUUID(),
+  subject: randomUUID(), level: randomUUID() as string, program: randomUUID(),
   classId: randomUUID(), otherClassId: randomUUID(),
   competency: randomUUID(), competencyCode: `RLS-COMP-${randomUUID().slice(0, 8)}`,
   packageId: randomUUID(), versionId: randomUUID(), packageCode: `RLS-PKG-${randomUUID().slice(0, 8)}`,
