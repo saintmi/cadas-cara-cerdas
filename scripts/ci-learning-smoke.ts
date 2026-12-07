@@ -292,6 +292,17 @@ try {
   if (followUpState.rows[0]?.status !== "needs_teacher_review") {
     throw new Error("Teacher follow-up did not reopen the learning session.");
   }
+  const followUpQueue = await client.query(
+    `SELECT count(*)::int AS total
+       FROM cadas.answer_submissions s
+       LEFT JOIN LATERAL (
+         SELECT decision FROM cadas.teacher_reviews
+          WHERE submission_id=s.id ORDER BY review_sequence DESC LIMIT 1
+       ) latest ON true
+      WHERE s.id=$1 AND (latest.decision IS NULL OR latest.decision='needs_follow_up')`,
+    [ids.submission],
+  );
+  if (followUpQueue.rows[0]?.total !== 1) throw new Error("A needs_follow_up submission must reappear in the teacher queue.");
   await client.query(
     `INSERT INTO cadas.teacher_reviews(submission_id,teacher_user_id,decision,corrected_score,notes)
      VALUES($1,$2,'corrected',85,'CI teacher correction after follow-up')`,
@@ -304,6 +315,17 @@ try {
   if (correctedReview.rows[0]?.decision !== "corrected" || Number(correctedReview.rows[0]?.corrected_score) !== 85) {
     throw new Error("Teacher corrected-score lifecycle failed.");
   }
+  const closedQueue = await client.query(
+    `SELECT count(*)::int AS total
+       FROM cadas.answer_submissions s
+       LEFT JOIN LATERAL (
+         SELECT decision FROM cadas.teacher_reviews
+          WHERE submission_id=s.id ORDER BY review_sequence DESC LIMIT 1
+       ) latest ON true
+      WHERE s.id=$1 AND (latest.decision IS NULL OR latest.decision='needs_follow_up')`,
+    [ids.submission],
+  );
+  if (closedQueue.rows[0]?.total !== 0) throw new Error("A corrected submission must leave the teacher follow-up queue.");
   for (const submissionId of extraSubmissionIds) {
     await client.query(
       `INSERT INTO cadas.teacher_reviews(submission_id,teacher_user_id,decision,notes)
