@@ -86,12 +86,27 @@ function dimensionsFor(competency: IntelligenceCompetency, input: Input): Learni
   const totalMax = scored.reduce((sum,x) => sum + (numberOrNull(x.maxScore) ?? 0),0);
   const conceptPercent = totalMax > 0 ? Math.min(100, Math.round(totalScore / totalMax * 1000) / 10) : null;
   const conceptStatus = conceptPercent === null ? "insufficient_evidence" : conceptPercent < 60 ? "needs_support" : "evidence_available";
-  const standard = events.filter(x => x.eventType === "method.standard_used");
-  const fast = events.filter(x => x.eventType === "method.fast_used");
-  const answered = unique(assessments.map(x => x.questionId)).size;
-  const assistedQuestions = unique(events.filter(x => x.eventType === "hint.shown" || x.eventType === "explanation.shown")
-    .map(x => typeof x.payload.questionId === "string" ? x.payload.questionId : "")).size;
-  const timed = events.filter(x => x.eventType === "test.submitted" && typeof x.payload.elapsedMs === "number" && Number.isFinite(x.payload.elapsedMs) && x.payload.elapsedMs >= 0);
+  // Historical telemetry is untrusted input too: invalid timestamps and payloads
+  // must not contribute evidence merely because they reached the database.
+  const validEvents = events.filter(x =>
+    typeof x.sessionId === "string" && x.sessionId.length > 0 &&
+    Number.isFinite(Date.parse(x.occurredAt)) &&
+    x.payload !== null && typeof x.payload === "object" && !Array.isArray(x.payload)
+  );
+  const validMethodEvent = (x: IntelligenceEvent) =>
+    typeof x.payload.questionId === "string" && x.payload.questionId.length > 0 &&
+    typeof x.payload.methodId === "string" && x.payload.methodId.length > 0;
+  const standard = validEvents.filter(x => x.eventType === "method.standard_used" && validMethodEvent(x));
+  const fast = validEvents.filter(x => x.eventType === "method.fast_used" && validMethodEvent(x));
+  const answeredQuestionIds = unique(scored.map(x => x.questionId));
+  const answered = answeredQuestionIds.size;
+  const assistedQuestionIds = unique(validEvents.filter(x =>
+    (x.eventType === "hint.shown" || x.eventType === "explanation.shown") &&
+    typeof x.payload.questionId === "string" && answeredQuestionIds.has(x.payload.questionId)
+  ).map(x => x.payload.questionId as string));
+  const assistedQuestions = assistedQuestionIds.size;
+  const timed = validEvents.filter(x => x.eventType === "test.submitted" &&
+    typeof x.payload.elapsedMs === "number" && Number.isSafeInteger(x.payload.elapsedMs) && x.payload.elapsedMs >= 0);
   const avgElapsed = timed.length ? Math.round(timed.reduce((sum,x) => sum + Number(x.payload.elapsedMs),0) / timed.length) : null;
   const byQuestion = new Map<string, IntelligenceAssessment[]>();
   for (const item of validAssessments) {
