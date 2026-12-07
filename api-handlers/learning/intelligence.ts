@@ -50,13 +50,23 @@ export default async function handler(req: VercelRequest,res: VercelResponse) {
       client.query(
         `SELECT s.student_user_id AS "studentUserId",pc.competency_id AS "competencyId",
                 s.session_id AS "sessionId",s.question_id AS "questionId",s.submitted_at AS "submittedAt",
-                ar.score,ar.max_score AS "maxScore",COALESCE(ar.outcome,'unverified') AS outcome
+                CASE WHEN tr.decision='corrected' AND tr.corrected_score IS NOT NULL AND ar.max_score>0
+                     THEN ROUND(ar.max_score*tr.corrected_score/100,3) ELSE ar.score END AS score,
+                ar.max_score AS "maxScore",
+                CASE WHEN tr.decision='corrected' AND tr.corrected_score IS NOT NULL
+                     THEN CASE WHEN tr.corrected_score>=100 THEN 'correct'
+                               WHEN tr.corrected_score>0 THEN 'partially_correct' ELSE 'incorrect' END
+                     ELSE COALESCE(ar.outcome,'unverified') END AS outcome
            FROM cadas.answer_submissions s
            JOIN cadas.package_competencies pc ON pc.package_version_id=s.package_version_id
            LEFT JOIN LATERAL (
              SELECT score,max_score,outcome FROM cadas.assessment_results
               WHERE submission_id=s.id ORDER BY created_at DESC LIMIT 1
            ) ar ON true
+           LEFT JOIN LATERAL (
+             SELECT decision,corrected_score FROM cadas.teacher_reviews
+              WHERE submission_id=s.id ORDER BY created_at DESC LIMIT 1
+           ) tr ON true
           WHERE s.student_user_id=ANY($1::uuid[])
           ORDER BY s.student_user_id,pc.competency_id,s.submitted_at`,[studentIds]),
       client.query(
