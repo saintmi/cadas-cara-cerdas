@@ -49,6 +49,27 @@ describe("Learning Intelligence evidence rules",()=>{
   const [report]=buildLearningIntelligence({competencies:[competency],assessments:[assessment("s1","2026-01-01T00:00:00Z"),assessment("s1","2026-01-10T00:00:00Z")],events:[],sessions:[]},[student]);
   expect(report.competencies[0].dimensions.find(x=>x.key==="retention")?.status).toBe("insufficient_evidence");
  });
+ it("ignores method and timed telemetry with invalid timestamps or malformed payloads",()=>{
+  const events=[
+   {studentUserId:"student-1",competencyId:"c1",sessionId:"s1",eventType:"method.fast_used",occurredAt:"not-a-date",payload:{questionId:"Q1",methodId:"FAST"}},
+   {studentUserId:"student-1",competencyId:"c1",sessionId:"s1",eventType:"method.standard_used",occurredAt:"2026-01-01T00:00:00Z",payload:{questionId:"Q1"}},
+   {studentUserId:"student-1",competencyId:"c1",sessionId:"s1",eventType:"test.submitted",occurredAt:"invalid",payload:{elapsedMs:1200}},
+   {studentUserId:"student-1",competencyId:"c1",sessionId:"s1",eventType:"test.submitted",occurredAt:"2026-01-01T00:00:00Z",payload:{elapsedMs:1.5}},
+  ];
+  const [report]=buildLearningIntelligence({competencies:[competency],assessments:[],events,sessions:[]},[student]);
+  expect(report.competencies[0].dimensions.find(x=>x.key==="fast_method")?.status).toBe("insufficient_evidence");
+  expect(report.competencies[0].dimensions.find(x=>x.key==="standard_method")?.status).toBe("insufficient_evidence");
+  expect(report.competencies[0].dimensions.find(x=>x.key==="exam_fluency")?.status).toBe("insufficient_evidence");
+ });
+ it("counts assistance only when it is linked to a valid answered question",()=>{
+  const events=[
+   {studentUserId:"student-1",competencyId:"c1",sessionId:"s1",eventType:"hint.shown",occurredAt:"2026-01-01T00:00:00Z",payload:{questionId:"Q99"}},
+   {studentUserId:"student-1",competencyId:"c1",sessionId:"s1",eventType:"explanation.shown",occurredAt:"2026-01-01T00:00:00Z",payload:{questionId:"Q1"}},
+   {studentUserId:"student-1",competencyId:"c1",sessionId:"s1",eventType:"hint.shown",occurredAt:"invalid",payload:{questionId:"Q1"}},
+  ];
+  const [report]=buildLearningIntelligence({competencies:[competency],assessments:[assessment("s1","2026-01-01T00:00:00Z")],events,sessions:[]},[student]);
+  expect(report.competencies[0].dimensions.find(x=>x.key==="independent_solving")).toMatchObject({status:"evidence_available",evidenceCount:1,evidence:{answeredQuestions:1,assistedQuestions:1}});
+ });
  it("keeps timed evidence insufficient when elapsed time is not finite",()=>{
   const event={studentUserId:"student-1",competencyId:"c1",sessionId:"s1",eventType:"test.submitted",occurredAt:"2026-01-01T00:00:00Z",payload:{elapsedMs:Number.POSITIVE_INFINITY}};
   const [report]=buildLearningIntelligence({competencies:[competency],assessments:[],events:[event],sessions:[]},[student]);
