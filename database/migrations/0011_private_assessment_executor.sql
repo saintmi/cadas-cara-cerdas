@@ -254,8 +254,10 @@ $function$
 
 
 -- PostgreSQL requires CREATE on the containing schema when changing function owner.
+GRANT cadas_assessment_executor TO CURRENT_USER;
 GRANT CREATE ON SCHEMA cadas TO cadas_assessment_executor;
 ALTER FUNCTION cadas.evaluate_and_record_submission(uuid) OWNER TO cadas_assessment_executor;
 REVOKE CREATE ON SCHEMA cadas FROM cadas_assessment_executor;
+REVOKE cadas_assessment_executor FROM CURRENT_USER;
 REVOKE ALL ON FUNCTION cadas.evaluate_and_record_submission(uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION cadas.evaluate_and_record_submission(uuid) TO cadas_app_runtime;
