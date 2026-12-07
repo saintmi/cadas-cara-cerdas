@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from "../../src/lib/vercel-types.js";
 import { z } from "zod";
-import { pool } from "../../src/lib/auth.js";
+import { withActor } from "../../src/lib/app-db.js";
 import { getCadasActor, toRequestHeaders } from "../../src/lib/server-auth.js";
 import { validateCanonicalManifest } from "../../src/lib/learning-contract.js";
 
@@ -32,9 +32,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const serialized = JSON.stringify(parsed.data.drafts);
   if (Buffer.byteLength(serialized, "utf8") > 100_000) return res.status(413).json({ error: "checkpoint_too_large" });
 
-  const client = await pool.connect();
   try {
-    await client.query("BEGIN");
+    return await withActor(actor, async (client) => {
     const session = await client.query(
       `SELECT ls.id,ls.status,ls.client_resume_state,pv.manifest
          FROM cadas.learning_sessions ls
@@ -44,16 +43,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       [parsed.data.sessionId,actor.appUserId],
     );
     if (!session.rowCount) {
-      await client.query("ROLLBACK");
       return res.status(404).json({ error: "session_not_found" });
     }
     if (session.rows[0].status !== "in_progress") {
       const savedDrafts = session.rows[0].client_resume_state?.drafts ?? {};
       if (session.rows[0].status === "submitted" && stableJson(savedDrafts) === stableJson(parsed.data.drafts)) {
-        await client.query("COMMIT");
         return res.status(200).json({ saved: true, duplicate: true, draftCount: Object.keys(parsed.data.drafts).length });
       }
-      await client.query("ROLLBACK");
       return res.status(409).json({ error: "session_not_accepting_checkpoints" });
     }
     const manifest = validateCanonicalManifest(session.rows[0].manifest);
@@ -76,12 +72,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         WHERE id=$1`,
       [parsed.data.sessionId,serialized],
     );
-    await client.query("COMMIT");
     return res.status(200).json({ saved: true, draftCount: Object.keys(parsed.data.drafts).length });
+    });
   } catch {
-    await client.query("ROLLBACK").catch(() => undefined);
     return res.status(500).json({ error: "checkpoint_save_failed" });
-  } finally {
-    client.release();
   }
 }
