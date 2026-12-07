@@ -293,3 +293,17 @@ Jika salah satu gate PARTIAL, FAIL, NOT_RUN, atau BLOCKED:
 - P4: **NOT_RUN** — multi-role end-to-end browser journey belum dibuktikan.
 
 **Release decision: NO-GO.** Jangan terapkan migration ke `cadas-p0-p4-nonprod` sebelum RLS smoke PASS di disposable. Jangan ubah `cadas-matematika`, `main`, atau Production. P5 tetap HOLD. HTML CADAS lama tetap dilarang digunakan atau dijadikan referensi.
+
+
+#### Hasil CI setelah perbaikan fixture — 7 Desember 2026
+- GitHub Actions **CADAS CI run #47747289248** pada SHA `3a9e3ef18e50cad23fe8c2be892ab08aa1ccdd31`: **SUCCESS**. Typecheck, Better Auth schema generation, clean PostgreSQL migration/DB smoke, learning smoke, real restricted-role RLS smoke, Better Auth auth smoke, dependency audits, unit tests, synthetic HTML generation/backtest, dan production build semuanya PASS.
+- Ini membuktikan migration RLS dan skenario smoke yang ada dapat berjalan di CI PostgreSQL bersih. Ini **belum** membuktikan seluruh API handler memakai restricted role atau seluruh policy per tabel sudah benar.
+- Commit dokumentasi audit setelahnya tidak mengubah source aplikasi; hasil CI #47747289248 tetap hanya mengikat SHA `3a9e3ef18e50cad23fe8c2be892ab08aa1ccdd31`.
+
+#### Temuan tambahan dari pencocokan policy dengan alur submission
+- `p0_select_assessment_rubrics` membatasi SELECT rubric untuk role teacher/academic/admin/super_admin.
+- Submission endpoint berjalan dengan actor role student tetapi saat ini membaca `assessment_rubrics` secara langsung untuk melakukan evaluasi. Setelah endpoint dipindahkan ke `withActor(student)`, query rubric itu akan ditolak oleh RLS — ini perilaku yang benar untuk mencegah kebocoran kunci jawaban, tetapi evaluator server memerlukan jalur evaluasi privat yang terpisah.
+- Jangan melonggarkan policy agar student dapat membaca rubric. Rancang jalur evaluator server-side yang sempit: misalnya fungsi database terkontrol yang menerima submission dan menghasilkan keputusan tanpa mengembalikan rubric, atau evaluator role/connection terpisah dengan hak minimum. Tambahkan integration test bahwa student tidak dapat membaca rubric, tetapi endpoint evaluasi tetap dapat menilai tanpa mengekspos rubric ke response/log.
+- Karena itu, migrasi submission handler ke `withActor()` tidak boleh dilakukan dengan sekadar mengganti pool; desain akses evaluator harus diselesaikan terlebih dahulu.
+
+**Status P0 tetap PARTIAL / NOT ACCEPTED** walaupun CI #47747289248 PASS. Seluruh handler database masih perlu dipindahkan, actor lookup privileged perlu disempitkan, dan private rubric evaluator path perlu dibangun serta diuji. P1–P4 tetap sesuai status di atas; release tetap NO-GO.
