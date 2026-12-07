@@ -320,3 +320,45 @@ Jika salah satu gate PARTIAL, FAIL, NOT_RUN, atau BLOCKED:
 - CI untuk perubahan route terbaru sedang berjalan pada saat catatan ini dibuat; jangan menganggap route refactor PASS sebelum workflow selesai dan test RLS endpoint terkait tersedia.
 
 **Status P0: PARTIAL / NOT ACCEPTED.** Tiga endpoint sudah menggunakan helper actor-scoped; mayoritas route lain belum. P1–P4 tidak berubah. NO-GO tetap berlaku.
+
+
+
+### Audit tambahan dan bukti terbaru — 7 Desember 2026 (sesi lanjutan)
+
+**Branch:** `work/p0-p4-nonprod`  
+**Head sebelum update tes:** `bac279117f70901fff792bedf5b84e621ac5d9dd`  
+**Head setelah update tes:** menunggu CI untuk commit baru.
+
+#### Bukti source dan CI yang diverifikasi
+- PR #2 tetap Draft dan belum di-merge ke `main`.
+- Commit `bac2791` sebelumnya memiliki GitHub Actions run #534 dengan 18 langkah sukses: typecheck, Better Auth schema generation, clean PostgreSQL migration dan DB smoke, learning smoke, real restricted-role RLS smoke, Better Auth student/adult login smoke, dependency audits, unit tests, HTML player generator smoke, dan production build.
+- Run #534 **bukan** browser E2E. Repository belum memiliki Playwright, browser E2E, atau acceptance suite yang dapat menjalankan journey authenticated dari UI.
+- Local validation pada checkout `bac2791`: `npm ci` berhasil dan audit melaporkan 0 vulnerability; TypeScript typecheck PASS; 44/44 unit tests PASS; production build PASS.
+- Preview deployment yang sempat READY menunjuk commit lebih lama (`f214685`), bukan head `bac2791`; status READY itu tidak dapat digunakan sebagai bukti untuk head PR terbaru.
+
+#### P3 — implementasi yang ada dan batas kesimpulannya
+- `src/lib/learning-intelligence.ts` kini mengembalikan enam dimensi per kompetensi. Ini pondasi, bukan enam mastery metrics yang seluruhnya tervalidasi.
+- Concept understanding saat ini merupakan weighted score/accuracy dari jawaban yang sudah dinilai; kode sendiri menyatakan ini indikator hasil, bukan diagnosis konsep menyeluruh.
+- Standard method dan fast method menghitung event pemakaian metode, bukan bukti keberhasilan atau mastery metode.
+- Independent solving tidak menyimpulkan siswa mandiri ketika tidak ada event bantuan; status tetap insufficient evidence. Namun telemetry positif tentang proses mandiri belum tersedia.
+- Exam fluency hanya rata-rata `elapsedMs` dari event `test.submitted`, belum memadukan akurasi, tingkat kesulitan, completion validity, dan benchmark pembanding.
+- Retention mengharuskan dua jawaban benar pada sesi berbeda dan jarak sekurang-kurangnya tujuh hari. Unit test memeriksa interval tersebut, tetapi belum ada longitudinal backtest nyata dengan data sesi tertunda.
+- Endpoint `/api/learning/intelligence` sudah membatasi kumpulan student menurut role (self / linked children / class students / academic-admin). UI saat ini tetap menampilkan satu panel agregat yang sama; Teacher Intelligence Briefing dan Parent Learning Report yang berbeda belum selesai.
+
+#### P1/P2/P4 dan environment
+- Synthetic HTML player smoke bukan browser player acceptance; iframe, CSP, postMessage, video fallback, offline/reconnect, browser restart, responsive layout dan paket-version isolation belum dibuktikan pada browser di commit head saat ini.
+- Assessment unit/DB smoke memiliki skenario tipe jawaban dan teacher review, tetapi belum menggantikan end-to-end API/browser benchmark, concurrency stress, dan full lifecycle audit yang diwajibkan P2.
+- Script `scripts/ci-learning-smoke.ts` memakai transaksi lalu ROLLBACK; skenario itu tidak menyiapkan persisted seed untuk UI browser.
+- Database Neon disposable `cadas-p0-p4-disposable` telah diverifikasi pada branch `br-blue-mouse-bi9nvrlb`: 31 tabel CADAS, 5 tabel Better Auth; role runtime dan evaluator tersedia. Ledger read-only saat audit ini berhenti pada migrasi 0011, sehingga migrasi 0012 belum terbukti pada database tersebut.
+- Helper `prepare_database_migration` gagal mem-parse migrasi 0012 karena pemisahan SQL pada setiap semicolon termasuk blok PL/pgSQL; tidak ada perubahan parent branch yang diterapkan oleh percobaan tersebut.
+- Environment Preview branch `work/p0-p4-nonprod` memiliki nama secret `DATABASE_URL`, `CADAS_RUNTIME_DATABASE_URL`, `BETTER_AUTH_SECRET`, `CADAS_PROVISIONING_SECRET`, tetapi pembacaan environment yang didecrypt mengembalikan nilai kosong. Upsert dilakukan namun nilai tetap tidak dapat diverifikasi. Deployment browser dengan konfigurasi ini tidak diluncurkan.
+- Tidak ada perubahan ke database CADAS Production, kredensial Production, atau deployment Production dalam sesi ini.
+
+#### Status gate terverifikasi setelah audit
+- P0: **PARTIAL** — source hardening/RLS dan CI smoke bagus; disposable ledger 0012 serta browser/runtime Preview belum terverifikasi.
+- P1: **PARTIAL / browser acceptance NOT_RUN**.
+- P2: **PARTIAL / comprehensive benchmark NOT_RUN**.
+- P3: **PARTIAL / six output dimensions exist, four dimensions still have evidence/validation limitations; separate role-specific reports and longitudinal validation NOT_RUN**.
+- P4: **NOT_RUN** — authenticated admin → student → teacher → guardian browser journey and DB/UI reconciliation not performed.
+
+**Release decision: NO-GO.** Jangan merge PR #2, jangan ubah `main`, jangan hubungkan Preview ke database Production, jangan jalankan P5, dan jangan hapus dokumen sementara atau database disposable selama gate masih belum PASS.
