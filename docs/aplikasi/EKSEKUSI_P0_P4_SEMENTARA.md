@@ -307,3 +307,16 @@ Jika salah satu gate PARTIAL, FAIL, NOT_RUN, atau BLOCKED:
 - Karena itu, migrasi submission handler ke `withActor()` tidak boleh dilakukan dengan sekadar mengganti pool; desain akses evaluator harus diselesaikan terlebih dahulu.
 
 **Status P0 tetap PARTIAL / NOT ACCEPTED** walaupun CI #47747289248 PASS. Seluruh handler database masih perlu dipindahkan, actor lookup privileged perlu disempitkan, dan private rubric evaluator path perlu dibangun serta diuji. P1–P4 tetap sesuai status di atas; release tetap NO-GO.
+
+
+#### Refactor awal request handler ke actor-scoped RLS — 7 Desember 2026
+- Tiga endpoint sudah dipindahkan dari privileged `pool` ke `withActor(actor, client => ...)`:
+  - `api-handlers/guardians/students.ts` — daftar anak guardian dan daftar relasi admin.
+  - `api-handlers/catalog.ts` — pembacaan subjects, programs, dan academic levels; query migration ledger privileged dihapus dari request path.
+  - `api-handlers/guardians/link.ts` — validasi relasi, insert guardian-student, dan audit log dalam actor-scoped transaction.
+- Perubahan dilakukan bertahap pada branch kerja yang sama. Ini adalah refactor awal, bukan penyelesaian audit seluruh route.
+- `getCadasActor()` masih memakai privileged pool untuk lookup `cadas.app_users` setelah Better Auth session diverifikasi. Koneksi privileged perlu dipersempit agar tidak diekspor sebagai pool umum kepada handler.
+- Endpoint database lain masih harus diaudit/refactor. Learning submission belum dipindahkan karena private rubric tidak boleh dibaca langsung oleh actor student; evaluator server memerlukan jalur akses privat yang tidak mengekspos rubric.
+- CI untuk perubahan route terbaru sedang berjalan pada saat catatan ini dibuat; jangan menganggap route refactor PASS sebelum workflow selesai dan test RLS endpoint terkait tersedia.
+
+**Status P0: PARTIAL / NOT ACCEPTED.** Tiga endpoint sudah menggunakan helper actor-scoped; mayoritas route lain belum. P1–P4 tidak berubah. NO-GO tetap berlaku.
