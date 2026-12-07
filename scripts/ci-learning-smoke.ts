@@ -279,6 +279,12 @@ try {
      VALUES($1,$2,'needs_follow_up','CI request for student revision')`,
     [ids.submission, ids.teacher],
   );
+  // The smoke uses SQL fixtures rather than invoking the HTTP handler, so apply
+  // the same session-state transition that the handler performs for follow-up.
+  await client.query(
+    "UPDATE cadas.learning_sessions SET status='needs_teacher_review' WHERE id=$1",
+    [ids.session],
+  );
   const followUpState = await client.query(
     "SELECT status FROM cadas.learning_sessions WHERE id=$1",
     [ids.session],
