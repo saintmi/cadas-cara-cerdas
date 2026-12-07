@@ -34,7 +34,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
          JOIN cadas.app_users au ON au.id=st.user_id
          LEFT JOIN LATERAL (
            SELECT score,max_score FROM cadas.assessment_results
-            WHERE submission_id=s.id ORDER BY review_sequence DESC LIMIT 1
+            WHERE submission_id=s.id ORDER BY created_at DESC LIMIT 1
          ) ar ON true
          LEFT JOIN LATERAL (
            SELECT decision FROM cadas.teacher_reviews
