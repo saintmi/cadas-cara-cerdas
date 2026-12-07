@@ -25,7 +25,10 @@ try {
     document.querySelector("#player").srcdoc = source;
   }, html);
   const frame = page.frameLocator("#player");
-  await page.waitForFunction(() => !!document.querySelector("#player")?.contentDocument?.querySelector(".save"));
+  await page.waitForFunction(() => {
+    const document = document.querySelector("#player")?.contentDocument;
+    return document?.readyState === "complete" && !!document.querySelector(".save");
+  });
   const sendInit = async resumeState => page.evaluate(state => {
     const iframe = document.querySelector("#player");
     iframe.contentWindow.postMessage({
