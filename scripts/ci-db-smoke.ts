@@ -67,6 +67,7 @@ try {
     "0013_restricted_rls_guard_owner",
     "0014_restrict_class_visibility_definers",
     "0015_revoke_public_rls_helper_execution",
+    "0016_assessment_executor_visibility_helpers",
   ];
   const actualCadas = cadasVersions.rows.map((row) => row.version);
   if (JSON.stringify(actualCadas) !== JSON.stringify(expectedCadas)) {
@@ -92,7 +93,9 @@ try {
 
   const assessmentExecutor = await client.query(
     `SELECT r.rolcanlogin, r.rolsuper, r.rolbypassrls, r.rolcreaterole, r.rolcreatedb,
-            pg_get_userbyid(p.proowner) AS function_owner, p.prosecdef
+            pg_get_userbyid(p.proowner) AS function_owner, p.prosecdef,
+            has_function_privilege('cadas_assessment_executor','cadas.can_access_student(uuid)','EXECUTE') AS can_access_student,
+            has_function_privilege('cadas_assessment_executor','cadas.can_access_class(uuid)','EXECUTE') AS can_access_class
        FROM pg_roles r
        JOIN pg_proc p ON p.proname='evaluate_and_record_submission'
        JOIN pg_namespace n ON n.oid=p.pronamespace AND n.nspname='cadas'
@@ -106,7 +109,9 @@ try {
     assessmentExecutor.rows[0].rolcreaterole !== false ||
     assessmentExecutor.rows[0].rolcreatedb !== false ||
     assessmentExecutor.rows[0].function_owner !== "cadas_assessment_executor" ||
-    assessmentExecutor.rows[0].prosecdef !== true
+    assessmentExecutor.rows[0].prosecdef !== true ||
+    assessmentExecutor.rows[0].can_access_student !== true ||
+    assessmentExecutor.rows[0].can_access_class !== true
   ) {
     throw new Error(`Private assessment executor is missing or unsafe: ${JSON.stringify(assessmentExecutor.rows[0])}`);
   }
