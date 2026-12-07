@@ -8,6 +8,7 @@ const allowedEvents = [
   "session.started", "session.resumed", "session.completed",
   "question.viewed", "answer.submitted", "hint.shown",
   "explanation.shown", "game.completed", "test.started", "test.submitted",
+  "method.standard_used", "method.fast_used",
 ] as const;
 
 const schema = z.object({
