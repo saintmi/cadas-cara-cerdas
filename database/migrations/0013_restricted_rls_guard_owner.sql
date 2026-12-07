@@ -60,16 +60,8 @@ ALTER FUNCTION cadas.can_assign_student_to_class(uuid,uuid) SET row_security = o
 ALTER FUNCTION cadas.can_manage_student_competency(uuid,uuid) SET row_security = on;
 ALTER FUNCTION cadas.is_valid_canonical_response(uuid,text,jsonb) SET row_security = on;
 
--- Transfer ownership away from the elevated migration/database owner.
-GRANT cadas_rls_guard TO CURRENT_USER;
-GRANT CREATE ON SCHEMA cadas TO cadas_rls_guard;
-ALTER FUNCTION cadas.resolve_auth_actor(text) OWNER TO cadas_rls_guard;
-ALTER FUNCTION cadas.can_assign_student_to_class(uuid,uuid) OWNER TO cadas_rls_guard;
-ALTER FUNCTION cadas.can_manage_student_competency(uuid,uuid) OWNER TO cadas_rls_guard;
-ALTER FUNCTION cadas.is_valid_canonical_response(uuid,text,jsonb) OWNER TO cadas_rls_guard;
-REVOKE CREATE ON SCHEMA cadas FROM cadas_rls_guard;
-REVOKE cadas_rls_guard FROM CURRENT_USER;
-
+-- Remove PUBLIC execution while the migration owner still owns the helpers, then
+-- transfer ownership away from the elevated migration/database role.
 REVOKE ALL ON FUNCTION cadas.resolve_auth_actor(text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION cadas.can_assign_student_to_class(uuid,uuid) FROM PUBLIC;
 REVOKE ALL ON FUNCTION cadas.can_manage_student_competency(uuid,uuid) FROM PUBLIC;
@@ -78,6 +70,15 @@ GRANT EXECUTE ON FUNCTION cadas.resolve_auth_actor(text) TO cadas_app_runtime;
 GRANT EXECUTE ON FUNCTION cadas.can_assign_student_to_class(uuid,uuid) TO cadas_app_runtime;
 GRANT EXECUTE ON FUNCTION cadas.can_manage_student_competency(uuid,uuid) TO cadas_app_runtime;
 GRANT EXECUTE ON FUNCTION cadas.is_valid_canonical_response(uuid,text,jsonb) TO cadas_app_runtime;
+
+GRANT cadas_rls_guard TO CURRENT_USER;
+GRANT CREATE ON SCHEMA cadas TO cadas_rls_guard;
+ALTER FUNCTION cadas.resolve_auth_actor(text) OWNER TO cadas_rls_guard;
+ALTER FUNCTION cadas.can_assign_student_to_class(uuid,uuid) OWNER TO cadas_rls_guard;
+ALTER FUNCTION cadas.can_manage_student_competency(uuid,uuid) OWNER TO cadas_rls_guard;
+ALTER FUNCTION cadas.is_valid_canonical_response(uuid,text,jsonb) OWNER TO cadas_rls_guard;
+REVOKE CREATE ON SCHEMA cadas FROM cadas_rls_guard;
+REVOKE cadas_rls_guard FROM CURRENT_USER;
 
 INSERT INTO cadas.schema_migrations(version, description)
 VALUES ('0013_restricted_rls_guard_owner', 'Transfer SECURITY DEFINER authorization helpers to a NOLOGIN read-only role')
