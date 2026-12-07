@@ -99,8 +99,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           new Set(resolvedSorted).size !== resolvedSorted.length ||
           resolvedSorted.length !== selectedCompetencies.length ||
           resolvedSorted.some((id,index) => id !== selectedCompetencies[index])) {
-        await client.query("ROLLBACK");
-        return res.status(422).json({ error: "manifest_competency_mapping_mismatch" });
+        return { invalidCompetencyMapping: true as const };
       }
       const normalizedManifest = { ...manifest.data, competencies: resolvedSorted };
       const existingPackage = await client.query(
@@ -144,9 +143,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
          VALUES($1,'package.version_created','package_version',$2,$3::jsonb)`,
         [actor.appUserId, versionResult.rows[0].id, JSON.stringify({ packageCode: parsed.data.packageCode, version: parsed.data.version, competencyIds: parsed.data.competencyIds })],
       );
-      return { package: packageRow, version: versionResult.rows[0] };
+      return { invalidCompetencyMapping: false as const, package: packageRow, version: versionResult.rows[0] };
       });
-      return res.status(201).json(result);
+      if (result.invalidCompetencyMapping) {
+        return res.status(422).json({ error: "manifest_competency_mapping_mismatch" });
+      }
+      return res.status(201).json({ package: result.package, version: result.version });
     } catch (error) {
       const message = error instanceof Error ? error.message : "";
       if (/unique|duplicate/i.test(message)) return res.status(409).json({ error: "package_or_version_exists" });
