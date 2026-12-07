@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getCadasActor, toRequestHeaders } from "../../src/lib/server-auth.js";
 import { withActor } from "../../src/lib/app-db.js";
 import { findCanonicalQuestion, validateResponseForQuestion } from "../../src/lib/learning-contract.js";
+import { stableJson } from "../../src/lib/stable-json.js";
 
 const schema = z.object({
   sessionId: z.string().uuid(),
@@ -63,7 +64,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           existing.student_user_id === actor.appUserId &&
           existing.session_id === parsed.data.sessionId &&
           existing.question_id === parsed.data.questionId &&
-          JSON.stringify(existing.response) === JSON.stringify(parsed.data.response);
+          stableJson(existing.response) === stableJson(parsed.data.response);
         if (!sameRequest) {
           return { status: 409 as const, body: { error: "idempotency_key_conflict" } };
         }
@@ -116,7 +117,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           existing.student_user_id === actor.appUserId &&
           existing.session_id === parsed.data.sessionId &&
           existing.question_id === parsed.data.questionId &&
-          JSON.stringify(existing.response) === JSON.stringify(parsed.data.response);
+          stableJson(existing.response) === stableJson(parsed.data.response);
         if (!sameRequest) {
           return { status: 409 as const, body: { error: "idempotency_key_conflict" } };
         }
