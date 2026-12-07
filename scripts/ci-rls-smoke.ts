@@ -333,11 +333,21 @@ async function main() {
       [ids.studentA, ids.competency]),
     "unrelated teacher must not write progress for a student outside their class",
   );
+  await expectDenied(
+    () => asActor(ids.teacher, "teacher",
+      "UPDATE cadas.student_progress SET status='teacher_confirmed',updated_at=now() WHERE student_user_id=$1 AND competency_id=$2",
+      [ids.studentA, ids.competency]),
+    "teacher cannot promote mastery without an append-only matching mastery decision",
+  );
   const masteryInsert = await asActor(ids.teacher, "teacher",
     `INSERT INTO cadas.mastery_decisions(student_user_id,competency_id,teacher_user_id,decision)
      VALUES($1,$2,$3,'teacher_confirmed') RETURNING id`,
     [ids.studentA, ids.competency, ids.teacher]);
   assert(masteryInsert.rowCount === 1, "assigned teacher may record mastery for evidenced competency");
+  await asActor(ids.teacher, "teacher",
+    "UPDATE cadas.student_progress SET status='teacher_confirmed',updated_at=now() WHERE student_user_id=$1 AND competency_id=$2",
+    [ids.studentA, ids.competency]);
+
 
   // --- teacher of the class can see and review it; unrelated teacher/student cannot see it ---
   const teacherSees = await asActor(ids.teacher, "teacher",
