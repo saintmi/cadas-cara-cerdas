@@ -259,3 +259,124 @@ CREATE POLICY p0_update_student_progress ON cadas.student_progress FOR UPDATE
       )
     )
   );
+
+
+-- Validate canonical response shape at the database boundary as well as in the API.
+-- Students can INSERT answer_submissions directly through their runtime role, so RLS must
+-- reject malformed/duplicate option IDs rather than relying only on TypeScript validation.
+CREATE OR REPLACE FUNCTION cadas.is_valid_canonical_response(
+  p_package_version_id uuid,
+  p_question_id text,
+  p_response jsonb
+)
+RETURNS boolean
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = pg_catalog, cadas
+SET row_security = off
+AS $function$
+DECLARE
+  v_question jsonb;
+  v_type text;
+  v_option_ids text[];
+  v_actual_ids text[];
+  v_key text;
+  v_value text;
+  v_text text;
+BEGIN
+  IF p_response IS NULL OR jsonb_typeof(p_response) <> 'object' THEN
+    RETURN false;
+  END IF;
+
+  SELECT q INTO v_question
+    FROM cadas.package_versions pv
+    CROSS JOIN LATERAL jsonb_array_elements(COALESCE(pv.manifest->'questions','[]'::jsonb)) q
+   WHERE pv.id = p_package_version_id
+     AND q->>'id' = p_question_id
+   LIMIT 1;
+  IF v_question IS NULL THEN RETURN false; END IF;
+
+  v_type := v_question->>'responseType';
+  SELECT COALESCE(array_agg(o->>'id'), ARRAY[]::text[])
+    INTO v_option_ids
+    FROM jsonb_array_elements(COALESCE(v_question->'options','[]'::jsonb)) o
+   WHERE jsonb_typeof(o) = 'object' AND o->>'id' IS NOT NULL;
+
+  CASE v_type
+    WHEN 'single_choice' THEN
+      v_text := p_response->>'selectedOption';
+      RETURN jsonb_typeof(p_response->'selectedOption') = 'string'
+        AND v_text = ANY(v_option_ids);
+
+    WHEN 'multiple_choice' THEN
+      IF jsonb_typeof(p_response->'selectedOptions') <> 'array' THEN RETURN false; END IF;
+      SELECT COALESCE(array_agg(value), ARRAY[]::text[])
+        INTO v_actual_ids
+        FROM jsonb_array_elements_text(p_response->'selectedOptions');
+      IF cardinality(v_actual_ids) < 1 OR cardinality(v_actual_ids) > 30
+         OR cardinality(v_actual_ids) <> cardinality(ARRAY(SELECT DISTINCT x FROM unnest(v_actual_ids) x)) THEN
+        RETURN false;
+      END IF;
+      RETURN NOT EXISTS (SELECT 1 FROM unnest(v_actual_ids) x WHERE NOT (x = ANY(v_option_ids)));
+
+    WHEN 'ordering' THEN
+      IF jsonb_typeof(p_response->'order') <> 'array' THEN RETURN false; END IF;
+      SELECT COALESCE(array_agg(value), ARRAY[]::text[])
+        INTO v_actual_ids
+        FROM jsonb_array_elements_text(p_response->'order');
+      IF cardinality(v_actual_ids) < 1 OR cardinality(v_actual_ids) > 100
+         OR cardinality(v_actual_ids) <> cardinality(ARRAY(SELECT DISTINCT x FROM unnest(v_actual_ids) x)) THEN
+        RETURN false;
+      END IF;
+      RETURN NOT EXISTS (SELECT 1 FROM unnest(v_actual_ids) x WHERE NOT (x = ANY(v_option_ids)));
+
+    WHEN 'matching' THEN
+      IF jsonb_typeof(p_response->'matches') <> 'object'
+         OR p_response->'matches' = '{}'::jsonb THEN RETURN false; END IF;
+      FOR v_key, v_value IN SELECT key, value FROM jsonb_each_text(p_response->'matches') LOOP
+        IF NOT (v_key = ANY(v_option_ids)) OR NOT (v_value = ANY(v_option_ids)) THEN
+          RETURN false;
+        END IF;
+      END LOOP;
+      RETURN true;
+
+    WHEN 'numeric' THEN
+      RETURN jsonb_typeof(p_response->'value') IN ('number','string')
+        AND (jsonb_typeof(p_response->'value') <> 'string' OR length(p_response->>'value') <= 100);
+
+    WHEN 'boolean' THEN
+      RETURN jsonb_typeof(p_response->'value') = 'boolean';
+
+    WHEN 'short_text' THEN
+      RETURN jsonb_typeof(p_response->'text') = 'string'
+        AND length(p_response->>'text') <= 12000;
+
+    WHEN 'long_text' THEN
+      RETURN jsonb_typeof(p_response->'text') = 'string'
+        AND length(p_response->>'text') <= 20000;
+
+    ELSE
+      RETURN false;
+  END CASE;
+EXCEPTION WHEN others THEN
+  RETURN false;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION cadas.is_valid_canonical_response(uuid,text,jsonb) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION cadas.is_valid_canonical_response(uuid,text,jsonb) TO cadas_app_runtime;
+
+DROP POLICY IF EXISTS p0_write_answer_submissions ON cadas.answer_submissions;
+CREATE POLICY p0_write_answer_submissions ON cadas.answer_submissions FOR INSERT
+  WITH CHECK (
+    cadas.current_actor_role() = 'student'
+    AND student_user_id = cadas.current_actor_id()
+    AND EXISTS (
+      SELECT 1 FROM cadas.learning_sessions ls
+       WHERE ls.id = session_id
+         AND ls.student_user_id = cadas.current_actor_id()
+         AND ls.status = 'in_progress'
+    )
+    AND cadas.is_valid_canonical_response(package_version_id, question_id, response)
+  );
