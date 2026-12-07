@@ -423,3 +423,43 @@ Jika salah satu gate PARTIAL, FAIL, NOT_RUN, atau BLOCKED:
 | P4 | **NOT RUN** | Browser multi-role journey serta UI ↔ DB reconciliation belum dijalankan. |
 
 **Release decision tetap NO-GO.** CI #545 bukan P4 PASS. Jangan merge PR #2, jangan mengubah `main`, jangan menghubungkan Preview ke Production, jangan menjalankan P5, dan jangan menghapus database/dokumen disposable sebelum seluruh acceptance lulus.
+
+
+
+### Verifikasi mandiri lanjutan — disposable DB dan Preview — 7 Desember 2026
+
+**Branch kerja:** `work/p0-p4-nonprod`  
+**PR:** #2 (Draft, belum merge)  
+**Head yang diuji:** `902380ab1bc32bf32ebb91795a061f9600c63f2f`
+
+#### P0 — migrasi 0012 pada project disposable yang benar
+- Project Neon disposable terpisah ditemukan kembali: `cadas-p0-p4-disposable` (project ID `long-wave-91783789`), branch `main` (`br-blue-mouse-bi9nvrlb`). Ini bukan branch Production dan bukan salinan Preview dari project Production.
+- Migration `0012_actor_resolution_and_provisioning_rls.sql` diterapkan dari source branch ini ke disposable branch melalui satu transaksi migrasi. Seluruh 45 statement selesai tanpa error.
+- Ledger disposable sekarang mencatat 0001 dan 0003–0012 (Better Auth 0002 tetap berada pada `auth.schema_migrations`).
+- Verifikasi pascamigrasi: 31/31 tabel schema `cadas` memiliki ENABLE + FORCE RLS.
+- `cadas_app_runtime`: LOGIN, bukan superuser, bukan CREATEDB/CREATEROLE, bukan BYPASSRLS; tidak memiliki USAGE pada schema `auth`, tidak memiliki DELETE pada `cadas.app_users`, tidak dapat INSERT ke `cadas.assessment_results`, dan dapat EXECUTE `cadas.resolve_auth_actor(text)`.
+- `cadas_assessment_executor`: NOLOGIN, bukan superuser, bukan BYPASSRLS, NOINHERIT.
+- Login langsung memakai role runtime berhasil dan mengembalikan current_user `cadas_app_runtime` dengan rolsuper=false dan rolbypassrls=false.
+- Hasil ini menutup gap verifikasi migrasi 0012 pada disposable yang sebelumnya tercatat belum selesai.
+
+#### Preview deployment
+- Empat environment variable sensitif Preview untuk branch `work/p0-p4-nonprod` di-upsert dengan koneksi yang hanya menunjuk project Neon disposable: `DATABASE_URL`, `CADAS_RUNTIME_DATABASE_URL`, `BETTER_AUTH_SECRET`, dan `CADAS_PROVISIONING_SECRET`. Nilai secret tidak dicatat di dokumen.
+- Deployment baru dibuat pada SHA yang sama, `902380ab1bc32bf32ebb91795a061f9600c63f2f`, dan berstatus READY:
+  - URL: https://cadas-cara-cerdas-1ioc9yqze-appmi.vercel.app
+  - Alias branch: https://cadas-cara-cerdas-git-work-p0-p4-nonprod-appmi.vercel.app
+- Batas bukti: Vercel API menyembunyikan nilai environment bertipe sensitive (decrypted=false), sehingga konfigurasi berhasil di-upsert tetapi nilai rahasia tidak dapat dibaca ulang untuk pembuktian independen. READY membuktikan build/deploy, bukan bahwa runtime berhasil login ke DB atau alur browser berfungsi. Belum ada klaim browser acceptance.
+
+#### CI terbaru
+- GitHub Actions run #546 pada SHA `902380ab1bc32bf32ebb91795a061f9600c63f2f`: **SUCCESS**, 18/18 langkah, termasuk typecheck, migrasi pada clean PostgreSQL, learning smoke, real restricted-role RLS smoke, Better Auth auth smoke, security audit, unit tests, synthetic HTML player backtest, dan production build.
+- Run ini bukan Playwright/browser E2E dan tidak mengubah status P1/P4.
+
+#### Status gate setelah verifikasi tambahan
+| Gate | Status | Catatan |
+|---|---|---|
+| P0 | **DB/RLS PASS; runtime Preview PARTIAL** | Migration 0012 dan role boundaries telah diverifikasi pada disposable; koneksi aplikasi Preview belum dibuktikan melalui request authenticated. |
+| P1 | **PARTIAL** | CI auth dan synthetic player lulus; browser login, resume/offline, CSP/iframe, video fallback, dan responsive acceptance belum dijalankan. |
+| P2 | **PARTIAL** | CI evaluator/RLS/learning smoke lulus; benchmark concurrency/idempotency dan full correction/re-evaluation lifecycle belum seluruhnya dibuktikan end-to-end. |
+| P3 | **PARTIAL** | Evidence fail-closed dan enam dimensi tersedia; validasi mastery metode/independensi/kelancaran, longitudinal retention, teacher briefing, serta guardian-specific report belum diterima. |
+| P4 | **NOT RUN** | Browser journey admin → teacher → student → guardian dan rekonsiliasi UI/API/database/audit trail belum dijalankan. |
+
+**Release decision: NO-GO.** PR #2 tetap Draft. Tidak ada perubahan ke `main`, merge, atau deployment Production. Database Production tidak disentuh dalam verifikasi lanjutan ini.
