@@ -35,4 +35,23 @@ describe("Learning Intelligence evidence rules",()=>{
   expect(early.competencies[0].dimensions.find(x=>x.key==="retention")?.status).toBe("insufficient_evidence");
   expect(delayed.competencies[0].dimensions.find(x=>x.key==="retention")?.value).toBe(1);
  });
+
+ it("does not exceed 100 percent when invalid over-score evidence is supplied",()=>{
+  const [report]=buildLearningIntelligence({competencies:[competency],assessments:[{...assessment("s1","2026-01-01T00:00:00Z"),score:20,maxScore:10}],events:[],sessions:[]},[student]);
+  expect(report.competencies[0].dimensions.find(x=>x.key==="concept_understanding")?.value).toBe(100);
+ });
+ it("rejects impossible future timestamp ordering for retention",()=>{
+  const [report]=buildLearningIntelligence({competencies:[competency],assessments:[assessment("s1","2026-02-01T00:00:00Z"),assessment("s2","2026-01-01T00:00:00Z")],events:[],sessions:[]},[student]);
+  expect(report.competencies[0].dimensions.find(x=>x.key==="retention")?.status).toBe("insufficient_evidence");
+ });
+ it("rejects same-session repeat attempts as delayed retention",()=>{
+  const [report]=buildLearningIntelligence({competencies:[competency],assessments:[assessment("s1","2026-01-01T00:00:00Z"),assessment("s1","2026-01-10T00:00:00Z")],events:[],sessions:[]},[student]);
+  expect(report.competencies[0].dimensions.find(x=>x.key==="retention")?.status).toBe("insufficient_evidence");
+ });
+ it("keeps timed evidence insufficient when elapsed time is not finite",()=>{
+  const event={studentUserId:"student-1",competencyId:"c1",sessionId:"s1",eventType:"test.submitted",occurredAt:"2026-01-01T00:00:00Z",payload:{elapsedMs:Number.POSITIVE_INFINITY}};
+  const [report]=buildLearningIntelligence({competencies:[competency],assessments:[],events:[event],sessions:[]},[student]);
+  expect(report.competencies[0].dimensions.find(x=>x.key==="exam_fluency")?.status).toBe("insufficient_evidence");
+ });
+
 });
