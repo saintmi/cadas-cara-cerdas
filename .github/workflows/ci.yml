@@ -100,6 +100,7 @@ jobs:
           node --input-type=module -e "import fs from 'node:fs'; const p=JSON.parse(fs.readFileSync('docs/produksi/CANONICAL_LESSON_DATA.template.json','utf8')); p.video={provider:'youtube',videoId:'abcdefghijk',title:'Synthetic video'}; p.questions.push({id:'DEMO-Q03',responseType:'matching',prompt:'Pasangkan item sintetis.',options:[{id:'L1',text:'Kiri'},{id:'R1',text:'Kanan'}]},{id:'DEMO-Q04',responseType:'ordering',prompt:'Urutkan item sintetis.',options:[{id:'A',text:'Pertama'},{id:'B',text:'Kedua'}]}); fs.writeFileSync('/tmp/cadas-generator-input.json',JSON.stringify(p));"
           npm run material:generate -- /tmp/cadas-generator-input.json /tmp/cadas-generator-output.html
           node --input-type=module -e "import fs from 'node:fs'; const h=fs.readFileSync('/tmp/cadas-generator-output.html','utf8'); for (const x of ['id=\"cadas-manifest\"','CADAS_INIT','CADAS_CHECKPOINT','draftText','CADAS_SUBMISSION','CADAS_COMPLETE','youtube-nocookie.com/embed/abcdefghijk','ID-kiri=ID-kanan','ID pilihan sesuai urutan','preventDefault']) if (!h.includes(x)) throw new Error('Generated HTML missing: '+x); console.log('HTML GENERATOR PASS: manifest, video, resume, response types, completion and copy/paste restrictions');"
+      # Run inside a real iframe so parent.postMessage follows the production bridge.
       - name: Exercise generated HTML player in Chromium
         env:
           CADAS_SIMULATED_HTML: /tmp/cadas-generator-output.html
