@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { auth, pool } from "../src/lib/auth";
+import { auth, closeAuthDatabase } from "../src/lib/auth";
+import { pool } from "../src/lib/database";
 import { buildStudentTechnicalEmail } from "../src/lib/student-identity";
 
 const baseUrl = process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
@@ -90,4 +91,5 @@ try {
   if (studentAuthId) await pool.query('DELETE FROM auth."user" WHERE id=$1', [studentAuthId]);
   if (adultAuthId) await pool.query('DELETE FROM auth."user" WHERE id=$1', [adultAuthId]);
   await pool.end();
+  await closeAuthDatabase();
 }
