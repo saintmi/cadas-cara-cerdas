@@ -89,6 +89,12 @@ jobs:
         run: npm audit --audit-level=high
       - name: Unit tests
         run: npm test
+      - name: Install Chromium and run responsive browser acceptance smoke
+        run: |
+          npx --yes --package=playwright@1.58.2 playwright install --with-deps chromium
+          PLAYWRIGHT_CLI="$(find ~/.npm/_npx -path '*/node_modules/playwright/cli.js' -print -quit)"
+          test -n "$PLAYWRIGHT_CLI"
+          PLAYWRIGHT_MODULE="$(dirname "$PLAYWRIGHT_CLI")/index.mjs" node scripts/ci-browser-smoke.mjs
       - name: Generate and backtest synthetic HTML player
         run: |
           node --input-type=module -e "import fs from 'node:fs'; const p=JSON.parse(fs.readFileSync('docs/produksi/CANONICAL_LESSON_DATA.template.json','utf8')); p.video={provider:'youtube',videoId:'abcdefghijk',title:'Synthetic video'}; p.questions.push({id:'DEMO-Q03',responseType:'matching',prompt:'Pasangkan item sintetis.',options:[{id:'L1',text:'Kiri'},{id:'R1',text:'Kanan'}]},{id:'DEMO-Q04',responseType:'ordering',prompt:'Urutkan item sintetis.',options:[{id:'A',text:'Pertama'},{id:'B',text:'Kedua'}]}); fs.writeFileSync('/tmp/cadas-generator-input.json',JSON.stringify(p));"
