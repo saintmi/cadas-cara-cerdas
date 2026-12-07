@@ -89,12 +89,16 @@ try {
     version: "1.0.0",
     packageType: "core_learning",
     competencies: [ids.competencyCode],
-    questions: [{
-      id: "Q01",
-      responseType: "single_choice",
-      prompt: "CI question",
-      options: [{ id: "A", text: "Option A" }, { id: "B", text: "Option B" }],
-    }],
+    questions: [
+      { id: "Q01", responseType: "single_choice", prompt: "CI single choice", options: [{ id: "A", text: "A" }, { id: "B", text: "B" }] },
+      { id: "Q02", responseType: "multiple_choice", prompt: "CI multiple choice", options: [{ id: "A", text: "A" }, { id: "B", text: "B" }, { id: "C", text: "C" }] },
+      { id: "Q03", responseType: "numeric", prompt: "CI numeric" },
+      { id: "Q04", responseType: "boolean", prompt: "CI boolean" },
+      { id: "Q05", responseType: "ordering", prompt: "CI ordering", options: [{ id: "A", text: "A" }, { id: "B", text: "B" }, { id: "C", text: "C" }] },
+      { id: "Q06", responseType: "matching", prompt: "CI matching", options: [{ id: "L1", text: "L1" }, { id: "R1", text: "R1" }, { id: "L2", text: "L2" }, { id: "R2", text: "R2" }] },
+      { id: "Q07", responseType: "short_text", prompt: "CI short text" },
+      { id: "Q08", responseType: "long_text", prompt: "CI long text" },
+    ],
   };
   const competencyResolution = await client.query(
     `SELECT id::text AS id,code FROM cadas.competencies
@@ -112,11 +116,23 @@ try {
      VALUES($1,$2,'1.0.0','core_learning',$3::jsonb,'https://example.test/ci.html',repeat('a',64),'published',now())`,
     [ids.versionId, ids.packageId, JSON.stringify(manifest)],
   );
-  await client.query(
-    `INSERT INTO cadas.assessment_rubrics(package_version_id,question_id,rubric,created_by)
-     VALUES($1,'Q01',$2::jsonb,$3)`,
-    [ids.versionId,JSON.stringify({maxScore:10,correctOptionIds:["B"]}),ids.teacher],
-  );
+  const rubricFixtures: Array<[string, Record<string, unknown>]> = [
+    ["Q01", { maxScore: 10, correctOptionIds: ["B"] }],
+    ["Q02", { maxScore: 8, correctOptionIds: ["A", "B"], partialCredit: true }],
+    ["Q03", { maxScore: 4, numericAnswer: 3.14, numericTolerance: 0.01 }],
+    ["Q04", { maxScore: 2, correctValue: true }],
+    ["Q05", { maxScore: 3, correctOrder: ["A", "B", "C"], partialCredit: true }],
+    ["Q06", { maxScore: 4, correctMatches: { L1: "R1", L2: "R2" } }],
+    ["Q07", { maxScore: 5, acceptedAnswers: ["empat"] }],
+    ["Q08", { maxScore: 10 }],
+  ];
+  for (const [questionId, rubric] of rubricFixtures) {
+    await client.query(
+      `INSERT INTO cadas.assessment_rubrics(package_version_id,question_id,rubric,created_by)
+       VALUES($1,$2,$3::jsonb,$4)`,
+      [ids.versionId, questionId, JSON.stringify(rubric), ids.teacher],
+    );
+  }
   const privateRubricCheck = await client.query(
     "SELECT rubric->'correctOptionIds' AS correct_option_ids FROM cadas.assessment_rubrics WHERE package_version_id=$1 AND question_id='Q01' AND active=true",
     [ids.versionId],
@@ -197,6 +213,41 @@ try {
   }
 
 
+  const extraAssessmentCases = [
+    { questionId: "Q02", response: { selectedOptions: ["A", "C"] }, expected: "partially_correct", maxScore: 8 },
+    { questionId: "Q03", response: { value: "3.145" }, expected: "correct", maxScore: 4 },
+    { questionId: "Q04", response: { value: true }, expected: "correct", maxScore: 2 },
+    { questionId: "Q05", response: { order: ["A", "C", "B"] }, expected: "partially_correct", maxScore: 3 },
+    { questionId: "Q06", response: { matches: { L1: "R1", L2: "R2" } }, expected: "correct", maxScore: 4 },
+    { questionId: "Q07", response: { text: "  EMPAT " }, expected: "correct", maxScore: 5 },
+    { questionId: "Q08", response: { text: "Reasoned response for teacher review." }, expected: "needs_review", maxScore: 10 },
+  ] as const;
+  const extraSubmissionIds: string[] = [];
+  for (const item of extraAssessmentCases) {
+    const submissionId = randomUUID();
+    extraSubmissionIds.push(submissionId);
+    await client.query(
+      `INSERT INTO cadas.answer_submissions
+         (id,session_id,student_user_id,package_version_id,question_id,attempt_no,idempotency_key,response)
+       VALUES($1,$2,$3,$4,$5,1,$6,$7::jsonb)`,
+      [submissionId, ids.session, ids.student, ids.versionId, item.questionId, randomUUID(), JSON.stringify(item.response)],
+    );
+    const assessment = await client.query(
+      "SELECT score,max_score,outcome FROM cadas.evaluate_and_record_submission($1)",
+      [submissionId],
+    );
+    if (assessment.rows[0]?.outcome !== item.expected || Number(assessment.rows[0]?.max_score) !== item.maxScore) {
+      throw new Error("Private SQL evaluator failed for " + item.questionId + ": " + JSON.stringify(assessment.rows[0]));
+    }
+    if (item.expected === "partially_correct" &&
+        !(Number(assessment.rows[0]?.score) > 0 && Number(assessment.rows[0]?.score) < item.maxScore)) {
+      throw new Error("Partial-credit boundary failed for " + item.questionId);
+    }
+    if (item.expected === "needs_review" && assessment.rows[0]?.score !== null) {
+      throw new Error("Long-text must remain unscored until teacher review.");
+    }
+  }
+
   const draftSnapshot = { Q01: { selectedOption: "B" } };
   await client.query(
     `UPDATE cadas.learning_sessions
@@ -218,6 +269,13 @@ try {
      VALUES($1,$2,'confirmed','CI teacher review')`,
     [ids.submission, ids.teacher],
   );
+  for (const submissionId of extraSubmissionIds) {
+    await client.query(
+      `INSERT INTO cadas.teacher_reviews(submission_id,teacher_user_id,decision,notes)
+       VALUES($1,$2,'confirmed','CI teacher review')`,
+      [submissionId, ids.teacher],
+    );
+  }
   await client.query("SAVEPOINT duplicate_review_test");
   let duplicateReviewBlocked = false;
   try {
@@ -240,7 +298,7 @@ try {
   );
   await client.query(
     `INSERT INTO cadas.student_progress(student_user_id,competency_id,status,evidence_count,last_evidence_at)
-     VALUES($1,$2,'ready_for_review',1,now())
+     VALUES($1,$2,'ready_for_review',8,now())
      ON CONFLICT(student_user_id,competency_id) DO UPDATE
        SET status='ready_for_review',evidence_count=GREATEST(cadas.student_progress.evidence_count,EXCLUDED.evidence_count),
            last_evidence_at=GREATEST(cadas.student_progress.last_evidence_at,EXCLUDED.last_evidence_at),updated_at=now()`,
@@ -307,7 +365,7 @@ try {
       GROUP BY a.id,au.display_name,ls.status`,
     [ids.guardian],
   );
-  if (guardianAssignments.rowCount !== 1 || guardianAssignments.rows[0].student_name !== "CI Student" || guardianAssignments.rows[0].answer_count !== 1) {
+  if (guardianAssignments.rowCount !== 1 || guardianAssignments.rows[0].student_name !== "CI Student" || guardianAssignments.rows[0].answer_count !== 8) {
     throw new Error("Guardian assignment isolation/reporting failed.");
   }
   const guardianSchedule = await client.query(
