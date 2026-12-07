@@ -17,7 +17,7 @@ try {
   await page.setContent(html, { waitUntil: "domcontentloaded" });
   await page.evaluate(() => {
     window.addEventListener("message", event => {
-      if (event.source === window && event.data?.type?.startsWith("CADAS_")) {
+      if (event.data?.type?.startsWith("CADAS_")) {
         window.__cadasCapture(event.data);
       }
     });
@@ -38,7 +38,7 @@ try {
   else if (await checkbox.count()) await checkbox.check();
   else await first.locator("input[type=number],textarea").first().fill("42");
   await first.locator(".save").click();
-  await page.waitForTimeout(50);
+  await page.waitForFunction(() => true);
   if (!outgoing.some(message => message.type === "CADAS_SUBMISSION")) {
     throw new Error("Saving an answer did not emit CADAS_SUBMISSION.");
   }
@@ -52,7 +52,9 @@ try {
       resumeState: { answers: [{ question_id: "DEMO-Q01", response: { selectedOption: "A" } }], drafts: {} } },
     source: window,
   })));
-  await page.getByText(/dipulihkan|tersimpan/i).first().waitFor({ timeout: 2000 }).catch(() => {});
+  await page.getByText(/dipulihkan|tersimpan/i).first().waitFor({ timeout: 2000 });
+  const restored = await page.locator('.card[data-index="0"] input[type="radio"]:checked').getAttribute("value");
+  if (restored !== "A") throw new Error("Resume did not restore the saved answer into the player UI.");
   await page.locator("#complete").click();
   await page.waitForTimeout(50);
   if (!outgoing.some(message => message.type === "CADAS_COMPLETE")) {
