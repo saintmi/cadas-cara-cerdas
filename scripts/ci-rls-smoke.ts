@@ -58,11 +58,13 @@ async function asActor(
   role: string | null,
   sql: string,
   params: unknown[] = [],
+  provisioningClassId?: string,
 ) {
   const client = await runtimePool.connect();
   try {
     await client.query("BEGIN");
     await client.query("SELECT set_config('cadas.user_id',$1,true), set_config('cadas.user_role',$2,true)", [actorId, role]);
+    if (provisioningClassId) await client.query("SELECT set_config('cadas.provisioning_class_id',$1,true)", [provisioningClassId]);
     const result = await client.query(sql, params);
     await client.query("COMMIT");
     return result;
@@ -75,13 +77,13 @@ async function asActor(
 }
 
 const ids = {
-  studentA: randomUUID(), studentB: randomUUID(), teacher: randomUUID(),
+  studentA: randomUUID(), studentB: randomUUID(), studentC: randomUUID(), teacher: randomUUID(),
   teacherOther: randomUUID(), guardian: randomUUID(), admin: randomUUID(),
   subject: randomUUID(), level: randomUUID() as string, program: randomUUID(),
   classId: randomUUID(), otherClassId: randomUUID(),
   competency: randomUUID(), competencyCode: `RLS-COMP-${randomUUID().slice(0, 8)}`,
   packageId: randomUUID(), versionId: randomUUID(), packageCode: `RLS-PKG-${randomUUID().slice(0, 8)}`,
-  assignment: randomUUID(), sessionA: randomUUID(),
+  assignment: randomUUID(), sessionA: randomUUID(), studentAAuthSubject: `better-auth-${randomUUID()}`,
 };
 
 let createdAcademicLevel = false;
@@ -97,6 +99,7 @@ async function setupFixtures() {
         [id, `rls-${id}@example.test`, name, role],
       );
     await user(ids.studentA, "student", "RLS Student A");
+    await client.query("UPDATE cadas.app_users SET auth_provider='better-auth',auth_subject=$2 WHERE id=$1", [ids.studentA, ids.studentAAuthSubject]);
     await user(ids.studentB, "student", "RLS Student B");
     await user(ids.teacher, "teacher", "RLS Teacher");
     await user(ids.teacherOther, "teacher", "RLS Other Teacher");
@@ -187,9 +190,9 @@ async function teardownFixtures() {
     await client.query("DELETE FROM cadas.guardian_students WHERE guardian_user_id=$1", [ids.guardian]);
     await client.query("DELETE FROM cadas.guardian_profiles WHERE user_id=$1", [ids.guardian]);
     await client.query("DELETE FROM cadas.teacher_profiles WHERE user_id IN ($1,$2)", [ids.teacher, ids.teacherOther]);
-    await client.query("DELETE FROM cadas.student_profiles WHERE user_id IN ($1,$2)", [ids.studentA, ids.studentB]);
-    await client.query("DELETE FROM cadas.app_users WHERE id IN ($1,$2,$3,$4,$5,$6)",
-      [ids.studentA, ids.studentB, ids.teacher, ids.teacherOther, ids.guardian, ids.admin]);
+    await client.query("DELETE FROM cadas.student_profiles WHERE user_id IN ($1,$2,$3)", [ids.studentA, ids.studentB, ids.studentC]);
+    await client.query("DELETE FROM cadas.app_users WHERE id IN ($1,$2,$3,$4,$5,$6,$7)",
+      [ids.studentA, ids.studentB, ids.studentC, ids.teacher, ids.teacherOther, ids.guardian, ids.admin]);
     await client.query("COMMIT");
   } catch (error) {
     await client.query("ROLLBACK").catch(() => undefined);
@@ -209,6 +212,34 @@ async function main() {
     "SELECT rolsuper, rolbypassrls FROM pg_roles WHERE rolname=current_user");
   assert(attrs.rows[0].rolsuper === false, "cadas_app_runtime must not be SUPERUSER");
   assert(attrs.rows[0].rolbypassrls === false, "cadas_app_runtime must not have BYPASSRLS");
+
+  // --- narrow Better Auth actor resolver works with no caller actor context ---
+  const resolvedActor = await asActor(null, null,
+    "SELECT app_user_id,display_name,role,status FROM cadas.resolve_auth_actor($1)",
+    [ids.studentAAuthSubject]);
+  assert(resolvedActor.rowCount === 1 && resolvedActor.rows[0].app_user_id === ids.studentA &&
+    resolvedActor.rows[0].role === "student" && resolvedActor.rows[0].status === "active",
+    "restricted runtime role must resolve only the minimal Better Auth actor identity");
+
+  // --- teacher may provision only into a class they teach ---
+  await asActor(ids.teacher, "teacher",
+    "INSERT INTO cadas.app_users(id,auth_provider,auth_subject,email,display_name,role,status) VALUES($1,'better-auth',$2,$3,'RLS Provisioned Student','student','active')",
+    [ids.studentC, `auth-${ids.studentC}`, `student-${ids.studentC}@example.test`], ids.classId);
+  await asActor(ids.teacher, "teacher",
+    "INSERT INTO cadas.student_profiles(user_id,student_code) VALUES($1,$2)",
+    [ids.studentC, `RLS-C-${ids.studentC.slice(0,8)}`], ids.classId);
+  await asActor(ids.teacher, "teacher",
+    "INSERT INTO cadas.class_members(class_id,student_user_id) VALUES($1,$2)",
+    [ids.classId, ids.studentC], ids.classId);
+  const teacherSeesProvisioned = await asActor(ids.teacher, "teacher",
+    "SELECT id FROM cadas.app_users WHERE id=$1", [ids.studentC]);
+  assert(teacherSeesProvisioned.rowCount === 1, "teacher must see student provisioned into their own class");
+  await expectDenied(
+    () => asActor(ids.teacher, "teacher",
+      "INSERT INTO cadas.app_users(id,auth_provider,auth_subject,email,display_name,role,status) VALUES($1,'better-auth',$2,$3,'Out-of-class Student','student','active')",
+      [randomUUID(), randomUUID(), `outside-${randomUUID()}@example.test`], ids.otherClassId),
+    "teacher provisioning into a class they do not teach must be denied by RLS",
+  );
 
   // --- default deny with no actor context ---
   const noActor = await asActor(null, null, "SELECT count(*)::int AS n FROM cadas.app_users");
