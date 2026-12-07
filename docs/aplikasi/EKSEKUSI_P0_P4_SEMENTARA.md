@@ -3,7 +3,7 @@
 **Status:** IN PROGRESS — bukan bukti kelulusan  
 **Tanggal mulai:** 6 Desember 2026  
 **Repository:** `saintmi/cadas-cara-cerdas`  
-**Branch kerja yang teramati:** `main`  
+**Branch kerja yang teramati:** `work/p0-p4-nonprod`  
 **Baseline source:** `5320e863123f51f196d4610befa17ae3ff241d52`  
 **Baseline CI terdahulu:** run #445 pada `5320e863123f51f196d4610befa17ae3ff241d52` (PASS; hanya bukti untuk commit tersebut)
 
@@ -615,3 +615,49 @@ Backtest awal menemukan kegagalan baru: asumsi pengujian bahwa `created_at,id` m
 | P4 | **NOT RUN** | Belum ada satu automated browser journey dengan sesi autentikasi nyata Admin → Guru → Siswa → Koreksi → Guardian serta rekonsiliasi UI/API/DB/audit. |
 
 **Release tetap NO-GO.** P1–P4 tidak boleh dinaikkan ke PASS hanya karena unit tests dan SQL smoke lulus. PR #2 tetap Draft; tidak merge, tidak mengubah main, tidak deployment Production, dan database Production tidak disentuh. Migrasi 0017–0018 hanya diterapkan pada disposable/CI.
+
+
+---
+
+### Revisi lanjutan P0–P4 — 8 Desember 2026
+
+**Source teruji:** `d25e83c2fe41a9ea31fb6b39ff19ab9a0ec942e0`  
+**CI:** run #47871194994 — **SUCCESS, 22/22 steps**  
+**Validasi lokal:** typecheck PASS; unit tests 52/52 PASS; production build PASS; Chromium browser smoke desktop + mobile PASS.
+
+#### Temuan tambahan dan perbaikannya
+
+1. **Header keamanan browser belum dikonfigurasi.** `vercel.json` sebelumnya hanya memiliki rewrite API. Sekarang konfigurasi menetapkan CSP (`default-src 'self'`, larangan object, frame ancestor, pembatasan form, dan sumber frame yang diperlukan untuk materi), `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, dan `Permissions-Policy`. CSP tetap mengizinkan iframe HTTPS/blob untuk konten belajar.
+2. **Urutan riwayat review admin tidak konsisten.** Endpoint GET review untuk admin/academic masih mengurutkan berdasarkan `created_at`, padahal keputusan terbaru ditentukan dengan identity sequence. Query diubah ke `review_sequence DESC`.
+3. **Angka pending submission pada dashboard academic salah untuk tindak lanjut.** Query lama menganggap semua submission yang pernah direview sudah selesai, termasuk review terakhir `needs_follow_up`. Query sekarang memakai keputusan review terbaru: belum pernah direview atau keputusan terakhir `needs_follow_up` dihitung pending.
+4. **Backtest review lifecycle belum memeriksa antrean guru.** Learning smoke kini membuktikan submission masuk kembali ke antrean setelah `needs_follow_up` dan keluar setelah keputusan `corrected`, selain menguji histori append-only.
+
+#### Browser smoke yang sekarang dijalankan CI
+
+Menambahkan `scripts/ci-browser-smoke.mjs` dan langkah Chromium pada workflow. Pengujian meliputi:
+- tampilan login pada desktop 1365×900 dan mobile 390×844;
+- pergantian mode siswa dan dewasa serta tipe input yang sesuai;
+- batas layout login agar tidak overflow;
+- tombol login nonaktif jika kredensial kosong;
+- pesan login gagal yang generik;
+- probe input HTML untuk memastikan input tidak direfleksikan sebagai HTML;
+- keberadaan directive CSP dan header keamanan pada konfigurasi Vercel.
+
+Browser smoke berjalan terhadap Vite dev server dengan endpoint auth/profile dimock untuk menguji antarmuka. Login Better Auth yang sesungguhnya tetap dibuktikan terpisah oleh CI auth smoke, bukan oleh mock browser tersebut.
+
+#### Bug pada pengujian dan perbaikannya
+
+- Percobaan awal browser CI gagal karena runner `ubuntu-latest` telah berpindah ke Ubuntu 26.04 yang belum didukung Playwright 1.58.2. Runner dipatok ke `ubuntu-24.04`.
+- Percobaan berikutnya gagal karena browser smoke menjalankan `vite preview` sebelum langkah production build sehingga folder `dist` belum tersedia. Smoke diubah menjalankan Vite dev server. Tes lokal desktop/mobile kemudian PASS dan CI pada source di atas PASS 22/22.
+
+#### Status acceptance setelah revisi
+
+| Gate | Status | Bukti / batas yang masih ada |
+|---|---|---|
+| P0 | **PASS pada CI + disposable** | 17 migrasi CADAS, 31 tabel FORCE RLS, restricted runtime role, auth/security checks, CSP dan header keamanan dikonfigurasi. Preview deploy source terbaru belum diverifikasi karena kuota deployment Vercel. |
+| P1 | **PARTIAL** | Better Auth student/adult CI smoke dan browser login UI desktop/mobile lulus. Browser authenticated dengan backend nyata untuk resume/reload, offline-outbox/reconnect, iframe/CSP aktual, video fallback, dan perangkat nyata belum dijalankan. |
+| P2 | **PARTIAL** | Learning SQL smoke menguji event/answer idempotency, koreksi guru, histori review, antrean tindak lanjut, mastery, dan dashboard. Uji concurrency HTTP multi-request pada runtime deployment dan rekonsiliasi request paralel belum dijalankan. Endpoint submission memakai row lock `FOR UPDATE` pada learning session untuk menserialisasi percobaan dalam satu session, tetapi ini bukan pengganti bukti uji beban paralel. |
+| P3 | **PARTIAL** | 12 unit test Learning Intelligence, validasi telemetry, enam dimensi, dan aturan fail-closed lulus. Benchmark durasi yang tervalidasi per tipe soal/jenjang dan dataset retensi longitudinal riil belum tersedia; tanpa itu kecepatan/penguasaan tidak boleh disimpulkan. |
+| P4 | **NOT_RUN** | Belum ada perjalanan authenticated Admin → Guru → Siswa → penilaian/koreksi → Guardian pada satu dataset, dengan rekonsiliasi browser, API, DB, dan audit end-to-end. |
+
+**Status rilis: NO-GO.** Jangan merge PR #2 atau deploy Production. PR tetap Draft. Preview terbaru masih dibatasi kuota `api-deployments-free-per-day`; CI dan browser smoke lokal tidak membuktikan konfigurasi runtime Vercel yang baru. Tidak ada perubahan database Production.
