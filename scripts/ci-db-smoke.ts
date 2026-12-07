@@ -63,6 +63,7 @@ try {
     "0009_private_assessment_rubrics",
     "0010_row_level_security",
     "0011_private_assessment_executor",
+    "0012_actor_resolution_and_provisioning_rls",
   ];
   const actualCadas = cadasVersions.rows.map((row) => row.version);
   if (JSON.stringify(actualCadas) !== JSON.stringify(expectedCadas)) {
