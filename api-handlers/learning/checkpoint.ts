@@ -54,7 +54,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
     const manifest = validateCanonicalManifest(session.rows[0].manifest);
     if (!manifest.success) {
-      await client.query("ROLLBACK");
       return res.status(409).json({ error: "session_manifest_invalid" });
     }
     const allowedQuestions = new Set(manifest.data.questions.map(question => question.id));
