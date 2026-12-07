@@ -265,10 +265,17 @@ try {
   }
 
   await client.query(
-    `INSERT INTO cadas.teacher_reviews(submission_id,teacher_user_id,decision,notes)
-     VALUES($1,$2,'confirmed','CI teacher review')`,
+    `INSERT INTO cadas.teacher_reviews(submission_id,teacher_user_id,decision,corrected_score,notes)
+     VALUES($1,$2,'corrected',85,'CI teacher correction')`,
     [ids.submission, ids.teacher],
   );
+  const correctedReview = await client.query(
+    "SELECT decision,corrected_score FROM cadas.teacher_reviews WHERE submission_id=$1 AND teacher_user_id=$2",
+    [ids.submission,ids.teacher],
+  );
+  if (correctedReview.rows[0]?.decision !== "corrected" || Number(correctedReview.rows[0]?.corrected_score) !== 85) {
+    throw new Error("Teacher corrected-score lifecycle failed.");
+  }
   for (const submissionId of extraSubmissionIds) {
     await client.query(
       `INSERT INTO cadas.teacher_reviews(submission_id,teacher_user_id,decision,notes)
