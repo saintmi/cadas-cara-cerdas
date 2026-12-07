@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from "../../src/lib/vercel-types.js";
 import { z } from "zod";
-import { pool } from "../../src/lib/auth.js";
+import { withActor } from "../../src/lib/app-db.js";
 import { getCadasActor, toRequestHeaders } from "../../src/lib/server-auth.js";
 
 const schema = z.object({
@@ -33,7 +33,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     } else if (!["super_admin", "admin", "academic"].includes(actor.role)) {
       return res.status(403).json({ error: "forbidden" });
     }
-    const result = await pool.query(
+    return withActor(actor, async (client) => {
+    const result = await client.query(
       `SELECT cs.id,cs.class_id,cs.starts_at,cs.ends_at,cs.delivery_mode,cs.location,
               c.name AS class_name,c.code AS class_code,s.name AS subject_name
          FROM cadas.class_schedules cs
@@ -45,6 +46,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       params,
     );
     return res.status(200).json({ schedules: result.rows });
+    });
   }
 
   if (req.method !== "POST") {
@@ -55,15 +57,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "invalid_input", details: z.flattenError(parsed.error) });
 
-  const client = await pool.connect();
   try {
-    await client.query("BEGIN");
+    return await withActor(actor, async (client) => {
     const classResult = await client.query(
       "SELECT id FROM cadas.classes WHERE id=$1 AND status='active' FOR UPDATE",
       [parsed.data.classId],
     );
     if (!classResult.rowCount) {
-      await client.query("ROLLBACK");
       return res.status(404).json({ error: "active_class_not_found" });
     }
     const result = await client.query(
@@ -77,12 +77,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
        VALUES($1,'class.schedule_created','class_schedule',$2,$3::jsonb)`,
       [actor.appUserId,result.rows[0].id,JSON.stringify({classId:parsed.data.classId,deliveryMode:parsed.data.deliveryMode})],
     );
-    await client.query("COMMIT");
     return res.status(201).json({ schedule: result.rows[0] });
+    });
   } catch {
-    await client.query("ROLLBACK").catch(() => undefined);
     return res.status(500).json({ error: "schedule_creation_failed" });
-  } finally {
-    client.release();
   }
 }
