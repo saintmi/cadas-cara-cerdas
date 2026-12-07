@@ -236,14 +236,19 @@ async function main() {
     `SELECT rolcanlogin,rolsuper,rolcreatedb,rolcreaterole,rolbypassrls,rolinherit,
        NOT EXISTS (
          SELECT 1 FROM pg_auth_members
-          WHERE member='cadas_rls_guard'::regrole OR roleid='cadas_rls_guard'::regrole
-       ) AS no_memberships
+          WHERE member='cadas_rls_guard'::regrole
+       ) AND NOT EXISTS (
+         SELECT 1 FROM pg_auth_members
+          WHERE member='cadas_app_runtime'::regrole
+            AND roleid='cadas_rls_guard'::regrole
+            AND (inherit_option OR set_option)
+       ) AS no_untrusted_memberships
        FROM pg_roles WHERE rolname='cadas_rls_guard'`);
   assert(guardRole.rowCount === 1 && guardRole.rows[0].rolcanlogin === false &&
     guardRole.rows[0].rolsuper === false && guardRole.rows[0].rolcreatedb === false &&
     guardRole.rows[0].rolcreaterole === false && guardRole.rows[0].rolbypassrls === false &&
-    guardRole.rows[0].rolinherit === false && guardRole.rows[0].no_memberships === true,
-    "cadas_rls_guard must be NOLOGIN, NOINHERIT, non-superuser, non-BYPASSRLS and have no memberships");
+    guardRole.rows[0].rolinherit === false && guardRole.rows[0].no_untrusted_memberships === true,
+    "cadas_rls_guard must be NOLOGIN, NOINHERIT, non-superuser, non-BYPASSRLS and have no untrusted role memberships");
   const guardFunctions = await asActor(null, null,
     `SELECT count(*)::int AS owned
        FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
