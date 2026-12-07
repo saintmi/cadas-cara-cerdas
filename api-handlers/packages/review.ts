@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from "../../src/lib/vercel-types.js";
 import { z } from "zod";
-import { pool } from "../../src/lib/auth.js";
+import { withActor } from "../../src/lib/app-db.js";
 import { getCadasActor, toRequestHeaders } from "../../src/lib/server-auth.js";
 import { validateCanonicalManifest } from "../../src/lib/learning-contract.js";
 
@@ -25,9 +25,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(403).json({ error: "owner_approval_required" });
   }
 
-  const client = await pool.connect();
   try {
-    await client.query("BEGIN");
+    return await withActor(actor, async (client) => {
     const from = parsed.data.action === "submit_for_review" ? "draft" : "review";
     const to = parsed.data.action === "submit_for_review" ? "review" : "approved";
     const candidate = await client.query(
@@ -39,7 +38,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       [parsed.data.packageVersionId, from],
     );
     if (!candidate.rowCount) {
-      await client.query("ROLLBACK");
       return res.status(409).json({ error: "package_transition_not_allowed" });
     }
     const competencyResult = await client.query(
@@ -54,7 +52,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         manifest.data.version !== candidate.rows[0].version ||
         manifest.data.packageType !== candidate.rows[0].package_type ||
         JSON.stringify(expectedCompetencies) !== JSON.stringify(manifestCompetencies)) {
-      await client.query("ROLLBACK");
       return res.status(422).json({ error: "canonical_manifest_invalid_or_mismatched" });
     }
     const result = await client.query(
@@ -67,7 +64,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       [parsed.data.packageVersionId, from, to],
     );
     if (!result.rowCount) {
-      await client.query("ROLLBACK");
       return res.status(409).json({ error: "package_transition_not_allowed_or_incomplete" });
     }
     await client.query(
@@ -76,12 +72,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       [actor.appUserId, parsed.data.action === "approve" ? "package.approved" : "package.submitted_for_review",
        parsed.data.packageVersionId, JSON.stringify({ from, to })],
     );
-    await client.query("COMMIT");
     return res.status(200).json({ version: result.rows[0] });
+    });
   } catch {
-    await client.query("ROLLBACK").catch(() => undefined);
     return res.status(500).json({ error: "package_review_transition_failed" });
-  } finally {
-    client.release();
   }
 }
