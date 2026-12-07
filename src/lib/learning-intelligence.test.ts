@@ -1,0 +1,38 @@
+import {describe,expect,it} from "vitest";
+import {buildLearningIntelligence} from "./learning-intelligence";
+const student={id:"student-1",displayName:"Student One",studentCode:"S001"};
+const competency={studentUserId:"student-1",competencyId:"c1",competencyCode:"MATH-01",competencyName:"Number sense",subjectName:"Matematika",masteryStatus:"ready_for_review"};
+const assessment=(sessionId:string,submittedAt:string,outcome="correct")=>({studentUserId:"student-1",competencyId:"c1",sessionId,questionId:"Q1",submittedAt,score:10,maxScore:10,outcome});
+describe("Learning Intelligence evidence rules",()=>{
+ it("returns six dimensions and never fabricates unsupported evidence",()=>{
+  const [report]=buildLearningIntelligence({competencies:[competency],assessments:[],events:[],sessions:[]},[student]);
+  expect(report.competencies[0].dimensions).toHaveLength(6);
+  expect(report.competencies[0].dimensions.every(x=>x.status==="insufficient_evidence")).toBe(true);
+  expect(report.competencies[0].dimensions.find(x=>x.key==="concept_understanding")?.value).toBeNull();
+ });
+ it("computes weighted concept results only from scored answers",()=>{
+  const [report]=buildLearningIntelligence({competencies:[competency],assessments:[assessment("s1","2026-01-01T00:00:00Z"),{...assessment("s1","2026-01-02T00:00:00Z","incorrect"),score:0}],events:[],sessions:[]},[student]);
+  expect(report.competencies[0].dimensions[0]).toMatchObject({value:50,status:"needs_support",evidenceCount:2});
+ });
+ it("counts standard and fast method events separately",()=>{
+  const events=["method.standard_used","method.fast_used"].map(eventType=>({studentUserId:"student-1",competencyId:"c1",sessionId:"s1",eventType,occurredAt:"2026-01-01T00:00:00Z",payload:{methodId:"M1",questionId:"Q1"}}));
+  const [report]=buildLearningIntelligence({competencies:[competency],assessments:[],events,sessions:[]},[student]);
+  expect(report.competencies[0].dimensions.find(x=>x.key==="standard_method")?.value).toBe(1);
+  expect(report.competencies[0].dimensions.find(x=>x.key==="fast_method")?.value).toBe(1);
+ });
+ it("does not equate missing help events with independent solving",()=>{
+  const [report]=buildLearningIntelligence({competencies:[competency],assessments:[assessment("s1","2026-01-01T00:00:00Z")],events:[],sessions:[]},[student]);
+  expect(report.competencies[0].dimensions.find(x=>x.key==="independent_solving")).toMatchObject({status:"insufficient_evidence",value:null});
+ });
+ it("uses only submitted timed tests with elapsed milliseconds",()=>{
+  const events=[{studentUserId:"student-1",competencyId:"c1",sessionId:"s1",eventType:"test.submitted",occurredAt:"2026-01-01T00:00:00Z",payload:{elapsedMs:1000}},{studentUserId:"student-1",competencyId:"c1",sessionId:"s1",eventType:"test.submitted",occurredAt:"2026-01-01T00:00:00Z",payload:{elapsedMs:3000}}];
+  const [report]=buildLearningIntelligence({competencies:[competency],assessments:[],events,sessions:[]},[student]);
+  expect(report.competencies[0].dimensions.find(x=>x.key==="exam_fluency")).toMatchObject({value:2000,evidenceCount:2});
+ });
+ it("requires a seven-day gap and different sessions for retention",()=>{
+  const [early]=buildLearningIntelligence({competencies:[competency],assessments:[assessment("s1","2026-01-01T00:00:00Z"),assessment("s2","2026-01-05T00:00:00Z")],events:[],sessions:[]},[student]);
+  const [delayed]=buildLearningIntelligence({competencies:[competency],assessments:[assessment("s1","2026-01-01T00:00:00Z"),assessment("s2","2026-01-10T00:00:00Z")],events:[],sessions:[]},[student]);
+  expect(early.competencies[0].dimensions.find(x=>x.key==="retention")?.status).toBe("insufficient_evidence");
+  expect(delayed.competencies[0].dimensions.find(x=>x.key==="retention")?.value).toBe(1);
+ });
+});
