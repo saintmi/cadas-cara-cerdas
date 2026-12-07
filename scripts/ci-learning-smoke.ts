@@ -54,10 +54,20 @@ try {
     "INSERT INTO cadas.subjects(id,code,name) VALUES($1,$2,'CI Mathematics')",
     [ids.subject, `CI-${ids.subject.slice(0,8)}`],
   );
-  await client.query(
-    "INSERT INTO cadas.academic_levels(id,education_level,grade) VALUES($1,'SD',4)",
-    [ids.level],
+  // This smoke test also runs against the shared disposable Neon database, which
+  // may already contain the same natural-key (education_level, grade). Reuse an
+  // existing level; the learning workflow under test does not depend on a specific grade.
+  const existingLevel = await client.query(
+    "SELECT id FROM cadas.academic_levels ORDER BY education_level, grade LIMIT 1",
   );
+  if (existingLevel.rowCount === 1) {
+    ids.level = existingLevel.rows[0].id as string;
+  } else {
+    await client.query(
+      "INSERT INTO cadas.academic_levels(id,education_level,grade) VALUES($1,'SD',4)",
+      [ids.level],
+    );
+  }
   await client.query(
     "INSERT INTO cadas.programs(id,code,name,program_type) VALUES($1,$2,'CI Regular','regular')",
     [ids.program, `CI-${ids.program.slice(0,8)}`],
