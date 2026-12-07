@@ -293,21 +293,21 @@ try {
       [submissionId, ids.teacher],
     );
   }
-  await client.query("SAVEPOINT duplicate_review_test");
-  let duplicateReviewBlocked = false;
-  try {
-    await client.query(
-      `INSERT INTO cadas.teacher_reviews(submission_id,teacher_user_id,decision)
-       VALUES($1,$2,'confirmed')`,
-      [ids.submission,ids.teacher],
-    );
-  } catch (error) {
-    if ((error as {code?:string}).code !== "23505") throw error;
-    duplicateReviewBlocked = true;
-    await client.query("ROLLBACK TO SAVEPOINT duplicate_review_test");
+  await client.query(
+    `INSERT INTO cadas.teacher_reviews(submission_id,teacher_user_id,decision,notes)
+     VALUES($1,$2,'confirmed','CI follow-up review after correction')`,
+    [ids.submission,ids.teacher],
+  );
+  const reviewHistory = await client.query(
+    `SELECT decision FROM cadas.teacher_reviews
+      WHERE submission_id=$1 AND teacher_user_id=$2
+      ORDER BY created_at DESC,id DESC`,
+    [ids.submission,ids.teacher],
+  );
+  if (reviewHistory.rowCount !== 2 || reviewHistory.rows[0]?.decision !== "confirmed" ||
+      reviewHistory.rows[1]?.decision !== "corrected") {
+    throw new Error("Append-only teacher review revision history failed.");
   }
-  if (!duplicateReviewBlocked) throw new Error("Duplicate teacher review was not blocked.");
-  await client.query("RELEASE SAVEPOINT duplicate_review_test");
 
   await client.query(
     "UPDATE cadas.learning_sessions SET status='assessed',completed_at=now() WHERE id=$1",
