@@ -223,3 +223,39 @@ CREATE POLICY p0_update_package_versions ON cadas.package_versions FOR UPDATE
       AND publication_status IN ('draft','under_review')
     )
   );
+
+
+-- A mastery status transition must have a corresponding append-only teacher decision.
+-- This prevents a teacher-role SQL caller from bypassing the mastery_decisions audit trail.
+DROP POLICY IF EXISTS p0_write_student_progress ON cadas.student_progress;
+CREATE POLICY p0_write_student_progress ON cadas.student_progress FOR INSERT
+  WITH CHECK (
+    cadas.can_manage_student_competency(student_user_id, competency_id)
+    AND (
+      status NOT IN ('teacher_confirmed','developing')
+      OR EXISTS (
+        SELECT 1 FROM cadas.mastery_decisions md
+         WHERE md.student_user_id = student_progress.student_user_id
+           AND md.competency_id = student_progress.competency_id
+           AND md.teacher_user_id = cadas.current_actor_id()
+           AND md.decision = student_progress.status
+      )
+    )
+  );
+
+DROP POLICY IF EXISTS p0_update_student_progress ON cadas.student_progress;
+CREATE POLICY p0_update_student_progress ON cadas.student_progress FOR UPDATE
+  USING (cadas.can_manage_student_competency(student_user_id, competency_id))
+  WITH CHECK (
+    cadas.can_manage_student_competency(student_user_id, competency_id)
+    AND (
+      status NOT IN ('teacher_confirmed','developing')
+      OR EXISTS (
+        SELECT 1 FROM cadas.mastery_decisions md
+         WHERE md.student_user_id = student_progress.student_user_id
+           AND md.competency_id = student_progress.competency_id
+           AND md.teacher_user_id = cadas.current_actor_id()
+           AND md.decision = student_progress.status
+      )
+    )
+  );
