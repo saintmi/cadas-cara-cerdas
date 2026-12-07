@@ -1,0 +1,133 @@
+export type IntelligenceAssessment = {
+  studentUserId: string;
+  competencyId: string;
+  sessionId: string;
+  questionId: string;
+  submittedAt: string;
+  score: number | string | null;
+  maxScore: number | string | null;
+  outcome: string;
+};
+export type IntelligenceEvent = {
+  studentUserId: string;
+  competencyId: string;
+  sessionId: string;
+  eventType: string;
+  occurredAt: string;
+  payload: Record<string, unknown>;
+};
+export type IntelligenceSession = {
+  studentUserId: string;
+  competencyId: string;
+  sessionId: string;
+  startedAt: string;
+  completedAt: string | null;
+};
+export type IntelligenceCompetency = {
+  studentUserId: string;
+  competencyId: string;
+  competencyCode: string;
+  competencyName: string;
+  subjectName: string;
+  masteryStatus: string | null;
+};
+export type LearningDimension = {
+  key: "concept_understanding" | "standard_method" | "fast_method" | "independent_solving" | "exam_fluency" | "retention";
+  label: string;
+  status: "evidence_available" | "needs_support" | "insufficient_evidence";
+  value: number | null;
+  unit: "percent" | "events" | "milliseconds" | "delayed_correct";
+  evidenceCount: number;
+  interpretation: string;
+  evidence: Record<string, number | string | null>;
+};
+export type LearningIntelligenceCompetency = IntelligenceCompetency & {
+  dimensions: LearningDimension[];
+};
+export type LearningIntelligenceReport = {
+  studentUserId: string;
+  studentName: string;
+  studentCode: string;
+  competencies: LearningIntelligenceCompetency[];
+};
+type Input = {
+  competencies: IntelligenceCompetency[];
+  assessments: IntelligenceAssessment[];
+  events: IntelligenceEvent[];
+  sessions: IntelligenceSession[];
+};
+const numberOrNull = (value: number | string | null): number | null => {
+  if (value === null || value === "") return null;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : null;
+};
+const unique = (values: string[]) => new Set(values.filter(Boolean));
+const daysBetween = (a: string, b: string) => Math.abs(new Date(b).getTime() - new Date(a).getTime()) / 86_400_000;
+
+function dimensionsFor(competency: IntelligenceCompetency, input: Input): LearningDimension[] {
+  const assessments = input.assessments.filter(x => x.studentUserId === competency.studentUserId && x.competencyId === competency.competencyId);
+  const events = input.events.filter(x => x.studentUserId === competency.studentUserId && x.competencyId === competency.competencyId);
+  const sessions = input.sessions.filter(x => x.studentUserId === competency.studentUserId && x.competencyId === competency.competencyId);
+  const scored = assessments.filter(x => ["correct","partially_correct","incorrect"].includes(x.outcome) && numberOrNull(x.score) !== null && numberOrNull(x.maxScore) !== null && (numberOrNull(x.maxScore) ?? 0) > 0);
+  const totalScore = scored.reduce((sum,x) => sum + (numberOrNull(x.score) ?? 0),0);
+  const totalMax = scored.reduce((sum,x) => sum + (numberOrNull(x.maxScore) ?? 0),0);
+  const conceptPercent = totalMax > 0 ? Math.round(totalScore / totalMax * 1000) / 10 : null;
+  const conceptStatus = conceptPercent === null ? "insufficient_evidence" : conceptPercent < 60 ? "needs_support" : "evidence_available";
+  const standard = events.filter(x => x.eventType === "method.standard_used");
+  const fast = events.filter(x => x.eventType === "method.fast_used");
+  const answered = unique(assessments.map(x => x.questionId)).size;
+  const assistedQuestions = unique(events.filter(x => x.eventType === "hint.shown" || x.eventType === "explanation.shown")
+    .map(x => typeof x.payload.questionId === "string" ? x.payload.questionId : "")).size;
+  const timed = events.filter(x => x.eventType === "test.submitted" && typeof x.payload.elapsedMs === "number" && Number.isFinite(x.payload.elapsedMs) && x.payload.elapsedMs >= 0);
+  const avgElapsed = timed.length ? Math.round(timed.reduce((sum,x) => sum + Number(x.payload.elapsedMs),0) / timed.length) : null;
+  const byQuestion = new Map<string, IntelligenceAssessment[]>();
+  for (const item of assessments) {
+    const list = byQuestion.get(item.questionId) ?? [];
+    list.push(item);
+    byQuestion.set(item.questionId,list);
+  }
+  let delayedCorrect = 0;
+  for (const list of byQuestion.values()) {
+    const ordered = [...list].sort((a,b) => new Date(a.submittedAt).getTime() - new Date(b.submittedAt).getTime());
+    for (let i=1;i<ordered.length;i++) {
+      if (ordered[i].outcome === "correct" && ordered[i-1].outcome === "correct" && daysBetween(ordered[i-1].submittedAt,ordered[i].submittedAt) >= 7 && ordered[i-1].sessionId !== ordered[i].sessionId) {
+        delayedCorrect++;
+      }
+    }
+  }
+  const dim = (key: LearningDimension["key"],label: string,status: LearningDimension["status"],value:number|null,unit:LearningDimension["unit"],evidenceCount:number,interpretation:string,evidence:LearningDimension["evidence"]):LearningDimension =>
+    ({key,label,status,value,unit,evidenceCount,interpretation,evidence});
+  return [
+    dim("concept_understanding","Pemahaman konsep",conceptStatus,conceptPercent,"percent",scored.length,
+      conceptPercent===null?"Belum ada hasil penilaian yang dapat dihitung.":`Akurasi berbobot berdasarkan ${scored.length} jawaban yang sudah dinilai; ini indikator hasil, bukan diagnosis pemahaman menyeluruh.`,
+      {assessedQuestions:scored.length,totalScore:Math.round(totalScore*1000)/1000,totalMax:Math.round(totalMax*1000)/1000}),
+    dim("standard_method","Metode standar",standard.length?"evidence_available":"insufficient_evidence",standard.length||null,"events",standard.length,
+      standard.length?`${standard.length} catatan penggunaan metode standar terekam.`:"Belum ada event metode standar yang dikirim materi.",
+      {events:standard.length,methodIds:unique(standard.map(x=>String(x.payload.methodId??""))).size}),
+    dim("fast_method","Metode cepat CADAS",fast.length?"evidence_available":"insufficient_evidence",fast.length||null,"events",fast.length,
+      fast.length?`${fast.length} catatan penggunaan metode cepat terekam.`:"Belum ada event metode cepat yang dikirim materi.",
+      {events:fast.length,methodIds:unique(fast.map(x=>String(x.payload.methodId??""))).size}),
+    dim("independent_solving","Kemandirian mengerjakan",assistedQuestions?"evidence_available":"insufficient_evidence",null,"events",assistedQuestions,
+      assistedQuestions?`${assistedQuestions} soal memiliki catatan bantuan (petunjuk/penjelasan) dari ${answered} soal dengan jawaban. Ketiadaan event bantuan tidak dianggap bukti mandiri.`:
+      "Belum ada catatan bantuan yang dapat dibandingkan; tingkat kemandirian belum dapat disimpulkan.",
+      {answeredQuestions:answered,assistedQuestions}),
+    dim("exam_fluency","Kelancaran mengerjakan tes",timed.length?"evidence_available":"insufficient_evidence",avgElapsed,"milliseconds",timed.length,
+      timed.length?`Rata-rata waktu tes ${avgElapsed} ms berdasarkan ${timed.length} event test.submitted yang membawa elapsedMs.`:"Belum ada data waktu tes yang tervalidasi dari materi.",
+      {timedTests:timed.length,averageElapsedMs:avgElapsed,sessions:sessions.length}),
+    dim("retention","Retensi / daya ingat",delayedCorrect?"evidence_available":"insufficient_evidence",delayedCorrect||null,"delayed_correct",delayedCorrect,
+      delayedCorrect?`${delayedCorrect} pengulangan benar tercatat pada sesi berbeda dengan jarak minimal 7 hari.`:"Belum ada pengulangan benar pada sesi berbeda dengan jarak minimal 7 hari.",
+      {delayedCorrectRecalls:delayedCorrect,uniqueQuestions:byQuestion.size,distinctSessions:unique(sessions.map(x=>x.sessionId)).size}),
+  ];
+}
+
+export function buildLearningIntelligence(input: Input, students: Array<{id:string;displayName:string;studentCode:string}>): LearningIntelligenceReport[] {
+  return students.map(student => {
+    const competencies = input.competencies.filter(x => x.studentUserId === student.id);
+    return {
+      studentUserId: student.id,
+      studentName: student.displayName,
+      studentCode: student.studentCode,
+      competencies: competencies.map(item => ({...item,dimensions:dimensionsFor(item,input)})),
+    };
+  });
+}
