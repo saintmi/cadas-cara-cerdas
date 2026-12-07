@@ -380,3 +380,8 @@ CREATE POLICY p0_write_answer_submissions ON cadas.answer_submissions FOR INSERT
     )
     AND cadas.is_valid_canonical_response(package_version_id, question_id, response)
   );
+
+-- package_versions SELECT policies reference assignments when evaluating teacher scope.
+-- The executor needs this table privilege for policy evaluation; row visibility remains
+-- constrained by p0_select_assignments and the student's actor context.
+GRANT SELECT ON cadas.assignments TO cadas_assessment_executor;
