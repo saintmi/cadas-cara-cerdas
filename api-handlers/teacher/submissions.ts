@@ -42,7 +42,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
          ) tr ON true
         WHERE NOT EXISTS (
           SELECT 1 FROM cadas.teacher_reviews reviewed
-           WHERE reviewed.submission_id=s.id AND reviewed.decision <> 'needs_follow_up'
+           WHERE reviewed.submission_id=s.id
         ) ${scope}
         ORDER BY s.submitted_at ASC
         LIMIT 300`,
