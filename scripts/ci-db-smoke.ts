@@ -62,6 +62,7 @@ try {
     "0008_academic_dashboard_role",
     "0009_private_assessment_rubrics",
     "0010_row_level_security",
+    "0011_private_assessment_executor",
   ];
   const actualCadas = cadasVersions.rows.map((row) => row.version);
   if (JSON.stringify(actualCadas) !== JSON.stringify(expectedCadas)) {
@@ -83,6 +84,41 @@ try {
   );
   if (runtimeRole.rowCount !== 1 || runtimeRole.rows[0].rolsuper !== false || runtimeRole.rows[0].rolbypassrls !== false || runtimeRole.rows[0].rolcanlogin !== true) {
     throw new Error(`cadas_app_runtime role missing or has unsafe attributes: ${JSON.stringify(runtimeRole.rows[0])}`);
+  }
+
+  const assessmentExecutor = await client.query(
+    `SELECT r.rolcanlogin, r.rolsuper, r.rolbypassrls, r.rolcreaterole, r.rolcreatedb,
+            pg_get_userbyid(p.proowner) AS function_owner, p.prosecdef
+       FROM pg_roles r
+       JOIN pg_proc p ON p.proname='evaluate_and_record_submission'
+       JOIN pg_namespace n ON n.oid=p.pronamespace AND n.nspname='cadas'
+      WHERE r.rolname='cadas_assessment_executor'`,
+  );
+  if (
+    assessmentExecutor.rowCount !== 1 ||
+    assessmentExecutor.rows[0].rolcanlogin !== false ||
+    assessmentExecutor.rows[0].rolsuper !== false ||
+    assessmentExecutor.rows[0].rolbypassrls !== false ||
+    assessmentExecutor.rows[0].rolcreaterole !== false ||
+    assessmentExecutor.rows[0].rolcreatedb !== false ||
+    assessmentExecutor.rows[0].function_owner !== "cadas_assessment_executor" ||
+    assessmentExecutor.rows[0].prosecdef !== true
+  ) {
+    throw new Error(`Private assessment executor is missing or unsafe: ${JSON.stringify(assessmentExecutor.rows[0])}`);
+  }
+  const runtimeRubricGrant = await client.query(
+    "SELECT has_table_privilege('cadas_app_runtime','cadas.assessment_rubrics','SELECT') AS can_select",
+  );
+  if (runtimeRubricGrant.rows[0]?.can_select !== true) {
+    throw new Error("Runtime needs table SELECT grant for RLS-mediated rubric reads; student RLS policy must still deny row visibility.");
+  }
+  const studentRubricPolicy = await client.query(
+    `SELECT pg_get_expr(polqual, polrelid) AS predicate
+       FROM pg_policy
+      WHERE polrelid='cadas.assessment_rubrics'::regclass AND polname='p0_select_assessment_rubrics'`,
+  );
+  if (!studentRubricPolicy.rows[0]?.predicate?.includes("'teacher'")) {
+    throw new Error("Assessment rubric SELECT policy no longer restricts student visibility.");
   }
 
   await client.query("SELECT 1 FROM cadas.app_users");
