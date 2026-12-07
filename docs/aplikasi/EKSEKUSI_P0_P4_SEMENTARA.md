@@ -557,3 +557,61 @@ Deployment ini memperbarui bukti runtime Preview dibanding catatan sebelumnya ya
 - Tidak ada kredensial akun pengguna yang tersedia untuk melakukan login browser sebagai admin/guru/siswa/guardian. Karena itu authenticated browser acceptance dan perjalanan multi-peran tidak boleh ditandai PASS hanya berdasarkan health/auth smoke anonim.
 
 Gate tetap: P0 PASS pada disposable + CI; P1 PARTIAL; P2 PARTIAL; P3 PARTIAL; P4 NOT RUN. Release tetap NO-GO, PR #2 Draft, tanpa merge, tanpa perubahan main, dan tanpa deployment Production. Migrasi 0013–0016 belum diterapkan ke Production.
+
+
+---
+
+### Temuan bug dan regresi lanjutan — 7 Desember 2026
+
+**Source SHA teruji:** `6e7e46e2e90a52c688c1dd12922cb9fe16151dd7`  
+**CI run:** #47849838963 — **SUCCESS, 22/22 steps**  
+**Unit tests:** 52/52 PASS (termasuk 12 test Learning Intelligence)  
+**Clean PostgreSQL:** 31 tabel CADAS, 5 tabel Auth, 17 migrasi CADAS, 1 migrasi Auth — PASS  
+**Learning flow smoke:** PASS
+
+#### Bug P3: telemetry tidak divalidasi sebelum menjadi evidence
+
+Sebelumnya `learning-intelligence.ts` menghitung event metode tanpa memeriksa timestamp dan kelengkapan methodId/questionId; event tes dengan timestamp invalid dapat ikut dihitung; event bantuan untuk soal tanpa assessment valid dapat meningkatkan jumlah bantuan; dan jumlah soal terjawab berasal dari seluruh assessment, termasuk yang belum valid.
+
+Perbaikan:
+- Semua event harus memiliki session ID, timestamp valid, dan payload object.
+- Event metode hanya dihitung jika questionId dan methodId tersedia.
+- Event bantuan hanya dihitung untuk soal yang memiliki assessment valid.
+- Durasi tes harus safe integer non-negatif dan event bertimestamp valid.
+- Jumlah soal terjawab memakai assessment valid saja.
+
+Regression tests mencakup timestamp invalid, method payload tidak lengkap, elapsedMs pecahan, bantuan untuk soal tak terjawab, dan bantuan dengan timestamp invalid. Seluruh 12 test Learning Intelligence lulus.
+
+#### Bug P2: satu review per submission menghalangi tindak lanjut dan revisi
+
+Sebelumnya unique constraint `(submission_id,teacher_user_id)` membuat guru hanya bisa merekam satu review. Endpoint antrean guru juga menghilangkan submission setelah review pertama, termasuk keputusan `needs_follow_up`. Ini membuat siklus koreksi dan peninjauan ulang tidak dapat berjalan dengan benar.
+
+Perbaikan:
+- Migrasi 0017 menghapus unique constraint tersebut dan menjadikan review sebagai histori append-only.
+- Migrasi 0018 menambahkan `review_sequence` identity agar urutan review deterministik. `created_at` memakai `now()` yang sama untuk semua row dalam satu transaksi, sehingga tidak boleh menjadi satu-satunya urutan histori.
+- Endpoint review, antrean guru, dan Learning Intelligence menggunakan `review_sequence DESC` untuk menentukan keputusan terakhir.
+- Submission dengan keputusan terbaru `needs_follow_up` kembali ke antrean.
+- Keputusan berikutnya tetap tercatat sebagai row baru tanpa menghapus review sebelumnya.
+
+Backtest awal menemukan kegagalan baru: asumsi pengujian bahwa `created_at,id` mengurutkan review tidak benar karena timestamp transaksi sama dan UUID acak. Perbaikan 0018 mengatasi hal tersebut. Backtest berikutnya menguji urutan `needs_follow_up → corrected → confirmed` dan histori tiga keputusan. CI final membuktikan clean migration dan learning flow smoke lulus.
+
+#### Hasil regresi setelah perbaikan
+
+- CI #47849838963: 22/22 steps SUCCESS.
+- Database migration smoke: 17 migrasi CADAS berhasil diterapkan dari database kosong.
+- Learning flow smoke: PASS, termasuk event/answer idempotency, checkpoint, koreksi/review guru, mastery, guardian assignment/schedule, academic dashboard.
+- Unit tests: 52/52 PASS.
+- Production build: PASS.
+- Database disposable Neon `long-wave-91783789`: migrasi 0017 dan 0018 diterapkan; 31/31 tabel CADAS tetap ENABLE + FORCE RLS; runtime dapat INSERT review tetapi tidak dapat DELETE review.
+
+#### Status gate setelah revisi
+
+| Area | Status | Batas bukti |
+|---|---|---|
+| P0 | **PASS pada disposable + CI** | Migrasi 0012–0018, RLS dan privilege boundaries lulus. Production belum disentuh. |
+| P1 | **PARTIAL** | Health/auth anonymous dan synthetic player/outbox smoke lulus. Browser login per-role, reload/resume/offline nyata, CSP/iframe/video dan responsive acceptance belum dilakukan. |
+| P2 | **PARTIAL** | SQL learning flow dan review lifecycle needs_follow_up → corrected → confirmed lulus. HTTP concurrency/race dan API-level multi-request acceptance belum dilakukan. |
+| P3 | **PARTIAL** | Validasi telemetry dan 6 dimensi diuji 12 unit tests. Benchmark fluency, bukti kemandirian yang sah, dan validasi longitudinal nyata belum tersedia. |
+| P4 | **NOT RUN** | Belum ada satu automated browser journey dengan sesi autentikasi nyata Admin → Guru → Siswa → Koreksi → Guardian serta rekonsiliasi UI/API/DB/audit. |
+
+**Release tetap NO-GO.** P1–P4 tidak boleh dinaikkan ke PASS hanya karena unit tests dan SQL smoke lulus. PR #2 tetap Draft; tidak merge, tidak mengubah main, tidak deployment Production, dan database Production tidak disentuh. Migrasi 0017–0018 hanya diterapkan pada disposable/CI.
