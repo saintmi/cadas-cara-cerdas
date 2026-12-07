@@ -447,8 +447,12 @@ try {
        (SELECT COUNT(*)::int FROM cadas.classes WHERE id=$3 AND status='active') AS active_classes,
        (SELECT COUNT(*)::int FROM cadas.competencies WHERE id=$4) AS active_competencies,
        (SELECT COUNT(*)::int FROM cadas.answer_submissions s
+          LEFT JOIN LATERAL (
+            SELECT decision FROM cadas.teacher_reviews tr
+             WHERE tr.submission_id=s.id ORDER BY tr.review_sequence DESC LIMIT 1
+          ) latest ON true
           WHERE s.student_user_id=$1
-            AND NOT EXISTS (SELECT 1 FROM cadas.teacher_reviews tr WHERE tr.submission_id=s.id)) AS pending_submissions`,
+            AND (latest.decision IS NULL OR latest.decision='needs_follow_up')) AS pending_submissions`,
     [ids.student, ids.teacher, ids.classId, ids.competency],
   );
   if (academicOverview.rows[0]?.active_students !== 1 ||
