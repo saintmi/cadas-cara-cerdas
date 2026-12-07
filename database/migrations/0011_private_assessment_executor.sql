@@ -260,3 +260,7 @@ REVOKE CREATE ON SCHEMA cadas FROM cadas_assessment_executor;
 REVOKE cadas_assessment_executor FROM CURRENT_USER;
 REVOKE ALL ON FUNCTION cadas.evaluate_and_record_submission(uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION cadas.evaluate_and_record_submission(uuid) TO cadas_app_runtime;
+
+INSERT INTO cadas.schema_migrations(version, description)
+VALUES ('0011_private_assessment_executor', 'Isolated non-login evaluator role and private assessment function')
+ON CONFLICT (version) DO NOTHING;
