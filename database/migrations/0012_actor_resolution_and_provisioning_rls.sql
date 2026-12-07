@@ -385,3 +385,7 @@ CREATE POLICY p0_write_answer_submissions ON cadas.answer_submissions FOR INSERT
 -- The executor needs this table privilege for policy evaluation; row visibility remains
 -- constrained by p0_select_assignments and the student's actor context.
 GRANT SELECT ON cadas.assignments TO cadas_assessment_executor;
+
+INSERT INTO cadas.schema_migrations(version, description)
+VALUES ('0012_actor_resolution_and_provisioning_rls', 'Safe auth actor resolution, class-scoped provisioning and fail-closed RLS hardening')
+ON CONFLICT (version) DO NOTHING;
