@@ -18,6 +18,8 @@ try {
   await page.evaluate(() => {
     window.addEventListener("message", event => {
       if (event.data?.type?.startsWith("CADAS_")) {
+        window.__cadasMessages = window.__cadasMessages ?? [];
+        window.__cadasMessages.push(event.data);
         window.__cadasCapture(event.data);
       }
     });
@@ -38,12 +40,12 @@ try {
   else if (await checkbox.count()) await checkbox.check();
   else await first.locator("input[type=number],textarea").first().fill("42");
   await first.locator(".save").click();
-  await page.waitForFunction(() => true);
+  await page.waitForFunction(() => window.__cadasMessages?.some(message => message.type === "CADAS_SUBMISSION"), null, { timeout: 3000 });
   if (!outgoing.some(message => message.type === "CADAS_SUBMISSION")) {
     throw new Error("Saving an answer did not emit CADAS_SUBMISSION.");
   }
   await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
-  await page.waitForTimeout(50);
+  await page.waitForFunction(() => window.__cadasMessages?.some(message => message.type === "CADAS_CHECKPOINT"), null, { timeout: 3000 });
   if (!outgoing.some(message => message.type === "CADAS_CHECKPOINT")) {
     throw new Error("Draft persistence did not emit CADAS_CHECKPOINT.");
   }
@@ -56,7 +58,7 @@ try {
   const restored = await page.locator('.card[data-index="0"] input[type="radio"]:checked').getAttribute("value");
   if (restored !== "A") throw new Error("Resume did not restore the saved answer into the player UI.");
   await page.locator("#complete").click();
-  await page.waitForTimeout(50);
+  await page.waitForFunction(() => window.__cadasMessages?.some(message => message.type === "CADAS_COMPLETE"), null, { timeout: 3000 });
   if (!outgoing.some(message => message.type === "CADAS_COMPLETE")) {
     throw new Error("Completing the player did not emit CADAS_COMPLETE.");
   }
