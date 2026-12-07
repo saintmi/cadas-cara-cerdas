@@ -396,13 +396,19 @@ try {
   );
   if (guardianSchedule.rowCount !== 1) throw new Error("Guardian schedule scope failed.");
 
+  // Assert only this test's fixture rows. The disposable Neon branch is shared with
+  // Preview acceptance and may contain real test/pilot records from other workflows;
+  // global table counts make this smoke test order-dependent and non-repeatable.
   const academicOverview = await client.query(
     `SELECT
-       (SELECT COUNT(*)::int FROM cadas.app_users WHERE role='student' AND status='active') AS active_students,
-       (SELECT COUNT(*)::int FROM cadas.app_users WHERE role='teacher' AND status='active') AS active_teachers,
-       (SELECT COUNT(*)::int FROM cadas.classes WHERE status='active') AS active_classes,
-       (SELECT COUNT(*)::int FROM cadas.competencies) AS active_competencies,
-       (SELECT COUNT(*)::int FROM cadas.answer_submissions s WHERE NOT EXISTS (SELECT 1 FROM cadas.teacher_reviews tr WHERE tr.submission_id=s.id)) AS pending_submissions`,
+       (SELECT COUNT(*)::int FROM cadas.app_users WHERE id=$1 AND role='student' AND status='active') AS active_students,
+       (SELECT COUNT(*)::int FROM cadas.app_users WHERE id=$2 AND role='teacher' AND status='active') AS active_teachers,
+       (SELECT COUNT(*)::int FROM cadas.classes WHERE id=$3 AND status='active') AS active_classes,
+       (SELECT COUNT(*)::int FROM cadas.competencies WHERE id=$4) AS active_competencies,
+       (SELECT COUNT(*)::int FROM cadas.answer_submissions s
+          WHERE s.student_user_id=$1
+            AND NOT EXISTS (SELECT 1 FROM cadas.teacher_reviews tr WHERE tr.submission_id=s.id)) AS pending_submissions`,
+    [ids.student, ids.teacher, ids.classId, ids.competency],
   );
   if (academicOverview.rows[0]?.active_students !== 1 ||
       academicOverview.rows[0]?.active_teachers !== 1 ||
