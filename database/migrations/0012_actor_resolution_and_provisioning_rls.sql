@@ -74,3 +74,152 @@ BEGIN
   END LOOP;
 END
 $rls$;
+
+
+-- Restrict student/class association to an active student profile and a class the
+-- current teacher actually teaches. SECURITY DEFINER is narrowly used for the boolean
+-- authorization check because the target student is not visible until membership exists.
+CREATE OR REPLACE FUNCTION cadas.can_assign_student_to_class(target_student uuid, target_class uuid)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = pg_catalog, cadas
+SET row_security = off
+AS $function$
+  SELECT
+    EXISTS (
+      SELECT 1
+        FROM cadas.app_users au
+        JOIN cadas.student_profiles sp ON sp.user_id = au.id
+       WHERE au.id = target_student
+         AND au.role = 'student'
+         AND au.status = 'active'
+    )
+    AND EXISTS (
+      SELECT 1 FROM cadas.classes c
+       WHERE c.id = target_class AND c.status = 'active'
+    )
+    AND (
+      cadas.current_actor_role() IN ('super_admin','admin')
+      OR (
+        cadas.current_actor_role() = 'teacher'
+        AND EXISTS (
+          SELECT 1 FROM cadas.class_teachers ct
+           WHERE ct.class_id = target_class
+             AND ct.teacher_user_id = cadas.current_actor_id()
+        )
+      )
+    )
+$function$;
+
+CREATE OR REPLACE FUNCTION cadas.can_manage_student_competency(target_student uuid, target_competency uuid)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = pg_catalog, cadas
+SET row_security = off
+AS $function$
+  SELECT CASE
+    WHEN cadas.current_actor_role() <> 'teacher' OR target_student IS NULL OR target_competency IS NULL THEN false
+    ELSE EXISTS (
+      SELECT 1
+        FROM cadas.class_members cm
+        JOIN cadas.class_teachers ct ON ct.class_id = cm.class_id
+        JOIN cadas.assignments a ON a.class_id = cm.class_id
+        JOIN cadas.learning_sessions ls
+          ON ls.assignment_id = a.id AND ls.student_user_id = cm.student_user_id
+        JOIN cadas.package_competencies pc
+          ON pc.package_version_id = ls.package_version_id
+       WHERE cm.student_user_id = target_student
+         AND cm.left_at IS NULL
+         AND ct.teacher_user_id = cadas.current_actor_id()
+         AND pc.competency_id = target_competency
+    )
+  END
+$function$;
+
+REVOKE ALL ON FUNCTION cadas.can_assign_student_to_class(uuid,uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION cadas.can_manage_student_competency(uuid,uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION cadas.can_assign_student_to_class(uuid,uuid) TO cadas_app_runtime;
+GRANT EXECUTE ON FUNCTION cadas.can_manage_student_competency(uuid,uuid) TO cadas_app_runtime;
+
+-- A teacher cannot attach an arbitrary account or non-student to a class.
+DROP POLICY IF EXISTS p0_write_class_members ON cadas.class_members;
+CREATE POLICY p0_write_class_members ON cadas.class_members FOR INSERT
+  WITH CHECK (cadas.can_assign_student_to_class(student_user_id, class_id));
+
+-- Teacher progress/mastery writes must be backed by a competency assigned to the student
+-- through an actual learning session in a class the teacher teaches.
+DROP POLICY IF EXISTS p0_write_student_progress ON cadas.student_progress;
+CREATE POLICY p0_write_student_progress ON cadas.student_progress FOR INSERT
+  WITH CHECK (cadas.can_manage_student_competency(student_user_id, competency_id));
+DROP POLICY IF EXISTS p0_update_student_progress ON cadas.student_progress;
+CREATE POLICY p0_update_student_progress ON cadas.student_progress FOR UPDATE
+  USING (cadas.can_manage_student_competency(student_user_id, competency_id))
+  WITH CHECK (cadas.can_manage_student_competency(student_user_id, competency_id));
+DROP POLICY IF EXISTS p0_write_mastery_decisions ON cadas.mastery_decisions;
+CREATE POLICY p0_write_mastery_decisions ON cadas.mastery_decisions FOR INSERT
+  WITH CHECK (
+    cadas.current_actor_role() = 'teacher'
+    AND teacher_user_id = cadas.current_actor_id()
+    AND cadas.can_manage_student_competency(student_user_id, competency_id)
+  );
+
+-- Rubrics contain private answer keys. Teachers may read only rubrics for package versions
+-- assigned to classes they teach; academic/admin roles retain their controlled access.
+DROP POLICY IF EXISTS p0_select_assessment_rubrics ON cadas.assessment_rubrics;
+CREATE POLICY p0_select_assessment_rubrics ON cadas.assessment_rubrics FOR SELECT
+  USING (
+    cadas.current_actor_role() IN ('academic','admin','super_admin')
+    OR (
+      cadas.current_actor_role() = 'teacher'
+      AND EXISTS (
+        SELECT 1 FROM cadas.assignments a
+         WHERE a.package_version_id = assessment_rubrics.package_version_id
+           AND cadas.can_access_class(a.class_id)
+      )
+    )
+  );
+
+-- Assessment results may be inserted only by the isolated NOLOGIN evaluator role.
+-- The app runtime can submit answers and call the evaluator, but cannot forge its own score.
+REVOKE INSERT ON cadas.assessment_results FROM cadas_app_runtime;
+DROP POLICY IF EXISTS p0_write_assessment_results ON cadas.assessment_results;
+CREATE POLICY p0_write_assessment_results ON cadas.assessment_results FOR INSERT
+  TO cadas_assessment_executor
+  WITH CHECK (
+    cadas.current_actor_role() = 'student'
+    AND EXISTS (
+      SELECT 1 FROM cadas.answer_submissions s
+       WHERE s.id = submission_id
+         AND s.student_user_id = cadas.current_actor_id()
+    )
+  );
+
+-- Restrict mutable columns rather than granting table-wide UPDATE.
+REVOKE UPDATE ON cadas.learning_sessions FROM cadas_app_runtime;
+GRANT UPDATE (status, completed_at, last_activity_at, client_resume_state)
+  ON cadas.learning_sessions TO cadas_app_runtime;
+REVOKE UPDATE ON cadas.student_progress FROM cadas_app_runtime;
+GRANT UPDATE (status, updated_at) ON cadas.student_progress TO cadas_app_runtime;
+
+-- Only super_admin may publish/approve package versions. Admin can update draft/review
+-- metadata, but cannot promote a package to published with direct SQL.
+DROP POLICY IF EXISTS p0_update_package_versions ON cadas.package_versions;
+CREATE POLICY p0_update_package_versions ON cadas.package_versions FOR UPDATE
+  USING (
+    cadas.current_actor_role() = 'super_admin'
+    OR (
+      cadas.current_actor_role() = 'admin'
+      AND publication_status IN ('draft','under_review')
+    )
+  )
+  WITH CHECK (
+    cadas.current_actor_role() = 'super_admin'
+    OR (
+      cadas.current_actor_role() = 'admin'
+      AND publication_status IN ('draft','under_review')
+    )
+  );
