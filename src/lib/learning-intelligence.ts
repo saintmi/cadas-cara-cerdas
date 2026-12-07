@@ -84,7 +84,7 @@ function dimensionsFor(competency: IntelligenceCompetency, input: Input): Learni
   const scored = validAssessments;
   const totalScore = scored.reduce((sum,x) => sum + (numberOrNull(x.score) ?? 0),0);
   const totalMax = scored.reduce((sum,x) => sum + (numberOrNull(x.maxScore) ?? 0),0);
-  const conceptPercent = totalMax > 0 ? Math.round(totalScore / totalMax * 1000) / 10 : null;
+  const conceptPercent = totalMax > 0 ? Math.min(100, Math.round(totalScore / totalMax * 1000) / 10) : null;
   const conceptStatus = conceptPercent === null ? "insufficient_evidence" : conceptPercent < 60 ? "needs_support" : "evidence_available";
   const standard = events.filter(x => x.eventType === "method.standard_used");
   const fast = events.filter(x => x.eventType === "method.fast_used");
@@ -123,17 +123,17 @@ function dimensionsFor(competency: IntelligenceCompetency, input: Input): Learni
     dim("concept_understanding","Pemahaman konsep",conceptStatus,conceptPercent,"percent",scored.length,
       conceptPercent===null?"Belum ada hasil penilaian yang dapat dihitung.":`Akurasi berbobot berdasarkan ${scored.length} jawaban yang sudah dinilai; ini indikator hasil, bukan diagnosis pemahaman menyeluruh.`,
       {assessedQuestions:scored.length,totalScore:Math.round(totalScore*1000)/1000,totalMax:Math.round(totalMax*1000)/1000}),
-    dim("standard_method","Metode standar",standard.length?"evidence_available":"insufficient_evidence",standard.length||null,"events",standard.length,
+    dim("standard_method","Metode standar",standard.length?"insufficient_evidence":"insufficient_evidence",null,"events",standard.length,
       standard.length?`${standard.length} catatan penggunaan metode standar terekam.`:"Belum ada event metode standar yang dikirim materi.",
       {events:standard.length,methodIds:unique(standard.map(x=>String(x.payload.methodId??""))).size}),
-    dim("fast_method","Metode cepat CADAS",fast.length?"evidence_available":"insufficient_evidence",fast.length||null,"events",fast.length,
+    dim("fast_method","Metode cepat CADAS",fast.length?"insufficient_evidence":"insufficient_evidence",null,"events",fast.length,
       fast.length?`${fast.length} catatan penggunaan metode cepat terekam.`:"Belum ada event metode cepat yang dikirim materi.",
       {events:fast.length,methodIds:unique(fast.map(x=>String(x.payload.methodId??""))).size}),
     dim("independent_solving","Kemandirian mengerjakan",assistedQuestions?"evidence_available":"insufficient_evidence",null,"events",assistedQuestions,
       assistedQuestions?`${assistedQuestions} soal memiliki catatan bantuan (petunjuk/penjelasan) dari ${answered} soal dengan jawaban. Ketiadaan event bantuan tidak dianggap bukti mandiri.`:
       "Belum ada catatan bantuan yang dapat dibandingkan; tingkat kemandirian belum dapat disimpulkan.",
       {answeredQuestions:answered,assistedQuestions}),
-    dim("exam_fluency","Kelancaran mengerjakan tes",timed.length?"evidence_available":"insufficient_evidence",avgElapsed,"milliseconds",timed.length,
+    dim("exam_fluency","Kelancaran mengerjakan tes",timed.length?"insufficient_evidence":"insufficient_evidence",null,"milliseconds",timed.length,
       timed.length?`Rata-rata waktu tes ${avgElapsed} ms berdasarkan ${timed.length} event test.submitted yang membawa elapsedMs.`:"Belum ada data waktu tes yang tervalidasi dari materi.",
       {timedTests:timed.length,averageElapsedMs:avgElapsed,sessions:sessions.length}),
     dim("retention","Retensi / daya ingat",delayedCorrect?"evidence_available":"insufficient_evidence",delayedCorrect||null,"delayed_correct",delayedCorrect,
