@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from "../../src/lib/vercel-types.js";
 import { z } from "zod";
-import { pool } from "../../src/lib/auth.js";
+import { withActor } from "../../src/lib/app-db.js";
 import { getCadasActor, toRequestHeaders } from "../../src/lib/server-auth.js";
 import { validateLearningEventPayload, findCanonicalQuestion } from "../../src/lib/learning-contract.js";
 
@@ -35,16 +35,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const payloadValidation = validateLearningEventPayload(parsed.data.eventType, parsed.data.payload);
   if (!payloadValidation.success) return res.status(400).json({ error: "invalid_event_payload" });
 
-  const client = await pool.connect();
   try {
-    await client.query("BEGIN");
+    return await withActor(actor, async (client) => {
     const session = await client.query(
       `SELECT ls.id,ls.status,pv.manifest FROM cadas.learning_sessions ls JOIN cadas.package_versions pv ON pv.id=ls.package_version_id
         WHERE ls.id=$1 AND ls.student_user_id=$2 FOR UPDATE`,
       [parsed.data.sessionId, actor.appUserId],
     );
     if (!session.rowCount) {
-      await client.query("ROLLBACK");
       return res.status(404).json({ error: "session_not_found" });
     }
 
@@ -61,7 +59,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (duplicate.rowCount) {
       const row = duplicate.rows[0];
       const sameOwner = row.student_user_id === actor.appUserId && row.session_id === parsed.data.sessionId;
-      await client.query("COMMIT");
       if (!sameOwner) return res.status(409).json({ error: "event_id_conflict" });
       return res.status(200).json({ event: row, duplicate: true });
     }
@@ -96,8 +93,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       );
       const row = concurrent.rows[0];
       const sameOwner = row && row.student_user_id === actor.appUserId && row.session_id === parsed.data.sessionId;
-      await client.query("COMMIT");
-      if (!sameOwner) return res.status(409).json({ error: "event_id_conflict" });
+        if (!sameOwner) return res.status(409).json({ error: "event_id_conflict" });
       return res.status(200).json({ event: row, duplicate: true });
     }
 
@@ -114,10 +110,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
     await client.query("COMMIT");
     return res.status(201).json({ event: inserted.rows[0], duplicate: false });
+    });
   } catch {
-    await client.query("ROLLBACK").catch(() => undefined);
     return res.status(500).json({ error: "event_persistence_failed" });
-  } finally {
-    client.release();
   }
 }
