@@ -102,8 +102,10 @@ jobs:
           node --input-type=module -e "import fs from 'node:fs'; const h=fs.readFileSync('/tmp/cadas-generator-output.html','utf8'); for (const x of ['id=\"cadas-manifest\"','CADAS_INIT','CADAS_CHECKPOINT','draftText','CADAS_SUBMISSION','CADAS_COMPLETE','youtube-nocookie.com/embed/abcdefghijk','ID-kiri=ID-kanan','ID pilihan sesuai urutan','preventDefault']) if (!h.includes(x)) throw new Error('Generated HTML missing: '+x); console.log('HTML GENERATOR PASS: manifest, video, resume, response types, completion and copy/paste restrictions');"
       - name: Exercise generated HTML player in Chromium
         env:
-          PLAYWRIGHT_MODULE: ${{ github.workspace }}/$(find ~/.npm/_npx -path '*/node_modules/playwright/index.mjs' -print -quit)
           CADAS_SIMULATED_HTML: /tmp/cadas-generator-output.html
-        run: node scripts/ci-player-browser-smoke.mjs
+        run: |
+          PLAYWRIGHT_MODULE="$(find ~/.npm/_npx -path '*/node_modules/playwright/index.mjs' -print -quit)"
+          test -n "$PLAYWRIGHT_MODULE"
+          PLAYWRIGHT_MODULE="$PLAYWRIGHT_MODULE" node scripts/ci-player-browser-smoke.mjs
       - name: Production build
         run: npm run build
