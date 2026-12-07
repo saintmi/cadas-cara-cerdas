@@ -275,12 +275,24 @@ try {
   }
 
   await client.query(
+    `INSERT INTO cadas.teacher_reviews(submission_id,teacher_user_id,decision,notes)
+     VALUES($1,$2,'needs_follow_up','CI request for student revision')`,
+    [ids.submission, ids.teacher],
+  );
+  const followUpState = await client.query(
+    "SELECT status FROM cadas.learning_sessions WHERE id=$1",
+    [ids.session],
+  );
+  if (followUpState.rows[0]?.status !== "needs_teacher_review") {
+    throw new Error("Teacher follow-up did not reopen the learning session.");
+  }
+  await client.query(
     `INSERT INTO cadas.teacher_reviews(submission_id,teacher_user_id,decision,corrected_score,notes)
-     VALUES($1,$2,'corrected',85,'CI teacher correction')`,
+     VALUES($1,$2,'corrected',85,'CI teacher correction after follow-up')`,
     [ids.submission, ids.teacher],
   );
   const correctedReview = await client.query(
-    "SELECT decision,corrected_score FROM cadas.teacher_reviews WHERE submission_id=$1 AND teacher_user_id=$2",
+    "SELECT decision,corrected_score FROM cadas.teacher_reviews WHERE submission_id=$1 AND teacher_user_id=$2 ORDER BY created_at DESC,id DESC LIMIT 1",
     [ids.submission,ids.teacher],
   );
   if (correctedReview.rows[0]?.decision !== "corrected" || Number(correctedReview.rows[0]?.corrected_score) !== 85) {
@@ -304,8 +316,9 @@ try {
       ORDER BY created_at DESC,id DESC`,
     [ids.submission,ids.teacher],
   );
-  if (reviewHistory.rowCount !== 2 || reviewHistory.rows[0]?.decision !== "confirmed" ||
-      reviewHistory.rows[1]?.decision !== "corrected") {
+  if (reviewHistory.rowCount !== 3 || reviewHistory.rows[0]?.decision !== "confirmed" ||
+      reviewHistory.rows[1]?.decision !== "corrected" ||
+      reviewHistory.rows[2]?.decision !== "needs_follow_up") {
     throw new Error("Append-only teacher review revision history failed.");
   }
 
