@@ -153,6 +153,10 @@ async function setupFixtures() {
     );
     await client.query("INSERT INTO cadas.package_competencies(package_version_id,competency_id) VALUES($1,$2)", [ids.versionId, ids.competency]);
     await client.query(
+      "INSERT INTO cadas.assessment_rubrics(package_version_id,question_id,rubric,created_by) VALUES($1,'Q01',$2::jsonb,$3)",
+      [ids.versionId, JSON.stringify({ maxScore: 10, correctOptionIds: ["B"] }), ids.teacher],
+    );
+    await client.query(
       `INSERT INTO cadas.assignments(id,class_id,package_version_id,title,status,created_by,available_at,due_at)
        VALUES($1,$2,$3,'RLS Assignment','available',$4,now()-interval '1 hour',now()+interval '1 day')`,
       [ids.assignment, ids.classId, ids.versionId, ids.teacher],
@@ -175,6 +179,9 @@ async function teardownFixtures() {
     await client.query("DELETE FROM cadas.answer_submissions WHERE session_id=$1", [ids.sessionA]);
     await client.query("DELETE FROM cadas.learning_sessions WHERE id=$1", [ids.sessionA]);
     await client.query("DELETE FROM cadas.assignments WHERE id=$1", [ids.assignment]);
+    await client.query("DELETE FROM cadas.mastery_decisions WHERE student_user_id=$1", [ids.studentA]);
+    await client.query("DELETE FROM cadas.student_progress WHERE student_user_id=$1", [ids.studentA]);
+    await client.query("DELETE FROM cadas.assessment_rubrics WHERE package_version_id=$1", [ids.versionId]);
     await client.query("DELETE FROM cadas.package_competencies WHERE package_version_id=$1", [ids.versionId]);
     await client.query("DELETE FROM cadas.package_versions WHERE id=$1", [ids.versionId]);
     await client.query("DELETE FROM cadas.learning_packages WHERE id=$1", [ids.packageId]);
@@ -294,6 +301,43 @@ async function main() {
     [ids.sessionA, ids.studentA, ids.versionId, answerKey]);
   assert(answerInsert.rowCount === 1, "student A's own answer submission must succeed");
   const submissionId = answerInsert.rows[0].id as string;
+
+  // --- runtime students cannot forge their own assessment result ---
+  await expectDenied(
+    () => asActor(ids.studentA, "student",
+      `INSERT INTO cadas.assessment_results
+         (submission_id,evaluator_type,evaluator_version,score,max_score,outcome,confidence,rationale,rubric_version)
+       VALUES($1,'deterministic','forged',10,10,'correct',1,'{}'::jsonb,1)`,
+      [submissionId]),
+    "student runtime must not insert or forge assessment results",
+  );
+
+  // --- answer-key rubric visibility is limited to teachers of assigned classes ---
+  const ownRubric = await asActor(ids.teacher, "teacher",
+    "SELECT id FROM cadas.assessment_rubrics WHERE package_version_id=$1", [ids.versionId]);
+  assert(ownRubric.rowCount === 1, "assigned teacher must see rubric for their assigned package");
+  const foreignRubric = await asActor(ids.teacherOther, "teacher",
+    "SELECT id FROM cadas.assessment_rubrics WHERE package_version_id=$1", [ids.versionId]);
+  assert(foreignRubric.rowCount === 0, "unrelated teacher must not see another class's private rubric");
+
+  // --- teacher progress/mastery writes require assigned competency evidence ---
+  const progressInsert = await asActor(ids.teacher, "teacher",
+    `INSERT INTO cadas.student_progress(student_user_id,competency_id,status,evidence_count,last_evidence_at)
+     VALUES($1,$2,'ready_for_review',1,now()) RETURNING student_user_id`,
+    [ids.studentA, ids.competency]);
+  assert(progressInsert.rowCount === 1, "assigned teacher may record progress for evidenced competency");
+  await expectDenied(
+    () => asActor(ids.teacherOther, "teacher",
+      `INSERT INTO cadas.student_progress(student_user_id,competency_id,status,evidence_count,last_evidence_at)
+       VALUES($1,$2,'ready_for_review',1,now())`,
+      [ids.studentA, ids.competency]),
+    "unrelated teacher must not write progress for a student outside their class",
+  );
+  const masteryInsert = await asActor(ids.teacher, "teacher",
+    `INSERT INTO cadas.mastery_decisions(student_user_id,competency_id,teacher_user_id,decision)
+     VALUES($1,$2,$3,'teacher_confirmed') RETURNING id`,
+    [ids.studentA, ids.competency, ids.teacher]);
+  assert(masteryInsert.rowCount === 1, "assigned teacher may record mastery for evidenced competency");
 
   // --- teacher of the class can see and review it; unrelated teacher/student cannot see it ---
   const teacherSees = await asActor(ids.teacher, "teacher",
