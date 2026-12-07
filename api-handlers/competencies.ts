@@ -31,6 +31,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       );
       return res.status(200).json({ competencies: result.rows });
     });
+  }
 
   if (req.method === "POST") {
     if (!["super_admin", "admin"].includes(actor.role)) return res.status(403).json({ error: "forbidden" });
@@ -48,7 +49,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
            VALUES($1,'competency.created','competency',$2,$3::jsonb)`,
           [actor.appUserId,result.rows[0].id,JSON.stringify({code:parsed.data.code})],
         );
-        return res.status(201).json({ competency: result.rows[0] });
         return res.status(201).json({ competency: result.rows[0] });
       });
     } catch (error) {
