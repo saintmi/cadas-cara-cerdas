@@ -531,3 +531,16 @@ Belum ada bukti browser end-to-end yang merekonsiliasi satu perjalanan Admin →
 | P4 | **NOT RUN** | Belum ada perjalanan multi-peran browser dan rekonsiliasi UI/API/database/audit trail. |
 
 **Release decision: NO-GO.** PR #2 tetap Draft dan belum merge. Tidak ada perubahan pada `main`, tidak ada deployment Production, dan database Production tidak disentuh. Migrasi 0013–0016 baru diterapkan serta diverifikasi pada database disposable; penerapannya ke Production memerlukan proses release tersendiri setelah persetujuan yang sesuai.
+
+
+### Koreksi status Preview setelah audit terakhir — 7 Desember 2026, 14:46 UTC
+
+Setelah addendum maraton di atas, Vercel Git integration menghasilkan satu deployment Preview tambahan yang READY:
+- Deployment: `dpl_FLXmWLywJafEXiWxABdAYopnQ6k8`
+- Source SHA: `cba58a7a2ea37a7fc9e726c2a65ae6f9fb40849c`
+- URL: https://cadas-cara-cerdas-637m5nidz-appmi.vercel.app
+- `GET /api/health`: HTTP 200, database connected melalui runtime DB probe.
+- `GET /api/auth/get-session`: HTTP 200, `null` untuk pengunjung anonim.
+- `GET /api/me` dan `GET /api/assignments`: HTTP 401 `unauthorized` untuk pengunjung anonim, sesuai perilaku yang diharapkan.
+
+Deployment ini memperbarui bukti runtime Preview dibanding catatan sebelumnya yang hanya menyebut SHA 902380. Namun deployment tersebut masih bukan source head terbaru `e77e2a9654843a38d27f47c729710942ff6d1788` (dan bukan head dokumentasi saat ini). Karena itu ia membuktikan konektivitas runtime database dan respons autentikasi anonim, bukan penerimaan browser terautentikasi untuk perubahan terbaru. Status P1/P4 tetap seperti pada tabel gate di atas.
