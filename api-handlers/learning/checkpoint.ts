@@ -50,7 +50,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
     const allowedQuestions = new Set(manifest.data.questions.map(question => question.id));
     if (Object.keys(parsed.data.drafts).some(questionId => !allowedQuestions.has(questionId))) {
-      await client.query("ROLLBACK");
       return res.status(422).json({ error: "unknown_checkpoint_question" });
     }
     await client.query(
