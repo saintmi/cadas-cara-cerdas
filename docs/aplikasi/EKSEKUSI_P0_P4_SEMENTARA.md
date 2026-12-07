@@ -386,3 +386,40 @@ Jika salah satu gate PARTIAL, FAIL, NOT_RUN, atau BLOCKED:
 - Perubahan P3 setelah CI #541 (clamp hasil persentase, invalid evidence filtering, metode/timing remains insufficient, test assertions) telah lulus pada working copy, tetapi belum memiliki CI PASS pada commit baru yang sama. Status ini perlu dijaga: CI #541 bukan bukti untuk commit terbaru.
 
 **Release decision tetap NO-GO.** P0 PARTIAL, P1 PARTIAL, P2 PARTIAL, P3 PARTIAL, P4 NOT_RUN. Jangan merge atau deploy ke Production.
+
+
+### Addendum final audit source + CI pada head PR — 7 Desember 2026
+
+**Head yang diverifikasi:** `75df8ea279bef56283797e3a40a659e3b25f1705`  
+**PR:** #2, tetap Draft, base `main`.  
+**CI:** run #545 — SUCCESS, seluruh 18 langkah selesai pada SHA yang sama.
+
+#### P0 — route audit terkini
+- Audit source terhadap seluruh handler database yang menjadi bagian alur aplikasi menunjukkan query operasional CADAS melalui `withActor()`, bukan privileged `pool.query()` / `pool.connect()`.
+- `app-db.ts` membuat transaksi dengan `CADAS_RUNTIME_DATABASE_URL`, mengatur actor context transaction-local, commit/rollback, lalu melepaskan koneksi.
+- `server-auth.ts` memverifikasi Better Auth session dan meminta identitas minimal melalui `resolve_auth_actor()`; resolver menggunakan runtime database pool, bukan pool owner umum.
+- Student submission memakai `evaluate_and_record_submission()` agar student tidak memperoleh akses baca ke rubric/jawaban benar.
+- Ini menutup gap source-route yang sempat tertulis dalam catatan historis lebih lama. Namun, runtime browser Preview belum dapat diuji pada deployment head dan migrasi 0012 belum terverifikasi pada database disposable. Karena itu P0 **PARTIAL / NOT ACCEPTED**, bukan PASS penuh.
+
+#### P2/P3 — regression evidence
+- Run #545 meluluskan backtest learning evidence/teacher mastery, restricted-role RLS, Better Auth login smoke, unit test, synthetic HTML generator smoke dan production build.
+- Perubahan Learning Intelligence pada branch menolak skor di luar rentang dan timestamp invalid, membatasi hasil persentase, serta menjaga dimensi metode dan kelancaran tes sebagai `insufficient_evidence` sampai definisi mastery yang terukur tersedia.
+- Local working-copy pada source head P3 sebelum addendum dokumen: 48/48 unit tests, TypeScript typecheck, dan production build PASS. CI run #545 kemudian PASS pada branch head yang memasukkan source tersebut.
+- Metode/retensi/kelancaran belum memiliki longitudinal backtest dengan data belajar tertunda yang cukup; teacher briefing dan parent report masih belum dipisah menjadi laporan spesifik per peran. P3 tetap **PARTIAL**.
+
+#### P1/P4 — browser acceptance
+- CI saat ini masih memakai synthetic HTML player smoke; repository belum memiliki Playwright/browser E2E suite.
+- Preview READY terakhir mengarah ke commit lama `c41ac83`, bukan `75df8ea`. Empat environment secret Preview (`DATABASE_URL`, `CADAS_RUNTIME_DATABASE_URL`, `BETTER_AUTH_SECRET`, `CADAS_PROVISIONING_SECRET`) diperiksa ulang dan tidak terbukti memiliki nilai terisi. Deployment tersebut tidak dijadikan bukti acceptance.
+- Neon disposable masih memiliki 31 tabel CADAS dan 5 tabel Better Auth; ledger yang dibaca berhenti di 0011. Migrasi 0012 belum diterapkan ke database disposable karena preflight tidak mempertahankan blok PL/pgSQL secara utuh dan session runner tidak menerima kredensial DB melalui env injection.
+- Tidak ada browser test yang membuktikan alur login admin → kelola kelas/paket → siswa belajar/submit/resume → guru review/koreksi → wali melihat laporan → rekonsiliasi hasil UI dan audit trail.
+
+#### Status gate final berdasarkan bukti tersedia
+| Gate | Status | Bukti / pekerjaan yang tersisa |
+|---|---|---|
+| P0 | **PARTIAL** | Source route hardening dan CI RLS lulus; migrasi 0012 pada disposable serta runtime Preview belum diverifikasi. |
+| P1 | **PARTIAL** | API/auth dan synthetic player smoke lulus; browser Player, offline/resume, CSP/iframe, video fallback dan responsive acceptance belum dijalankan. |
+| P2 | **PARTIAL** | Evaluator, RLS, learning smoke dan teacher review lifecycle tests lulus; benchmark concurrency/idempotency/end-to-end komprehensif dan acceptance rubric masih perlu dilengkapi. |
+| P3 | **PARTIAL** | Enam slot dimensi ada dan evidence fail-closed; validasi mastery metode/independensi/kelancaran, longitudinal retention, teacher briefing dan guardian report belum diterima. |
+| P4 | **NOT RUN** | Browser multi-role journey serta UI ↔ DB reconciliation belum dijalankan. |
+
+**Release decision tetap NO-GO.** CI #545 bukan P4 PASS. Jangan merge PR #2, jangan mengubah `main`, jangan menghubungkan Preview ke Production, jangan menjalankan P5, dan jangan menghapus database/dokumen disposable sebelum seluruh acceptance lulus.
