@@ -181,19 +181,19 @@ try {
   );
   if (firstAnswer.rowCount !== 1 || duplicateAnswer.rowCount !== 0) throw new Error("Answer idempotency failed.");
 
+  // Exercise the actual private SQL evaluator as the student actor. Never fabricate
+  // assessment_results in this backtest; the executor role must compute and persist it.
   await client.query(
-    `INSERT INTO cadas.assessment_results(submission_id,evaluator_type,evaluator_version,score,max_score,outcome,confidence,rationale,rubric_version)
-     SELECT $1,'deterministic','cadas-assessment-v1',10,10,'correct',0.99,
-            '{"questionId":"Q01","method":"single_choice_exact","requiresTeacherReview":false}'::jsonb,1`,
-    [ids.submission],
+    "SELECT set_config('cadas.user_id',$1,true),set_config('cadas.user_role','student',true)",
+    [ids.student],
   );
   const scoredEvidence = await client.query(
-    "SELECT ar.score,ar.max_score,ar.outcome,ar.confidence,ar.rubric_version FROM cadas.assessment_results ar WHERE ar.submission_id=$1",
+    "SELECT id,score,max_score,outcome,confidence,rubric_version FROM cadas.evaluate_and_record_submission($1)",
     [ids.submission],
   );
   if (Number(scoredEvidence.rows[0]?.score) !== 10 || Number(scoredEvidence.rows[0]?.max_score) !== 10 ||
       scoredEvidence.rows[0]?.outcome !== "correct" || Number(scoredEvidence.rows[0]?.rubric_version) !== 1) {
-    throw new Error("Persisted assessment result backtest failed.");
+    throw new Error("Private SQL evaluator backtest failed.");
   }
 
 
