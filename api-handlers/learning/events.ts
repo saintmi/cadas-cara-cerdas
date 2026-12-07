@@ -49,7 +49,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     const questionId = typeof parsed.data.payload.questionId === "string" ? parsed.data.payload.questionId : null;
     if (questionId && !findCanonicalQuestion(session.rows[0].manifest, questionId)) {
-      await client.query("ROLLBACK");
       return res.status(422).json({ error: "question_not_in_package_or_manifest_invalid" });
     }
 
@@ -68,7 +67,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     if (session.rows[0].status !== "in_progress") {
-      await client.query("ROLLBACK");
       return res.status(409).json({ error: "session_not_accepting_events" });
     }
 
@@ -114,7 +112,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         [parsed.data.sessionId],
       );
     }
-    await client.query("COMMIT");
     return res.status(201).json({ event: inserted.rows[0], duplicate: false });
     });
   } catch {
