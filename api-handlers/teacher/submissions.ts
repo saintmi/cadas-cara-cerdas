@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from "../../src/lib/vercel-types.js";
-import { pool } from "../../src/lib/auth.js";
+import { withActor } from "../../src/lib/app-db.js";
 import { getCadasActor, toRequestHeaders } from "../../src/lib/server-auth.js";
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -18,7 +18,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     params.push(actor.appUserId);
     scope = "AND EXISTS (SELECT 1 FROM cadas.class_teachers ct WHERE ct.class_id=a.class_id AND ct.teacher_user_id=$1)";
   }
-  const result = await pool.query(
+  return withActor(actor, async (client) => {
+    const result = await client.query(
     `SELECT s.id AS submission_id, s.question_id, s.response, s.attempt_no, s.submitted_at,
             st.student_code, au.display_name AS student_name,
             a.id AS assignment_id, a.title AS assignment_title,
@@ -38,4 +39,5 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     params,
   );
   return res.status(200).json({ submissions: result.rows });
+  });
 }
