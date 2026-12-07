@@ -102,7 +102,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
               SELECT 1 FROM cadas.answer_submissions s
               LEFT JOIN LATERAL (
                 SELECT decision FROM cadas.teacher_reviews tr
-                 WHERE tr.submission_id=s.id ORDER BY tr.created_at DESC,tr.id DESC LIMIT 1
+                 WHERE tr.submission_id=s.id ORDER BY tr.review_sequence DESC LIMIT 1
               ) latest ON true
                WHERE s.session_id=ls.id
                  AND (latest.decision IS NULL OR latest.decision='needs_follow_up')
@@ -122,7 +122,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
                 SELECT 1 FROM cadas.answer_submissions pending
                 LEFT JOIN LATERAL (
                   SELECT decision FROM cadas.teacher_reviews tr
-                   WHERE tr.submission_id=pending.id ORDER BY tr.created_at DESC,tr.id DESC LIMIT 1
+                   WHERE tr.submission_id=pending.id ORDER BY tr.review_sequence DESC LIMIT 1
                 ) latest ON true
                  WHERE pending.session_id=ls.id
                    AND (latest.decision IS NULL OR latest.decision='needs_follow_up')
