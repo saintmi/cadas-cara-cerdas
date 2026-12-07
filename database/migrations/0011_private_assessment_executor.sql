@@ -9,6 +9,7 @@ $role$;
 
 GRANT USAGE ON SCHEMA cadas TO cadas_assessment_executor;
 GRANT SELECT ON cadas.assessment_rubrics TO cadas_assessment_executor;
+GRANT SELECT ON cadas.answer_submissions, cadas.package_versions, cadas.assessment_results TO cadas_assessment_executor;
 GRANT INSERT ON cadas.assessment_results TO cadas_assessment_executor;
 DROP POLICY IF EXISTS p0_assessment_executor_select_rubrics ON cadas.assessment_rubrics;
 CREATE POLICY p0_assessment_executor_select_rubrics
