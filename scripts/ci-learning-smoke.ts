@@ -61,7 +61,7 @@ try {
     "SELECT id FROM cadas.academic_levels ORDER BY education_level, grade LIMIT 1",
   );
   if (existingLevel.rowCount === 1) {
-    ids.level = existingLevel.rows[0].id as string;
+    ids.level = existingLevel.rows[0].id as typeof ids.level;
   } else {
     await client.query(
       "INSERT INTO cadas.academic_levels(id,education_level,grade) VALUES($1,'SD',4)",
