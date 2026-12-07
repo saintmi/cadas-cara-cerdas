@@ -100,12 +100,17 @@ function dimensionsFor(competency: IntelligenceCompetency, input: Input): Learni
   }
   let delayedCorrect = 0;
   for (const list of byQuestion.values()) {
-    const ordered = [...list].sort((a,b) => new Date(a.submittedAt).getTime() - new Date(b.submittedAt).getTime());
+    const ordered = list
+      .map(item => ({...item, timestamp: Date.parse(item.submittedAt)}))
+      .filter(item => Number.isFinite(item.timestamp))
+      .sort((a,b) => a.timestamp - b.timestamp);
     for (let i=1;i<ordered.length;i++) {
-      const gapDays = daysBetweenForward(ordered[i-1].submittedAt, ordered[i].submittedAt);
-      if (ordered[i].outcome === "correct" && ordered[i-1].outcome === "correct"
+      const previous = ordered[i-1];
+      const current = ordered[i];
+      const gapDays = daysBetweenForward(previous.submittedAt, current.submittedAt);
+      if (current.outcome === "correct" && previous.outcome === "correct"
           && gapDays !== null && gapDays >= 7
-          && ordered[i-1].sessionId !== ordered[i].sessionId) {
+          && previous.sessionId !== current.sessionId) {
         delayedCorrect++;
       }
     }
