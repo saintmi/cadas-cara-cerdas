@@ -1,4 +1,4 @@
-import { pool } from "../src/lib/auth";
+import { pool } from "../src/lib/database";
 
 try {
   await pool.query(
