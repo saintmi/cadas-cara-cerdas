@@ -59,7 +59,7 @@ try {
   // A separate new unsaved response is checkpointed, matching real resume semantics.
   const second = frame.locator('.card[data-index="1"]');
   await second.locator('input[type="number"]').fill("42");
-  await page.waitForFunction(() => window.__cadasMessages.some(message => message.type === "CADAS_CHECKPOINT"), null, { timeout: 5000 });
+  await page.waitForFunction(() => window.__cadasMessages.some(message => message.type === "CADAS_CHECKPOINT" && message.drafts?.["DEMO-Q02"]?.draftText === "42"), null, { timeout: 5000 });
   observedMessages.push(...await page.evaluate(() => window.__cadasMessages));
   const checkpoint = observedMessages.filter(message => message.type === "CADAS_CHECKPOINT").at(-1);
   if (!checkpoint?.drafts || checkpoint.drafts["DEMO-Q02"]?.draftText !== "42") {
