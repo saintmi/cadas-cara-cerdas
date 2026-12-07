@@ -374,3 +374,15 @@ Jika salah satu gate PARTIAL, FAIL, NOT_RUN, atau BLOCKED:
 - P4 tetap NOT_RUN: deployment Preview belum dapat dikonfirmasi memakai credential disposable yang benar dan repository belum memiliki browser E2E Playwright. Jangan menafsirkan CI smoke atau unit tests sebagai full browser journey.
 
 **Status gate pada pembaruan ini:** P0 PARTIAL; P1 PARTIAL; P2 PARTIAL; P3 PARTIAL; P4 NOT_RUN. **Release tetap NO-GO.**
+
+
+
+### Koreksi status akhir sementara — source head dan Preview — 7 Desember 2026
+
+- CI #541 PASS pada commit `c2f351f`; seluruh 18 langkah hijau. Ini tidak mencakup source perubahan P3 sesudah commit tersebut.
+- Local regression pada commit `c6ff94b`: 48/48 tests PASS, TypeScript typecheck PASS, production build PASS. Commit dokumentasi berikutnya `ec1f314` memperbarui status gate saja.
+- Deployment Preview READY yang terakhir dapat diverifikasi menunjuk commit `c41ac83` (bukan source head saat ini). Empat env vars sensitif yang diperlukan agar Preview mengakses disposable Neon branch diperiksa ulang dan masing-masing bernilai kosong. Oleh karena itu Preview tidak dapat digunakan untuk browser acceptance dan tidak ada klaim P4.
+- Environment disposable Neon `cadas-p0-p4-disposable` branch `br-blue-mouse-bi9nvrlb` tetap tidak diubah oleh migrasi 0012 dalam sesi ini. Ledger terakhir yang dibaca berhenti pada 0011. Helper preflight gagal memecah SQL PL/pgSQL, dan session runner menolak koneksi berpassword melalui env injection. Tidak ada SQL 0012 yang diterapkan ke disposable atau production.
+- Perubahan P3 setelah CI #541 (clamp hasil persentase, invalid evidence filtering, metode/timing remains insufficient, test assertions) telah lulus pada working copy, tetapi belum memiliki CI PASS pada commit baru yang sama. Status ini perlu dijaga: CI #541 bukan bukti untuk commit terbaru.
+
+**Release decision tetap NO-GO.** P0 PARTIAL, P1 PARTIAL, P2 PARTIAL, P3 PARTIAL, P4 NOT_RUN. Jangan merge atau deploy ke Production.
