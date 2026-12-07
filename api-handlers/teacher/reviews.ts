@@ -76,12 +76,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         `INSERT INTO cadas.teacher_reviews
            (submission_id, teacher_user_id, decision, corrected_score, notes)
          VALUES ($1,$2,$3,$4,$5)
-         ON CONFLICT (submission_id,teacher_user_id) DO NOTHING
          RETURNING *`,
         [parsed.data.submissionId, actor.appUserId, parsed.data.decision,
          parsed.data.correctedScore ?? null, parsed.data.notes ?? null],
       );
-      if (!result.rowCount) return res.status(409).json({ error: "submission_already_reviewed" });
+      if (!result.rowCount) throw new Error("Teacher review event was not recorded.");
 
       if (parsed.data.decision === "needs_follow_up") {
         await client.query(
@@ -101,8 +100,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           `UPDATE cadas.learning_sessions ls SET status='assessed'
             WHERE ls.id=$1 AND NOT EXISTS (
               SELECT 1 FROM cadas.answer_submissions s
+              LEFT JOIN LATERAL (
+                SELECT decision FROM cadas.teacher_reviews tr
+                 WHERE tr.submission_id=s.id ORDER BY tr.created_at DESC,tr.id DESC LIMIT 1
+              ) latest ON true
                WHERE s.session_id=ls.id
-                 AND NOT EXISTS (SELECT 1 FROM cadas.teacher_reviews tr WHERE tr.submission_id=s.id)
+                 AND (latest.decision IS NULL OR latest.decision='needs_follow_up')
             )`,
           [access.rows[0].session_id],
         );
@@ -117,13 +120,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             WHERE ls.id=$1
               AND NOT EXISTS (
                 SELECT 1 FROM cadas.answer_submissions pending
+                LEFT JOIN LATERAL (
+                  SELECT decision FROM cadas.teacher_reviews tr
+                   WHERE tr.submission_id=pending.id ORDER BY tr.created_at DESC,tr.id DESC LIMIT 1
+                ) latest ON true
                  WHERE pending.session_id=ls.id
-                   AND NOT EXISTS (SELECT 1 FROM cadas.teacher_reviews tr WHERE tr.submission_id=pending.id)
-              )
-              AND NOT EXISTS (
-                SELECT 1 FROM cadas.answer_submissions followup
-                 JOIN cadas.teacher_reviews tr ON tr.submission_id=followup.id
-                WHERE followup.session_id=ls.id AND tr.decision='needs_follow_up'
+                   AND (latest.decision IS NULL OR latest.decision='needs_follow_up')
               )
             GROUP BY ls.student_user_id,pc.competency_id
            ON CONFLICT(student_user_id,competency_id) DO UPDATE
