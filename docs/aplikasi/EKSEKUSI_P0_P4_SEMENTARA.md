@@ -463,3 +463,71 @@ Jika salah satu gate PARTIAL, FAIL, NOT_RUN, atau BLOCKED:
 | P4 | **NOT RUN** | Browser journey admin → teacher → student → guardian dan rekonsiliasi UI/API/database/audit trail belum dijalankan. |
 
 **Release decision: NO-GO.** PR #2 tetap Draft. Tidak ada perubahan ke `main`, merge, atau deployment Production. Database Production tidak disentuh dalam verifikasi lanjutan ini.
+
+
+---
+
+### Audit maraton dan hardening lanjutan — 7 Desember 2026
+
+**Branch:** `work/p0-p4-nonprod`  
+**PR:** #2 — Draft, belum merge  
+**Source SHA yang lulus CI:** `e77e2a9654843a38d27f47c729710942ff6d1788`  
+**CI run:** #478454 — **SUCCESS, 22/22 steps**
+
+#### P0 — kepemilikan SECURITY DEFINER dan batas role
+
+Audit katalog PostgreSQL menemukan bahwa enam helper `SECURITY DEFINER` sebelumnya dimiliki role database `cadas_test`, yang memiliki `CREATEDB`, `CREATEROLE`, dan `BYPASSRLS`. Ini merupakan blocker P0 meskipun role runtime sendiri tidak memiliki hak tersebut.
+
+Perbaikan melalui migrasi 0013–0016:
+- Membuat role `cadas_rls_guard` sebagai `NOLOGIN`, `NOSUPERUSER`, `NOBYPASSRLS`, `NOCREATEDB`, `NOCREATEROLE`, dan `NOINHERIT`.
+- Memindahkan enam helper `resolve_auth_actor`, `can_assign_student_to_class`, `can_manage_student_competency`, `is_valid_canonical_response`, `can_access_student`, dan `can_access_class` ke role tersebut.
+- Mengaktifkan `row_security=on` untuk seluruh helper; role guard hanya memperoleh SELECT pada tabel yang diperlukan oleh helper dan tidak memperoleh hak INSERT/UPDATE/DELETE atau CREATE.
+- Mencabut EXECUTE dari PUBLIC. `cadas_app_runtime` mendapat EXECUTE hanya untuk helper yang diperlukan. `cadas_assessment_executor` hanya mendapat dua helper visibility yang diperlukan saat evaluator membaca data di bawah actor context siswa.
+- Menambahkan uji yang membuktikan runtime tidak dapat `SET ROLE cadas_rls_guard` (ditolak SQLSTATE 42501).
+
+Verifikasi langsung pada Neon disposable `long-wave-91783789`, branch `br-blue-mouse-bi9nvrlb`:
+- 31/31 tabel `cadas` memiliki ENABLE + FORCE RLS.
+- Ledger memuat migrasi 0012–0016.
+- Keenam helper dimiliki `cadas_rls_guard`, memakai `row_security=on`, tidak dapat dieksekusi PUBLIC, dan dapat dieksekusi runtime.
+- Evaluator tetap dimiliki `cadas_assessment_executor`, role NOLOGIN/NOBYPASSRLS.
+- `cadas_rls_guard` tidak memiliki login, superuser, bypass RLS, create role/database, schema CREATE, atau hak tulis pada tabel yang diberi SELECT.
+- `cadas_app_runtime` tidak memiliki USAGE schema `auth`, DELETE pada `app_users`, INSERT pada `assessment_results`, atau CREATE pada schema `cadas`.
+- Pemanggilan helper melalui runtime berhasil; pemanggilan `SET ROLE cadas_rls_guard` ditolak.
+
+#### P1 — player dan persistensi offline
+
+- Browser smoke lokal membuka dashboard siswa dan HTML iframe player dengan API stub terisolasi. Checkpoint dan jawaban tersimpan di localStorage saat endpoint mengembalikan 503; saat koneksi pulih, outbox mengirim ulang checkpoint/submission, menghapus antrean yang berhasil, dan mengirim event penyelesaian. Tidak ada JavaScript page error.
+- Pengujian ini memverifikasi jembatan iframe/outbox di browser, **bukan** autentikasi dan database end-to-end pada Preview.
+- Preview yang tersedia merespons `/api/health` dengan HTTP 200 dan `database=connected`; `/api/auth/get-session` untuk pengunjung anonim mengembalikan HTTP 200 dengan `null`.
+- Deployment Preview yang dapat diakses masih dibuat pada SHA lama `902380ab1bc32bf32ebb91795a061f9600c63f2f`, bukan source SHA terbaru. Deployment terbaru belum berhasil dibuat karena pembatasan kuota API deployment Vercel. Oleh sebab itu, belum ada klaim browser acceptance pada source head terbaru.
+- Browser login aktual, resume setelah reload/offline, CSP/iframe production, fallback video, serta acceptance lintas ukuran layar belum lengkap.
+
+#### P2 — evaluator, idempotency, dan data smoke
+
+- Learning smoke dibuat repeatable pada database disposable yang berisi data uji: fixture memakai academic level yang tersedia dan pemeriksaan dashboard dibatasi pada fixture tes, bukan total global tabel.
+- Perbandingan payload submission idempotent sekarang menggunakan serialisasi JSON deterministik, sehingga urutan key objek tidak menghasilkan konflik palsu. Unit test mengunci perilaku tersebut.
+- CI terbaru meluluskan migration clean PostgreSQL, learning/teacher mastery smoke, RLS lintas role, Better Auth login smoke, unit tests, synthetic HTML player backtest, audit dependensi, typecheck, dan production build.
+- Uji paralel multi-connection untuk race condition submission dan keseluruhan lifecycle koreksi/re-evaluasi melalui UI/API masih perlu ditambahkan sebelum P2 dapat dinyatakan PASS penuh.
+
+#### P3 — Learning Intelligence
+
+- Penggunaan metode standar/cepat kini menampilkan jumlah event yang benar-benar tercatat; waktu tes menampilkan rata-rata elapsedMs yang tervalidasi.
+- Interpretasi secara eksplisit menyatakan bahwa jumlah event bukan bukti penguasaan metode dan waktu tes belum dapat dinilai cepat/lambat tanpa benchmark.
+- Kemandirian tetap fail-closed: tidak adanya event bantuan tidak dianggap bukti bahwa siswa mengerjakan secara mandiri. Retensi hanya dihitung dari jawaban benar lintas sesi dengan jarak minimal tujuh hari.
+- Validasi longitudinal yang memadai, definisi mastery metode, indikator kemandirian yang eksplisit dari materi, teacher briefing, dan laporan guardian yang benar-benar berbeda dari laporan guru belum selesai. P3 tetap PARTIAL.
+
+#### P4 — integrasi multi-peran
+
+Belum ada bukti browser end-to-end yang merekonsiliasi satu perjalanan Admin → Teacher → Student → evaluator → koreksi guru → Guardian dengan UI, API, database, dan audit trail pada satu dataset yang sama. RLS/auth/learning smoke terpisah bukan pengganti acceptance P4. P4 tetap NOT RUN.
+
+#### Keputusan gate setelah audit maraton ini
+
+| Gate | Status | Dasar |
+|---|---|---|
+| P0 | **PASS pada disposable + CI** | Migrasi 0012–0016, 31/31 FORCE RLS, enam helper dengan owner terbatas, ACL PUBLIC dicabut, runtime/evaluator boundary lulus. Production tidak disentuh. |
+| P1 | **PARTIAL** | Browser iframe/outbox smoke lokal dan Preview runtime health lulus; authenticated browser acceptance pada source head terbaru belum dilakukan. |
+| P2 | **PARTIAL** | Evaluator, teacher mastery, RLS, learning smoke, dan canonicalization idempotency lulus; concurrency dan lifecycle UI/API penuh belum selesai. |
+| P3 | **PARTIAL** | Akurasi, event metode, waktu tes, dan retensi memiliki bukti; kemandirian/mastery metode dan laporan per peran belum tervalidasi penuh. |
+| P4 | **NOT RUN** | Belum ada perjalanan multi-peran browser dan rekonsiliasi UI/API/database/audit trail. |
+
+**Release decision: NO-GO.** PR #2 tetap Draft dan belum merge. Tidak ada perubahan pada `main`, tidak ada deployment Production, dan database Production tidak disentuh. Migrasi 0013–0016 baru diterapkan serta diverifikasi pada database disposable; penerapannya ke Production memerlukan proses release tersendiri setelah persetujuan yang sesuai.
