@@ -254,3 +254,42 @@ Jika salah satu gate PARTIAL, FAIL, NOT_RUN, atau BLOCKED:
 - Lingkungan Neon disposable `cadas-p0-p4-disposable` dan akun/data uji tidak dihapus karena seluruh gate belum PASS dan environment tersebut masih diperlukan untuk penyelesaian serta reproduksi tes. Dokumen sementara ini juga wajib dipertahankan.
 
 **Keputusan akhir sesi: NO-GO untuk rilis/produksi massal.** Jangan merge PR #2, jangan deploy, jangan menjalankan P5, dan jangan menghapus dokumen atau environment uji. Tidak ada perubahan database maupun deployment Production.
+
+
+### Audit menyeluruh dan eksekusi lanjutan — 7 Desember 2026
+
+**Branch:** `work/p0-p4-nonprod`  
+**Commit RLS awal:** `9572b93a9426c01d150e0918abb96e304bf46545`  
+**Commit perbaikan CI terbaru:** `3a9e3ef18e50cad23fe8c2be892ab08aa1ccdd31`  
+**PR:** #2 tetap DRAFT; base `main` tidak diubah.
+
+#### P0 — bukti baru dan gap yang terkonfirmasi
+- Migration `0010_row_level_security.sql` tersedia di branch. Pada Neon disposable `cadas-p0-p4-disposable`, branch `main` / `br-blue-mouse-bi9nvrlb`, database `neondb`, pemeriksaan read-only mengonfirmasi 31 tabel CADAS, 31 ENABLE RLS, dan 31 FORCE RLS.
+- Role yang terdaftar: `cadas_app_runtime` (login/password), `cadas_test` (owner/migration), dan `cadas_runtime_test` (NOLOGIN). Identitas koneksi pemeriksaan database adalah `cadas_test`. Bukti ini bukan bukti bahwa request aplikasi sudah menggunakan runtime role.
+- `src/lib/app-db.ts` menyediakan `withActor()`, tetapi belum digunakan oleh handler yang diperiksa.
+- `src/lib/auth.ts` masih mengekspor privileged `pool` dari `database.ts` dan menggunakannya untuk Better Auth. `src/lib/server-auth.ts` memverifikasi session, tetapi kemudian juga membaca `cadas.app_users` melalui privileged `pool`.
+- Audit seluruh 29 file `api-handlers/**/*.ts`: hanya `api-handlers/auth/[...all].ts` tidak melakukan query aplikasi; `api-handlers/health.ts` hanya health probe; `api-handlers/packages/upload.ts` menggunakan Blob tanpa query DB. Handler database lainnya masih menggunakan `pool.query()` atau `pool.connect()` dari `auth.js`/privileged pool. `api-handlers/learning/submissions.ts` juga masih memakai privileged pool; perubahan sebelumnya hanya memperbaiki binding rubric, bukan memindahkan koneksi ke `withActor()`.
+- Maka migration dan smoke test RLS adalah fondasi, **bukan P0 aplikasi yang selesai**. Belum ada pembuktian semua route request berjalan dengan actor-scoped restricted runtime role.
+
+#### CI — kegagalan aktual dan perbaikan
+- CI pada head `9572b93a9426c01d150e0918abb96e304bf46545` gagal pada typecheck: tipe UUID hasil `randomUUID()` terlalu sempit untuk fixture `ids.level` yang dapat diisi dari hasil query database.
+- Perbaikan tipe fixture dibuat pada commit `cb9dea06daff3a21761cf47dc2beb48ce62b55b8`.
+- CI berikutnya lulus typecheck, migrasi PostgreSQL bersih, DB smoke (31 CADAS tables, 5 auth tables), dan learning smoke, tetapi gagal di RLS smoke pada setup fixture: parameter SQL yang sama dipakai sebagai UUID dan text (`SQLSTATE 42P08`).
+- Perbaikan fixture berikutnya dibuat pada commit `3a9e3ef18e50cad23fe8c2be892ab08aa1ccdd31` dengan cast eksplisit UUID/text. CI untuk commit ini sedang berjalan pada saat pencatatan; belum boleh dinyatakan PASS sampai run selesai.
+- Kegagalan Vercel sebelumnya adalah limit deployment harian, bukan bukti build aplikasi gagal. Tidak dilakukan deployment ulang.
+
+#### Analisis keamanan migration — masih perlu regression test
+- Actor context memakai custom PostgreSQL GUC (`cadas.user_id`, `cadas.user_role`). Nilai ini hanya aman bila hanya di-set server setelah session terverifikasi dan seluruh SQL memakai parameter binding; jangan pernah memberi client jalur query SQL bebas. Audit SQL injection dan raw query menjadi bagian wajib.
+- `getCadasActor()` masih melakukan lookup `cadas.app_users` melalui privileged pool. Perlu desain resolver identitas yang sempit/terkontrol agar privileged pool Better Auth tidak menjadi jalur umum akses data aplikasi.
+- Migration memberi SELECT ke seluruh tabel lalu mengandalkan RLS. Kebijakan catalog seperti subjects/programs/academic_levels/competencies/package_competencies/learning_packages mengizinkan pembacaan oleh setiap actor yang memiliki actor ID; pastikan ini memang data katalog publik internal dan tidak memuat draft/private content.
+- Policy insert student profile dan app_users harus diuji terhadap seluruh provisioning path agar teacher tidak dapat membuat identitas/relasi di luar kelas yang dia ajar. Policy UPDATE perlu diuji terhadap perubahan kolom sensitif dan row ownership.
+- Smoke test saat ini mencakup skenario inti student/teacher/guardian dan privilege denial, tetapi belum membuktikan semua policy per tabel dan seluruh 29 handler.
+
+#### Status gate setelah audit ini
+- P0: **PARTIAL / NOT ACCEPTED** — schema RLS tersedia, tetapi handler dan actor lookup masih menggunakan privileged pool; CI RLS smoke terakhir masih menunggu hasil setelah perbaikan fixture.
+- P1: **PARTIAL** — browser journey, offline/restart, package binding, CSP/sandbox, video fallback dan responsive acceptance belum dibuktikan pada browser.
+- P2: **PARTIAL** — deterministic evaluator ada; benchmark lengkap, valid alternative methods, boundary/concurrency, rubric privacy dan teacher review lifecycle belum diterima.
+- P3: **NOT_ACCEPTED** — enam dimensi terpisah, longitudinal evidence, delayed retention, teacher briefing dan parent report belum diimplementasikan/diuji.
+- P4: **NOT_RUN** — multi-role end-to-end browser journey belum dibuktikan.
+
+**Release decision: NO-GO.** Jangan terapkan migration ke `cadas-p0-p4-nonprod` sebelum RLS smoke PASS di disposable. Jangan ubah `cadas-matematika`, `main`, atau Production. P5 tetap HOLD. HTML CADAS lama tetap dilarang digunakan atau dijadikan referensi.
