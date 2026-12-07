@@ -32,7 +32,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
                JOIN cadas.assignments a ON a.id=ls.assignment_id
                JOIN cadas.class_teachers ct ON ct.class_id=a.class_id
               WHERE tr.teacher_user_id=$1
-              ORDER BY tr.created_at DESC LIMIT 200`,
+              ORDER BY tr.review_sequence DESC LIMIT 200`,
             [actor.appUserId],
           )
         : await client.query(
