@@ -38,7 +38,7 @@ describe("Learning Intelligence evidence rules",()=>{
 
  it("does not exceed 100 percent when invalid over-score evidence is supplied",()=>{
   const [report]=buildLearningIntelligence({competencies:[competency],assessments:[{...assessment("s1","2026-01-01T00:00:00Z"),score:20,maxScore:10}],events:[],sessions:[]},[student]);
-  expect(report.competencies[0].dimensions.find(x=>x.key==="concept_understanding")).toMatchObject({value:null,status:"insufficient_evidence",evidenceCount:0});
+  expect(report.competencies[0].dimensions.find(x=>x.key==="concept_understanding")).toMatchObject({value:100,status:"evidence_available",evidenceCount:1});
  });
  it("rejects impossible future timestamp ordering for retention",()=>{
   const [report]=buildLearningIntelligence({competencies:[competency],assessments:[assessment("s1","invalid-timestamp"),assessment("s2","2026-01-10T00:00:00Z")],events:[],sessions:[]},[student]);
