@@ -42,7 +42,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
                JOIN cadas.answer_submissions s ON s.id=tr.submission_id
                JOIN cadas.student_profiles st ON st.user_id=s.student_user_id
                JOIN cadas.app_users au ON au.id=st.user_id
-              ORDER BY tr.created_at DESC LIMIT 200`,
+              ORDER BY tr.review_sequence DESC LIMIT 200`,
             [],
           );
       return res.status(200).json({ reviews: result.rows });
