@@ -38,12 +38,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
          ) ar ON true
          LEFT JOIN LATERAL (
            SELECT decision FROM cadas.teacher_reviews
-            WHERE submission_id=s.id ORDER BY created_at DESC LIMIT 1
+            WHERE submission_id=s.id ORDER BY created_at DESC,id DESC LIMIT 1
          ) tr ON true
-        WHERE NOT EXISTS (
-          SELECT 1 FROM cadas.teacher_reviews reviewed
-           WHERE reviewed.submission_id=s.id
-        ) ${scope}
+        WHERE (tr.decision IS NULL OR tr.decision='needs_follow_up') ${scope}
         ORDER BY s.submitted_at ASC
         LIMIT 300`,
       params,
