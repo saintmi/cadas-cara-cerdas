@@ -24,7 +24,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             st.student_code, au.display_name AS student_name,
             a.id AS assignment_id, a.title AS assignment_title,
             c.id AS class_id, c.name AS class_name,
-            ls.id AS session_id
+            ls.id AS session_id, ar.score AS assessment_score, ar.max_score,
+            tr.decision AS previous_review_decision
        FROM cadas.answer_submissions s
        JOIN cadas.learning_sessions ls ON ls.id=s.session_id
        JOIN cadas.assignments a ON a.id=ls.assignment_id
@@ -32,7 +33,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
        JOIN cadas.student_profiles st ON st.user_id=s.student_user_id
        JOIN cadas.app_users au ON au.id=st.user_id
       WHERE NOT EXISTS (
-        SELECT 1 FROM cadas.teacher_reviews tr WHERE tr.submission_id=s.id
+        SELECT 1 FROM cadas.teacher_reviews reviewed
+         WHERE reviewed.submission_id=s.id AND reviewed.teacher_user_id=COALESCE($1::uuid, reviewed.teacher_user_id)
+           AND reviewed.decision <> 'needs_follow_up'
       ) ${scope}
       ORDER BY s.submitted_at ASC
       LIMIT 300`,
