@@ -661,3 +661,31 @@ Browser smoke berjalan terhadap Vite dev server dengan endpoint auth/profile dim
 | P4 | **NOT_RUN** | Belum ada perjalanan authenticated Admin → Guru → Siswa → penilaian/koreksi → Guardian pada satu dataset, dengan rekonsiliasi browser, API, DB, dan audit end-to-end. |
 
 **Status rilis: NO-GO.** Jangan merge PR #2 atau deploy Production. PR tetap Draft. Preview terbaru masih dibatasi kuota `api-deployments-free-per-day`; CI dan browser smoke lokal tidak membuktikan konfigurasi runtime Vercel yang baru. Tidak ada perubahan database Production.
+
+### Instruksi penerimaan yang dikoreksi — 8 Desember 2026
+
+Keputusan owner: pengujian manual langsung oleh owner dilakukan SETELAH serah terima dan bukan blocker engineering. Tidak boleh ada gate berstatus PARTIAL/NOT_RUN semata-mata karena owner belum mencoba aplikasi secara manual.
+
+#### Pemisahan penerimaan engineering dan penerimaan owner
+
+1. Seluruh perilaku yang dapat direproduksi dengan data sintetis wajib diuji otomatis oleh engineering/CI sebelum serah terima.
+2. Pengujian yang memerlukan perangkat, jaringan, atau kondisi lapangan owner dicatat sebagai **POST-HANDOFF CHECK**, bukan blocker rilis kandidat.
+3. Ketiadaan dataset siswa riil bukan alasan menahan aplikasi: gunakan fixture sintetis untuk menguji kalkulasi dan fail-closed; jangan mengklaim validasi akademik lapangan.
+4. Jangan menunggu deployment Production. Gunakan CI dan Preview non-production yang sudah terhubung ke disposable DB.
+5. Tidak boleh menambah investigasi/dokumen baru berulang. Setiap temuan harus langsung menghasilkan perubahan kode/test atau dinyatakan sebagai batas penerimaan pasca-serah-terima.
+
+#### Skenario simulasi wajib sebelum serah terima
+
+- **P1 player:** fixture paket HTML sintetis; muat manifest; jawab seluruh tipe respons; checkpoint; reload/resume; simulasikan offline dengan memutus request; reconnect dan pastikan outbox terkirim sekali; ulangi submission dan pastikan idempotent; pastikan paket/versi tidak tertukar.
+- **P2 evaluator:** jalankan benchmark seluruh response type yang didukung, malformed/unsupported, boundary tolerance, partial credit, duplikasi dan request paralel; pastikan jawaban ambigu/long text/kalibrasi tidak tersedia masuk review guru.
+- **P3 intelligence:** gunakan dataset sintetis multi-sesi dengan jarak waktu terkontrol; buktikan enam dimensi terpisah, bukti tidak cukup menghasilkan unknown, event invalid diabaikan, dan retensi hanya muncul pada pengulangan tertunda yang memenuhi aturan.
+- **P4 operational:** jalankan satu fixture lintas peran Admin, Academic, Guru, Siswa dan Guardian; buat kelas/paket/tugas; submit jawaban; review needs_follow_up → corrected → confirmed; cocokkan status, skor, antrean, laporan, RLS dan audit trail pada DB.
+
+#### Definisi status pasca-koreksi
+
+- P0 tetap memerlukan seluruh tes keamanan/RLS otomatis PASS pada disposable DB.
+- P1–P4 hanya boleh dinyatakan PASS jika skenario simulasi otomatis di atas benar-benar ada dan lulus pada SHA final yang sama.
+- Browser fisik/perangkat owner, kondisi internet rumah, dan pemeriksaan visual owner adalah POST-HANDOFF CHECK; tidak menahan penyerahan kandidat.
+- Jika simulasi belum dibuat atau belum lulus, gate tetap PARTIAL dan pekerjaan engineering harus dilanjutkan. Jangan memindahkan pekerjaan simulasi ke owner.
+
+**Prioritas produk:** selesaikan kandidat CADAS Les yang dapat dipakai untuk memulai produksi materi siswa. Produksi materi massal dimulai setelah alur teknis minimum paket → assignment → HTML player → jawaban/progres → penilaian/review terbukti lulus. Review konten akademik guru adalah proses tim produksi materi dan bukan blocker engineering.
