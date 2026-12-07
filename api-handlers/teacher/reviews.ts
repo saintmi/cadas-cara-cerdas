@@ -67,7 +67,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           WHERE s.id=$1
             AND EXISTS (SELECT 1 FROM cadas.class_teachers ct
                          WHERE ct.class_id=a.class_id AND ct.teacher_user_id=$2)
-          FOR UPDATE OF s`,
+          FOR UPDATE OF ls`,
         [parsed.data.submissionId, actor.appUserId],
       );
       if (!access.rowCount) return res.status(404).json({ error: "submission_not_found_or_forbidden" });
