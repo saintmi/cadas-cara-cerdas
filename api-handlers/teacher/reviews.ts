@@ -129,19 +129,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
            ON CONFLICT(student_user_id,competency_id) DO UPDATE
              SET status=CASE WHEN cadas.student_progress.status='teacher_confirmed'
                              THEN 'teacher_confirmed' ELSE 'ready_for_review' END,
-                 evidence_count=GREATEST(cadas.student_progress.evidence_count,EXCLUDED.evidence_count),
-                 last_evidence_at=GREATEST(cadas.student_progress.last_evidence_at,EXCLUDED.last_evidence_at),
                  updated_at=now()`,
           [access.rows[0].session_id],
         );
       }
 
-      await client.query(
-        `INSERT INTO cadas.audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
-         VALUES($1,'submission.teacher_reviewed','answer_submission',$2,$3::jsonb)`,
-        [actor.appUserId, parsed.data.submissionId,
-         JSON.stringify({ decision: parsed.data.decision, reviewId: result.rows[0].id, correctedScore: parsed.data.correctedScore ?? null })],
-      );
+      // teacher_reviews is the immutable, submission-scoped audit record.
+      // The runtime role intentionally cannot write the privileged audit_logs stream.
+
       return res.status(201).json({ review: result.rows[0] });
     });
   } catch {
