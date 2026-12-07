@@ -145,6 +145,15 @@ try {
   if (guardFunctions.rows[0]?.count !== 6) {
     throw new Error(`Expected six private RLS guard helpers, got ${guardFunctions.rows[0]?.count}`);
   }
+  const unsafeDefiners = await client.query(
+    `SELECT count(*)::int AS count
+       FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+      WHERE n.nspname='cadas' AND p.prosecdef
+        AND pg_get_userbyid(p.proowner) NOT IN ('cadas_rls_guard','cadas_assessment_executor')`,
+  );
+  if (unsafeDefiners.rows[0]?.count !== 0) {
+    throw new Error(`SECURITY DEFINER functions still owned by an untrusted role: ${unsafeDefiners.rows[0]?.count}`);
+  }
   const guardGrants = await client.query(
     `SELECT has_table_privilege('cadas_rls_guard','cadas.app_users','SELECT') AS can_read_identity,
             has_table_privilege('cadas_rls_guard','cadas.app_users','INSERT') AS can_write_identity,
