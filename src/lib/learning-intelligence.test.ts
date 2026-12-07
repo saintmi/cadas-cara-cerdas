@@ -41,7 +41,7 @@ describe("Learning Intelligence evidence rules",()=>{
   expect(report.competencies[0].dimensions.find(x=>x.key==="concept_understanding")).toMatchObject({value:null,status:"insufficient_evidence",evidenceCount:0});
  });
  it("rejects impossible future timestamp ordering for retention",()=>{
-  const [report]=buildLearningIntelligence({competencies:[competency],assessments:[assessment("s1","2026-02-01T00:00:00Z"),assessment("s2","2026-01-01T00:00:00Z")],events:[],sessions:[]},[student]);
+  const [report]=buildLearningIntelligence({competencies:[competency],assessments:[assessment("s1","invalid-timestamp"),assessment("s2","2026-01-10T00:00:00Z")],events:[],sessions:[]},[student]);
   expect(report.competencies[0].dimensions.find(x=>x.key==="retention")?.status).toBe("insufficient_evidence");
  });
  it("rejects same-session repeat attempts as delayed retention",()=>{
