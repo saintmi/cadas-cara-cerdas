@@ -18,7 +18,7 @@ for (const key of ["X-Content-Type-Options", "Referrer-Policy", "X-Frame-Options
   }
 }
 
-const server = spawn("npm", ["run", "preview", "--", "--host", "127.0.0.1", "--port", "4173", "--strictPort"], { stdio: "ignore" });
+const server = spawn("npm", ["run", "dev", "--", "--host", "127.0.0.1", "--port", "4173", "--strictPort"], { stdio: "ignore" });
 const browser = await chromium.launch({ headless: true });
 const results = [];
 const errors = [];
