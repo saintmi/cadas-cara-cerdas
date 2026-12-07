@@ -231,6 +231,45 @@ async function main() {
     resolvedActor.rows[0].role === "student" && resolvedActor.rows[0].status === "active",
     "restricted runtime role must resolve only the minimal Better Auth actor identity");
 
+  // SECURITY DEFINER helpers must not be owned by the elevated Neon migration owner.
+  const guardRole = await asActor(null, null,
+    `SELECT rolcanlogin,rolsuper,rolcreatedb,rolcreaterole,rolbypassrls,rolinherit,
+       NOT EXISTS (
+         SELECT 1 FROM pg_auth_members
+          WHERE member='cadas_rls_guard'::regrole OR roleid='cadas_rls_guard'::regrole
+       ) AS no_memberships
+       FROM pg_roles WHERE rolname='cadas_rls_guard'`);
+  assert(guardRole.rowCount === 1 && guardRole.rows[0].rolcanlogin === false &&
+    guardRole.rows[0].rolsuper === false && guardRole.rows[0].rolcreatedb === false &&
+    guardRole.rows[0].rolcreaterole === false && guardRole.rows[0].rolbypassrls === false &&
+    guardRole.rows[0].rolinherit === false && guardRole.rows[0].no_memberships === true,
+    "cadas_rls_guard must be NOLOGIN, NOINHERIT, non-superuser, non-BYPASSRLS and have no memberships");
+  const guardFunctions = await asActor(null, null,
+    `SELECT count(*)::int AS owned
+       FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+      WHERE n.nspname='cadas' AND p.proname = ANY($1::text[])
+        AND p.prosecdef AND pg_get_userbyid(p.proowner)='cadas_rls_guard'
+        AND COALESCE(p.proconfig,'{}'::text[]) @> ARRAY['row_security=on']`,
+    [["resolve_auth_actor","can_assign_student_to_class","can_manage_student_competency","is_valid_canonical_response"]]);
+  assert(guardFunctions.rows[0].owned === 4,
+    "all SECURITY DEFINER RLS helpers must be owned by the restricted guard role with row_security=on");
+  const guardPrivileges = await asActor(null, null,
+    `SELECT has_table_privilege('cadas_rls_guard','cadas.app_users','SELECT') AS can_read_identity,
+            has_table_privilege('cadas_rls_guard','cadas.app_users','INSERT') AS can_write_identity,
+            has_table_privilege('cadas_rls_guard','cadas.package_versions','SELECT') AS can_read_manifest,
+            has_table_privilege('cadas_rls_guard','cadas.package_versions','UPDATE') AS can_write_manifest,
+            has_schema_privilege('cadas_rls_guard','cadas','CREATE') AS can_create_objects`);
+  assert(guardPrivileges.rows[0].can_read_identity === true &&
+    guardPrivileges.rows[0].can_write_identity === false &&
+    guardPrivileges.rows[0].can_read_manifest === true &&
+    guardPrivileges.rows[0].can_write_manifest === false &&
+    guardPrivileges.rows[0].can_create_objects === false,
+    "guard role must have only the explicit read privileges required by helper functions");
+  await expectDenied(
+    () => asActor(null, null, "SET ROLE cadas_rls_guard"),
+    "runtime role must not be able to assume the RLS guard function owner",
+  );
+
   // --- teacher may provision only into a class they teach ---
   await asActor(ids.teacher, "teacher",
     "INSERT INTO cadas.app_users(id,auth_provider,auth_subject,email,display_name,role,status) VALUES($1,'better-auth',$2,$3,'RLS Provisioned Student','student','active')",
