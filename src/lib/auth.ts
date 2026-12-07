@@ -102,3 +102,8 @@ export const auth = betterAuth({
 export async function deleteAuthUser(authUserId: string): Promise<void> {
   await pool.query('DELETE FROM auth."user" WHERE id = $1', [authUserId]);
 }
+
+/** Test-process shutdown hook; does not expose the underlying database pool. */
+export async function closeAuthDatabase(): Promise<void> {
+  await pool.end();
+}
