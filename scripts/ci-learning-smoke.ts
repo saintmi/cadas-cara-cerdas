@@ -298,7 +298,7 @@ try {
     [ids.submission, ids.teacher],
   );
   const correctedReview = await client.query(
-    "SELECT decision,corrected_score FROM cadas.teacher_reviews WHERE submission_id=$1 AND teacher_user_id=$2 ORDER BY created_at DESC,id DESC LIMIT 1",
+    "SELECT decision,corrected_score FROM cadas.teacher_reviews WHERE submission_id=$1 AND teacher_user_id=$2 ORDER BY review_sequence DESC LIMIT 1",
     [ids.submission,ids.teacher],
   );
   if (correctedReview.rows[0]?.decision !== "corrected" || Number(correctedReview.rows[0]?.corrected_score) !== 85) {
@@ -319,7 +319,7 @@ try {
   const reviewHistory = await client.query(
     `SELECT decision FROM cadas.teacher_reviews
       WHERE submission_id=$1 AND teacher_user_id=$2
-      ORDER BY created_at DESC,id DESC`,
+      ORDER BY review_sequence DESC`,
     [ids.submission,ids.teacher],
   );
   if (reviewHistory.rowCount !== 3 || reviewHistory.rows[0]?.decision !== "confirmed" ||
