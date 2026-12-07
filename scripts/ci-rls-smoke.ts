@@ -93,7 +93,7 @@ async function setupFixtures() {
     const user = (id: string, role: string, name: string) =>
       client.query(
         `INSERT INTO cadas.app_users(id,auth_provider,auth_subject,email,display_name,role,status)
-         VALUES($1,'ci',$1,$2,$3,$4,'active')`,
+         VALUES($1::uuid,'ci',$1::text,$2,$3,$4,'active')`,
         [id, `rls-${id}@example.test`, name, role],
       );
     await user(ids.studentA, "student", "RLS Student A");
