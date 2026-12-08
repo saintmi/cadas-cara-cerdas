@@ -23,11 +23,19 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const result = actor.role === "teacher"
         ? await client.query(
             `SELECT tr.*, s.question_id, s.response, s.submitted_at, st.student_code,
-                    au.display_name AS student_name
+                    au.display_name AS student_name, ar.outcome AS assessment_outcome,
+                    ar.evaluator_type, ar.score AS assessment_score, ar.max_score,
+                    ar.rationale AS assessment_evidence, ar.rubric_version
                FROM cadas.teacher_reviews tr
                JOIN cadas.answer_submissions s ON s.id=tr.submission_id
                JOIN cadas.student_profiles st ON st.user_id=s.student_user_id
                JOIN cadas.app_users au ON au.id=st.user_id
+               LEFT JOIN LATERAL (
+                 SELECT outcome,evaluator_type,score,max_score,rationale,rubric_version
+                   FROM cadas.assessment_results
+                  WHERE submission_id=s.id
+                  ORDER BY created_at DESC LIMIT 1
+               ) ar ON true
                JOIN cadas.learning_sessions ls ON ls.id=s.session_id
                JOIN cadas.assignments a ON a.id=ls.assignment_id
                JOIN cadas.class_teachers ct ON ct.class_id=a.class_id
@@ -37,11 +45,19 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           )
         : await client.query(
             `SELECT tr.*, s.question_id, s.response, s.submitted_at, st.student_code,
-                    au.display_name AS student_name
+                    au.display_name AS student_name, ar.outcome AS assessment_outcome,
+                    ar.evaluator_type, ar.score AS assessment_score, ar.max_score,
+                    ar.rationale AS assessment_evidence, ar.rubric_version
                FROM cadas.teacher_reviews tr
                JOIN cadas.answer_submissions s ON s.id=tr.submission_id
                JOIN cadas.student_profiles st ON st.user_id=s.student_user_id
                JOIN cadas.app_users au ON au.id=st.user_id
+               LEFT JOIN LATERAL (
+                 SELECT outcome,evaluator_type,score,max_score,rationale,rubric_version
+                   FROM cadas.assessment_results
+                  WHERE submission_id=s.id
+                  ORDER BY created_at DESC LIMIT 1
+               ) ar ON true
               ORDER BY tr.review_sequence DESC LIMIT 200`,
             [],
           );
