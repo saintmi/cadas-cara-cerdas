@@ -1,8 +1,11 @@
 # Materi TKA
 
-Folder TKA disiapkan terpisah dari materi Reguler. Mata pelajaran tingkat utama:
+TKA disusun terpisah dari materi Reguler. Kerangka asesmen resmi TKA SD/MI dan SMP/MTs menetapkan dua mata uji: Bahasa Indonesia dan Matematika.
 
-1. `matematika/`
-2. `bindo/` (Bahasa Indonesia)
+## Material Mapping yang tersedia
+- Matematika SD Kelas 6: matematika/SD/Kelas 6/MATERIAL-MAPPING-TKA-MATEMATIKA-KELAS-6.md
+- Matematika SMP Kelas 9: matematika/SMP/Kelas 9/MATERIAL-MAPPING-TKA-MATEMATIKA-KELAS-9.md
+- Bahasa Indonesia SD Kelas 6: bindo/SD/Kelas 6/MATERIAL-MAPPING-TKA-BAHASA-INDONESIA-KELAS-6.md
+- Bahasa Indonesia SMP Kelas 9: bindo/SMP/Kelas 9/MATERIAL-MAPPING-TKA-BAHASA-INDONESIA-KELAS-9.md
 
-Isi, struktur komponen, pemetaan, dan paket TKA akan ditetapkan saat pekerjaan penyusunan TKA dimulai. Jangan mengisi dengan menyalin materi Reguler tanpa pemetaan dan persetujuan akademik.
+Sumber normatif: Perka BSKAP Nomor 047/H/AN/2025. TKA tidak menggantikan keseluruhan kurikulum reguler. Periksa pembaruan resmi sebelum tiap tahun pelaksanaan.
