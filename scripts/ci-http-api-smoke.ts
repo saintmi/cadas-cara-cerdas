@@ -312,7 +312,7 @@ try {
   assert(teacherClasses.status === 200 && teacherClasses.data.classes?.some((x: any) => x.id === ids.classId), "teacher class scope");
 
   const createdSession = await api("/api/learning/sessions", cookies.student, { assignmentId: ids.assignment });
-  assert(createdSession.status === 201 && createdSession.data.session?.status === "in_progress", "student creates a learning session");
+  assert((createdSession.status === 200 || createdSession.status === 201) && createdSession.data.session?.status === "in_progress", "student creates or resumes the browser-created learning session");
   const sessionId = createdSession.data.session.id as string;
   const resumed = await api("/api/learning/sessions", cookies.student, { assignmentId: ids.assignment });
   assert(resumed.status === 200 && resumed.data.resumed === true && resumed.data.session.id === sessionId, "session creation is idempotent/resumable");
