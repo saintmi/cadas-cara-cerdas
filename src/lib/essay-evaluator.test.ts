@@ -135,6 +135,7 @@ describe("CADAS Free Essay Evaluator contract", () => {
 
   it("sends the Carbon challenger only through its explicit benchmark entry point", async () => {
     vi.stubEnv("GEMINI_API_KEY", "test-key");
+    vi.stubEnv("GOOGLE_CLOUD_PROJECT", "cadas-test-project");
     mockGemini(proposal());
     const result = await evaluateFreeEssayWithCarbon(context);
     expect(result.modelId).toBe("gemini-4-carbon");
@@ -143,6 +144,7 @@ describe("CADAS Free Essay Evaluator contract", () => {
 
   it("abstains when a model cites a quote that does not exist in the student's source", async () => {
     vi.stubEnv("GEMINI_API_KEY", "test-key");
+    vi.stubEnv("GOOGLE_CLOUD_PROJECT", "cadas-test-project");
     const invalidEvidence = proposal();
     const dimensions = invalidEvidence.dimensions as Array<{ evidence: Array<{ quote: string }> }>;
     dimensions[0].evidence[0].quote = "Jawaban yang tidak pernah ditulis siswa.";
@@ -156,6 +158,7 @@ describe("CADAS Free Essay Evaluator contract", () => {
 
   it("abstains on a model-declared ambiguous result and never invents confidence", async () => {
     vi.stubEnv("GEMINI_API_KEY", "test-key");
+    vi.stubEnv("GOOGLE_CLOUD_PROJECT", "cadas-test-project");
     mockGemini(proposal({ status: "needs_review", reviewReason: "Notasi tidak jelas." }));
     const result = await evaluateFreeEssay(context);
     expect(result).toMatchObject({ status: "needs_review", score: null, confidence: null });
@@ -167,6 +170,7 @@ describe("CADAS Free Essay Evaluator contract", () => {
 
   it("fails closed when a provider returns an error", async () => {
     vi.stubEnv("GEMINI_API_KEY", "test-key");
+    vi.stubEnv("GOOGLE_CLOUD_PROJECT", "cadas-test-project");
     vi.stubGlobal("fetch", vi.fn(async () => new Response("unavailable", { status: 503 })));
     await expect(evaluateFreeEssay(context)).rejects.toMatchObject({ code: "provider_unavailable" });
   });
