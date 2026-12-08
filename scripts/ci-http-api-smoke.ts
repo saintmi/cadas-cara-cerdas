@@ -273,6 +273,9 @@ async function cleanup() {
   }
 }
 
+const backtestMode = process.env.CI_BACKTEST_MODE ?? "all";
+if (!["all", "api", "browser"].includes(backtestMode)) throw new Error("CI_BACKTEST_MODE must be all, api or browser.");
+
 try {
   await createAuthUsers();
   await seedLearningFixture();
@@ -297,10 +300,20 @@ try {
     server!.once("error", reject);
     server!.listen(3000, "127.0.0.1", resolve);
   });
-  for (const user of users) await login(user.key, user);
-  await runBrowserRoleJourneys();
+  if (backtestMode === "all" || backtestMode === "browser") {
+    await runBrowserRoleJourneys();
+    const browserSession = await owner.query(
+      "SELECT id,status FROM cadas.learning_sessions WHERE assignment_id=$1 AND student_user_id=$2",
+      [ids.assignment, ids.student],
+    );
+    assert(browserSession.rowCount === 1 && browserSession.rows[0].status === "in_progress",
+      "browser-created learning session is durably reconciled in PostgreSQL");
+    console.log("P4 BROWSER/DB RECONCILIATION PASS: all five role dashboards and student learning-session creation verified.");
+  }
 
-  const me = await api("/api/me", cookies.student);
+  if (backtestMode === "all" || backtestMode === "api") {
+    for (const user of users) await login(user.key, user);
+    const me = await api("/api/me", cookies.student);
   assert(me.status === 200 && me.data.user?.role === "student", "student session and /api/me");
   const adminStaff = await api("/api/staff", cookies.admin);
   assert(adminStaff.status === 200 && adminStaff.data.accounts?.some((x: any) => x.id === ids.teacher), "admin staff directory");
@@ -424,7 +437,8 @@ try {
   assert(academicReport.status === 200 && academicReport.data.reports?.some((x: any) => x.studentUserId === ids.student), "academic sees student intelligence");
   const finalSession = await owner.query("SELECT status FROM cadas.learning_sessions WHERE id=$1", [sessionId]);
   assert(finalSession.rows[0]?.status === "assessed", "final learning session state reconciles in PostgreSQL");
-  console.log("HTTP API / MULTI-ROLE BACKTEST PASS: real Better Auth cookies, admin, academic, teacher, student and guardian endpoints; session create/resume; canonical content; checkpoints; answer and event idempotency; concurrent duplicate submission; evaluator; teacher review/correction; mastery; intelligence report; PostgreSQL reconciliation.");
+  console.log("P2 HTTP API BACKTEST PASS: real Better Auth cookies, role-scoped endpoints, session create/resume and concurrency, canonical content validation, checkpoints, answer/event idempotency, concurrent duplicate submission/event, evaluator, teacher review/correction, mastery, intelligence report and PostgreSQL reconciliation.");
+  }
 } finally {
   if (server) await new Promise<void>(resolve => server!.close(() => resolve()));
   await cleanup().catch(error => { console.error("CI fixture cleanup failed:", error); throw error; });
