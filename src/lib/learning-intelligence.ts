@@ -81,11 +81,24 @@ function dimensionsFor(competency: IntelligenceCompetency, input: Input): Learni
       && score >= 0 && score <= maxScore
       && Number.isFinite(Date.parse(x.submittedAt));
   });
-  const scored = validAssessments;
+  // Count only the latest valid attempt per question. Repeated retries must not
+  // overweight one item or inflate the apparent breadth of concept evidence.
+  const latestByQuestion = new Map<string, IntelligenceAssessment>();
+  for (const item of validAssessments) {
+    const previous = latestByQuestion.get(item.questionId);
+    if (!previous || Date.parse(item.submittedAt) > Date.parse(previous.submittedAt)) {
+      latestByQuestion.set(item.questionId, item);
+    }
+  }
+  const scored = [...latestByQuestion.values()];
   const totalScore = scored.reduce((sum,x) => sum + (numberOrNull(x.score) ?? 0),0);
   const totalMax = scored.reduce((sum,x) => sum + (numberOrNull(x.maxScore) ?? 0),0);
   const conceptPercent = totalMax > 0 ? Math.min(100, Math.round(totalScore / totalMax * 1000) / 10) : null;
-  const conceptStatus = conceptPercent === null ? "insufficient_evidence" : conceptPercent < 60 ? "needs_support" : "evidence_available";
+  // A percentage from one or two questions is descriptive, not enough to
+  // classify a learner's concept understanding.
+  const conceptStatus = conceptPercent === null || scored.length < 3
+    ? "insufficient_evidence"
+    : conceptPercent < 60 ? "needs_support" : "evidence_available";
   // Historical telemetry is untrusted input too: invalid timestamps and payloads
   // must not contribute evidence merely because they reached the database.
   const validEvents = events.filter(x =>
@@ -136,7 +149,7 @@ function dimensionsFor(competency: IntelligenceCompetency, input: Input): Learni
     ({key,label,status,value,unit,evidenceCount,interpretation,evidence});
   return [
     dim("concept_understanding","Pemahaman konsep",conceptStatus,conceptPercent,"percent",scored.length,
-      conceptPercent===null?"Belum ada hasil penilaian yang dapat dihitung.":`Akurasi berbobot berdasarkan ${scored.length} jawaban yang sudah dinilai; ini indikator hasil, bukan diagnosis pemahaman menyeluruh.`,
+      conceptPercent===null?"Belum ada hasil penilaian yang dapat dihitung.":scored.length<3?`Akurasi sementara ${conceptPercent}% dari ${scored.length} soal unik; diperlukan minimal 3 soal unik untuk klasifikasi.`:`Akurasi berbobot berdasarkan ${scored.length} soal unik (percobaan terakhir per soal); ini indikator hasil, bukan diagnosis pemahaman menyeluruh.`,
       {assessedQuestions:scored.length,totalScore:Math.round(totalScore*1000)/1000,totalMax:Math.round(totalMax*1000)/1000}),
     dim("standard_method","Penggunaan metode standar","insufficient_evidence",standard.length||null,"events",standard.length,
       standard.length?`${standard.length} catatan penggunaan metode standar terekam. Frekuensi ini belum membuktikan ketepatan atau penguasaan metode.`:"Belum ada event metode standar yang dikirim materi.",
