@@ -124,6 +124,10 @@ if (new Set(cases.map((item) => item.caseId)).size !== cases.length) {
 if (cases.some((item) => !item.essayRubric.enabled)) {
   throw new Error("Every benchmark case must use an enabled, academically approved rubric.");
 }
+const requiredConfirmation = `RUN_${cases.length}_NEON_${Math.min(carbonSampleSize, cases.length)}_CARBON`;
+if (process.env.FREE_ESSAY_BENCHMARK_CONFIRM !== requiredConfirmation) {
+  throw new Error(`Explicit cost confirmation required: set FREE_ESSAY_BENCHMARK_CONFIRM=${requiredConfirmation}`);
+}
 
 console.log(`Running Neon on ${cases.length} synthetic/de-identified cases; Carbon challenger sample: ${Math.min(carbonSampleSize, cases.length)}.`);
 // Fail fast on missing credentials, enterprise access, or provider configuration.
