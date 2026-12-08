@@ -1,53 +1,47 @@
 # Material Mapping — Matematika Reguler Kelas 4 SD
-Fase CP B. Draft sequencing CADAS; CP nasional berlaku per fase, bukan daftar bab resmi per kelas. Selaraskan dengan ATP sekolah sasaran.
 
-| Kode | Kelompok materi | Cakupan | Materi sulit / prasyarat |
+**Fase acuan:** B (umumnya kelas 3–4). CP berlaku pada akhir fase; pembagian per kelas di bawah merupakan urutan operasional CADAS, bukan pembagian resmi pemerintah. Target sekolah mitra/ATP dapat menggeser urutan mikro.
+
+## Urutan materi dan prasyarat
+
+| Urutan / kode | Kelompok materi | Cakupan kompetensi yang harus tampak | Prasyarat dan titik sulit |
 |---|---|---|---|
-| G04-M01 | Bilangan cacah dan nilai tempat | Membaca/menulis, nilai tempat, membandingkan, mengurutkan, komposisi/dekomposisi | Nol di posisi tengah; nilai digit dan nilai tempat |
-| G04-M02 | Penjumlahan-pengurangan | Makna operasi, strategi mental, algoritma, regrouping, estimasi, soal cerita | Regrouping lintas tempat; memilih operasi dari konteks |
-| G04-M03 | Perkalian | Kelompok sama banyak, array, penjumlahan berulang, fakta perkalian, sifat operasi dasar | Perkalian sebagai struktur, bukan hafalan saja |
-| G04-M04 | Pembagian | Membagi rata, pengelompokan, hubungan kali-bagi, sisa | Partitif vs quotitif; interpretasi sisa |
-| G04-M05 | Faktor dan kelipatan awal | Faktor, kelipatan, pola, pasangan faktor; pengantar KPK/FPB bila sesuai ATP | Membedakan faktor dan kelipatan |
-| G04-M06 | Pecahan dasar | Bagian keseluruhan/kumpulan, pembilang/penyebut, model visual, pecahan senilai sederhana | Keseluruhan harus sama; membandingkan besar pecahan |
-| G04-M07 | Pengukuran | Panjang, massa, waktu, satuan baku, estimasi dan konversi sederhana | Konversi dan pemilihan satuan |
-| G04-M08 | Geometri | Bangun datar, sifat segitiga/segiempat, sudut dasar, komposisi/dekomposisi | Klasifikasi berdasar sifat, bukan orientasi gambar |
-| G04-M09 | Data | Tabel/diagram sederhana, membaca, membandingkan dan menyimpulkan | Skala dan kesimpulan berbasis data |
+| 1 — G04-M01 | Bilangan cacah sampai 10.000 | Membaca/menulis, nilai tempat, membandingkan, mengurutkan, komposisi/dekomposisi; estimasi besaran dan kewajaran hasil. | Makna digit vs nilai tempat; nol di tengah/akhir; regrouping. |
+| 2 — G04-M02 | Penjumlahan dan pengurangan sampai 1.000 | Makna operasi, strategi mental, algoritma, regrouping, estimasi, soal cerita satu dan dua langkah. | Nilai tempat dan operasi dasar; memilih operasi dari konteks. |
+| 3 — G04-M03 | Perkalian dan pembagian sampai 100 | Array, kelompok sama banyak, penjumlahan berulang, pembagian partitif/quotitif, hubungan kali-bagi, sisa. | Fakta perkalian; memahami pembagian bukan hanya prosedur. |
+| 4 — G04-M04 | Faktor, kelipatan, pola bilangan | Faktor dan kelipatan sederhana; pola gambar/objek dan pola bilangan membesar/mengecil berbasis tambah-kurang; nilai yang belum diketahui dalam kalimat matematika. | Hubungan perkalian-pembagian; membedakan pola aditif dari pola visual. |
+| 5 — G04-M05 | Pecahan awal, desimal, persen | Pecahan pembilang satu dan penyebut sama; pecahan senilai; intuisi pecahan-desimal; pengenalan pecahan sebagai desimal/persen dalam model konkret. | Keseluruhan harus sama; garis bilangan; tidak memperkenalkan algoritma pecahan beda penyebut terlalu dini. |
+| 6 — G04-M06 | Pengukuran baku dan estimasi | Panjang (cm, m), berat (g, kg), hubungan antar-satuan; estimasi luas dan volume dengan satuan tidak baku dan satuan baku sederhana. | Konversi cm↔m dan g↔kg; bedakan panjang, luas, volume/kapasitas. |
+| 7 — G04-M07 | Geometri datar dan ruang awal | Ciri segitiga, segiempat, segi banyak; komposisi/dekomposisi bangun dengan lebih dari satu cara; pengenalan bangun ruang. | Klasifikasi berdasarkan sifat, bukan orientasi gambar. |
+| 8 — G04-M08 | Data dan representasi | Mengurutkan, membandingkan, menyajikan, menganalisis, dan menginterpretasi tabel, diagram gambar, piktogram, diagram batang skala satu satuan. | Membaca judul, label, skala; kesimpulan harus didukung data. |
+| 9 — G04-M09 | Pemecahan masalah terpadu | Masalah kontekstual yang menggabungkan bilangan, operasi, pecahan awal, pengukuran, geometri, dan data. | Memilih strategi dan menjelaskan alasan, bukan hanya jawaban akhir. |
 
-Cakupan lintas bab: representasi konkret-visual-simbolik, komunikasi strategi, estimasi, pemeriksaan kewajaran, dan pemecahan masalah kontekstual. Bab 1 pilot yang sudah ada di folder ini dipertahankan sebagai artefak pilot; mapping ini tidak menimpa spesifikasi bab.
+**Catatan cakupan:** sudut, KPK/FPB formal, operasi pecahan beda penyebut, rasio formal, luas/keliling rumus baku dan bangun ruang kompleks dikembangkan lebih lanjut pada Fase C; di kelas 4 hanya pengenalan bila dibutuhkan ATP.
 
-Sumber: Panduan Matematika Fase A–F BSKAP 2025 https://repositori.kemendikdasmen.go.id/33608/1/5.%20Final%20Panduan%20Mata%20Pelajaran%20Matematika_12_09_2025_Revisi%203.pdf
+## Target waktu penguasaan berbasis kalender CADAS
 
+Ritme reguler: 1 sesi manual + 3 sesi online per mata pelajaran per minggu. Bulan adalah jendela target tahunan yang dapat bergeser 1–2 minggu. Idulfitri mengikuti tanggal aktual.
 
-## Target waktu penguasaan materi berbasis kalender CADAS
-
-**Status target:** baseline tahunan fleksibel, bukan tanggal ujian sekolah. Jendela ujian/libur dapat bergeser sekitar 1–2 minggu. Idulfitri mengikuti tanggal aktual setiap tahun.
-
-Jalur Reguler mengikuti ritme satu sesi manual + tiga sesi online per mata pelajaran per minggu. Materi semester 1 ditargetkan tuntas sebelum SAS/UAS akhir November–awal Desember. Materi semester 2 ditargetkan tuntas sebelum review/ujian akhir tahun ajaran Mei–Juni.
-
-| Kode materi | Target pengajaran utama | Target penguasaan / bukti belajar |
+| Kode | Target pengajaran utama | Bukti penguasaan minimum |
 |---|---|---|
-| G04-M01 | Juli | Tuntaskan konsep, latihan bertingkat, aplikasi konteks, lalu cek penguasaan. |
-| G04-M02 | Juli–Agustus | Tuntaskan konsep, latihan bertingkat, aplikasi konteks, lalu cek penguasaan. |
-| G04-M03 | Agustus | Tuntaskan konsep, latihan bertingkat, aplikasi konteks, lalu cek penguasaan. |
-| G04-M04 | September–Oktober | Tuntaskan konsep, latihan bertingkat, aplikasi konteks, lalu cek penguasaan. |
-| G04-M05 | Oktober | Tuntaskan konsep, latihan bertingkat, aplikasi konteks, lalu cek penguasaan. |
-| G04-M06 | Januari | Tuntaskan konsep, latihan bertingkat, aplikasi konteks, lalu cek penguasaan. |
-| G04-M07 | Januari–Februari | Tuntaskan konsep, latihan bertingkat, aplikasi konteks, lalu cek penguasaan. |
-| G04-M08 | Maret | Tuntaskan konsep, latihan bertingkat, aplikasi konteks, lalu cek penguasaan. |
-| G04-M09 | April | Tuntaskan konsep, latihan bertingkat, aplikasi konteks, lalu cek penguasaan. |
+| G04-M01 | Juli | Akurat membaca, mengurai, membandingkan bilangan sampai 10.000 dan mengestimasi. |
+| G04-M02 | Juli–Agustus | Memilih dan menjalankan tambah/kurang sampai 1.000 serta memeriksa kewajaran. |
+| G04-M03 | Agustus | Menjelaskan model perkalian/pembagian dan menyelesaikan konteks dengan sisa. |
+| G04-M04 | September | Menemukan faktor/kelipatan sederhana, pola, dan nilai yang belum diketahui. |
+| G04-M05 | Oktober | Membandingkan pecahan sederhana dan menghubungkan model pecahan-desimal-persen. |
+| G04-M06 | Januari | Mengukur/mengestimasi serta mengonversi cm-m dan g-kg dengan satuan tepat. |
+| G04-M07 | Februari | Mengklasifikasi dan menyusun/mengurai bangun berdasarkan sifat. |
+| G04-M08 | Maret–April | Membaca dan menyimpulkan data dari tabel/diagram dengan skala benar. |
+| G04-M09 | Mei | Menyelesaikan masalah lintas topik dan mengomunikasikan strategi. |
 
-### Milestone kalender untuk jalur ini
+**Penempatan kalender:** akhir Oktober–November untuk review SAS/UAS; Desember–awal Januari holiday mode; Maret–April sesuaikan beban Idulfitri; Mei–Juni konsolidasi akhir tahun; libur panjang akhir Juni–Juli berisi mini-games opsional.
 
-- Akhir November–awal Desember: tidak membuka materi berat baru; gunakan review, latihan campuran, dan remedial untuk SAS/UAS semester 1.
-- Akhir Desember–awal Januari: libur semester; materi inti tidak dikejar melalui tugas wajib.
-- Maret–April: sesuaikan beban dengan Idulfitri dan kalender aktual; jangan menumpuk target pada pekan libur.
-- Mei–Juni: konsolidasi, latihan komprehensif, dan review untuk ujian akhir tahun ajaran.
-- Akhir Juni–pertengahan Juli: mini-games/pengayaan opsional, bukan penuntasan bab wajib.
+## Audit prasyarat dan mastery
+- Prasyarat wajib sebelum perkalian/pembagian: nilai tempat, penjumlahan berulang, pengelompokan sama banyak.
+- Sebelum pecahan: pembagian sama banyak dan konsep keseluruhan.
+- Sebelum pengukuran luas/volume: pengulangan satuan persegi/kubik secara konkret.
+- Beri mastery tambahan untuk regrouping, makna sisa, kesetaraan pecahan, konversi satuan, dan interpretasi skala.
+- Lakukan placement/bridge bila siswa belum menguasai prasyarat Fase A; jangan menganggapnya sudah tuntas hanya karena naik kelas.
 
-### Aturan adaptasi target
-
-1. Target menunjukkan jendela utama pengajaran, bukan satu-satunya kesempatan belajar.
-2. Materi sulit/prasyarat harus mendapat siklus mastery tambahan sebelum siswa berpindah ke materi yang bergantung padanya.
-3. Jika diagnosis menunjukkan prasyarat belum dikuasai, lakukan bridge/remedial tanpa menghapus target kompetensi; sesuaikan kedalaman dan urutan mikro.
-4. Pekan ujian dan libur bukan pekan untuk mengejar materi inti yang tertunda secara paksa.
-5. Estimasi jumlah sesi per materi ditetapkan pada Chapter Session Planning berdasarkan cakupan, kedalaman, kesulitan, prasyarat, dan bukti diagnosis; satu baris materi tidak otomatis sama dengan satu sesi atau satu pekan.
+## Rujukan
+- Panduan Matematika Fase A–F BSKAP 2025: https://repositori.kemendikdasmen.go.id/33608/1/5.%20Final%20Panduan%20Mata%20Pelajaran%20Matematika_12_09_2025_Revisi%203.pdf
