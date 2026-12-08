@@ -8,7 +8,7 @@ export function injectComposerRuntime(html: string, appOrigin: string): string {
   // Remove previously injected CADAS tags regardless of the prior app origin or
   // attribute ordering. This makes regeneration/re-upload idempotent.
   const cleanHtml = html.replace(
-    /<script\b(?=[^>]*\bdata-cadas-composer-runtime=["'](?:mathlive|composer)["'])[^>]*>\s*<\/script>/gi,
+    /[ \t\r\n]*<script\b(?=[^>]*\bdata-cadas-composer-runtime=["'](?:mathlive|composer)["'])[^>]*>\s*<\/script>[ \t\r\n]*/gi,
     "",
   );
   const tags = mathLiveTag + "\n" + composerTag + "\n";
