@@ -27,6 +27,7 @@ const users = [
 ] as const;
 const authIds: string[] = [];
 let server: ReturnType<typeof createServer> | undefined;
+let createdAcademicLevel = false;
 const cookies: Record<string, string> = {};
 
 function assert(condition: unknown, message: string): asserts condition {
@@ -88,6 +89,7 @@ async function seedLearningFixture() {
   else {
     ids.level = randomUUID();
     await owner.query("INSERT INTO cadas.academic_levels(id,education_level,grade) VALUES($1,'SD',4)", [ids.level]);
+    createdAcademicLevel = true;
   }
   await owner.query("INSERT INTO cadas.programs(id,code,name,program_type) VALUES($1,$2,'CI HTTP Program','regular')", [ids.program, `CI-PROG-${suffix}`]);
   await owner.query(
@@ -138,6 +140,19 @@ async function cleanup() {
   const client = await owner.connect();
   try {
     await client.query("BEGIN");
+    await client.query(
+      "DELETE FROM cadas.teacher_reviews WHERE submission_id IN (SELECT id FROM cadas.answer_submissions WHERE session_id IN (SELECT id FROM cadas.learning_sessions WHERE student_user_id=$1))",
+      [ids.student],
+    );
+    await client.query(
+      "DELETE FROM cadas.assessment_results WHERE submission_id IN (SELECT id FROM cadas.answer_submissions WHERE session_id IN (SELECT id FROM cadas.learning_sessions WHERE student_user_id=$1))",
+      [ids.student],
+    );
+    await client.query("DELETE FROM cadas.answer_submissions WHERE session_id IN (SELECT id FROM cadas.learning_sessions WHERE student_user_id=$1)", [ids.student]);
+    await client.query("DELETE FROM cadas.learning_events WHERE student_user_id=$1", [ids.student]);
+    await client.query("DELETE FROM cadas.mastery_decisions WHERE student_user_id=$1", [ids.student]);
+    await client.query("DELETE FROM cadas.student_progress WHERE student_user_id=$1", [ids.student]);
+    await client.query("DELETE FROM cadas.audit_logs WHERE actor_user_id=ANY($1::uuid[])", [[ids.admin,ids.teacher,ids.student,ids.guardian,ids.academic]]);
     await client.query("DELETE FROM cadas.learning_sessions WHERE student_user_id=$1", [ids.student]);
     await client.query("DELETE FROM cadas.assignments WHERE id=$1", [ids.assignment]);
     await client.query("DELETE FROM cadas.class_members WHERE class_id=$1", [ids.classId]);
@@ -151,6 +166,7 @@ async function cleanup() {
     await client.query("DELETE FROM cadas.competencies WHERE id=$1", [ids.competency]);
     await client.query("DELETE FROM cadas.subjects WHERE id=$1", [ids.subject]);
     await client.query("DELETE FROM cadas.programs WHERE id=$1", [ids.program]);
+    if (createdAcademicLevel) await client.query("DELETE FROM cadas.academic_levels WHERE id=$1", [ids.level]);
     await client.query("DELETE FROM cadas.student_profiles WHERE user_id=$1", [ids.student]);
     await client.query("DELETE FROM cadas.teacher_profiles WHERE user_id=$1", [ids.teacher]);
     await client.query("DELETE FROM cadas.guardian_profiles WHERE user_id=$1", [ids.guardian]);
