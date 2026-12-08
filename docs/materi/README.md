@@ -5,8 +5,8 @@ Materi CADAS dipisahkan berdasarkan program agar kurikulum reguler tidak tercamp
 ## Kalender dan urutan kerja akademik
 - [Kalender Operasional Tahunan CADAS — Baseline Umum](KALENDER_AKADEMIK_CADAS_2026-2027_BASELINE.md) — mengacu kalender resmi Disdikbud Kota Balikpapan.
 - [Audit total urutan Matematika kelas 4–9](reguler/matematika/AUDIT-URUTAN-MATEMATIKA-KELAS-4-9.md) — temuan, revisi cakupan, prasyarat lintas kelas, dan status audit.
-- Material Mapping wajib diselesaikan sebelum Chapter Session Planning.
-- Chapter Session Planning baru menghitung target sesi setelah kalender efektif, cakupan materi, prasyarat, dan materi sulit dipadukan.
+- [Chapter Session Planning Matematika kelas 4–9](reguler/matematika/CHAPTER-SESSION-PLANNING-MATEMATIKA-KELAS-4-9.md) — estimasi siklus/sesi per bab, alur 3 online + 1 manual, dan standar penjelasan O1 wajib.
+- Tahap berikutnya setelah session planning: spesifikasi detail setiap sesi (tujuan, penjelasan, ilustrasi, cara cepat, contoh, latihan, dan bukti mastery), baru produksi HTML.
 
 ## Reguler
 - Lokasi: reguler/matematika/
@@ -23,4 +23,5 @@ Materi CADAS dipisahkan berdasarkan program agar kurikulum reguler tidak tercamp
 - Jangan menyalin mapping Reguler ke TKA atau sebaliknya.
 - Materi sulit/prasyarat harus ditandai sebelum estimasi sesi.
 - Sumber resmi dan versi dokumen dicantumkan pada setiap mapping.
-- Tidak ada angka sesi final pada tahap Material Mapping.
+- Setiap bab wajib diawali Sesi Online 1 berupa penjelasan materi dengan bahasa sesuai usia, ilustrasi yang menjelaskan konsep, dan cara cepat yang benar beserta batas penggunaannya.
+- Estimasi sesi adalah baseline dan dikalibrasi dengan bukti penguasaan siswa; bukan perhitungan hari efektif sekolah.
