@@ -93,11 +93,12 @@ BEGIN
     RAISE EXCEPTION 'record_essay_evaluation: actor must be a student' USING ERRCODE = '42501';
   END IF;
 
+  PERFORM pg_advisory_xact_lock(hashtextextended(p_submission_id::text, 0));
+
   SELECT * INTO v_submission
     FROM cadas.answer_submissions
    WHERE id = p_submission_id
-     AND student_user_id = cadas.current_actor_id()
-   FOR UPDATE;
+     AND student_user_id = cadas.current_actor_id();
   IF NOT FOUND THEN
     RAISE EXCEPTION 'record_essay_evaluation: submission not found' USING ERRCODE = 'P0002';
   END IF;
