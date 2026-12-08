@@ -220,51 +220,67 @@ function makePrompt(context: EssayEvaluationContext, deterministicChecks: EssayM
   ].join("\n");
 }
 
+let geminiKeyCursor = 0;
+
+function configuredGeminiKeys(): string[] {
+  const pool = Array.from({ length: 50 }, (_, index) => process.env[`GOOGLE_API_KEY_${index + 1}]?.trim())
+    .filter((key): key is string => Boolean(key));
+  if (pool.length) return pool;
+  const legacyKey = process.env.GEMINI_API_KEY?.trim();
+  return legacyKey ? [legacyKey] : [];
+}
+
 async function callGemini(
   context: EssayEvaluationContext,
   modelId: "gemini-4-neon" | "gemini-4-carbon",
   deterministicChecks: EssayMathCheck[],
 ): Promise<{ proposal: EssayModelProposal; latencyMs: number; thinkingLevel: "XHIGH" | "HIGH" }> {
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKeys = configuredGeminiKeys();
   const projectId = process.env.GOOGLE_CLOUD_PROJECT;
   const location = process.env.GOOGLE_CLOUD_LOCATION ?? "global";
-  if (!apiKey || !projectId || !["global", "us", "eu"].includes(location)) {
+  if (!apiKeys.length || !projectId || !["global", "us", "eu"].includes(location)) {
     throw new EssayEvaluatorError(
       "provider_not_configured",
-      "Gemini 4 requires GEMINI_API_KEY, GOOGLE_CLOUD_PROJECT, and a supported GOOGLE_CLOUD_LOCATION.",
+      "Gemini 4 requires GOOGLE_API_KEY_1..GOOGLE_API_KEY_50 (or legacy GEMINI_API_KEY), GOOGLE_CLOUD_PROJECT, and a supported GOOGLE_CLOUD_LOCATION.",
     );
   }
 
   const thinkingLevel = modelId === "gemini-4-neon" ? "XHIGH" : "HIGH";
   const startedAt = Date.now();
-  let response: Response;
-  try {
-    response = await fetch(
-      `https://aiplatform.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/locations/${encodeURIComponent(location)}/publishers/google/models/${modelId}:generateContent`,
-      {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          "x-goog-api-key": apiKey,
-        },
-        body: JSON.stringify({
-          contents: [{ role: "user", parts: [{ text: makePrompt(context, deterministicChecks) }] }],
-          generationConfig: {
-            thinkingConfig: { thinkingLevel },
-            maxOutputTokens: 32768,
-            responseMimeType: "application/json",
-            responseSchema: googleResponseSchema,
+  const firstKey = geminiKeyCursor++ % apiKeys.length;
+  let response: Response | undefined;
+  for (let attempt = 0; attempt < apiKeys.length; attempt += 1) {
+    const apiKey = apiKeys[(firstKey + attempt) % apiKeys.length];
+    try {
+      response = await fetch(
+        `https://aiplatform.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/locations/${encodeURIComponent(location)}/publishers/google/models/${modelId}:generateContent`,
+        {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            "x-goog-api-key": apiKey,
           },
-        }),
-        signal: AbortSignal.timeout(45_000),
-      },
-    );
-  } catch {
-    throw new EssayEvaluatorError("provider_unavailable", "Gemini provider request failed or timed out.");
+          body: JSON.stringify({
+            contents: [{ role: "user", parts: [{ text: makePrompt(context, deterministicChecks) }] }],
+            generationConfig: {
+              thinkingConfig: { thinkingLevel },
+              maxOutputTokens: 32768,
+              responseMimeType: "application/json",
+              responseSchema: googleResponseSchema,
+            },
+          }),
+          signal: AbortSignal.timeout(45_000),
+        },
+      );
+    } catch {
+      throw new EssayEvaluatorError("provider_unavailable", "Gemini provider request failed or timed out.");
+    }
+    // Rotate only for key-specific rejection or per-key rate limiting; never retry arbitrary 4xx/5xx.
+    if (response.ok || ![401, 403, 429].includes(response.status) || attempt === apiKeys.length - 1) break;
   }
 
-  if (!response.ok) {
-    throw new EssayEvaluatorError("provider_unavailable", `Gemini provider returned HTTP ${response.status}.`);
+  if (!response?.ok) {
+    throw new EssayEvaluatorError("provider_unavailable", `Gemini provider returned HTTP ${response?.status ?? "unknown"} after trying configured keys.`);
   }
 
   let payload: unknown;
