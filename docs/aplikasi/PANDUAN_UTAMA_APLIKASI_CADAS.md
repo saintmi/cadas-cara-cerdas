@@ -3292,3 +3292,44 @@ Do not create a new Neon branch or Git branch solely for this design. Before any
 Start with **D0 — Contract/schema audit**, not with adding a model SDK. Inspect the current API submission contract, assessment result schema, restricted database evaluator function, RLS policies and runtime role. Produce a field-by-field mapping for the proposed essay payload and assessment evidence. Only then implement the editor and backend contract in the existing approved work branch. This avoids building a front end that cannot be securely persisted or reconciled with the current database design.
 
 **Current status:** This section is a design proposal. No MathLive or Compute Engine package has been installed, no Gemini API key has been configured, no model call has been made, no evaluator code has been implemented, and no essay benchmark/backtest has been executed.
+
+
+## 38.13 D0 — READ-ONLY CONTRACT / SCHEMA AUDIT
+
+**Audit date:** 8 December 2026  
+**Source reviewed:** `work/p0-p4-nonprod`  
+**Status:** SOURCE REVIEW COMPLETE — NO CODE OR DATABASE CHANGES
+
+### Verified current contracts
+
+1. `api-handlers/learning/submissions.ts` accepts a POST envelope containing `sessionId`, `questionId`, `idempotencyKey` and `response`. The response is currently a generic JSON object capped at 20 KB. The handler authenticates a student, locks and validates the student's in-progress session, resolves the canonical question from the immutable package manifest, validates the response shape, stores `answer_submissions`, and invokes `cadas.evaluate_and_record_submission(submission_id)` in the same actor-scoped transaction.
+2. Duplicate idempotency keys are checked against student, session, question and stable response JSON. The duplicate path returns the existing assessment row if one exists.
+3. `src/lib/learning-contract.ts` currently defines `long_text` as `{ text: string }` with a 20,000-character maximum. It does not yet define ordered mixed prose/equation blocks, LaTeX, MathJSON, block IDs or response revision metadata.
+4. `src/lib/assessment-engine.ts` and SQL function `cadas.evaluate_and_record_submission(uuid)` both explicitly route `long_text` to `needs_review` with reason `long_text_requires_teacher_rubric_review`. The SQL function is deterministic PL/pgSQL and does not call an LLM.
+5. Migration `0009_private_assessment_rubrics.sql` stores private rubric JSON by package version, question and rubric version. It adds `max_score` and `rubric_version` to `assessment_results`.
+6. Migration `0011_private_assessment_executor.sql` creates a NOLOGIN/NOBYPASSRLS executor role. The SECURITY DEFINER evaluation function is owned by this role; the runtime role can execute the function but cannot directly INSERT assessment results after the later restricted-role migration.
+7. Migrations `0010` and `0012` enforce RLS on submissions, results and rubrics. Student result insertion is restricted to the isolated assessment executor. Private rubric SELECT is limited by actor role/assignment policy; the student runtime must not be given unrestricted rubric access.
+8. `src/lib/app-db.ts` uses `CADAS_RUNTIME_DATABASE_URL` and a transaction-local actor context through `withActor()`. This is the required application DB boundary for any new request-scoped database work.
+9. `src/lib/learning-intelligence.ts` consumes persisted score, max score, outcome and learning events to build the six current dimensions. It filters to accepted outcome values and valid score bounds; it does not currently consume criterion-level essay evidence or an AI evaluator's raw output.
+
+### Consequences for implementation
+
+- Do **not** replace the existing submission API with a parallel essay endpoint without a demonstrated need. Extend the current canonical response contract in a backward-compatible, versioned way, and keep the existing session ownership, package-version binding, transaction, and idempotency checks.
+- Keep the full original essay response in `answer_submissions.response` (or a versioned child representation if payload-size/revision requirements demand it). Preserve original LaTeX; MathJSON is derived, nullable data.
+- The existing database evaluator must not be treated as an AI service. A new server-side orchestration boundary is required for LLM evaluation.
+- The application runtime currently cannot simply SELECT all private rubric data for a student essay evaluation. Design a narrowly scoped, audited server-side context retrieval operation or a dedicated service boundary. It must return only the rubric for the already-authorized submission and must never expose it to student-facing HTML/API responses.
+- Do not let the browser provide the final score, outcome, confidence or criterion assessment. The server must validate the model's structured proposal against rubric bounds and evidence references before recording a result.
+- Preserve the isolated assessment-result write boundary. Any new result-recording operation must retain the existing executor/RLS guarantees, student ownership binding, package/rubric version binding, append-only audit semantics and idempotency.
+- Avoid holding a database transaction open during a slow external Gemini request. The likely implementation should persist/claim a submission, run the provider call outside the transaction under a server-only service boundary, then write the validated result in a short transaction. The exact pending/retry/job state must be designed against the existing schema before implementation.
+- Existing `assessment_results.rationale` is a JSONB field that can carry limited rationale metadata, but it is not by itself a substitute for normalized criterion-level evidence, source block references, model/prompt versioning, disagreement records and review workflow. Decide whether to add versioned evidence tables or a strictly validated versioned JSONB contract after schema and query-pattern review.
+- Learning Intelligence currently accepts `correct`, `partially_correct` and `incorrect` outcomes with valid numeric scores. An essay result marked `needs_review` or `unsupported` must remain excluded from mastery evidence until a validated result is finalized.
+
+### D0 acceptance
+
+<badge>PASS — READ-ONLY SOURCE MAPPING</badge>
+
+The key integration contracts and security boundaries have been identified from the reviewed branch source. This does not mean D0 schema migration review, implementation, provider connectivity, live database verification or browser acceptance has passed. No branch, database, migration, dependency, application code or production data was changed during this audit.
+
+### Next engineering action
+
+Prepare the versioned response schema and assessment lifecycle against the existing tables/functions, including pending/retry/idempotency behavior and a narrowly scoped private-rubric retrieval path. Review migration impact and RLS/executor grants before changing any schema. Then implement the editor and orchestration in the existing approved work branch; do not create another branch or Neon branch for this work.
