@@ -153,7 +153,15 @@ function LearningPlayer({ sessionId, onExit }: { sessionId: string; onExit: () =
       try {
         while (outbox.length) {
           const item = outbox[0];
-          await api(item.path, { method:"POST", body:JSON.stringify(item.body) });
+          const responseData = await api<Record<string, unknown>>(item.path, { method:"POST", body:JSON.stringify(item.body) });
+          if (item.path === "/api/learning/submissions" && responseData.aiEvaluation) {
+            const contentOrigin = getTrustedLearningOrigin(resource?.content_uri ?? "", window.location.origin);
+            if (contentOrigin) frame.current?.contentWindow?.postMessage({
+              type: "CADAS_ASSESSMENT_RESULT",
+              questionId: item.body.questionId,
+              result: responseData.aiEvaluation,
+            }, contentOrigin);
+          }
           if (item.path === "/api/learning/events" && item.body.eventType === "session.completed") {
             completionCommittedRef.current = true;
             if (trustedOrigin) frame.current?.contentWindow?.postMessage({ type:"CADAS_SUBMITTED" }, trustedOrigin);
@@ -316,7 +324,12 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
   const [progress, setProgress] = useState<Array<{student_user_id:string;competency_id:string;student_name:string;student_code:string;competency_name:string;subject_name:string;education_level?:string;grade?:number;status:string;evidence_count:number}>>([]);
   const [learningReports, setLearningReports] = useState<LearningIntelligenceReport[]>([]);
   const [children, setChildren] = useState<Array<{id:string;display_name:string;student_code:string;class_name?:string;relationship:string}>>([]);
-  const [pending, setPending] = useState<Array<{submission_id:string;student_name:string;student_code:string;question_id:string;assignment_title:string;assessment_score:number|null;max_score:number|null;previous_review_decision?:string|null}>>([]);
+  const [pending, setPending] = useState<Array<{
+    submission_id:string;student_name:string;student_code:string;question_id:string;assignment_title:string;
+    assessment_score:number|null;max_score:number|null;assessment_outcome?:string|null;evaluator_type?:string|null;
+    evaluator_version?:string|null;rubric_version?:number|null;previous_review_decision?:string|null;
+    assessment_evidence?:{feedback?:string;reviewReason?:string|null;dimensions?:Array<{id:string;weight:number;scorePercent:number;awardedScore:number;evidence:Array<{blockId:string;quote:string;explanation:string}>}>}|null;
+  }>>([]);
   const [reviewScores, setReviewScores] = useState<Record<string,string>>({});
   const [staff, setStaff] = useState<Array<{id:string;display_name:string;email:string;role:string}>>([]);
   const [catalog, setCatalog] = useState<{subjects:Array<{id:string;name:string}>;programs:Array<{id:string;name:string}>;academicLevels:Array<{id:string;education_level:string;grade:number}>;features?:{academicRole:boolean}}>({subjects:[],programs:[],academicLevels:[]});
@@ -356,7 +369,7 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
       tasks.push(api<{packages:Array<{package_version_id:string;version:string;package_type:string;publication_status:string;title:string}>}>("/api/packages").then(v => setPackageVersions(v.packages)));
       tasks.push(api<{competencies:typeof competencies}>("/api/competencies").then(v => setCompetencies(v.competencies)));
       tasks.push(api<{students:Array<{id:string;display_name:string;student_code:string}>}>("/api/students").then(v => setStudents(v.students)));
-      tasks.push(api<{submissions:Array<{submission_id:string;student_name:string;student_code:string;question_id:string;assignment_title:string;assessment_score:number|null;max_score:number|null;previous_review_decision?:string|null}>}>("/api/teacher/submissions").then(v => setPending(v.submissions)));
+      tasks.push(api<{submissions:typeof pending}>("/api/teacher/submissions").then(v => setPending(v.submissions)));
     } else if (profile.role === "guardian") {
       tasks.push(api<{assignments:Assignment[]}>("/api/assignments").then(v => setAssignments(v.assignments)));
       tasks.push(api<{children:Array<{id:string;display_name:string;student_code:string;class_name?:string;relationship:string}>}>("/api/guardians/students").then(v => setChildren(v.children)));
@@ -759,7 +772,7 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
           </section>
           {profile.role === "teacher" && <section className="dashboard-panel">
             <div className="panel-heading"><h2>Jawaban menunggu review</h2><span>{pending.length}</span></div>
-            {pending.length ? pending.map(x=><article className="data-row review-row" key={x.submission_id}><div><strong>{x.student_name} · {x.student_code}</strong><small>{x.assignment_title} · {x.question_id} · Nilai otomatis: {x.assessment_score===null?"perlu review":String(x.assessment_score)+" / "+String(x.max_score??"—")}{x.previous_review_decision?" · review sebelumnya: "+x.previous_review_decision:""}</small></div><div className="row-actions"><button className="small-button" disabled={busyId===x.submission_id} onClick={()=>reviewSubmission(x.submission_id,"confirmed")}>Konfirmasi</button><input className="review-score-input" aria-label={"Nilai koreksi 0 sampai 100 untuk "+x.question_id} type="number" min="0" max="100" step="0.1" placeholder="Nilai 0–100" value={reviewScores[x.submission_id]??""} onChange={e=>setReviewScores(current=>({...current,[x.submission_id]:e.target.value}))}/><button className="small-button" disabled={busyId===x.submission_id||reviewScores[x.submission_id]===undefined||reviewScores[x.submission_id]===""||!Number.isFinite(Number(reviewScores[x.submission_id]))||Number(reviewScores[x.submission_id])<0||Number(reviewScores[x.submission_id])>100} onClick={()=>reviewSubmission(x.submission_id,"corrected",Number(reviewScores[x.submission_id]))}>Simpan koreksi</button><button className="small-button secondary" disabled={busyId===x.submission_id} onClick={()=>reviewSubmission(x.submission_id,"needs_follow_up")}>Tindak lanjut</button></div></article>) : <p className="empty-state">Tidak ada jawaban yang menunggu review.</p>}
+            {pending.length ? pending.map(x=><article className="data-row review-row" key={x.submission_id}><div><strong>{x.student_name} · {x.student_code}</strong><small>{x.assignment_title} · {x.question_id} · Nilai otomatis: {x.assessment_score===null?"perlu review":String(x.assessment_score)+" / "+String(x.max_score??"—")}{x.evaluator_type ? " · "+x.evaluator_type : ""}{x.previous_review_decision?" · review sebelumnya: "+x.previous_review_decision:""}</small>{x.assessment_evidence?.feedback && <details className="essay-evidence"><summary>Bukti dan feedback evaluator</summary><p>{x.assessment_evidence.feedback}</p>{x.assessment_evidence.reviewReason && <p>Alasan review: {x.assessment_evidence.reviewReason}</p>}{x.assessment_evidence.dimensions?.map(d=><p key={d.id}><strong>{d.id}</strong>: {d.scorePercent}% · {d.awardedScore} poin{d.evidence.map(e=>" · "+e.blockId+": “"+e.quote+"”").join("")}</p>)}</details>}</div><div className="row-actions"><button className="small-button" disabled={busyId===x.submission_id} onClick={()=>reviewSubmission(x.submission_id,"confirmed")}>Konfirmasi</button><input className="review-score-input" aria-label={"Nilai koreksi 0 sampai 100 untuk "+x.question_id} type="number" min="0" max="100" step="0.1" placeholder="Nilai 0–100" value={reviewScores[x.submission_id]??""} onChange={e=>setReviewScores(current=>({...current,[x.submission_id]:e.target.value}))}/><button className="small-button" disabled={busyId===x.submission_id||reviewScores[x.submission_id]===undefined||reviewScores[x.submission_id]===""||!Number.isFinite(Number(reviewScores[x.submission_id]))||Number(reviewScores[x.submission_id])<0||Number(reviewScores[x.submission_id])>100} onClick={()=>reviewSubmission(x.submission_id,"corrected",Number(reviewScores[x.submission_id]))}>Simpan koreksi</button><button className="small-button secondary" disabled={busyId===x.submission_id} onClick={()=>reviewSubmission(x.submission_id,"needs_follow_up")}>Tindak lanjut</button></div></article>) : <p className="empty-state">Tidak ada jawaban yang menunggu review.</p>}
           </section>}
           <section className="dashboard-panel">
             <div className="panel-heading"><h2>{profile.role === "student" ? "Perkembangan kompetensi" : "Ringkasan progres kompetensi"}</h2><span>{progress.length}</span></div>
