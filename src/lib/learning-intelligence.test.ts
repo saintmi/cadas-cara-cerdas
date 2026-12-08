@@ -11,8 +11,13 @@ describe("Learning Intelligence evidence rules",()=>{
   expect(report.competencies[0].dimensions.find(x=>x.key==="concept_understanding")?.value).toBeNull();
  });
  it("computes weighted concept results only from scored answers",()=>{
-  const [report]=buildLearningIntelligence({competencies:[competency],assessments:[assessment("s1","2026-01-01T00:00:00Z"),{...assessment("s1","2026-01-02T00:00:00Z","incorrect"),score:0}],events:[],sessions:[]},[student]);
-  expect(report.competencies[0].dimensions[0]).toMatchObject({value:50,status:"needs_support",evidenceCount:2});
+  const [report]=buildLearningIntelligence({competencies:[competency],assessments:[
+   assessment("s1","2026-01-01T00:00:00Z"),
+   {...assessment("s1","2026-01-02T00:00:00Z","incorrect"),score:0},
+   {...assessment("s2","2026-01-03T00:00:00Z"),questionId:"Q2"},
+   {...assessment("s3","2026-01-04T00:00:00Z"),questionId:"Q3",score:5},
+  ],events:[],sessions:[]},[student]);
+  expect(report.competencies[0].dimensions[0]).toMatchObject({value:50,status:"needs_support",evidenceCount:3});
  });
  it("counts standard and fast method events separately",()=>{
   const events=["method.standard_used","method.fast_used"].map(eventType=>({studentUserId:"student-1",competencyId:"c1",sessionId:"s1",eventType,occurredAt:"2026-01-01T00:00:00Z",payload:{methodId:"M1",questionId:"Q1"}}));
