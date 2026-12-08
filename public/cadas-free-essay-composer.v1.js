@@ -41,6 +41,7 @@
     ".cadas-essay-block math-field{display:block;width:100%;min-height:58px;padding:12px;border:1px solid #cbd7e5;border-radius:9px;background:#fff;font-size:1.25rem}",
     ".cadas-essay-block-actions{justify-content:flex-end;margin-top:8px}",
     ".cadas-essay-status{min-height:20px;margin:8px 0;color:#52677b;font:12px/1.5 system-ui}",
+    ".cadas-essay-feedback{margin:10px 0;padding:12px;border-radius:10px;background:#f1f6fa;color:#17324d;font:13px/1.6 system-ui;white-space:pre-wrap}",
     "@media(max-width:560px){[data-cadas-essay-composer-root]{padding:12px}.cadas-essay-toolbar button{flex:1 1 auto}.cadas-essay-block math-field{font-size:1.1rem}}"
   ].join("");
   document.head.appendChild(style);
@@ -185,6 +186,7 @@
       questionId: marker.dataset.questionId,
       blocks: [{ id: makeId(), type: "text", text: "" }],
       status: document.createElement("p"),
+      feedback: document.createElement("p"),
       blockHost: document.createElement("div"),
       submit: document.createElement("button")
     };
@@ -210,6 +212,9 @@
     root.keyboardToggle = keyboardToggle;
     root.status.className = "cadas-essay-status";
     root.status.setAttribute("aria-live", "polite");
+    root.feedback.className = "cadas-essay-feedback";
+    root.feedback.setAttribute("aria-live", "polite");
+    root.feedback.hidden = true;
     root.submit.type = "button";
     root.submit.className = "primary";
     root.submit.textContent = "Kirim jawaban esai";
@@ -233,7 +238,7 @@
       send({ type: "CADAS_CHECKPOINT", drafts: clone(resumeDrafts) });
       setStatus(root, "Jawaban dikirim. Menunggu konfirmasi penyimpanan...");
     });
-    panel.append(toolbar, root.blockHost, root.status, root.submit);
+    panel.append(toolbar, root.blockHost, root.status, root.feedback, root.submit);
     marker.hidden = true;
     marker.insertAdjacentElement("afterend", panel);
     root.panel = panel;
@@ -274,6 +279,22 @@
         render(root);
         root.setEnabled(canSubmit);
         setStatus(root, saved ? "Draft atau jawaban sebelumnya dipulihkan." : "Teks dan rumus tersimpan otomatis selama sesi berlangsung.");
+      });
+    } else if (event.data.type === "CADAS_ASSESSMENT_RESULT") {
+      var result = event.data.result && typeof event.data.result === "object" ? event.data.result : {};
+      roots.forEach(function (root) {
+        if (root.questionId !== event.data.questionId) return;
+        root.feedback.hidden = false;
+        if (result.status === "assessed" && typeof result.feedback === "string") {
+          root.feedback.textContent = "Umpan balik penilaian awal: " + result.feedback;
+          setStatus(root, "Penilaian awal selesai. Guru tetap dapat meninjau hasil.");
+        } else if (result.status === "needs_review" || result.status === "unsupported") {
+          root.feedback.textContent = "Jawaban tersimpan. Bagian tertentu memerlukan pemeriksaan guru.";
+          setStatus(root, "Jawaban diterima dan menunggu verifikasi guru.");
+        } else {
+          root.feedback.textContent = "Jawaban tersimpan. Evaluator belum tersedia; jawaban tetap dapat ditinjau guru.";
+          setStatus(root, "Jawaban tersimpan.");
+        }
       });
     } else if (event.data.type === "CADAS_SUBMITTED") {
       canSubmit = false;
