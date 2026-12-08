@@ -35,7 +35,7 @@
   style.textContent = [
     "[data-cadas-essay-composer-root]{margin:16px 0;padding:16px;border:1px solid #d9e2ef;border-radius:14px;background:#fff;color:#17324d}",
     ".cadas-essay-toolbar,.cadas-essay-block-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}",
-    ".cadas-essay-toolbar{margin-bottom:12px}",
+    ".cadas-essay-toolbar{margin-bottom:12px;position:sticky;top:0;z-index:2147483000;background:#fff;padding:8px 0;border-radius:8px}",
     ".cadas-essay-composer-root button{border:1px solid #cbd7e5;border-radius:9px;padding:9px 12px;background:#f5f8fc;color:#17324d;font:600 13px system-ui;cursor:pointer}",
     ".cadas-essay-composer-root button.primary{background:#173f55;color:#fff;border-color:#173f55}",
     ".cadas-essay-block{margin:12px 0;padding:12px;border:1px solid #e3eaf2;border-radius:12px}",
