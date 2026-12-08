@@ -1,56 +1,52 @@
 # Material Mapping — TKA Matematika SMP Kelas 9
-Jalur TKA terpisah dari Matematika Reguler Kelas 9. Sumber normatif: Perka BSKAP 047/H/AN/2025.
 
-| Kode | Domain/submateri resmi | Kompetensi yang dipetakan | Materi sulit |
+**Sumber normatif:** Perka BSKAP Nomor 047/H/AN/2025, Kerangka Asesmen TKA SD/MI dan SMP/MTs. Jalur TKA terpisah dari Matematika Reguler kelas 9 dan tidak menggantikan keseluruhan CP Fase D.
+
+## Urutan domain TKA dan prasyarat
+
+| Urutan / kode | Domain resmi dan cakupan | Kompetensi dan bentuk representasi | Titik sulit / prasyarat |
 |---|---|---|---|
-| T9M-01 | Bilangan real | Perbandingan/sifat bilangan, operasi, estimasi, faktorisasi prima, rasio, skala, proporsi, laju, senilai/berbalik nilai; bilangan bulat/rasional/irasional, pangkat, akar, notasi ilmiah | Irasional/akar, notasi ilmiah, laju berbalik nilai |
-| T9M-02 | Persamaan/pertidaksamaan linear | PLSV, pertidaksamaan linear satu variabel, SPLDV | Pemodelan dan interpretasi solusi |
-| T9M-03 | Bentuk aljabar | Bentuk aljabar dan sifat komutatif, asosiatif, distributif | Ekuivalensi dan manipulasi simbol |
-| T9M-04 | Fungsi | Relasi/fungsi, domain, kodomain, range dan representasi | Berpindah tabel/diagram/grafik/aturan |
-| T9M-05 | Barisan/deret | Barisan berhingga dan deret berhingga | Generalisasi pola dan jumlah |
-| T9M-06 | Objek geometri | Hubungan sudut garis berpotongan/sejajar-transversal; sudut segitiga; Pythagoras; kongruen/sebangun; jaring-jaring prisma, tabung, limas, kerucut | Pembuktian, kesebangunan dan visualisasi |
-| T9M-07 | Transformasi | Refleksi, translasi, rotasi, dilatasi pada titik/garis/bangun | Koordinat dan faktor skala |
-| T9M-08 | Pengukuran | Keliling/luas poligon dan lingkaran termasuk gabungan; volume prisma, limas, bola | Bangun gabungan dan konsistensi satuan |
-| T9M-09 | Data | Pertanyaan statistik, penyajian/interpretasi, mean, median, modus, range, perbandingan pemusatan/penyebaran | Membandingkan distribusi |
-| T9M-10 | Peluang | Peluang dan frekuensi relatif kejadian tunggal | Teoretis vs empiris |
+| 1 — T9M-01 | Bilangan real | Perbandingan/sifat bilangan, operasi aritmetika, estimasi, faktorisasi prima, rasio (skala, proporsi, laju perubahan), senilai/berbalik nilai; bilangan bulat, rasional/irasional, pangkat bulat, akar, notasi ilmiah. | Operasi rasional, faktor prima, akar, notasi ilmiah, pemodelan rasio/laju. |
+| 2 — T9M-02 | Persamaan dan pertidaksamaan linear | PLSV, pertidaksamaan linear satu variabel, SPLDV; model, penyelesaian dan interpretasi konteks. | Operasi invers, distributif, representasi dua variabel. |
+| 3 — T9M-03 | Bentuk aljabar | Bentuk aljabar dan sifat komutatif, asosiatif, distributif; ekuivalensi ekspresi. | Variabel, suku sejenis, manipulasi simbol dan tanda negatif. |
+| 4 — T9M-04 | Fungsi | Relasi/fungsi, domain, kodomain, range dan penyajian dalam diagram/tabel/pasangan berurutan/grafik. | Koordinat dan berpindah representasi. |
+| 5 — T9M-05 | Barisan dan deret | Barisan berhingga bilangan dan deret berhingga bilangan; pola, aturan suku, dan jumlah. | Generalisasi pola, operasi aljabar, membedakan suku dan jumlah suku. |
+| 6 — T9M-06 | Objek geometri | Hubungan sudut pada garis berpotongan dan garis sejajar-transversal, sudut segitiga, Pythagoras, kekongruenan/kesebangunan bangun datar, jaring-jaring prisma/tabung/limas/kerucut. | Penalaran sudut, kuadrat/akar, rasio, visualisasi jaring-jaring. |
+| 7 — T9M-07 | Transformasi geometri | Transformasi tunggal refleksi, translasi, rotasi, dilatasi terhadap titik, garis dan bangun datar pada bidang. | Koordinat, orientasi, faktor skala. |
+| 8 — T9M-08 | Pengukuran | Keliling/luas poligon, daerah lingkaran dan gabungannya; volume prisma, limas dan bola. | Rumus dan pemilihan model, satuan, bangun gabungan, interpretasi ukuran. |
+| 9 — T9M-09 | Data | Merumuskan pertanyaan, menyajikan dan menginterpretasi data; mean, median, modus, range; membandingkan ukuran pemusatan dan penyebaran beberapa kelompok data. Penyajian meliputi diagram batang, garis, lingkaran dan tabel. | Membaca skala, data ekstrem, membandingkan distribusi, memilih ukuran yang tepat. |
+| 10 — T9M-10 | Peluang | Peluang dan frekuensi relatif kejadian tunggal. | Ruang sampel sederhana, membedakan peluang teoretis dan frekuensi relatif. |
 
-Lintas domain: pengetahuan dan representasi matematis, logika/penalaran, pemecahan masalah, koneksi; level kognitif pengetahuan-pemahaman, aplikasi, penalaran (analisis, masalah nonrutin, evaluasi, kesimpulan, generalisasi). Bentuk soal: PG sederhana, PGK multiple answers, PGK kategori; stimulus tunggal/grup.
+## Target waktu persiapan berbasis kalender CADAS
 
-Sumber resmi:
-- Perka BSKAP 047/H/AN/2025: https://pusmendik.kemendikdasmen.go.id/uploads/regulasi/6023_Salinan%20Perkaban%20Nomor%2047%20Tahun%202025%20tentang%20Kerangka%20Asesmen%20TKA_SD_MI%20dan%20SMP_MTs.pdf
-- Portal TKA: https://pusmendik.kemendikdasmen.go.id/tka/
+Jendela indikatif persiapan Januari–April adalah patokan produksi CADAS, bukan tanggal ujian resmi. Perbarui setelah jadwal TKA tahunan diterbitkan.
 
-
-## Target waktu penguasaan materi berbasis kalender CADAS
-
-**Status target:** baseline tahunan fleksibel, bukan tanggal ujian sekolah. Jendela ujian/libur dapat bergeser sekitar 1–2 minggu. Idulfitri mengikuti tanggal aktual setiap tahun.
-
-Jalur TKA berdiri sendiri dari Reguler. Target disusun untuk membangun kesiapan bertahap sebelum jendela TKA indikatif Maret–April. Jadwal resmi tahunan tetap menjadi acuan final.
-
-| Kode materi | Target pengajaran utama | Target penguasaan / bukti belajar |
+| Kode | Target pengajaran utama | Bukti penguasaan minimum |
 |---|---|---|
-| T9M-01 | Januari | Penguasaan konsep dan latihan aplikasi; tingkatkan penalaran setelah prasyarat stabil. |
-| T9M-02 | Januari | Penguasaan konsep dan latihan aplikasi; tingkatkan penalaran setelah prasyarat stabil. |
-| T9M-03 | Januari–Februari | Penguasaan konsep dan latihan aplikasi; tingkatkan penalaran setelah prasyarat stabil. |
-| T9M-04 | Februari | Penguasaan konsep dan latihan aplikasi; tingkatkan penalaran setelah prasyarat stabil. |
-| T9M-05 | Februari | Penguasaan konsep dan latihan aplikasi; tingkatkan penalaran setelah prasyarat stabil. |
-| T9M-06 | Februari–Maret | Penguasaan konsep dan latihan aplikasi; tingkatkan penalaran setelah prasyarat stabil. |
-| T9M-07 | Maret | Penguasaan konsep dan latihan aplikasi; tingkatkan penalaran setelah prasyarat stabil. |
-| T9M-08 | Maret | Penguasaan konsep dan latihan aplikasi; tingkatkan penalaran setelah prasyarat stabil. |
-| T9M-09 | Maret–April | Penguasaan konsep dan latihan aplikasi; tingkatkan penalaran setelah prasyarat stabil. |
-| T9M-10 | April | Penguasaan konsep dan latihan aplikasi; tingkatkan penalaran setelah prasyarat stabil. |
+| T9M-01 | Januari | Menalar operasi bilangan real, estimasi, dan rasio dalam konteks. |
+| T9M-02 | Januari | Memodelkan dan menyelesaikan PLSV, pertidaksamaan dan SPLDV. |
+| T9M-03 | Januari–Februari | Menyederhanakan bentuk aljabar dan menjelaskan ekuivalensi. |
+| T9M-04 | Februari | Menafsirkan relasi/fungsi dalam berbagai representasi. |
+| T9M-05 | Februari | Menentukan aturan barisan dan jumlah deret berhingga. |
+| T9M-06 | Februari–Maret | Menalar sudut, Pythagoras, kesebangunan/kongruen dan jaring-jaring. |
+| T9M-07 | Maret | Menentukan hasil transformasi dan menjelaskan aturan koordinat. |
+| T9M-08 | Maret | Menyelesaikan masalah keliling/luas/volume sesuai cakupan resmi. |
+| T9M-09 | Maret–April | Menganalisis dan membandingkan data beberapa kelompok. |
+| T9M-10 | April | Menentukan dan menafsirkan peluang/frekuensi relatif kejadian tunggal. |
 
-### Milestone kalender untuk jalur ini
+## Blueprint latihan CADAS
+Setiap domain harus mempunyai tiga tingkat kognitif:
+1. **Pengetahuan/pemahaman:** menghitung, mengidentifikasi, membaca representasi.
+2. **Aplikasi:** memodelkan konteks dan menginterpretasikan hasil.
+3. **Penalaran:** menganalisis hubungan beberapa konsep, memecahkan masalah nonrutin, mengevaluasi strategi, menyimpulkan dan menggeneralisasi.
 
-- Januari–Februari: diagnosis dan penguatan prasyarat lintas domain.
-- Februari–Maret: latihan aplikasi, variasi representasi, dan penalaran.
-- Menjelang jendela indikatif TKA Maret–April: simulasi dan evaluasi kesalahan; sesuaikan dengan jadwal resmi.
-- Setelah TKA: jalur Reguler tetap berjalan sesuai kebutuhan belajar dan transisi kelas.
+Latihan harus memuat stimulus tunggal/grup serta pilihan ganda sederhana, PGK MCMA dan PGK kategori. Logika matematika diintegrasikan ke domain, bukan dijadikan bab terpisah.
 
-### Aturan adaptasi target
+## Batas jalur Reguler dan TKA
+- Reguler menyelesaikan seluruh CP Fase D, termasuk kompetensi yang tidak masuk cakupan TKA.
+- TKA adalah jalur latihan asesmen terstandar dengan blueprint tersendiri; tidak boleh menjadi alasan memangkas pembelajaran Reguler.
+- Materi beririsan dapat menjadi prasyarat, tetapi stimulus, urutan drill, simulasi, dan analisis hasil TKA harus disusun khusus.
 
-1. Target menunjukkan jendela utama pengajaran, bukan satu-satunya kesempatan belajar.
-2. Materi sulit/prasyarat harus mendapat siklus mastery tambahan sebelum siswa berpindah ke materi yang bergantung padanya.
-3. Jika diagnosis menunjukkan prasyarat belum dikuasai, lakukan bridge/remedial tanpa menghapus target kompetensi; sesuaikan kedalaman dan urutan mikro.
-4. Pekan ujian dan libur bukan pekan untuk mengejar materi inti yang tertunda secara paksa.
-5. Estimasi jumlah sesi per materi ditetapkan pada Chapter Session Planning berdasarkan cakupan, kedalaman, kesulitan, prasyarat, dan bukti diagnosis; satu baris materi tidak otomatis sama dengan satu sesi atau satu pekan.
+## Rujukan resmi
+- Perka BSKAP 047/H/AN/2025 (lampiran kerangka asesmen): https://pusmendik.kemendikdasmen.go.id/tka/files/09159.pdf
+- Portal kerangka TKA SMP: https://pusmendik.kemendikdasmen.go.id/tka/kerangka/smp/
