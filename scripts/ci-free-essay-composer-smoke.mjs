@@ -23,7 +23,7 @@ const mime = {
 };
 let appOrigin = "";
 let contentOrigin = "";
-const parentHtml = () => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Composer host test</title></head><body><iframe id="player" title="Essay player" src="${contentOrigin}/lesson.html"></iframe><script>
+const parentHtml = () => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Composer host test</title></head><body><iframe id="player" title="Essay player" sandbox="allow-scripts allow-forms allow-same-origin" src="${contentOrigin}/lesson.html"></iframe><script>
 window.__cadasMessages = [];
 const frame = document.getElementById("player");
 window.__contentOrigin = "${contentOrigin}";
@@ -111,6 +111,9 @@ try {
   ),null,{timeout:5000});
   const keyboardPolicy = await math.getAttribute("math-virtual-keyboard-policy");
   if (keyboardPolicy !== "sandboxed") throw new Error("MathLive virtual keyboard is not configured for the iframe sandbox.");
+  await math.focus();
+  const keyboardVisible = await math.evaluate(() => Boolean(window.mathVirtualKeyboard?.visible));
+  if (!keyboardVisible) throw new Error("MathLive virtual keyboard did not open inside the sandboxed mobile iframe.");
   await frame.getByRole("button",{name:"Kirim jawaban esai"}).click();
   await page.waitForFunction(() => window.__cadasMessages.some(message =>
     message.type === "CADAS_SUBMISSION" && message.questionId === "ESSAY-Q01"

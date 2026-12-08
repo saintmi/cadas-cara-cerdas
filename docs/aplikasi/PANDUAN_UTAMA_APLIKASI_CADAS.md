@@ -3633,7 +3633,7 @@ Pekerjaan P0–P4 dinyatakan selesai hanya bila:
 - MathLive is pinned to `0.111.4` (MIT).
 - Production build copies the versioned UMD runtime, fonts, sounds and license to `public/mathlive/0.111.4/`.
 - Long-text package uploads are augmented with two first-party, version-pinned script references. No public CDN is used.
-- Versioned MathLive assets receive immutable cache headers and cross-origin font access headers so Blob-hosted lesson HTML can load the app-hosted fonts.
+- Versioned MathLive assets receive immutable cache headers and cross-origin font access headers so Blob-hosted lesson HTML can load the app-hosted fonts. Runtime injection uses `CADAS_PUBLIC_APP_URL`, falling back to `BETTER_AUTH_URL`; the configured value must be the exact public application origin students use.
 - The uploaded HTML hash is calculated after controlled runtime injection; the published package hash therefore covers the actual delivered HTML.
 
 ## 40.2 Essay response contract
