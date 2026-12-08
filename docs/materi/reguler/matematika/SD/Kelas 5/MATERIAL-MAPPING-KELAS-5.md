@@ -1,53 +1,46 @@
 # Material Mapping — Matematika Reguler Kelas 5 SD
-Fase CP C. Pembagian materi kelas 5/6 di bawah adalah sequencing CADAS, bukan pembagian resmi CP. Selaraskan dengan ATP sekolah sasaran.
 
-| Kode | Kelompok materi | Cakupan | Materi sulit / prasyarat |
+**Fase acuan:** C (umumnya kelas 5–6). CP ditetapkan pada akhir fase; urutan kelas 5/6 adalah rancangan progresi CADAS dan harus dicocokkan dengan ATP sekolah.
+
+## Urutan materi dan prasyarat
+
+| Urutan / kode | Kelompok materi | Cakupan kompetensi yang harus tampak | Prasyarat dan titik sulit |
 |---|---|---|---|
-| G05-M01 | Bilangan cacah besar dan operasi | Nilai tempat, operasi multi-digit, operasi campuran, estimasi dan soal multi-langkah | Urutan operasi, pemilihan operasi, estimasi |
-| G05-M02 | Faktor, kelipatan, KPK/FPB | Faktorisasi, faktor/kelipatan, KPK/FPB dan masalah periodik/pengelompokan | Memilih KPK atau FPB berdasarkan struktur masalah |
-| G05-M03 | Pecahan | Pecahan senilai, membandingkan/mengurutkan, garis bilangan, tambah-kurang sesuai ATP | Penyebut berbeda dan model keseluruhan |
-| G05-M04 | Desimal dan persen | Hubungan pecahan-desimal-persen, nilai tempat desimal, konteks | Konversi dan nilai tempat |
-| G05-M05 | Rasio awal | Perbandingan dua kuantitas, tabel rasio, skala dan laju satuan pengantar | Hubungan multiplikatif, bukan selisih |
-| G05-M06 | Pengukuran dan geometri datar | Konversi satuan, keliling, luas sesuai ATP, sudut dan sifat bangun | Satuan kuadrat dan pemilihan rumus |
-| G05-M07 | Bangun ruang | Unsur kubus/balok, jaring-jaring, volume awal sesuai ATP | Visualisasi 2D–3D; luas permukaan vs volume |
-| G05-M08 | Data | Pengumpulan, tabel, diagram, interpretasi dan kesimpulan | Membaca skala dan argumen berbasis data |
-| G05-M09 | Pemecahan masalah terpadu | Integrasi bilangan, pecahan, rasio, pengukuran, geometri dan data | Transfer dan pemilihan representasi |
+| 1 — G05-M01 | Bilangan cacah sampai 1.000.000 dan uang | Nilai tempat, komposisi/dekomposisi, operasi cacah sampai 100.000, estimasi, masalah uang dan konteks multi-langkah. | Nilai tempat sampai 10.000; pemilihan operasi dan pemeriksaan kewajaran. |
+| 2 — G05-M02 | Operasi dan kalimat matematika terbuka | Nilai yang belum diketahui pada kalimat tambah/kurang/kali/bagi; sifat operasi dan strategi hitung fleksibel. | Memahami kesetaraan; hubungan operasi invers. |
+| 3 — G05-M03 | Faktor, kelipatan, KPK dan FPB | Faktor/kelipatan, faktorisasi, KPK/FPB, masalah periodik dan pengelompokan. | Membedakan struktur masalah KPK vs FPB; faktorisasi prima bertahap. |
+| 4 — G05-M04 | Pecahan dan pecahan campuran | Representasi, garis bilangan, pecahan senilai, membandingkan/mengurutkan termasuk pecahan campuran, tambah-kurang pecahan dengan model dan penyebut sama/kelipatan sederhana. | Keseluruhan, pecahan senilai, kelipatan persekutuan; penyebut berbeda. |
+| 5 — G05-M05 | Desimal dan persen | Mengubah pecahan ke bentuk lain; membandingkan/mengurutkan desimal satu angka di belakang koma; persen sebagai representasi bagian dari seratus dan konteks uang sederhana. | Nilai tempat desimal; jangan mengajarkan konversi sebagai trik tanpa makna. |
+| 6 — G05-M06 | Pola, rasio satuan dan proporsi awal | Pola membesar/mengecil berbasis kali-bagi; rasio satuan; masalah proporsi sehari-hari menggunakan perkalian/pembagian. | Penalaran multiplikatif, bukan membandingkan selisih. |
+| 7 — G05-M07 | Pengukuran, keliling, luas dan sudut | Keliling/luas segitiga, segiempat, segi banyak dan gabungan; durasi waktu; mengukur sudut pada bangun atau dua garis berpotongan. | Satuan persegi; membedakan keliling/luas; sudut sebagai besar putaran. |
+| 8 — G05-M08 | Geometri ruang dan peta berpetak | Mengonstruksi/mengurai kubus, balok dan gabungannya; tampak depan/atas/samping; karakteristik bangun; lokasi pada peta berpetak. | Visualisasi 2D–3D; orientasi dan koordinat sederhana. |
+| 9 — G05-M09 | Data dan peluang awal | Menyajikan/menganalisis data gambar, piktogram, diagram batang, tabel frekuensi; membandingkan kemungkinan kejadian dalam percobaan acak. | Skala dan tabel; peluang lebih besar/kecil bukan frekuensi harapan formal. |
 
-Prioritas penguatan: pecahan, KPK/FPB kontekstual, desimal-persen, rasio, luas/keliling dan konversi satuan. Kelas 5 harus membangun prasyarat kelas 6 tanpa memindahkan seluruh materi kelas 6 ke kelas 5.
+## Target waktu penguasaan berbasis kalender CADAS
 
-Sumber: Panduan Matematika Fase A–F BSKAP 2025 https://repositori.kemendikdasmen.go.id/33608/1/5.%20Final%20Panduan%20Mata%20Pelajaran%20Matematika_12_09_2025_Revisi%203.pdf
+Ritme reguler: 1 sesi manual + 3 sesi online per mata pelajaran per minggu. Jendela dapat bergeser 1–2 minggu; Idulfitri menyesuaikan tanggal aktual.
 
-
-## Target waktu penguasaan materi berbasis kalender CADAS
-
-**Status target:** baseline tahunan fleksibel, bukan tanggal ujian sekolah. Jendela ujian/libur dapat bergeser sekitar 1–2 minggu. Idulfitri mengikuti tanggal aktual setiap tahun.
-
-Jalur Reguler mengikuti ritme satu sesi manual + tiga sesi online per mata pelajaran per minggu. Materi semester 1 ditargetkan tuntas sebelum SAS/UAS akhir November–awal Desember. Materi semester 2 ditargetkan tuntas sebelum review/ujian akhir tahun ajaran Mei–Juni.
-
-| Kode materi | Target pengajaran utama | Target penguasaan / bukti belajar |
+| Kode | Target pengajaran utama | Bukti penguasaan minimum |
 |---|---|---|
-| G05-M01 | Juli | Tuntaskan konsep, latihan bertingkat, aplikasi konteks, lalu cek penguasaan. |
-| G05-M02 | Juli–Agustus | Tuntaskan konsep, latihan bertingkat, aplikasi konteks, lalu cek penguasaan. |
-| G05-M03 | Agustus | Tuntaskan konsep, latihan bertingkat, aplikasi konteks, lalu cek penguasaan. |
-| G05-M04 | September–Oktober | Tuntaskan konsep, latihan bertingkat, aplikasi konteks, lalu cek penguasaan. |
-| G05-M05 | Oktober | Tuntaskan konsep, latihan bertingkat, aplikasi konteks, lalu cek penguasaan. |
-| G05-M06 | Januari | Tuntaskan konsep, latihan bertingkat, aplikasi konteks, lalu cek penguasaan. |
-| G05-M07 | Januari–Februari | Tuntaskan konsep, latihan bertingkat, aplikasi konteks, lalu cek penguasaan. |
-| G05-M08 | Maret | Tuntaskan konsep, latihan bertingkat, aplikasi konteks, lalu cek penguasaan. |
-| G05-M09 | April | Tuntaskan konsep, latihan bertingkat, aplikasi konteks, lalu cek penguasaan. |
+| G05-M01 | Juli | Menyelesaikan masalah bilangan sampai 1.000.000 dan konteks uang dengan estimasi. |
+| G05-M02 | Juli–Agustus | Menemukan nilai yang belum diketahui dan menjelaskan hubungan operasi. |
+| G05-M03 | Agustus | Memilih KPK/FPB secara tepat dari struktur konteks. |
+| G05-M04 | September | Membandingkan pecahan campuran dan menyelesaikan tambah-kurang pecahan. |
+| G05-M05 | Oktober | Menghubungkan pecahan-desimal-persen dan mengurutkan desimal. |
+| G05-M06 | Januari | Memecahkan pola dan rasio satuan dalam konteks proporsi sederhana. |
+| G05-M07 | Februari | Menghitung/menalar keliling, luas, durasi dan sudut. |
+| G05-M08 | Maret | Membuat/membaca bangun ruang dan menentukan lokasi pada peta berpetak. |
+| G05-M09 | April | Menginterpretasi tabel/diagram dan membandingkan kemungkinan kejadian. |
 
-### Milestone kalender untuk jalur ini
+**Penempatan kalender:** materi semester 1 ditargetkan tuntas sebelum SAS/UAS akhir November–awal Desember. Semester 2 berjalan Januari–April; Mei untuk konsolidasi dan review akhir tahun. Desember–awal Januari serta libur panjang akhir tahun menggunakan mini-games/enrichment opsional. Beban Maret–April disesuaikan dengan Idulfitri.
 
-- Akhir November–awal Desember: tidak membuka materi berat baru; gunakan review, latihan campuran, dan remedial untuk SAS/UAS semester 1.
-- Akhir Desember–awal Januari: libur semester; materi inti tidak dikejar melalui tugas wajib.
-- Maret–April: sesuaikan beban dengan Idulfitri dan kalender aktual; jangan menumpuk target pada pekan libur.
-- Mei–Juni: konsolidasi, latihan komprehensif, dan review untuk ujian akhir tahun ajaran.
-- Akhir Juni–pertengahan Juli: mini-games/pengayaan opsional, bukan penuntasan bab wajib.
+## Batas progresi ke kelas 6
+- Kelas 5 membangun pemahaman dan model; kelas 6 memperdalam kelancaran operasi pecahan, rasio/proporsi, pengukuran komposit, serta penalaran lintas topik.
+- Perkalian/pembagian pecahan dengan bilangan asli boleh diperkenalkan melalui model bila kesiapan siswa memadai, tetapi penguasaan sistematis dan transfer menjadi target kelas 6.
+- Hindari mengulang KPK/FPB dari nol di kelas 6; lakukan retrieval dan aplikasi kontekstual.
 
-### Aturan adaptasi target
+## Audit prasyarat dan mastery
+Prioritas mastery: operasi cacah multi-langkah, pecahan campuran, KPK/FPB kontekstual, desimal, rasio satuan, satuan persegi, visualisasi ruang, dan interpretasi data. Asesmen awal menentukan apakah siswa perlu bridge dari Fase B.
 
-1. Target menunjukkan jendela utama pengajaran, bukan satu-satunya kesempatan belajar.
-2. Materi sulit/prasyarat harus mendapat siklus mastery tambahan sebelum siswa berpindah ke materi yang bergantung padanya.
-3. Jika diagnosis menunjukkan prasyarat belum dikuasai, lakukan bridge/remedial tanpa menghapus target kompetensi; sesuaikan kedalaman dan urutan mikro.
-4. Pekan ujian dan libur bukan pekan untuk mengejar materi inti yang tertunda secara paksa.
-5. Estimasi jumlah sesi per materi ditetapkan pada Chapter Session Planning berdasarkan cakupan, kedalaman, kesulitan, prasyarat, dan bukti diagnosis; satu baris materi tidak otomatis sama dengan satu sesi atau satu pekan.
+## Rujukan
+- Panduan Matematika Fase A–F BSKAP 2025: https://repositori.kemendikdasmen.go.id/33608/1/5.%20Final%20Panduan%20Mata%20Pelajaran%20Matematika_12_09_2025_Revisi%203.pdf
