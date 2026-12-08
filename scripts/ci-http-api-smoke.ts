@@ -408,10 +408,32 @@ try {
     sessionId, questionId: "Q08", idempotencyKey: randomUUID(), response: { text: "Jawaban uraian untuk dikoreksi guru." },
   });
   assert(answer8.status === 201 && answer8.data.assessment?.outcome === "needs_review", "long-text is routed to teacher review");
+  const telemetryEvents = [
+    { eventType: "method.standard_used", payload: { questionId: "Q01", methodId: "standard-v1" } },
+    { eventType: "method.fast_used", payload: { questionId: "Q01", methodId: "fast-v1" } },
+    { eventType: "hint.shown", payload: { questionId: "Q01" } },
+    { eventType: "test.submitted", payload: { elapsedMs: 1250, questionCount: 3 } },
+  ];
+  for (const event of telemetryEvents) {
+    const recorded = await api("/api/learning/events", cookies.student, {
+      sessionId, eventId: randomUUID(), eventType: event.eventType, payload: event.payload,
+    });
+    assert(recorded.status === 201, `learning telemetry ${event.eventType} is accepted through HTTP: ${recorded.status} ${JSON.stringify(recorded.data)}`);
+  }
   const studentReport = await api("/api/learning/intelligence", cookies.student);
   const dimensions = studentReport.data.reports?.[0]?.competencies?.[0]?.dimensions ?? [];
   assert(studentReport.status === 200 && dimensions.length === 6, "student six-dimension intelligence report");
   assert(dimensions.find((x: any) => x.key === "concept_understanding")?.evidenceCount === 3, "intelligence counts three unique assessed questions");
+  assert(dimensions.find((x: any) => x.key === "standard_method")?.evidenceCount === 1 &&
+    dimensions.find((x: any) => x.key === "fast_method")?.evidenceCount === 1,
+    "standard and fast method telemetry remain separately attributable");
+  assert(dimensions.find((x: any) => x.key === "independent_solving")?.status === "needs_support",
+    "help event linked to an answered question is reflected as support needed");
+  assert(dimensions.find((x: any) => x.key === "exam_fluency")?.value === 1250 &&
+    dimensions.find((x: any) => x.key === "exam_fluency")?.status === "insufficient_evidence",
+    "elapsed time is reported without unsupported fluency classification");
+  assert(dimensions.find((x: any) => x.key === "retention")?.status === "insufficient_evidence",
+    "retention is not inferred without delayed recall evidence");
 
   const queue = await api("/api/teacher/submissions", cookies.teacher);
   assert(queue.status === 200 && queue.data.submissions?.some((x: any) => x.submission_id === answer8.data.submission.id), "teacher sees scoped submission queue");
