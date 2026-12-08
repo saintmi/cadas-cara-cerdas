@@ -37,6 +37,25 @@ describe("Learning Intelligence evidence rules",()=>{
   expect(delayed.competencies[0].dimensions.find(x=>x.key==="retention")?.value).toBe(1);
  });
 
+
+ it("uses only the latest attempt per unique question and requires three unique questions",()=>{
+  const attempts=[
+   {...assessment("s1","2026-01-01T00:00:00Z"),score:0,outcome:"incorrect"},
+   {...assessment("s2","2026-01-02T00:00:00Z"),score:10,outcome:"correct"},
+   {...assessment("s2","2026-01-03T00:00:00Z"),questionId:"Q2",score:10,outcome:"correct"},
+  ];
+  const [sparse]=buildLearningIntelligence({competencies:[competency],assessments:attempts,events:[],sessions:[]},[student]);
+  expect(sparse.competencies[0].dimensions.find(x=>x.key==="concept_understanding")).toMatchObject({
+   value:100,status:"insufficient_evidence",evidenceCount:2,
+   evidence:{assessedQuestions:2,totalScore:20,totalMax:20}
+  });
+  const [sufficient]=buildLearningIntelligence({competencies:[competency],assessments:[
+   ...attempts,{...assessment("s3","2026-01-04T00:00:00Z"),questionId:"Q3"}
+  ],events:[],sessions:[]},[student]);
+  expect(sufficient.competencies[0].dimensions.find(x=>x.key==="concept_understanding")).toMatchObject({
+   value:100,status:"evidence_available",evidenceCount:3
+  });
+ });
  it("does not exceed 100 percent when invalid over-score evidence is supplied",()=>{
   const [report]=buildLearningIntelligence({competencies:[competency],assessments:[{...assessment("s1","2026-01-01T00:00:00Z"),score:20,maxScore:10}],events:[],sessions:[]},[student]);
   expect(report.competencies[0].dimensions.find(x=>x.key==="concept_understanding")).toMatchObject({value:null,status:"insufficient_evidence",evidenceCount:0});
