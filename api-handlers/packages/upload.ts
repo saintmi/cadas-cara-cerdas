@@ -4,6 +4,7 @@ import { put } from "@vercel/blob";
 import { z } from "zod";
 import { getCadasActor, toRequestHeaders } from "../../src/lib/server-auth.js";
 import { extractCanonicalManifestFromHtml, packageTypeSchema, validateCanonicalManifest } from "../../src/lib/learning-contract.js";
+import { injectComposerRuntime } from "../../src/lib/package-composer.js";
 
 const schema = z.object({
   packageCode: z.string().trim().min(3).max(80).regex(/^[A-Za-z0-9_-]+$/),
@@ -78,14 +79,3 @@ function getComposerAppOrigin(): string | null {
   }
 }
 
-function injectComposerRuntime(html: string, appOrigin: string): string {
-  const mathLiveTag = '<script defer src="' + appOrigin + '/mathlive/0.111.4/mathlive.min.js" data-cadas-composer-runtime="mathlive"></script>';
-  const composerTag = '<script defer src="' + appOrigin + '/cadas-free-essay-composer.v1.js" data-cadas-composer-runtime="composer" data-app-origin="' + appOrigin + '"></script>';
-  const cleanHtml = html.replace(mathLiveTag, "").replace(composerTag, "");
-  const tags = [mathLiveTag, composerTag].join("\\n");
-  const lower = cleanHtml.toLowerCase();
-  const headEnd = lower.lastIndexOf("</head>");
-  return headEnd < 0
-    ? tags + "\\n" + cleanHtml
-    : cleanHtml.slice(0, headEnd) + tags + "\\n" + cleanHtml.slice(headEnd);
-}
