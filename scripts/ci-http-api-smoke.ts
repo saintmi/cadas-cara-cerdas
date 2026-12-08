@@ -213,7 +213,7 @@ async function runBrowserRoleJourneys() {
       await page.getByRole("button", { name: "Masuk" }).click();
       await page.locator(".dashboard-title").waitFor();
       assert((await page.locator(".dashboard-title").innerText()).includes("CI."), `${item.label} dashboard is rendered from real session`);
-      await page.getByRole("heading", { name: item.heading }).waitFor();
+      await page.getByRole("heading", { name: item.heading, exact: true }).first().waitFor();
       if (item.label === "guardian") {
         await page.getByText("CI Student", { exact: true }).waitFor();
       }
