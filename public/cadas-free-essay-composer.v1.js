@@ -152,9 +152,6 @@
         math.addEventListener("focusin", function () {
           if (touchInput) showMathKeyboard();
         });
-        math.addEventListener("focusout", function () {
-          if (touchInput) hideMathKeyboard();
-        });
         card.appendChild(math);
       } else {
         var text = document.createElement("textarea");
@@ -162,6 +159,7 @@
         text.placeholder = "Tuliskan penjelasan atau langkah penyelesaian...";
         text.maxLength = 10000;
         text.value = block.text;
+        text.addEventListener("focusin", function () { hideMathKeyboard(); });
         text.addEventListener("input", function (event) {
           event.stopPropagation();
           block.text = text.value;
@@ -233,6 +231,7 @@
         setStatus(root, "Jawaban terlalu panjang. Ringkas jawaban sebelum mengirim.");
         return;
       }
+      hideMathKeyboard();
       resumeDrafts[root.questionId] = response;
       send({ type: "CADAS_SUBMISSION", questionId: root.questionId, idempotencyKey: makeId(), response: response });
       send({ type: "CADAS_CHECKPOINT", drafts: clone(resumeDrafts) });

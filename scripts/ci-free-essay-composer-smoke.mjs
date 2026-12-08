@@ -127,6 +127,9 @@ try {
     };
   });
   if (!keyboardState.visible) throw new Error("MathLive virtual keyboard did not open inside the sandboxed mobile iframe: " + JSON.stringify(keyboardState));
+  await frame.getByRole("button",{name:"Papan rumus"}).click();
+  const keyboardHidden = await math.evaluate(() => !window.mathVirtualKeyboard?.visible);
+  if (!keyboardHidden) throw new Error("MathLive keyboard toggle did not close the local virtual keyboard.");
   await frame.getByRole("button",{name:"Kirim jawaban esai"}).click();
   await page.waitForFunction(() => window.__cadasMessages.some(message =>
     message.type === "CADAS_SUBMISSION" && message.questionId === "ESSAY-Q01"
