@@ -1,5 +1,7 @@
 # Materi Reguler
 
-Folder ini mengelompokkan materi berdasarkan mata pelajaran terlebih dahulu. Tambahkan mata pelajaran baru sebagai folder sejajar dengan `matematika/` (misalnya Bahasa Indonesia, IPA, atau IPS) saat programnya disetujui.
+Folder ini mengelompokkan materi berdasarkan mata pelajaran. Saat ini struktur reguler yang tersedia adalah Matematika pada folder matematika/.
 
-Urutan di dalam mata pelajaran: **SD/SMP → Kelas → Semester → Bab/Topik → paket materi**.
+Urutan: mata pelajaran → SD/SMP → kelas → semester → bab/topik → paket materi.
+
+Material Mapping kelas 4–9 Matematika disimpan pada folder masing-masing kelas dengan nama MATERIAL-MAPPING. Jalur Reguler kelas 6 dan 9 tetap terpisah dari TKA. Mata pelajaran lain dapat ditambahkan sebagai folder sejajar setelah ruang lingkup programnya ditetapkan.
