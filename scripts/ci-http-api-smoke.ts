@@ -326,7 +326,7 @@ try {
   const answer1Key = randomUUID();
   const answer1Body = { sessionId, questionId: "Q01", idempotencyKey: answer1Key, response: { selectedOption: "B" } };
   const answer1 = await api("/api/learning/submissions", cookies.student, answer1Body);
-  assert(answer1.status === 201 && answer1.data.assessment?.outcome === "correct", "canonical answer evaluator via HTTP");
+  assert(answer1.status === 201 && answer1.data.assessment?.outcome === "correct", `canonical answer evaluator via HTTP returned ${answer1.status}: ${JSON.stringify(answer1.data)}`);
   const duplicateAnswer = await api("/api/learning/submissions", cookies.student, answer1Body);
   assert(duplicateAnswer.status === 200 && duplicateAnswer.data.duplicate === true, "answer idempotent replay");
   const conflictingAnswer = await api("/api/learning/submissions", cookies.student, { ...answer1Body, response: { selectedOption: "A" } });
