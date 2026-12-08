@@ -3333,3 +3333,50 @@ The key integration contracts and security boundaries have been identified from 
 ### Next engineering action
 
 Prepare the versioned response schema and assessment lifecycle against the existing tables/functions, including pending/retry/idempotency behavior and a narrowly scoped private-rubric retrieval path. Review migration impact and RLS/executor grants before changing any schema. Then implement the editor and orchestration in the existing approved work branch; do not create another branch or Neon branch for this work.
+
+## 38.14 Mobile math-input and composer UX
+
+**Status:** DESIGN DECISION RECORDED — NOT YET IMPLEMENTED OR DEVICE-TESTED
+
+### Keputusan utama
+
+Siswa **tidak perlu memasang aplikasi keyboard matematika tambahan**. CADAS harus menyediakan pengalaman input matematika langsung di dalam HTML Learning Player / Free Essay Composer.
+
+Composer menggunakan pola campuran (mixed-content) dalam satu jawaban berurutan: paragraf teks biasa, blok/inline persamaan, paragraf berikutnya, dan seterusnya. Siswa dapat menulis penjelasan dengan keyboard standar perangkat, lalu menyisipkan persamaan melalui editor matematika tertanam. Jangan memaksa seluruh jawaban ditulis dalam satu bidang rumus atau meminta siswa mengetik sintaks LaTeX secara manual.
+
+### Perilaku berdasarkan perangkat
+
+- **Ponsel dan tablet:** keyboard bawaan Android/iOS digunakan untuk teks biasa. Ketika siswa memilih atau membuat area persamaan, CADAS menampilkan virtual math keyboard dari komponen MathLive yang tertanam. Keyboard matematika hanya muncul saat konteks input matematika aktif dan harus dapat ditutup/dibuka kembali dengan mudah.
+- **Laptop dan desktop:** keyboard fisik menjadi cara utama memasukkan teks dan ekspresi matematika. Virtual math keyboard tetap tersedia sebagai opsi, bukan keharusan.
+- Tidak boleh ada prasyarat instalasi keyboard pihak ketiga atau aplikasi tambahan bagi siswa.
+
+### Kontrol matematika yang kontekstual
+
+Tampilkan kontrol yang relevan dengan jenjang dan tipe soal, bukan seluruh simbol sekaligus. Contoh kontrol awal: angka, operasi dasar (+, −, ×, ÷), tanda kurung, pecahan, pangkat, akar, sama dengan, pertidaksamaan, dan simbol yang memang diperlukan oleh soal. Kontrol ini merupakan contoh kebutuhan desain, bukan daftar final yang sudah diimplementasikan.
+
+MathLive menjadi kandidat komponen editor matematika tertanam. Persamaan ditampilkan secara visual; LaTeX mentah dipertahankan sebagai sumber asli, sedangkan MathJSON dapat dibuat sebagai representasi turunan untuk pemeriksaan deterministik. Kegagalan parsing tidak boleh menghapus atau mengubah input asli siswa; kasus yang tidak didukung harus mengikuti kebijakan abstention/needs-review evaluator.
+
+### Persyaratan UX dan aksesibilitas
+
+- Siswa dapat berpindah secara alami antara teks dan persamaan tanpa kehilangan urutan jawaban.
+- Mendukung tambah, edit, hapus, dan pengurutan ulang blok; identitas blok dan revisi jawaban tetap stabil.
+- Mendukung pecahan bertingkat, superscript/subscript, akar, tanda kurung, persamaan/pertidaksamaan, serta ekspresi multiline sesuai kebutuhan kurikulum.
+- Sediakan undo/redo, autosave, pemulihan setelah reload/koneksi terputus, dan indikator status penyimpanan.
+- Perhatikan fokus input, ukuran area sentuh, scroll dan perubahan tinggi viewport ketika keyboard perangkat atau virtual keyboard muncul.
+- Hindari konflik tata letak ketika keyboard sistem dan virtual math keyboard tampil bersamaan; perilaku aktual harus diverifikasi pada perangkat nyata.
+- Sediakan label/aksesibilitas kontrol dan navigasi keyboard yang layak.
+
+### Pengujian wajib sebelum dinyatakan selesai
+
+1. Android Chrome pada beberapa ukuran layar dan keyboard bawaan yang umum.
+2. iOS Safari pada iPhone/iPad dengan keyboard sistem.
+3. Desktop Chrome/Edge dengan keyboard fisik dan virtual keyboard opsional.
+4. Perpindahan fokus teks ↔ persamaan, paste, undo/redo, scroll, resize/orientation, serta formula panjang/multiline.
+5. Autosave, reload, offline/reconnect, submit ulang, dan pemulihan draft tanpa kehilangan urutan atau isi blok.
+6. Aksesibilitas dasar, termasuk pembacaan label kontrol dan navigasi keyboard.
+7. Round-trip kontrak data: teks dan LaTeX asli tetap utuh; MathJSON hanya data turunan; parse error tetap tersimpan sebagai diagnostik.
+
+### Batas status
+
+Keputusan ini menambah persyaratan desain untuk milestone D1 (Free Essay Composer) dan D2 (Math normalization). Ini **bukan** bukti bahwa MathLive telah dipasang, UI telah dibuat, atau pengujian perangkat telah lulus. Implementasi tetap harus mengikuti hasil audit kontrak/schema D0 pada bagian 38.13, menggunakan alur branch/PR CADAS yang sudah ada, tanpa membuat branch Git atau Neon baru dan tanpa perubahan database produksi yang tidak disetujui.
+
