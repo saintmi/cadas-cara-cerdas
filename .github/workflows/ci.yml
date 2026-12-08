@@ -77,6 +77,16 @@ jobs:
           BETTER_AUTH_URL: http://localhost:3000
           BETTER_AUTH_TRUSTED_ORIGINS: http://localhost:3000
         run: npm run test:auth
+      - name: Real HTTP API and multi-role learning backtest
+        env:
+          DATABASE_URL: postgres://cadas:cadas_ci_password@localhost:5432/cadas
+          CADAS_RUNTIME_DATABASE_URL: postgres://cadas_app_runtime:ci-only-runtime-role-password@localhost:5432/cadas
+          BETTER_AUTH_SECRET: ci-only-secret-value-with-at-least-32-characters
+          CADAS_PROVISIONING_SECRET: ci-only-provisioning-secret-with-at-least-32-chars
+          BETTER_AUTH_URL: http://127.0.0.1:3000
+          BETTER_AUTH_TRUSTED_ORIGINS: http://127.0.0.1:3000
+          NODE_ENV: test
+        run: npm run test:http
       - name: Archive generated Better Auth schema
         uses: actions/upload-artifact@v6
         with:
