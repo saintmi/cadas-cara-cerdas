@@ -3987,7 +3987,7 @@ Implementasi engineering telah masuk ke `main`, tetapi **fitur belum diaktifkan 
    - `error_localization`
    - `communication`
 2. Input evaluator mendukung `cadas.free_essay.v1` (blok teks dan LaTeX berurutan) maupun jawaban teks biasa. Keyboard standar HP tetap dapat digunakan; MathLive bukan prasyarat untuk mengirim jawaban uraian.
-3. Adapter Gemini Enterprise Vertex AI: Gemini 4 Neon sebagai model utama dengan `XHIGH`; Gemini 4 Carbon hanya sebagai challenger benchmark.
+3. Adapter Gemini Enterprise Vertex AI: Gemini 4 Neon sebagai model utama dengan `XHIGH`; Gemini 4 Carbon hanya sebagai challenger benchmark dengan `HIGH` (batas tertinggi yang didukung Carbon).
 4. Penilaian server-side menghitung skor berbobot dari enam dimensi, memverifikasi kutipan evidence terhadap blok jawaban asli, tidak memakai confidence buatan model, dan mengalihkan jawaban ambigu, evidence tidak valid, reasoning invalid, atau critical error ke `needs_review`.
 5. API submission telah dihubungkan dengan evaluator di luar transaksi database. Hasil AI dicatat sebagai assessment result baru (append-only), terikat ke pemilik submission dan versi rubrik.
 6. Migration `0019_free_essay_ai_evaluator` menambahkan fungsi database terbatas untuk mengambil konteks rubrik privat dan mencatat hasil AI. Kedua fungsi dimiliki role `cadas_assessment_executor`; akses PUBLIC dicabut.
