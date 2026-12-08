@@ -154,6 +154,7 @@ describe("CADAS Free Essay Evaluator contract", () => {
     mockGemini(proposal());
     const result = await evaluateFreeEssayWithCarbon(context);
     expect(result.modelId).toBe("gemini-4-carbon");
+    expect(result.thinkingLevel).toBe("HIGH");
     expect(String(vi.mocked(fetch).mock.calls[0][0])).toContain("/models/gemini-4-carbon:generateContent");
   });
 
