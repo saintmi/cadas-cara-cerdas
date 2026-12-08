@@ -3,6 +3,7 @@ import { z } from "zod";
 import { withActor } from "../../src/lib/app-db.js";
 import { getCadasActor,toRequestHeaders } from "../../src/lib/server-auth.js";
 import { findCanonicalQuestion } from "../../src/lib/learning-contract.js";
+import { essayRubricSchema } from "../../src/lib/essay-evaluator.js";
 
 const rubricSchema=z.object({
   packageVersionId:z.string().uuid(),
@@ -18,6 +19,7 @@ const rubricSchema=z.object({
     correctMatches:z.record(z.string(),z.string()).optional(),
     partialCredit:z.boolean().optional(),
     minimumConfidence:z.number().min(0).max(1).optional(),
+    essayRubric:essayRubricSchema.optional(),
   }).strict(),
 });
 
@@ -44,6 +46,8 @@ export default async function handler(req:VercelRequest,res:VercelResponse){
       const question=findCanonicalQuestion(version.rows[0].manifest,parsed.data.questionId);
       if(!question)return res.status(422).json({error:"question_not_in_manifest"});
       const rubric=parsed.data.rubric;
+      if(rubric.essayRubric && question.responseType!=="long_text")
+        return res.status(422).json({error:"essay_rubric_requires_long_text_question"});
       if(question.responseType==="single_choice" && (rubric.correctOptionIds?.length!==1 || rubric.correctOptionIds.some(id=>!(question.options??[]).some(o=>o.id===id))))
         return res.status(422).json({error:"single_choice_rubric_invalid"});
       if(question.responseType==="multiple_choice" && (!rubric.correctOptionIds?.length || rubric.correctOptionIds.some(id=>!(question.options??[]).some(o=>o.id===id))))
