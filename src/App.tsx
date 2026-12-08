@@ -3,6 +3,7 @@ import type { FormEvent } from "react";
 import { authClient } from "./lib/auth-client";
 import { getTrustedLearningOrigin, isTrustedLearningOrigin } from "./lib/learning-bridge";
 import { extractCanonicalManifestFromHtml, validateCanonicalManifest } from "./lib/learning-contract";
+import type { LearningIntelligenceReport } from "./lib/learning-intelligence";
 
 type LoginMode = "student" | "adult";
 type Profile = {
@@ -148,6 +149,7 @@ function LearningPlayer({ sessionId, onExit }: { sessionId: string; onExit: () =
     async function flushOutbox(): Promise<boolean> {
       if (flushing || !navigator.onLine) return false;
       flushing = true;
+      let succeeded = true;
       try {
         while (outbox.length) {
           const item = outbox[0];
@@ -159,13 +161,22 @@ function LearningPlayer({ sessionId, onExit }: { sessionId: string; onExit: () =
           outbox.shift();
           persistOutbox();
         }
-        return true;
       } catch {
+        succeeded = false;
         setStatus("Sebagian aktivitas masih tersimpan sementara di perangkat dan akan dikirim ulang saat koneksi tersedia.");
-        return false;
       } finally {
         flushing = false;
       }
+
+      // A second message can be queued while the active flush is finishing.
+      // Drain that tail immediately instead of waiting for another online event.
+      if (succeeded && outbox.length > 0 && navigator.onLine) {
+        return flushOutbox();
+      }
+      if (succeeded && outbox.length === 0) {
+        setStatus("Aktivitas belajar tersinkronisasi.");
+      }
+      return succeeded;
     }
 
     async function queueRequest(
@@ -197,7 +208,7 @@ function LearningPlayer({ sessionId, onExit }: { sessionId: string; onExit: () =
       const message = event.data as Record<string, unknown>;
       if (message.type === "CADAS_EVENT") {
         const eventType = message.eventType;
-        const allowed = ["question.viewed","hint.shown","explanation.shown","game.completed","test.started","test.submitted"];
+        const allowed = ["question.viewed","hint.shown","explanation.shown","game.completed","test.started","test.submitted","method.standard_used","method.fast_used"];
         if (typeof eventType !== "string" || !allowed.includes(eventType)) return;
         const eventId = messageUuid(message.eventId);
         await queueRequest("/api/learning/events", {
@@ -297,8 +308,10 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
   const [guardianLink, setGuardianLink] = useState({guardianUserId:"",studentUserId:"",relationship:"Orang tua"});
   const [students, setStudents] = useState<Array<{id:string;display_name:string;student_code:string}>>([]);
   const [progress, setProgress] = useState<Array<{student_user_id:string;competency_id:string;student_name:string;student_code:string;competency_name:string;subject_name:string;education_level?:string;grade?:number;status:string;evidence_count:number}>>([]);
+  const [learningReports, setLearningReports] = useState<LearningIntelligenceReport[]>([]);
   const [children, setChildren] = useState<Array<{id:string;display_name:string;student_code:string;class_name?:string;relationship:string}>>([]);
-  const [pending, setPending] = useState<Array<{submission_id:string;student_name:string;student_code:string;question_id:string;assignment_title:string}>>([]);
+  const [pending, setPending] = useState<Array<{submission_id:string;student_name:string;student_code:string;question_id:string;assignment_title:string;assessment_score:number|null;max_score:number|null;previous_review_decision?:string|null}>>([]);
+  const [reviewScores, setReviewScores] = useState<Record<string,string>>({});
   const [staff, setStaff] = useState<Array<{id:string;display_name:string;email:string;role:string}>>([]);
   const [catalog, setCatalog] = useState<{subjects:Array<{id:string;name:string}>;programs:Array<{id:string;name:string}>;academicLevels:Array<{id:string;education_level:string;grade:number}>;features?:{academicRole:boolean}}>({subjects:[],programs:[],academicLevels:[]});
   const [academicOverview, setAcademicOverview] = useState<{active_students:number;active_teachers:number;active_classes:number;pending_submissions:number;awaiting_mastery_review:number;teacher_confirmed:number;developing:number;active_competencies:number;packageStatuses:Array<{publication_status:string;total:number}>} | null>(null);
@@ -315,6 +328,7 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
     const tasks: Promise<void>[] = [
       api<{progress:typeof progress}>("/api/progress").then(v => setProgress(v.progress)),
       api<{schedules:ScheduleItem[]}>("/api/schedules").then(v => setSchedules(v.schedules)),
+      api<{reports:LearningIntelligenceReport[]}>("/api/learning/intelligence").then(v => setLearningReports(v.reports)),
     ];
     if (profile.role !== "guardian") {
       tasks.push(api<{classes:ClassItem[]}>("/api/classes").then(v => setClasses(v.classes)));
@@ -336,7 +350,7 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
       tasks.push(api<{packages:Array<{package_version_id:string;version:string;package_type:string;publication_status:string;title:string}>}>("/api/packages").then(v => setPackageVersions(v.packages)));
       tasks.push(api<{competencies:typeof competencies}>("/api/competencies").then(v => setCompetencies(v.competencies)));
       tasks.push(api<{students:Array<{id:string;display_name:string;student_code:string}>}>("/api/students").then(v => setStudents(v.students)));
-      tasks.push(api<{submissions:Array<{submission_id:string;student_name:string;student_code:string;question_id:string;assignment_title:string}>}>("/api/teacher/submissions").then(v => setPending(v.submissions)));
+      tasks.push(api<{submissions:Array<{submission_id:string;student_name:string;student_code:string;question_id:string;assignment_title:string;assessment_score:number|null;max_score:number|null;previous_review_decision?:string|null}>}>("/api/teacher/submissions").then(v => setPending(v.submissions)));
     } else if (profile.role === "guardian") {
       tasks.push(api<{assignments:Assignment[]}>("/api/assignments").then(v => setAssignments(v.assignments)));
       tasks.push(api<{children:Array<{id:string;display_name:string;student_code:string;class_name?:string;relationship:string}>}>("/api/guardians/students").then(v => setChildren(v.children)));
@@ -523,11 +537,12 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
     finally { setBusyId(""); }
   }
 
-  async function reviewSubmission(submissionId: string, decision: "confirmed" | "needs_follow_up") {
+  async function reviewSubmission(submissionId: string, decision: "confirmed" | "corrected" | "needs_follow_up", correctedScore?: number) {
     setBusyId(submissionId); setNotice("");
     try {
-      await api("/api/teacher/reviews",{method:"POST",body:JSON.stringify({submissionId,decision})});
-      setNotice("Review guru tersimpan.");
+      await api("/api/teacher/reviews",{method:"POST",body:JSON.stringify({submissionId,decision,...(correctedScore===undefined?{}:{correctedScore})})});
+      setNotice("Review guru tersimpan dan riwayat keputusan diperbarui.");
+      setReviewScores(current=>{const next={...current};delete next[submissionId];return next;});
       await refresh();
     } catch { setNotice("Review tidak dapat disimpan."); }
     finally { setBusyId(""); }
@@ -738,11 +753,28 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
           </section>
           {profile.role === "teacher" && <section className="dashboard-panel">
             <div className="panel-heading"><h2>Jawaban menunggu review</h2><span>{pending.length}</span></div>
-            {pending.length ? pending.map(x=><article className="data-row" key={x.submission_id}><div><strong>{x.student_name} · {x.student_code}</strong><small>{x.assignment_title} · {x.question_id}</small></div><div className="row-actions"><button className="small-button" disabled={busyId===x.submission_id} onClick={()=>reviewSubmission(x.submission_id,"confirmed")}>Konfirmasi</button><button className="small-button secondary" disabled={busyId===x.submission_id} onClick={()=>reviewSubmission(x.submission_id,"needs_follow_up")}>Tindak lanjut</button></div></article>) : <p className="empty-state">Tidak ada jawaban yang menunggu review.</p>}
+            {pending.length ? pending.map(x=><article className="data-row review-row" key={x.submission_id}><div><strong>{x.student_name} · {x.student_code}</strong><small>{x.assignment_title} · {x.question_id} · Nilai otomatis: {x.assessment_score===null?"perlu review":String(x.assessment_score)+" / "+String(x.max_score??"—")}{x.previous_review_decision?" · review sebelumnya: "+x.previous_review_decision:""}</small></div><div className="row-actions"><button className="small-button" disabled={busyId===x.submission_id} onClick={()=>reviewSubmission(x.submission_id,"confirmed")}>Konfirmasi</button><input className="review-score-input" aria-label={"Nilai koreksi 0 sampai 100 untuk "+x.question_id} type="number" min="0" max="100" step="0.1" placeholder="Nilai 0–100" value={reviewScores[x.submission_id]??""} onChange={e=>setReviewScores(current=>({...current,[x.submission_id]:e.target.value}))}/><button className="small-button" disabled={busyId===x.submission_id||reviewScores[x.submission_id]===undefined||reviewScores[x.submission_id]===""||!Number.isFinite(Number(reviewScores[x.submission_id]))||Number(reviewScores[x.submission_id])<0||Number(reviewScores[x.submission_id])>100} onClick={()=>reviewSubmission(x.submission_id,"corrected",Number(reviewScores[x.submission_id]))}>Simpan koreksi</button><button className="small-button secondary" disabled={busyId===x.submission_id} onClick={()=>reviewSubmission(x.submission_id,"needs_follow_up")}>Tindak lanjut</button></div></article>) : <p className="empty-state">Tidak ada jawaban yang menunggu review.</p>}
           </section>}
           <section className="dashboard-panel">
             <div className="panel-heading"><h2>{profile.role === "student" ? "Perkembangan kompetensi" : "Ringkasan progres kompetensi"}</h2><span>{progress.length}</span></div>
             {progress.length ? progress.map((x,i)=><article className="data-row" key={x.student_user_id+"-"+x.competency_id+"-"+i}><div><strong>{profile.role==="student" ? x.competency_name : x.student_name+" · "+x.competency_name}</strong><small>{x.subject_name} · {x.status.replaceAll("_"," ")} · {x.evidence_count} bukti</small></div>{profile.role==="teacher" && x.status==="ready_for_review" && <div className="row-actions"><button className="small-button" disabled={busyId===x.student_user_id+x.competency_id} onClick={()=>decideMastery(x.student_user_id,x.competency_id,"teacher_confirmed")}>Konfirmasi mastery</button><button className="small-button secondary" disabled={busyId===x.student_user_id+x.competency_id} onClick={()=>decideMastery(x.student_user_id,x.competency_id,"developing")}>Perlu penguatan</button></div>}</article>) : <p className="empty-state">Belum ada kompetensi yang masuk tahap review guru.</p>}
+          </section>
+          <section className="dashboard-panel intelligence-panel">
+            <div className="panel-heading"><h2>Learning Intelligence · 6 dimensi</h2><span>{learningReports.reduce((n,r)=>n+r.competencies.length,0)}</span></div>
+            <p className="login-description">Analisis berbasis evidence yang tercatat. Dimensi tanpa telemetry atau pengulangan yang memadai ditandai belum cukup bukti—bukan diasumsikan sudah dikuasai.</p>
+            {learningReports.some(r=>r.competencies.length>0) ? learningReports.map(report=>report.competencies.length>0 && <div className="intelligence-student" key={report.studentUserId}>
+              <h3>{report.studentName} <small>{report.studentCode}</small></h3>
+              {report.competencies.map(comp=><div className="intelligence-competency" key={comp.competencyId}>
+                <strong>{comp.subjectName} · {comp.competencyName}</strong>
+                <div className="intelligence-grid">
+                  {comp.dimensions.map(d=><article className="intelligence-dimension" key={d.key}>
+                    <span>{d.label}</span>
+                    <b>{d.value===null ? "Belum cukup bukti" : d.unit==="percent" ? String(d.value)+"%" : d.unit==="milliseconds" ? String(d.value)+" ms" : d.unit==="delayed_correct" ? String(d.value)+" recall benar" : String(d.value)+" catatan"}</b>
+                    <small>{d.interpretation}</small>
+                  </article>)}
+                </div>
+              </div>)}
+            </div>) : <p className="empty-state">Belum ada evidence belajar yang cukup untuk membentuk laporan enam dimensi.</p>}
           </section>
           {profile.role === "guardian" && <section className="dashboard-panel">
             <div className="panel-heading"><h2>Anak yang terhubung</h2><span>{children.length}</span></div>

@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     services:
       postgres:
         image: postgres:16
@@ -50,13 +50,28 @@ jobs:
         env:
           DATABASE_URL: postgres://cadas:cadas_ci_password@localhost:5432/cadas
         run: npm run test:db
+      - name: Set CI-only password for the restricted RLS runtime role
+        # The runtime role itself is created by migration 0010 with no password (secrets don't
+        # belong in a committed migration); this is a throwaway, ephemeral CI database, so a
+        # hardcoded CI-only password here is the same pattern already used for
+        # BETTER_AUTH_SECRET/CADAS_PROVISIONING_SECRET above.
+        env:
+          DATABASE_URL: postgres://cadas:cadas_ci_password@localhost:5432/cadas
+        run: |
+          node --input-type=module -e "import {Pool} from 'pg'; const p=new Pool({connectionString:process.env.DATABASE_URL}); await p.query(\"ALTER ROLE cadas_app_runtime WITH PASSWORD 'ci-only-runtime-role-password'\"); await p.end();"
       - name: Backtest end-to-end learning evidence and teacher mastery
         env:
           DATABASE_URL: postgres://cadas:cadas_ci_password@localhost:5432/cadas
         run: npm run test:learning
+      - name: Prove Row-Level Security with the real restricted runtime role
+        env:
+          DATABASE_URL: postgres://cadas:cadas_ci_password@localhost:5432/cadas
+          CADAS_RUNTIME_DATABASE_URL: postgres://cadas_app_runtime:ci-only-runtime-role-password@localhost:5432/cadas
+        run: npm run test:rls
       - name: Test real Better Auth student and adult login flows
         env:
           DATABASE_URL: postgres://cadas:cadas_ci_password@localhost:5432/cadas
+          CADAS_RUNTIME_DATABASE_URL: postgres://cadas_app_runtime:ci-only-runtime-role-password@localhost:5432/cadas
           BETTER_AUTH_SECRET: ci-only-secret-value-with-at-least-32-characters
           CADAS_PROVISIONING_SECRET: ci-only-provisioning-secret-with-at-least-32-chars
           BETTER_AUTH_URL: http://localhost:3000
@@ -72,12 +87,148 @@ jobs:
         run: npm audit --omit=dev --audit-level=high
       - name: Full dependency security audit
         run: npm audit --audit-level=high
-      - name: Unit tests
-        run: npm test
+      - name: Install Chromium and run responsive browser acceptance smoke
+        run: |
+          npx --yes --package=playwright@1.58.2 playwright install --with-deps chromium
+          PLAYWRIGHT_CLI="$(find ~/.npm/_npx -path '*/node_modules/playwright/cli.js' -print -quit)"
+          test -n "$PLAYWRIGHT_CLI"
+          PLAYWRIGHT_MODULE="$(dirname "$PLAYWRIGHT_CLI")/index.mjs" node scripts/ci-browser-smoke.mjs
       - name: Generate and backtest synthetic HTML player
         run: |
           node --input-type=module -e "import fs from 'node:fs'; const p=JSON.parse(fs.readFileSync('docs/produksi/CANONICAL_LESSON_DATA.template.json','utf8')); p.video={provider:'youtube',videoId:'abcdefghijk',title:'Synthetic video'}; p.questions.push({id:'DEMO-Q03',responseType:'matching',prompt:'Pasangkan item sintetis.',options:[{id:'L1',text:'Kiri'},{id:'R1',text:'Kanan'}]},{id:'DEMO-Q04',responseType:'ordering',prompt:'Urutkan item sintetis.',options:[{id:'A',text:'Pertama'},{id:'B',text:'Kedua'}]}); fs.writeFileSync('/tmp/cadas-generator-input.json',JSON.stringify(p));"
           npm run material:generate -- /tmp/cadas-generator-input.json /tmp/cadas-generator-output.html
           node --input-type=module -e "import fs from 'node:fs'; const h=fs.readFileSync('/tmp/cadas-generator-output.html','utf8'); for (const x of ['id=\"cadas-manifest\"','CADAS_INIT','CADAS_CHECKPOINT','draftText','CADAS_SUBMISSION','CADAS_COMPLETE','youtube-nocookie.com/embed/abcdefghijk','ID-kiri=ID-kanan','ID pilihan sesuai urutan','preventDefault']) if (!h.includes(x)) throw new Error('Generated HTML missing: '+x); console.log('HTML GENERATOR PASS: manifest, video, resume, response types, completion and copy/paste restrictions');"
+      # Run inside a real iframe so parent.postMessage follows the production bridge.
+      - name: Exercise generated HTML player in Chromium
+        env:
+          CADAS_SIMULATED_HTML: /tmp/cadas-generator-output.html
+        run: |
+          PLAYWRIGHT_MODULE="$(find ~/.npm/_npx -path '*/node_modules/playwright/index.mjs' -print -quit)"
+          test -n "$PLAYWRIGHT_MODULE"
+          PLAYWRIGHT_MODULE="$PLAYWRIGHT_MODULE" node scripts/ci-player-browser-smoke.mjs
       - name: Production build
         run: npm run build
+
+  learning-intelligence:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm ci
+      - name: Backtest Learning Intelligence evidence rules
+        run: npm test
+  learning-http-api:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: cadas
+          POSTGRES_PASSWORD: cadas_ci_password
+          POSTGRES_DB: cadas
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U cadas -d cadas"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm ci
+      - name: Generate Better Auth schema
+        env:
+          DATABASE_URL: postgres://cadas:cadas_ci_password@localhost:5432/cadas
+          BETTER_AUTH_SECRET: ci-only-secret-value-with-at-least-32-characters
+          CADAS_PROVISIONING_SECRET: ci-only-provisioning-secret-with-at-least-32-chars
+          BETTER_AUTH_URL: http://127.0.0.1:3000
+          BETTER_AUTH_TRUSTED_ORIGINS: http://127.0.0.1:3000
+        run: |
+          node --input-type=module -e "import {Pool} from 'pg'; const p=new Pool({connectionString:process.env.DATABASE_URL}); await p.query('CREATE SCHEMA IF NOT EXISTS auth'); await p.end();"
+          npm run auth:generate -- --yes --output ./tmp-better-auth-schema.sql
+      - name: Apply all migrations to clean PostgreSQL
+        env:
+          DATABASE_URL: postgres://cadas:cadas_ci_password@localhost:5432/cadas
+        run: npm run test:db
+      - name: Set restricted runtime role password
+        env:
+          DATABASE_URL: postgres://cadas:cadas_ci_password@localhost:5432/cadas
+        run: |
+          node --input-type=module -e "import {Pool} from 'pg'; const p=new Pool({connectionString:process.env.DATABASE_URL}); await p.query(\"ALTER ROLE cadas_app_runtime WITH PASSWORD 'ci-only-runtime-role-password'\"); await p.end();"
+      - name: Backtest P2 real HTTP APIs, concurrency and assessment lifecycle
+        env:
+          DATABASE_URL: postgres://cadas:cadas_ci_password@localhost:5432/cadas
+          CADAS_RUNTIME_DATABASE_URL: postgres://cadas_app_runtime:ci-only-runtime-role-password@localhost:5432/cadas
+          BETTER_AUTH_SECRET: ci-only-secret-value-with-at-least-32-characters
+          CADAS_PROVISIONING_SECRET: ci-only-provisioning-secret-with-at-least-32-chars
+          BETTER_AUTH_URL: http://127.0.0.1:3000
+          BETTER_AUTH_TRUSTED_ORIGINS: http://127.0.0.1:3000
+          NODE_ENV: test
+          CI_BACKTEST_MODE: api
+        run: npm run test:http
+
+  learning-browser-e2e:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: cadas
+          POSTGRES_PASSWORD: cadas_ci_password
+          POSTGRES_DB: cadas
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U cadas -d cadas"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm ci
+      - name: Generate Better Auth schema
+        env:
+          DATABASE_URL: postgres://cadas:cadas_ci_password@localhost:5432/cadas
+          BETTER_AUTH_SECRET: ci-only-secret-value-with-at-least-32-characters
+          CADAS_PROVISIONING_SECRET: ci-only-provisioning-secret-with-at-least-32-chars
+          BETTER_AUTH_URL: http://127.0.0.1:3000
+          BETTER_AUTH_TRUSTED_ORIGINS: http://127.0.0.1:3000,http://127.0.0.1:4173
+        run: |
+          node --input-type=module -e "import {Pool} from 'pg'; const p=new Pool({connectionString:process.env.DATABASE_URL}); await p.query('CREATE SCHEMA IF NOT EXISTS auth'); await p.end();"
+          npm run auth:generate -- --yes --output ./tmp-better-auth-schema.sql
+      - name: Apply all migrations to clean PostgreSQL
+        env:
+          DATABASE_URL: postgres://cadas:cadas_ci_password@localhost:5432/cadas
+        run: npm run test:db
+      - name: Set restricted runtime role password
+        env:
+          DATABASE_URL: postgres://cadas:cadas_ci_password@localhost:5432/cadas
+        run: |
+          node --input-type=module -e "import {Pool} from 'pg'; const p=new Pool({connectionString:process.env.DATABASE_URL}); await p.query(\"ALTER ROLE cadas_app_runtime WITH PASSWORD 'ci-only-runtime-role-password'\"); await p.end();"
+      - name: Install Chromium for P4 browser journey
+        run: npx --yes --package=playwright@1.58.2 playwright install --with-deps chromium
+      - name: Backtest P4 real multi-role browser journeys
+        env:
+          DATABASE_URL: postgres://cadas:cadas_ci_password@localhost:5432/cadas
+          CADAS_RUNTIME_DATABASE_URL: postgres://cadas_app_runtime:ci-only-runtime-role-password@localhost:5432/cadas
+          BETTER_AUTH_SECRET: ci-only-secret-value-with-at-least-32-characters
+          CADAS_PROVISIONING_SECRET: ci-only-provisioning-secret-with-at-least-32-chars
+          BETTER_AUTH_URL: http://127.0.0.1:3000
+          BETTER_AUTH_TRUSTED_ORIGINS: http://127.0.0.1:3000,http://127.0.0.1:4173
+          NODE_ENV: test
+          CI_BACKTEST_MODE: browser
+        run: |
+          PLAYWRIGHT_MODULE="$(find ~/.npm/_npx -path '*/node_modules/playwright/index.mjs' -print -quit)"
+          test -n "$PLAYWRIGHT_MODULE"
+          PLAYWRIGHT_MODULE="$PLAYWRIGHT_MODULE" npm run test:http

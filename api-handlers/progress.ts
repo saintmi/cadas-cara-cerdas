@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from "../src/lib/vercel-types.js";
-import { pool } from "../src/lib/auth.js";
+import { withActor } from "../src/lib/app-db.js";
 import { getCadasActor, toRequestHeaders } from "../src/lib/server-auth.js";
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -40,7 +40,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(403).json({ error: "forbidden" });
   }
 
-  const result = await pool.query(
+  return withActor(actor, async (client) => {
+    const result = await client.query(
     `WITH latest_submissions AS (
        SELECT DISTINCT ON (s.session_id,s.question_id)
               s.id,s.session_id,s.student_user_id,s.question_id,s.submitted_at
@@ -95,4 +96,5 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     params,
   );
   return res.status(200).json({ progress: result.rows });
+  });
 }

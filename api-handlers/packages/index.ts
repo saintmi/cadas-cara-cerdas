@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from "../../src/lib/vercel-types.js";
 import { z } from "zod";
 import { createHash } from "node:crypto";
-import { pool } from "../../src/lib/auth.js";
+import { withActor } from "../../src/lib/app-db.js";
 import { getCadasActor, toRequestHeaders } from "../../src/lib/server-auth.js";
 import { isAllowedLearningContentUri } from "../../src/lib/learning-bridge.js";
 import { extractCanonicalManifestFromHtml, validateCanonicalManifest } from "../../src/lib/learning-contract.js";
@@ -26,7 +26,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   if (req.method === "GET") {
     if (actor.role === "student") {
-      const result = await pool.query(
+      const result = await withActor(actor, (client) => client.query(
         `SELECT DISTINCT lp.*, pv.id AS package_version_id, pv.version, pv.package_type, pv.publication_status
            FROM cadas.assignments a
            JOIN cadas.class_members cm ON cm.class_id=a.class_id
@@ -35,17 +35,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           WHERE cm.student_user_id=$1 AND cm.left_at IS NULL
           ORDER BY lp.title`,
         [actor.appUserId],
-      );
+      ));
       return res.status(200).json({ packages: result.rows });
     }
     if (!["super_admin", "admin", "academic", "teacher"].includes(actor.role)) return res.status(403).json({ error: "forbidden" });
-    const result = await pool.query(
+    const result = await withActor(actor, (client) => client.query(
       `SELECT lp.*, pv.id AS package_version_id, pv.version, pv.package_type, pv.publication_status
          FROM cadas.learning_packages lp
          LEFT JOIN cadas.package_versions pv ON pv.package_id=lp.id
         ORDER BY lp.created_at DESC, pv.created_at DESC`,
       [],
-    );
+    ));
     return res.status(200).json({ packages: result.rows });
   }
 
@@ -77,9 +77,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         manifest.data.packageType !== parsed.data.packageType) {
       return res.status(422).json({ error: "canonical_manifest_mismatch_or_private_answer_key" });
     }
-    const client = await pool.connect();
     try {
-      await client.query("BEGIN");
+      const result = await withActor(actor, async (client) => {
       const competencyRows = await client.query(
         `SELECT id::text AS id,code
            FROM cadas.competencies
@@ -100,8 +99,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           new Set(resolvedSorted).size !== resolvedSorted.length ||
           resolvedSorted.length !== selectedCompetencies.length ||
           resolvedSorted.some((id,index) => id !== selectedCompetencies[index])) {
-        await client.query("ROLLBACK");
-        return res.status(422).json({ error: "manifest_competency_mapping_mismatch" });
+        return { invalidCompetencyMapping: true as const };
       }
       const normalizedManifest = { ...manifest.data, competencies: resolvedSorted };
       const existingPackage = await client.query(
@@ -145,15 +143,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
          VALUES($1,'package.version_created','package_version',$2,$3::jsonb)`,
         [actor.appUserId, versionResult.rows[0].id, JSON.stringify({ packageCode: parsed.data.packageCode, version: parsed.data.version, competencyIds: parsed.data.competencyIds })],
       );
-      await client.query("COMMIT");
-      return res.status(201).json({ package: packageRow, version: versionResult.rows[0] });
+      return { invalidCompetencyMapping: false as const, package: packageRow, version: versionResult.rows[0] };
+      });
+      if (result.invalidCompetencyMapping) {
+        return res.status(422).json({ error: "manifest_competency_mapping_mismatch" });
+      }
+      return res.status(201).json({ package: result.package, version: result.version });
     } catch (error) {
-      await client.query("ROLLBACK").catch(() => undefined);
       const message = error instanceof Error ? error.message : "";
       if (/unique|duplicate/i.test(message)) return res.status(409).json({ error: "package_or_version_exists" });
       return res.status(400).json({ error: "package_creation_failed" });
-    } finally {
-      client.release();
     }
   }
 

@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from "../../src/lib/vercel-types.js";
-import { pool } from "../../src/lib/auth.js";
+import { withActor } from "../../src/lib/app-db.js";
 import { getCadasActor, toRequestHeaders } from "../../src/lib/server-auth.js";
 import { isAllowedLearningContentUri } from "../../src/lib/learning-bridge.js";
 
@@ -14,7 +14,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const sessionId = typeof req.query.sessionId === "string" ? req.query.sessionId : "";
   if (!/^[0-9a-f-]{36}$/i.test(sessionId)) return res.status(400).json({ error: "invalid_session_id" });
 
-  const result = await pool.query(
+  return withActor(actor, async (client) => {
+  const result = await client.query(
     `SELECT ls.id, ls.status, ls.package_version_id, ls.client_resume_state,
             pv.version, pv.package_type, pv.content_uri, pv.content_sha256,
             a.title AS assignment_title
@@ -41,14 +42,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!row.content_uri) return res.status(409).json({ error: "learning_content_not_attached" });
   if (!isAllowedLearningContentUri(row.content_uri)) return res.status(409).json({ error: "learning_content_origin_not_allowed" });
   const [answers, events] = await Promise.all([
-    pool.query(
+    client.query(
       `SELECT question_id,response,attempt_no,submitted_at
          FROM cadas.answer_submissions
         WHERE session_id=$1
         ORDER BY submitted_at,attempt_no`,
       [sessionId],
     ),
-    pool.query(
+    client.query(
       `SELECT event_id,event_type,occurred_at,payload
          FROM cadas.learning_events
         WHERE session_id=$1
@@ -63,5 +64,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       resume_state: { answers: answers.rows, events: events.rows, drafts: row.client_resume_state?.drafts ?? {} },
       can_submit: row.status === "in_progress",
     },
+  });
   });
 }

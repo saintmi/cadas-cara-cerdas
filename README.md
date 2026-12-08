@@ -57,18 +57,18 @@ Every business endpoint requires a Better Auth session and checks the CADAS role
 
 ## Verification boundary
 
-**Verification snapshot: 6 December 2026**
+**Verification snapshot: 7 December 2026**
 
 - GitHub Actions run #416: passed TypeScript typecheck, Better Auth schema generation, all migrations on a clean PostgreSQL database, end-to-end learning evidence and teacher mastery smoke test, real student/adult authentication smoke tests, dependency security audits, unit tests, synthetic HTML5 Player generation/backtest (including video embed, matching/ordering responses, autosave/resume and completion), and production build.
 - Vercel production deployment is READY on `main`; aliases include `lescadas.site`, `www.lescadas.site`, and the Vercel project domains.
-- Neon production schema: 30 CADAS tables. CADAS migrations 0001 and 0003–0008 are recorded in `cadas.schema_migrations`; Better Auth migration 0002 is recorded separately in `auth.schema_migrations`.
+- Neon production schema: 31 CADAS tables. CADAS migrations 0001 and 0003–0012 are recorded in `cadas.schema_migrations`; Better Auth migration 0002 is recorded separately in `auth.schema_migrations`. A pre-migration Neon snapshot (`pre-cadas-0009-0012-2026-12-07`) was created before applying migrations 0009–0012.
 - Vercel production environment has server-side database/auth/provisioning settings and `BLOB_READ_WRITE_TOKEN` configured. Secret values must never be copied into source control or exposed in client code.
 - The pilot catalog currently contains Mathematics, Regular program, and six levels (SD 4–6, SMP 7–9).
 
 **Remaining live-activation gates (not represented as CI failures):**
 
-- Production Neon currently has no user accounts, competencies, learning packages/package versions, classes, assignments, or learning sessions. The first owner-controlled Super Admin must be bootstrapped using an owner-selected email and password; do not invent or commit credentials.
-- After the Super Admin is created, provision the teacher/guardian/student accounts, add approved competencies and the first approved HTML5 package, then create a class and assignment.
+- Production Neon has one active Super Admin account. No teacher, guardian, or student accounts, competencies, learning packages/package versions, classes, assignments, or learning sessions have been provisioned yet. The owner must provision these through the app using the existing Super Admin account; do not invent or commit credentials.
+- Provision teacher/guardian/student accounts, add approved competencies and the first approved HTML5 package, then create a class and assignment.
 - Execute a real browser-based student → saved answer/checkpoint → session completion → teacher review/mastery → progress report pilot. Synthetic CI coverage is not a substitute for this production-data pilot.
 - Verify the upload/publish flow against the production Blob store with a real package and confirm the published HTML and video work from the student account.
 

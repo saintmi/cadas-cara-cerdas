@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from "../../src/lib/vercel-types.js";
 import { z } from "zod";
-import { pool } from "../../src/lib/auth.js";
+import { withActor } from "../../src/lib/app-db.js";
 import { getCadasActor, toRequestHeaders } from "../../src/lib/server-auth.js";
 import { validateLearningEventPayload, findCanonicalQuestion } from "../../src/lib/learning-contract.js";
 
@@ -8,6 +8,7 @@ const allowedEvents = [
   "session.started", "session.resumed", "session.completed",
   "question.viewed", "answer.submitted", "hint.shown",
   "explanation.shown", "game.completed", "test.started", "test.submitted",
+  "method.standard_used", "method.fast_used",
 ] as const;
 
 const schema = z.object({
@@ -35,39 +36,37 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const payloadValidation = validateLearningEventPayload(parsed.data.eventType, parsed.data.payload);
   if (!payloadValidation.success) return res.status(400).json({ error: "invalid_event_payload" });
 
-  const client = await pool.connect();
   try {
-    await client.query("BEGIN");
+    return await withActor(actor, async (client) => {
     const session = await client.query(
       `SELECT ls.id,ls.status,pv.manifest FROM cadas.learning_sessions ls JOIN cadas.package_versions pv ON pv.id=ls.package_version_id
-        WHERE ls.id=$1 AND ls.student_user_id=$2 FOR UPDATE`,
+        WHERE ls.id=$1 AND ls.student_user_id=$2 FOR UPDATE OF ls`,
       [parsed.data.sessionId, actor.appUserId],
     );
     if (!session.rowCount) {
-      await client.query("ROLLBACK");
       return res.status(404).json({ error: "session_not_found" });
     }
 
     const questionId = typeof parsed.data.payload.questionId === "string" ? parsed.data.payload.questionId : null;
     if (questionId && !findCanonicalQuestion(session.rows[0].manifest, questionId)) {
-      await client.query("ROLLBACK");
       return res.status(422).json({ error: "question_not_in_package_or_manifest_invalid" });
     }
 
+    const occurredAt = parsed.data.occurredAt ?? new Date().toISOString();
     const duplicate = await client.query(
-      "SELECT id,event_id,event_type,received_at,student_user_id,session_id FROM cadas.learning_events WHERE event_id=$1",
-      [parsed.data.eventId],
+      `SELECT id,event_id,event_type,received_at,student_user_id,session_id,
+              (event_type=$2 AND payload=$3::jsonb AND occurred_at=$4::timestamptz) AS same_request
+         FROM cadas.learning_events WHERE event_id=$1`,
+      [parsed.data.eventId,parsed.data.eventType,JSON.stringify(parsed.data.payload),occurredAt],
     );
     if (duplicate.rowCount) {
       const row = duplicate.rows[0];
       const sameOwner = row.student_user_id === actor.appUserId && row.session_id === parsed.data.sessionId;
-      await client.query("COMMIT");
-      if (!sameOwner) return res.status(409).json({ error: "event_id_conflict" });
+      if (!sameOwner || !row.same_request) return res.status(409).json({ error: "event_id_conflict" });
       return res.status(200).json({ event: row, duplicate: true });
     }
 
     if (session.rows[0].status !== "in_progress") {
-      await client.query("ROLLBACK");
       return res.status(409).json({ error: "session_not_accepting_events" });
     }
 
@@ -84,20 +83,21 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         parsed.data.sessionId,
         actor.appUserId,
         parsed.data.eventType,
-        parsed.data.occurredAt ?? new Date().toISOString(),
+        occurredAt,
         JSON.stringify(parsed.data.payload),
       ],
     );
 
     if (!inserted.rowCount) {
       const concurrent = await client.query(
-        "SELECT id,event_id,event_type,received_at,student_user_id,session_id FROM cadas.learning_events WHERE event_id=$1",
-        [parsed.data.eventId],
+        `SELECT id,event_id,event_type,received_at,student_user_id,session_id,
+                (event_type=$2 AND payload=$3::jsonb AND occurred_at=$4::timestamptz) AS same_request
+           FROM cadas.learning_events WHERE event_id=$1`,
+        [parsed.data.eventId,parsed.data.eventType,JSON.stringify(parsed.data.payload),occurredAt],
       );
       const row = concurrent.rows[0];
       const sameOwner = row && row.student_user_id === actor.appUserId && row.session_id === parsed.data.sessionId;
-      await client.query("COMMIT");
-      if (!sameOwner) return res.status(409).json({ error: "event_id_conflict" });
+      if (!sameOwner || !row.same_request) return res.status(409).json({ error: "event_id_conflict" });
       return res.status(200).json({ event: row, duplicate: true });
     }
 
@@ -112,12 +112,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         [parsed.data.sessionId],
       );
     }
-    await client.query("COMMIT");
     return res.status(201).json({ event: inserted.rows[0], duplicate: false });
+    });
   } catch {
-    await client.query("ROLLBACK").catch(() => undefined);
     return res.status(500).json({ error: "event_persistence_failed" });
-  } finally {
-    client.release();
   }
 }

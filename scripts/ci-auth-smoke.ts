@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { auth, pool } from "../src/lib/auth";
+import { auth } from "../src/lib/auth";
+import { pool } from "../src/lib/database";
 import { buildStudentTechnicalEmail } from "../src/lib/student-identity";
 
 const baseUrl = process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
@@ -12,6 +13,10 @@ async function post(path: string, body: Record<string, unknown>, extraHeaders: R
     headers: {
       "content-type": "application/json",
       origin: baseUrl,
+      // CI calls Better Auth in-process, outside Vercel's edge proxy. Supply a
+      // reserved documentation IP so the real rate limiter uses a deterministic
+      // per-client bucket instead of logging the missing-forwarded-IP fallback.
+      "x-forwarded-for": "203.0.113.10",
       ...extraHeaders,
     },
     body: JSON.stringify(body),

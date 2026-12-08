@@ -1,6 +1,6 @@
 import type { VercelRequest,VercelResponse } from "../../src/lib/vercel-types.js";
 import { z } from "zod";
-import { pool } from "../../src/lib/auth.js";
+import { withActor } from "../../src/lib/app-db.js";
 import { getCadasActor,toRequestHeaders } from "../../src/lib/server-auth.js";
 import { findCanonicalQuestion } from "../../src/lib/learning-contract.js";
 
@@ -32,48 +32,43 @@ export default async function handler(req:VercelRequest,res:VercelResponse){
   }
   const parsed=rubricSchema.safeParse(req.body);
   if(!parsed.success)return res.status(400).json({error:"invalid_input",details:z.flattenError(parsed.error)});
-  const client=await pool.connect();
-  try{
-    await client.query("BEGIN");
-    const version=await client.query(
-      "SELECT id,manifest,publication_status FROM cadas.package_versions WHERE id=$1 FOR UPDATE",
-      [parsed.data.packageVersionId],
-    );
-    if(!version.rowCount){await client.query("ROLLBACK");return res.status(404).json({error:"package_version_not_found"});}
-    if(!["approved","published"].includes(version.rows[0].publication_status)){
-      await client.query("ROLLBACK");return res.status(409).json({error:"package_version_not_approved"});
-    }
-    const question=findCanonicalQuestion(version.rows[0].manifest,parsed.data.questionId);
-    if(!question){await client.query("ROLLBACK");return res.status(422).json({error:"question_not_in_manifest"});}
-    const rubric=parsed.data.rubric;
-    if(question.responseType==="single_choice" && (rubric.correctOptionIds?.length!==1 || rubric.correctOptionIds.some(id=>!(question.options??[]).some(o=>o.id===id)))){
-      await client.query("ROLLBACK");return res.status(422).json({error:"single_choice_rubric_invalid"});
-    }
-    if(question.responseType==="multiple_choice" && (!rubric.correctOptionIds?.length || rubric.correctOptionIds.some(id=>!(question.options??[]).some(o=>o.id===id)))){
-      await client.query("ROLLBACK");return res.status(422).json({error:"multiple_choice_rubric_invalid"});
-    }
-    const current=await client.query(
-      "SELECT COALESCE(MAX(version),0)::int AS version FROM cadas.assessment_rubrics WHERE package_version_id=$1 AND question_id=$2",
-      [parsed.data.packageVersionId,parsed.data.questionId],
-    );
-    await client.query(
-      "UPDATE cadas.assessment_rubrics SET active=false,updated_at=now() WHERE package_version_id=$1 AND question_id=$2 AND active=true",
-      [parsed.data.packageVersionId,parsed.data.questionId],
-    );
-    const saved=await client.query(
-      `INSERT INTO cadas.assessment_rubrics(package_version_id,question_id,rubric,version,created_by)
-       VALUES($1,$2,$3::jsonb,$4,$5) RETURNING id,package_version_id,question_id,version,active,created_at`,
-      [parsed.data.packageVersionId,parsed.data.questionId,JSON.stringify(rubric),current.rows[0].version+1,actor.appUserId],
-    );
-    await client.query(
-      `INSERT INTO cadas.audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
-       VALUES($1,'assessment.rubric_versioned','assessment_rubric',$2,$3::jsonb)`,
-      [actor.appUserId,saved.rows[0].id,JSON.stringify({packageVersionId:parsed.data.packageVersionId,questionId:parsed.data.questionId,version:current.rows[0].version+1})],
-    );
-    await client.query("COMMIT");
-    return res.status(201).json({rubric:saved.rows[0]});
-  }catch{
-    await client.query("ROLLBACK").catch(()=>undefined);
+  try {
+    return await withActor(actor,async(client)=>{
+      const version=await client.query(
+        "SELECT id,manifest,publication_status FROM cadas.package_versions WHERE id=$1 FOR UPDATE",
+        [parsed.data.packageVersionId],
+      );
+      if(!version.rowCount)return res.status(404).json({error:"package_version_not_found"});
+      if(!["approved","published"].includes(version.rows[0].publication_status))
+        return res.status(409).json({error:"package_version_not_approved"});
+      const question=findCanonicalQuestion(version.rows[0].manifest,parsed.data.questionId);
+      if(!question)return res.status(422).json({error:"question_not_in_manifest"});
+      const rubric=parsed.data.rubric;
+      if(question.responseType==="single_choice" && (rubric.correctOptionIds?.length!==1 || rubric.correctOptionIds.some(id=>!(question.options??[]).some(o=>o.id===id))))
+        return res.status(422).json({error:"single_choice_rubric_invalid"});
+      if(question.responseType==="multiple_choice" && (!rubric.correctOptionIds?.length || rubric.correctOptionIds.some(id=>!(question.options??[]).some(o=>o.id===id))))
+        return res.status(422).json({error:"multiple_choice_rubric_invalid"});
+      const current=await client.query(
+        "SELECT COALESCE(MAX(version),0)::int AS version FROM cadas.assessment_rubrics WHERE package_version_id=$1 AND question_id=$2",
+        [parsed.data.packageVersionId,parsed.data.questionId],
+      );
+      await client.query(
+        "UPDATE cadas.assessment_rubrics SET active=false,updated_at=now() WHERE package_version_id=$1 AND question_id=$2 AND active=true",
+        [parsed.data.packageVersionId,parsed.data.questionId],
+      );
+      const saved=await client.query(
+        `INSERT INTO cadas.assessment_rubrics(package_version_id,question_id,rubric,version,created_by)
+         VALUES($1,$2,$3::jsonb,$4,$5) RETURNING id,package_version_id,question_id,version,active,created_at`,
+        [parsed.data.packageVersionId,parsed.data.questionId,JSON.stringify(rubric),current.rows[0].version+1,actor.appUserId],
+      );
+      await client.query(
+        `INSERT INTO cadas.audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
+         VALUES($1,'assessment.rubric_versioned','assessment_rubric',$2,$3::jsonb)`,
+        [actor.appUserId,saved.rows[0].id,JSON.stringify({packageVersionId:parsed.data.packageVersionId,questionId:parsed.data.questionId,version:current.rows[0].version+1})],
+      );
+      return res.status(201).json({rubric:saved.rows[0]});
+    });
+  } catch {
     return res.status(500).json({error:"rubric_save_failed"});
-  }finally{client.release();}
+  }
 }

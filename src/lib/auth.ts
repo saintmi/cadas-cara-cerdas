@@ -3,7 +3,7 @@ import { APIError, createAuthMiddleware } from "better-auth/api";
 import { username } from "better-auth/plugins";
 import { PostgresDialect } from "kysely";
 import { pool } from "./database.js";
-export { pool } from "./database.js";
+import { resolveCadasActorByAuthSubject } from "./actor-resolver.js";
 
 const secret = process.env.BETTER_AUTH_SECRET;
 if (!secret || secret.length < 32) {
@@ -68,20 +68,20 @@ export const auth = betterAuth({
           ? (typeof requestBody?.email === "string" ? requestBody.email : "")
           : (typeof requestBody?.username === "string" ? requestBody.username : "");
         if (identifier) {
-          const access = await pool.query(
-            `SELECT au.status,au.role
-               FROM auth."user" u
-               LEFT JOIN cadas.app_users au
-                 ON au.auth_provider='better-auth' AND au.auth_subject=u.id
-              WHERE lower(u.email)=lower($1) OR lower(u.username)=lower($1)
+          // The auth connection may read only Better Auth's schema. CADAS identity
+          // is resolved by a narrow SECURITY DEFINER function through the RLS runtime role.
+          const identity = await pool.query(
+            `SELECT id FROM auth."user"
+              WHERE lower(email)=lower($1) OR lower(username)=lower($1)
               LIMIT 1`,
             [identifier],
           );
-          const row = access.rows[0] as { status: string; role: string } | undefined;
+          const authSubject = identity.rows[0]?.id as string | undefined;
+          const actor = authSubject ? await resolveCadasActorByAuthSubject(authSubject) : null;
           const wrongLoginMethod = ctx.path === "/sign-in/email"
-            ? row?.role === "student"
-            : row?.role !== "student";
-          if (!row || row.status !== "active" || wrongLoginMethod) {
+            ? actor?.role === "student"
+            : actor?.role !== "student";
+          if (!actor || actor.status !== "active" || wrongLoginMethod) {
             throw new APIError("FORBIDDEN", { message: "Login gagal." });
           }
         }
@@ -97,3 +97,13 @@ export const auth = betterAuth({
     },
   },
 });
+
+/** Delete only a Better Auth identity during compensation after CADAS provisioning fails. */
+export async function deleteAuthUser(authUserId: string): Promise<void> {
+  await pool.query('DELETE FROM auth."user" WHERE id = $1', [authUserId]);
+}
+
+/** Test-process shutdown hook; does not expose the underlying database pool. */
+export async function closeAuthDatabase(): Promise<void> {
+  await pool.end();
+}

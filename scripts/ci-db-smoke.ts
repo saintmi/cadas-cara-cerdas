@@ -29,7 +29,7 @@ try {
 
   await applyFile(join(migrationsDir, "0002_better_auth_core.sql"));
   const files = (await readdir(migrationsDir))
-    .filter((name) => /^000[3-9]_.*\.sql$/.test(name))
+    .filter((name) => /^00(0[3-9]|[1-9]\d)_.*\.sql$/.test(name))
     .sort();
   for (const file of files) await applyFile(join(migrationsDir, file));
 
@@ -61,6 +61,15 @@ try {
     "0007_teacher_mastery_decisions",
     "0008_academic_dashboard_role",
     "0009_private_assessment_rubrics",
+    "0010_row_level_security",
+    "0011_private_assessment_executor",
+    "0012_actor_resolution_and_provisioning_rls",
+    "0013_restricted_rls_guard_owner",
+    "0014_restrict_class_visibility_definers",
+    "0015_revoke_public_rls_helper_execution",
+    "0016_assessment_executor_visibility_helpers",
+    "0017_append_only_teacher_review_history",
+    "0018_monotonic_teacher_review_sequence",
   ];
   const actualCadas = cadasVersions.rows.map((row) => row.version);
   if (JSON.stringify(actualCadas) !== JSON.stringify(expectedCadas)) {
@@ -68,6 +77,120 @@ try {
   }
   if (!authVersions.rows.some((row) => row.version === "0002_better_auth_core")) {
     throw new Error("Better Auth migration ledger is missing 0002.");
+  }
+
+  const unprotected = await client.query(
+    `SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+      WHERE n.nspname='cadas' AND c.relkind='r' AND (c.relrowsecurity=false OR c.relforcerowsecurity=false)`,
+  );
+  if (unprotected.rowCount !== 0) {
+    throw new Error(`Tables missing ENABLE+FORCE ROW LEVEL SECURITY: ${unprotected.rows.map((r) => r.relname).join(",")}`);
+  }
+  const runtimeRole = await client.query(
+    "SELECT rolsuper, rolbypassrls, rolcanlogin FROM pg_roles WHERE rolname='cadas_app_runtime'",
+  );
+  if (runtimeRole.rowCount !== 1 || runtimeRole.rows[0].rolsuper !== false || runtimeRole.rows[0].rolbypassrls !== false || runtimeRole.rows[0].rolcanlogin !== true) {
+    throw new Error(`cadas_app_runtime role missing or has unsafe attributes: ${JSON.stringify(runtimeRole.rows[0])}`);
+  }
+
+  const assessmentExecutor = await client.query(
+    `SELECT r.rolcanlogin, r.rolsuper, r.rolbypassrls, r.rolcreaterole, r.rolcreatedb,
+            pg_get_userbyid(p.proowner) AS function_owner, p.prosecdef,
+            has_function_privilege('cadas_assessment_executor','cadas.can_access_student(uuid)','EXECUTE') AS can_access_student,
+            has_function_privilege('cadas_assessment_executor','cadas.can_access_class(uuid)','EXECUTE') AS can_access_class
+       FROM pg_roles r
+       JOIN pg_proc p ON p.proname='evaluate_and_record_submission'
+       JOIN pg_namespace n ON n.oid=p.pronamespace AND n.nspname='cadas'
+      WHERE r.rolname='cadas_assessment_executor'`,
+  );
+  if (
+    assessmentExecutor.rowCount !== 1 ||
+    assessmentExecutor.rows[0].rolcanlogin !== false ||
+    assessmentExecutor.rows[0].rolsuper !== false ||
+    assessmentExecutor.rows[0].rolbypassrls !== false ||
+    assessmentExecutor.rows[0].rolcreaterole !== false ||
+    assessmentExecutor.rows[0].rolcreatedb !== false ||
+    assessmentExecutor.rows[0].function_owner !== "cadas_assessment_executor" ||
+    assessmentExecutor.rows[0].prosecdef !== true ||
+    assessmentExecutor.rows[0].can_access_student !== true ||
+    assessmentExecutor.rows[0].can_access_class !== true
+  ) {
+    throw new Error(`Private assessment executor is missing or unsafe: ${JSON.stringify(assessmentExecutor.rows[0])}`);
+  }
+  const guardRole = await client.query(
+    `SELECT rolcanlogin,rolsuper,rolcreatedb,rolcreaterole,rolbypassrls,rolinherit,
+       NOT EXISTS (SELECT 1 FROM pg_auth_members WHERE member='cadas_rls_guard'::regrole) AS no_inherited_roles
+       FROM pg_roles WHERE rolname='cadas_rls_guard'`,
+  );
+  if (
+    guardRole.rowCount !== 1 ||
+    guardRole.rows[0].rolcanlogin !== false ||
+    guardRole.rows[0].rolsuper !== false ||
+    guardRole.rows[0].rolcreatedb !== false ||
+    guardRole.rows[0].rolcreaterole !== false ||
+    guardRole.rows[0].rolbypassrls !== false ||
+    guardRole.rows[0].rolinherit !== false ||
+    guardRole.rows[0].no_inherited_roles !== true
+  ) {
+    throw new Error(`RLS guard role is missing or unsafe: ${JSON.stringify(guardRole.rows[0])}`);
+  }
+  const guardFunctions = await client.query(
+    `SELECT count(*)::int AS count
+       FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+      WHERE n.nspname='cadas'
+        AND p.proname = ANY($1::text[])
+        AND p.prosecdef
+        AND pg_get_userbyid(p.proowner)='cadas_rls_guard'
+        AND COALESCE(p.proconfig,'{}'::text[]) @> ARRAY['row_security=on']
+        AND NOT EXISTS (
+          SELECT 1 FROM aclexplode(COALESCE(p.proacl,acldefault('f',p.proowner))) a
+           WHERE a.grantee=0 AND a.privilege_type='EXECUTE'
+        )
+        AND has_function_privilege('cadas_app_runtime',p.oid,'EXECUTE')`,
+    [["resolve_auth_actor","can_assign_student_to_class","can_manage_student_competency","is_valid_canonical_response","can_access_student","can_access_class"]],
+  );
+  if (guardFunctions.rows[0]?.count !== 6) {
+    throw new Error(`Expected six private RLS guard helpers, got ${guardFunctions.rows[0]?.count}`);
+  }
+  const unsafeDefiners = await client.query(
+    `SELECT count(*)::int AS count
+       FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+      WHERE n.nspname='cadas' AND p.prosecdef
+        AND pg_get_userbyid(p.proowner) NOT IN ('cadas_rls_guard','cadas_assessment_executor')`,
+  );
+  if (unsafeDefiners.rows[0]?.count !== 0) {
+    throw new Error(`SECURITY DEFINER functions still owned by an untrusted role: ${unsafeDefiners.rows[0]?.count}`);
+  }
+  const guardGrants = await client.query(
+    `SELECT has_table_privilege('cadas_rls_guard','cadas.app_users','SELECT') AS can_read_identity,
+            has_table_privilege('cadas_rls_guard','cadas.app_users','INSERT') AS can_write_identity,
+            has_table_privilege('cadas_rls_guard','cadas.guardian_students','SELECT') AS can_read_guardian_links,
+            has_table_privilege('cadas_rls_guard','cadas.guardian_students','UPDATE') AS can_write_guardian_links,
+            has_schema_privilege('cadas_rls_guard','cadas','CREATE') AS can_create_objects`,
+  );
+  if (
+    guardGrants.rows[0]?.can_read_identity !== true ||
+    guardGrants.rows[0]?.can_write_identity !== false ||
+    guardGrants.rows[0]?.can_read_guardian_links !== true ||
+    guardGrants.rows[0]?.can_write_guardian_links !== false ||
+    guardGrants.rows[0]?.can_create_objects !== false
+  ) {
+    throw new Error(`RLS guard grants are not least-privilege: ${JSON.stringify(guardGrants.rows[0])}`);
+  }
+
+  const runtimeRubricGrant = await client.query(
+    "SELECT has_table_privilege('cadas_app_runtime','cadas.assessment_rubrics','SELECT') AS can_select",
+  );
+  if (runtimeRubricGrant.rows[0]?.can_select !== true) {
+    throw new Error("Runtime needs table SELECT grant for RLS-mediated rubric reads; student RLS policy must still deny row visibility.");
+  }
+  const studentRubricPolicy = await client.query(
+    `SELECT pg_get_expr(polqual, polrelid) AS predicate
+       FROM pg_policy
+      WHERE polrelid='cadas.assessment_rubrics'::regclass AND polname='p0_select_assessment_rubrics'`,
+  );
+  if (!studentRubricPolicy.rows[0]?.predicate?.includes("'teacher'")) {
+    throw new Error("Assessment rubric SELECT policy no longer restricts student visibility.");
   }
 
   await client.query("SELECT 1 FROM cadas.app_users");
