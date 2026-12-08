@@ -383,10 +383,10 @@ function buildResult(
         ? "Evidence could not be verified against exact student source blocks."
         : matchedCriticalErrors.length || unrecognizedCriticalErrors
           ? "Critical error classification requires teacher verification."
-          : "The evaluator could not establish a fully supported decision.")
-      : deterministicChecks.some((check) => check.status === "contradiction")
-        ? "A deterministic arithmetic check found an inconsistent equality; teacher verification is required."
-        : null,
+          : deterministicChecks.some((check) => check.status === "contradiction")
+            ? "A deterministic arithmetic check found an inconsistent equality; teacher verification is required."
+            : "The evaluator could not establish a fully supported decision.")
+      : null,
     provider: "google",
     modelId,
     thinkingLevel: "XHIGH",
