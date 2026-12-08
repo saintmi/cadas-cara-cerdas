@@ -138,7 +138,7 @@ describe("CADAS Free Essay Evaluator contract", () => {
     vi.stubEnv("GOOGLE_CLOUD_PROJECT", "cadas-test-project");
     const textOnlyContext = { ...context, response: { text: "Saya membagi kedua sisi dengan 3, lalu memperoleh x=5." } };
     const textOnlyProposal = proposal();
-    const dimensions = textOnlyProposal.dimensions as Array<{ evidence: Array<{ blockId: string; quote: string }> }>;
+    const dimensions = textOnlyProposal.dimensions as Array<{ evidence: Array<{ blockId: string; quote: string; explanation: string }> }>;
     for (const dimension of dimensions) {
       dimension.evidence = [{ blockId: "plain_text", quote: "x=5", explanation: "Hasil akhir ditulis eksplisit." }];
     }
