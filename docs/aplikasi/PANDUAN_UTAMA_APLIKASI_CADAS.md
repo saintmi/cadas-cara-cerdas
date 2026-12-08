@@ -3673,9 +3673,10 @@ Pekerjaan P0–P4 dinyatakan selesai hanya bila:
 **Status dokumen:** CURRENT — menggantikan status eksekusi lama pada Bagian 39–40 jika terjadi perbedaan  
 **Repository:** `saintmi/cadas-cara-cerdas`  
 **Branch resmi:** `main` saja  
-**Commit aplikasi yang diverifikasi:** `a3f87f1b846033197ece36b7fdab42a81878d2ee`  
-**CI:** CADAS CI run #678 — SUCCESS, 4/4 jobs  
-**Production:** Vercel deployment READY; domain aplikasi `https://lescadas.site`
+**Commit aplikasi yang diverifikasi:** `a3f87f1b846033197ece36b7fdab42a81878d2ee` (perubahan aplikasi)  
+**CI aplikasi:** CADAS CI run #678 — SUCCESS, 4/4 jobs  
+**CI terbaru:** CADAS CI run #679 — SUCCESS, 4/4 jobs pada commit dokumentasi `a0087ed690b1bf8e6d0786a367a068263664cfe6`  
+**Production terbaru:** Vercel deployment READY pada commit dokumentasi `a0087ed690b1bf8e6d0786a367a068263664cfe6`; domain aplikasi `https://lescadas.site`
 
 ## 41.1 Aturan pembacaan status
 
@@ -3713,6 +3714,8 @@ Rincian job CI:
 Tautan bukti:
 - CI #678: https://github.com/saintmi/cadas-cara-cerdas/actions/runs/48068384492
 - Commit: https://github.com/saintmi/cadas-cara-cerdas/commit/a3f87f1b846033197ece36b7fdab42a81878d2ee
+- CI #679 (pembaruan terbaru, 4/4 jobs): https://github.com/saintmi/cadas-cara-cerdas/actions/runs/48075424710
+- Commit dokumentasi terbaru: https://github.com/saintmi/cadas-cara-cerdas/commit/a0087ed690b1bf8e6d0786a367a068263664cfe6
 - Aplikasi: https://lescadas.site
 
 ### B. Produksi database dan RLS
@@ -3736,6 +3739,8 @@ Migrasi produksi `0013–0018` telah diterapkan berurutan pada project Neon prod
 Fungsi helper yang diperiksa meliputi `resolve_auth_actor`, `can_assign_student_to_class`, `can_manage_student_competency`, `is_valid_canonical_response`, `can_access_student`, dan `can_access_class`.
 
 Makna hasil ini harus dibatasi dengan tepat: hardening katalog database dan pembuktian restricted role sudah dilakukan. Uji tanpa actor context membuktikan perilaku fail-closed; ia bukan pengganti pengujian seluruh endpoint dengan aktor sah, aktor lintas tenant, dan aktor tanpa hubungan kelas. Pengujian endpoint tersebut tetap menjadi bagian acceptance API/browser pada rencana di Bagian 41.5.
+
+**Pembaruan verifikasi 8 Desember 2026:** source `src/lib/app-db.ts` sudah menyediakan `withActor(actor, fn)`. Helper ini membuka transaksi pada pool yang memakai `CADAS_RUNTIME_DATABASE_URL`, memasang `cadas.user_id` dan `cadas.user_role` dengan `set_config(..., true)`, menjalankan callback pada client/transaksi yang sama, lalu COMMIT/ROLLBACK sebelum koneksi dikembalikan ke pool. `src/lib/server-auth.ts` memperoleh aktor dari sesi Better Auth dan resolver server-side, bukan dari body/query/header. `api-handlers/learning/submissions.ts` telah menggunakan `withActor()` untuk seluruh rangkaian baca sesi, validasi jawaban, insert submission, evaluasi, dan update aktivitas dalam satu transaksi. Vercel production environment memiliki konfigurasi `CADAS_RUNTIME_DATABASE_URL` (nilai rahasia tidak dibaca atau ditampilkan). CI #679 menjalankan `test:rls`, `test:auth`, HTTP API dan browser multi-role menggunakan restricted runtime role. Ini menutup blocker implementasi dasar actor context yang tertulis pada snapshot Bagian 39; inventaris dan bukti cakupan setiap route sensitif tetap menjadi acceptance akhir, bukan alasan mengulang implementasi helper.
 
 ### C. Teacher review
 
@@ -3771,11 +3776,11 @@ Status di bawah membedakan bukti yang sudah lulus dari penerimaan yang masih ter
 
 | Gate | Status saat ini | Bukti dan batas |
 |---|---|---|
-| P0 — Security, database, RLS | **PASS untuk migrasi dan hardening database; endpoint actor-context perlu verifikasi lintas-peran menyeluruh** | Migrasi 0013–0018, 31/31 FORCE RLS, guard ownership, PUBLIC revoke, restricted-role CI. |
-| P1 — Learning Player dan persistence | **PASS untuk regression browser otomatis; real package/device acceptance terbuka** | CI browser, Composer iframe smoke, kontrak upload dan resume; upload paket produksi serta perangkat fisik belum diverifikasi. |
-| P2 — Assessment dan teacher review | **PASS untuk response type dan lifecycle yang diuji CI; AI essay evaluator belum ada** | HTTP backtest mencakup evaluator, review/correction, concurrency, idempotency, dan rekonsiliasi. Long-text tetap needs_review. |
-| P3 — Learning Intelligence | **PASS untuk backtest evidence rules yang ada; kelengkapan seluruh laporan longitudinal perlu acceptance terarah** | Job learning-intelligence PASS; lanjutkan audit enam dimensi, retention, teacher briefing, parent report, dan izin akses pada alur end-to-end. |
-| P4 — Operational multi-role | **PASS untuk browser/API journeys yang tercakup CI; penerimaan alur produksi aktual terbuka** | Browser multi-role dan API CI PASS; belum membuktikan semua variasi akun, paket produksi, dan aktivitas riil. |
+| P0 — Security, database, RLS | **PASS untuk hardening database, implementasi transaction-local actor context, dan restricted-role CI; cakupan seluruh route tetap harus ditutup melalui inventaris endpoint** | Migrasi 0013–0018, 31/31 FORCE RLS, guard ownership, PUBLIC revoke, `withActor()` memakai `cadas_app_runtime`, serta CI #679 menjalankan restricted-role proof dan HTTP/browser regression. |
+| P1 — Learning Player dan persistence | **PASS untuk generator/player/Composer browser regression dan upload contract tests; real Blob upload serta device acceptance terbuka** | CI #679 menjalankan synthetic HTML player, iframe smoke, Composer/MathLive, dan build; `upload.test.ts` mem-mock Blob sehingga upload paket produksi dengan sesi admin nyata belum dibuktikan. |
+| P2 — Assessment dan teacher review | **PASS untuk HTTP/API assessment lifecycle, concurrency, idempotency, dan review yang tercakup CI; AI essay evaluator belum ada** | Job `learning-http-api` pada CI #679 PASS; long-text tetap `needs_review` dan tidak boleh diberi skor AI sebelum evaluator terpisah melewati benchmark. |
+| P3 — Learning Intelligence | **PASS untuk backtest enam dimensi dan evidence rules yang diimplementasikan; validasi longitudinal/report permissions tetap perlu acceptance terarah** | Job `learning-intelligence` pada CI #679 PASS; test mencakup insufficient evidence, latest attempt, assisted solving, timed tests, dan retention ≥7 hari. |
+| P4 — Operational multi-role | **PASS untuk browser/API multi-role journeys yang tercakup CI; penerimaan operasional dengan akun dan paket riil terbuka** | Job `learning-browser-e2e` dan `learning-http-api` pada CI #679 PASS; belum membuktikan seluruh variasi akun dan paket produksi. |
 | P5 — Produksi materi siswa | **HOLD sampai acceptance CADAS Les ditutup** | Tidak boleh mulai produksi massal menggunakan HTML lama atau sebelum kontrak aplikasi dan sumber akademik canonical siap. |
 
 **Status keseluruhan:** fondasi produksi, hardening database, Composer/MathLive, dan regresi CI telah maju secara substansial. Jangan menyebut seluruh penerimaan produk P0–P4 selesai hanya dari satu CI run. Sisa pekerjaan yang nyata adalah acceptance terarah yang disebutkan di atas, bukan mengulang audit umum dari awal.
