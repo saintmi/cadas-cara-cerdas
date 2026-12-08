@@ -210,15 +210,20 @@ async function callGemini(
   modelId: "gemini-4-neon" | "gemini-4-carbon",
 ): Promise<{ proposal: EssayModelProposal; latencyMs: number }> {
   const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    throw new EssayEvaluatorError("provider_not_configured", "GEMINI_API_KEY is not configured.");
+  const projectId = process.env.GOOGLE_CLOUD_PROJECT;
+  const location = process.env.GOOGLE_CLOUD_LOCATION ?? "global";
+  if (!apiKey || !projectId || !["global", "us", "eu"].includes(location)) {
+    throw new EssayEvaluatorError(
+      "provider_not_configured",
+      "Gemini 4 requires GEMINI_API_KEY, GOOGLE_CLOUD_PROJECT, and a supported GOOGLE_CLOUD_LOCATION.",
+    );
   }
 
   const startedAt = Date.now();
   let response: Response;
   try {
     response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent`,
+      `https://aiplatform.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/locations/${encodeURIComponent(location)}/publishers/google/models/${modelId}:generateContent`,
       {
         method: "POST",
         headers: {
@@ -229,7 +234,7 @@ async function callGemini(
           contents: [{ role: "user", parts: [{ text: makePrompt(context) }] }],
           generationConfig: {
             thinkingConfig: { thinkingLevel: "XHIGH" },
-            maxOutputTokens: 8192,
+            maxOutputTokens: 32768,
             responseMimeType: "application/json",
             responseSchema: googleResponseSchema,
           },
