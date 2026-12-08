@@ -31,7 +31,7 @@ const questions = manifest.questions.map((q, i) => {
     ? "<p>Masukkan pasangan ID pilihan dengan format ID-kiri=ID-kanan, satu pasangan per baris.</p>" + choices + "<textarea id='a" + i + "' rows='4'></textarea>"
     : q.responseType === "ordering"
       ? "<p>Masukkan ID pilihan sesuai urutan yang benar, satu ID per baris.</p>" + choices + "<textarea id='a" + i + "' rows='4'></textarea>"
-      : options || (q.responseType === "numeric" ? "<input type='number' id='a" + i + "'>" : q.responseType === "boolean" ? "<label><input type='radio' name='q" + i + "' value='true'> Benar</label><label><input type='radio' name='q" + i + "' value='false'> Salah</label>" : q.responseType === "long_text" ? "<div data-cadas-essay-composer data-question-id='" + escapeHtml(q.id) + "'></div>" : "<textarea id='a" + i + "' rows='4'></textarea>");
+      : options || (q.responseType === "numeric" ? "<input type='number' id='a" + i + "'>" : q.responseType === "boolean" ? "<label><input type='radio' name='q" + i + "' value='true'> Benar</label><label><input type='radio' name='q" + i + "' value='false'> Salah</label>" : "<textarea id='a" + i + "' rows='4'></textarea>");
   return "<article class='card' data-index='" + i + "'><h2>Soal " + (i + 1) + "</h2><p>" + escapeHtml(q.prompt) + "</p>" + control + (q.responseType === "long_text" ? "" : "<button type='button' class='save'>Simpan jawaban</button>") + "</article>";
 }).join("");
 const runtimeScript = `(() => {
@@ -139,6 +139,12 @@ const runtimeScript = `(() => {
 
   window.addEventListener("message", event => {
     if (event.source !== parent || !event.data) return;
+    if (event.data.type === "CADAS_DRAFTS_SYNC") {
+      if (event.data.drafts && typeof event.data.drafts === "object" && !Array.isArray(event.data.drafts)) {
+        drafts = { ...event.data.drafts };
+      }
+      return;
+    }
     if (event.data.type === "CADAS_SUBMITTED") {
       canSubmit = false;
       controls.forEach(element => { element.disabled = true; });
