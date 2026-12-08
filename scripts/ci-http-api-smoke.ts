@@ -360,11 +360,11 @@ try {
   const unknownQuestion = await api("/api/learning/submissions", cookies.student, {
     sessionId, questionId: "Q99", idempotencyKey: randomUUID(), response: { selectedOption: "B" },
   });
-  assert(unknownQuestion.status === 422, "submission rejects question IDs outside the canonical manifest");
+  assert(unknownQuestion.status === 422, `submission rejects unknown canonical question IDs: ${unknownQuestion.status} ${JSON.stringify(unknownQuestion.data)}`);
   const invalidResponse = await api("/api/learning/submissions", cookies.student, {
     sessionId, questionId: "Q01", idempotencyKey: randomUUID(), response: { value: 42 },
   });
-  assert(invalidResponse.status === 400, "submission rejects response-type mismatch");
+  assert(invalidResponse.status === 400, `submission rejects response-type mismatch: ${invalidResponse.status} ${JSON.stringify(invalidResponse.data)}`);
   const answer1Key = randomUUID();
   const answer1Body = { sessionId, questionId: "Q01", idempotencyKey: answer1Key, response: { selectedOption: "B" } };
   const answer1 = await api("/api/learning/submissions", cookies.student, answer1Body);
