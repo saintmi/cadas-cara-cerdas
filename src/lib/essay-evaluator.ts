@@ -223,7 +223,7 @@ function makePrompt(context: EssayEvaluationContext, deterministicChecks: EssayM
 let geminiKeyCursor = 0;
 
 function configuredGeminiKeys(): string[] {
-  const pool = Array.from({ length: 50 }, (_, index) => process.env[`GOOGLE_API_KEY_${index + 1}]?.trim())
+  const pool = Array.from({ length: 50 }, (_, index) => process.env[`GOOGLE_API_KEY_${index + 1}`]?.trim())
     .filter((key): key is string => Boolean(key));
   if (pool.length) return pool;
   const legacyKey = process.env.GEMINI_API_KEY?.trim();
