@@ -65,7 +65,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 }
 
 function getComposerAppOrigin(): string | null {
-  const configured = process.env.CADAS_PUBLIC_APP_URL ?? process.env.BETTER_AUTH_URL;
+  const configured = process.env.CADAS_PUBLIC_APP_URL?.trim() || process.env.BETTER_AUTH_URL;
   if (!configured) return null;
   try {
     const url = new URL(configured);
@@ -79,14 +79,14 @@ function getComposerAppOrigin(): string | null {
 }
 
 function injectComposerRuntime(html: string, appOrigin: string): string {
-  if (html.includes("data-cadas-composer-runtime")) return html;
+  const cleanHtml = html.replace(/<script\\b[^>]*data-cadas-composer-runtime[^>]*>[\\s\\S]*?<\\/script>/gi, "");
   const tags = [
     '<script defer src="' + appOrigin + '/mathlive/0.111.4/mathlive.min.js" data-cadas-composer-runtime="mathlive"></script>',
     '<script defer src="' + appOrigin + '/cadas-free-essay-composer.v1.js" data-cadas-composer-runtime="composer" data-app-origin="' + appOrigin + '"></script>',
   ].join("\\n");
-  const lower = html.toLowerCase();
+  const lower = cleanHtml.toLowerCase();
   const headEnd = lower.lastIndexOf("</head>");
   return headEnd < 0
-    ? tags + "\\n" + html
-    : html.slice(0, headEnd) + tags + "\\n" + html.slice(headEnd);
+    ? tags + "\\n" + cleanHtml
+    : cleanHtml.slice(0, headEnd) + tags + "\\n" + cleanHtml.slice(headEnd);
 }
