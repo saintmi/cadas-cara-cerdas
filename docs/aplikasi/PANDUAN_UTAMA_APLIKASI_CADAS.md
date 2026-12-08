@@ -2878,10 +2878,637 @@ This is a binding release decision and must be preserved in all future handoffs,
 
 **Go/no-go:** NO-GO for operational launch and mass final HTML production. Do not treat source deletion as production verification until the new deployment is READY and the public route returns 404 on the deployed build.
 
+---
+
+# 37. AI MACHINE — FULL FREE ESSAY & MATHEMATICAL REASONING EVALUATOR
+
+**Decision/update date:** 8 December 2026  
+**Status:** ARCHITECTURE SELECTED — IMPLEMENTATION NOT YET VERIFIED  
+**Scope:** AI-assisted assessment of student-authored mathematical essays, including free-form prose and equations.
+
+## 37.1 Product requirement
+
+CADAS must support **Full Free Essay** as the primary mode for assessing mathematical reasoning. Students must be able to compose a complete answer freely, rather than being forced into predefined “step 1 / step 2 / step 3” fields.
+
+The editor must allow students to combine:
+- ordinary prose and explanations;
+- equations and mathematical expressions;
+- multiple lines of working;
+- alternative solution methods;
+- corrections and revisions within the same response.
+
+Students should be able to insert, edit, and rearrange content naturally. The assessment service must receive the ordered complete essay and the original question context, not merely the final answer.
+
+**Guided Essay** remains available as a teaching/remediation mode. It may scaffold students into smaller prompts or checkpoints, but must not replace the unrestricted Full Free Essay assessment requirement.
+
+## 37.2 Assessment behavior expected
+
+During practice, CADAS should provide feedback that helps students recognize an error and continue learning. At final submission, CADAS should produce a rubric-based assessment and evidence that can be consumed by the existing learning/mastery system.
+
+The evaluator must distinguish at least:
+1. correctness of the final answer;
+2. mathematical validity of each identifiable transformation or step;
+3. conceptual understanding and reasoning;
+4. arithmetic or algebraic execution errors;
+5. valid alternative methods;
+6. partial work and partial credit;
+7. use or non-use of the official CADAS method;
+8. ambiguity, missing context, or unsupported notation.
+
+A correct final answer must not conceal invalid reasoning. An incorrect final answer must not erase valid reasoning before the error. An academically valid alternative method must not be rejected merely because it differs from the reference solution. A valid alternative does not, by itself, prove mastery of the official CADAS method.
+
+The evaluator must not fabricate missing steps or infer an unstated method as fact. When notation or reasoning is ambiguous, it must ask for clarification or return an unverified/needs-review outcome rather than guess.
+
+## 37.3 Selected open-source components and adaptation policy
+
+No single reviewed open-source project was found to provide a complete, directly reusable, production-ready evaluator for CADAS's unrestricted grade 4–9 mathematical essays. The selected approach is a **composite implementation**, with CADAS-owned orchestration and assessment policy.
+
+| Component / project | Intended use in CADAS | License / adoption note |
+|---|---|---|
+| MathLive — https://github.com/arnog/mathlive | Browser equation editor; students enter equations in LaTeX-capable math fields and retain a natural prose-plus-equations composition experience. | MIT. Use as the equation-input component, subject to dependency/version and accessibility checks. |
+| CortexJS Compute Engine — https://github.com/cortex-js/compute-engine | Parse LaTeX into MathJSON and perform deterministic symbolic/numeric operations where the expression and transformation are supported. | MIT. Use as a deterministic mathematical validation layer, not as a judge of the whole written explanation. |
+| Math-Verify — https://github.com/huggingface/Math-Verify | Optional offline benchmark/cross-check utility for extracted mathematical answers, intervals, sets, matrices, units and equivalent forms. | Apache-2.0. Python-oriented and not selected as the primary production runtime. |
+| STACK — https://github.com/maths/moodle-qtype_stack | Borrow assessment design principles: answer tests, property-based checking, Potential Response Tree (PRT)-style branching, explicit partial-credit rules and feedback. | GPL-3.0. Do not transplant the whole Moodle/Maxima plugin into the Vercel application. Its free-text proof grading is limited and often manual. |
+| RefGrader — https://github.com/ref-grader/ref-grader | Research reference for preparing question-specific reference solutions, milestones, rubrics and cached evaluation context. | No confirmed repository license in the reviewed material. Do not copy its source code; independently implement permitted ideas only. |
+| ProofGrader — https://github.com/euclidgame/proofgrader | Research/benchmark reference for fine-grained proof scoring and evaluator consistency. | No confirmed repository license in the reviewed material. Do not copy its source code. Contest-proof results must not be assumed to transfer to school mathematics. |
+| RealMath-Eval — https://github.com/RicharMd/RealMath-Eval | External stress-test reference using real student mathematical reasoning, in addition to synthetic answers. | MIT. Use as a benchmark-design warning/reference, not as a substitute for CADAS curriculum-specific gold data. |
+
+Dependency versions, package compatibility, security posture, bundle impact and license notices must be checked at implementation time. Do not copy code from a repository unless its applicable license is explicitly verified and the required notices/obligations are followed.
+
+## 37.4 Proposed CADAS evaluator architecture
+
+The target design is:
+
+1. **Free-form composition layer:** MathLive-powered equation fields integrated with editable prose blocks. The student can author a whole response without fixed step slots.
+2. **Canonical response representation:** Preserve the ordered source content and revisions. Store prose as text and equations as their original LaTeX plus parsed MathJSON when parsing succeeds. Retain source text even when parsing fails.
+3. **Question assessment context:** A versioned, private question package containing the question, expected learning objectives, reference solution(s), accepted alternative approaches where known, scoring rubric, misconception/error patterns and deterministic test cases.
+4. **Expression and step validation:** Use Compute Engine for supported symbolic and numeric checks. Validate adjacent transformations only when the operation can be checked reliably. An unsupported transformation is “unknown/unverified”, not automatically wrong.
+5. **Reasoning assessment:** A server-side AI evaluator reads the complete essay and question-specific rubric to assess explanation, conceptual reasoning, method selection, partial progress and likely misconceptions.
+6. **Independent conflict check:** Run a second evaluator/critic selectively for low-confidence results, disagreement between deterministic checks and AI interpretation, or high-impact scoring decisions. Do not default to multiple expensive model calls for every answer.
+7. **Decision and evidence layer:** Return structured criterion-level outcomes, evidence spans/steps, score and rationale, uncertainty state, evaluator/prompt/model/rubric versions, and a traceable assessment record.
+8. **Learning integration:** Only server-validated assessment outcomes can update assessment evidence and the six learning dimensions. Preserve submission idempotency, revision history, actor authorization and auditability.
+
+All model-provider requests and secrets must remain server-side. Never place an API key in HTML, browser JavaScript, a public package manifest, or a student response. Client-supplied score, confidence, evaluator outcome or mastery status must never be authoritative.
+
+## 37.5 Human review policy — calibration, not routine marking
+
+The operational goal is not to ask the owner or teacher to read every student essay. Human involvement should be concentrated in:
+- one-time initial gold-set creation and calibration for each curriculum/domain or materially changed rubric;
+- sampling/audit of evaluator quality after release;
+- exception handling for ambiguous, unsupported, disputed or low-confidence submissions;
+- academic approval of reference solutions, official CADAS methods and rubrics.
+
+Routine submissions that meet benchmarked acceptance criteria should be assessed automatically. Cases outside the validated operating envelope must be explicitly routed to an authorized reviewer. The system must expose why a case was routed and what evidence was uncertain.
+
+This policy does not authorize the AI to approve or alter official academic content, methods, curriculum or rubrics.
+
+## 37.6 Backtest and release acceptance plan
+
+Begin with a bounded pilot on Grade 7 Integers (Bilangan Bulat), then extend to other topics only after the pilot meets acceptance criteria.
+
+Initial target corpus:
+- 30–50 question/rubric items;
+- at least 500 student-answer variants;
+- a separate held-out test set that is not used to tune prompts or scoring policies.
+
+The corpus must include:
+- correct standard solutions;
+- correct alternative methods;
+- correct final answer with invalid or unsupported steps;
+- wrong final answer after a valid sequence with one arithmetic/algebraic slip;
+- partially completed solutions;
+- conceptual misconceptions;
+- omitted steps;
+- mixed prose and equations;
+- ambiguous notation and malformed expressions;
+- irrelevant/filler content;
+- plausible-sounding but mathematically invalid reasoning;
+- revisions and repeated submissions.
+
+Use real student work where appropriately authorized and de-identified. Synthetic-only testing is insufficient because model evaluators can perform materially worse on authentic student reasoning than on synthetic answers.
+
+Required metrics:
+- false acceptance of invalid reasoning;
+- false rejection of valid reasoning and alternative methods;
+- weighted agreement / mean absolute error against the approved gold rubric;
+- partial-credit accuracy;
+- calibration and selective-review quality;
+- consistency across repeated runs;
+- safe handling of ambiguous/unsupported notation;
+- evidence citation/traceability;
+- latency and cost per 1,000 submitted answers;
+- revision, retry and duplicate-evidence/idempotency correctness.
+
+Thresholds must be approved before the final held-out run and recorded with dataset, rubric, model and evaluator versions. Do not claim “100% correct for every possible essay”; report measured performance and the validated operating envelope. AI assessment must not drive mastery/FastTrack until these acceptance criteria are met.
+
+## 37.7 Current implementation audit — 8 December 2026
+
+The following points were checked against the current source on branch `work/p0-p4-nonprod` and the current repository metadata:
+
+| Item | Verified state |
+|---|---|
+| `src/lib/assessment-engine.ts` | Has server-side deterministic/rubric assessment for supported canonical response types. `long_text` explicitly returns `needs_review` with reason `long_text_requires_teacher_rubric_review`. |
+| `src/lib/assessment-engine.test.ts` | Explicitly tests that `long_text` is sent to teacher review. This confirms free-text AI grading is not implemented by this engine. |
+| `api-handlers/learning/submissions.ts` | Validates the response contract and persists the submission with idempotency. Calls the restricted database evaluator function and returns its assessment record. This does not establish that a full free-form essay AI evaluator exists. |
+| `package.json` on the reviewed branch | Does not list `mathlive` or `@cortex-js/compute-engine` as dependencies. |
+| Full Free Essay editor | NOT IMPLEMENTED / NOT VERIFIED. |
+| LaTeX + MathJSON essay storage and step parser | NOT IMPLEMENTED / NOT VERIFIED. |
+| AI reasoning evaluator, critic/confidence calibration and provider integration | NOT IMPLEMENTED / NOT VERIFIED. |
+| CADAS-specific essay benchmark corpus and repeated held-out backtests | NOT IMPLEMENTED / NOT RUN. |
+
+### Repository / CI context
+
+- The repository default branch is `main`.
+- PR #2, titled “P0–P4: harden rubric binding and learning outbox”, is still **OPEN / DRAFT**, targeting `main` from `work/p0-p4-nonprod`.
+- The PR description records GitHub Actions CI run #515 as **PASS** on commit `4924224eda0cf0e7ac7ec0b6e1da570aa2773020`, including clean database migrations, learning evidence/mastery, restricted-role RLS, Better Auth login smoke, security audits, unit tests, synthetic HTML5 player backtest and production build.
+- This CI pass is evidence for the checks listed in the PR; it is **not** evidence that Full Free Essay AI evaluation has been implemented or backtested.
+- The current PR head reported by GitHub is `af048c69521cc52366572ec2ab81fb84eae48714`. The PR description's CI #515 evidence is tied to the earlier commit above; re-check CI for the current head before treating the current PR state as green.
+- No MathLive/Compute Engine dependency addition, AI essay evaluator implementation, essay benchmark run, or corresponding passing CI evidence was verified in this audit.
+
+### Next implementation sequence
+
+1. Add the free-form prose/equation composition model and MathLive editor, with accessible keyboard behavior and mobile testing.
+2. Add MathJSON parsing/storage and deterministic expression-validation utilities using Compute Engine. Preserve original LaTeX and gracefully handle unsupported syntax.
+3. Implement a CADAS-owned server-side essay evaluator contract with private versioned rubric/reference context, structured evidence, uncertainty and exception routing. Do not copy unlicensed RefGrader/ProofGrader code.
+4. Add the Grade 7 Integers benchmark corpus, evaluator fixtures, deterministic checks and repeated regression/held-out backtests.
+5. Verify evaluator outputs and security boundaries before connecting AI results to assessment_results, mastery, FastTrack or parent/teacher reports.
+6. Run browser E2E for free composition, autosave/resume, edits/revisions, submit/retry, offline/reconnect and role/data isolation; then update P2/P3/P4 evidence separately.
+
+**Gate effect:** This work belongs primarily to P2 (Assessment Engine), with editor and submission integration in P1, mastery/report integration in P3, and end-to-end validation in P4. The general P0–P4 release gate and the hold on final HTML production in Section 34 remain unchanged.
+
+
+
+## 37.8 LLM PROVIDER DECISION — GEMINI CANDIDATES
+
+**Update date:** 8 December 2026  
+**Status:** CANDIDATE SELECTED FOR BENCHMARK — NOT YET CONNECTED OR PRODUCTION-APPROVED
+
+The first provider/model candidate for the CADAS mathematical reasoning evaluator is **Google Gemini 4 Neon with XHIGH thinking**, subject to API availability for the actual CADAS account, region, billing tier and deployment channel.
+
+| Candidate | Proposed role | Decision |
+|---|---|---|
+| Gemini 4 Neon, model ID `gemini-4-neon`, thinking level `XHIGH` | Primary candidate for full-essay reasoning evaluation, rubric interpretation and alternative-method analysis. | First model to benchmark. |
+| Gemini 4 Carbon, model ID `gemini-4-carbon` | Challenger for unusually complex, lengthy or ambiguous reasoning cases; also useful for measuring whether a stronger model materially improves quality. | Benchmark on the same held-out corpus; do not assume it is automatically better or economical. |
+| Gemini 3.1 Deep Think | Research/benchmark reference for difficult mathematical reasoning. | Not selected as the default production API path. |
+
+Google's published model guidance describes Neon as a reasoning model for complex analytical work and recommends XHIGH for demanding mathematical/scientific reasoning. Actual access restrictions may apply: model availability in the Gemini API, AI Studio, Vertex AI or enterprise channels can differ. Before implementation, verify the exact model ID, supported thinking configuration, regional eligibility, rate limits, data-processing terms, pricing and service availability using the CADAS-owned account. If Neon is unavailable, do not silently substitute a different model; record the tested fallback and its evidence.
+
+**No model is currently integrated into CADAS.** This is a benchmark candidate, not a claim that CADAS is already using Gemini.
+
+Provider documentation to re-check at implementation time:
+- Gemini API models: https://ai.google.dev/gemini-api/docs/models
+- Gemini API thinking: https://ai.google.dev/gemini-api/docs/thinking
+- Vertex AI generative AI model availability and regional support: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+
+### Model selection rule
+
+Run Neon XHIGH and Carbon against the same versioned CADAS corpus, rubric and evaluation harness. Compare:
+- false acceptance of invalid mathematics;
+- false rejection of valid reasoning and alternative methods;
+- criterion-level weighted agreement and partial-credit accuracy;
+- calibration and useful abstention/teacher-review rate;
+- repeated-run consistency;
+- evidence quality and unsupported-claim rate;
+- latency and total cost per 1,000 answers.
+
+Select on measured CADAS performance and operational feasibility, not public benchmark rank alone. The model must return structured evidence; deterministic checks and CADAS rubric policy remain authoritative. A second model/critic is invoked selectively for disagreement, low confidence or high-impact cases, not for every answer by default.
 
 ---
 
-# 37. OWNER DIRECTIVE — LEGACY HTML PROHIBITION & CURRENT P0–P4 EXECUTION STATUS
+# 38. TECHNICAL DESIGN DRAFT — CADAS FREE ESSAY EVALUATOR
+
+**Design version:** 0.1  
+**Date:** 8 December 2026  
+**Status:** INITIAL TECHNICAL DESIGN — REVIEW AND IMPLEMENTATION PENDING  
+**Target:** P1 editor/submission integration, P2 assessment engine, P3 learning intelligence, P4 end-to-end acceptance.
+
+## 38.1 Design objectives and non-goals
+
+The design must let a student write a complete mathematical solution naturally, preserve the exact submitted work, evaluate mathematical validity and reasoning against a private versioned rubric, and produce auditable criterion-level evidence.
+
+The design must not:
+- force the student into predefined step slots;
+- treat the final answer as the only evidence;
+- reject a mathematically valid alternative merely because it differs from the reference;
+- allow an LLM to invent missing work or silently repair a student's answer;
+- let browser-supplied scores or model output directly modify mastery;
+- send student data to an unapproved provider or expose provider credentials in the browser;
+- require a teacher to mark every routine answer.
+
+## 38.2 Logical architecture
+
+```text
+Student HTML Learning Player
+  └─ Free Essay Composer
+       ├─ Prose blocks
+       ├─ MathLive equation fields (LaTeX)
+       └─ Ordered response + revision snapshots
+              │ authenticated submission
+              ▼
+Submission API / authorization / idempotency
+              │
+              ▼
+Canonical Essay Normalizer
+  ├─ preserve original ordered content
+  ├─ parse LaTeX → MathJSON where supported
+  └─ retain parse errors and source text
+              │
+              ▼
+Assessment Orchestrator (server only)
+  ├─ load private question + rubric version
+  ├─ deterministic checks (Compute Engine)
+  ├─ Gemini evaluator (Neon XHIGH candidate)
+  ├─ selective critic / Carbon challenger
+  └─ CADAS decision policy + confidence/abstention
+              │
+              ▼
+Immutable Assessment Evidence + Result
+  ├─ criterion scores and evidence spans
+  ├─ final score / partial credit
+  ├─ uncertainty and review reason
+  ├─ model, prompt, rubric and engine versions
+  └─ audit and idempotency identifiers
+              │
+              ▼
+Learning Intelligence Adapter
+  ├─ accepted assessment evidence
+  ├─ mastery dimensions (only validated outcomes)
+  └─ teacher/parent reporting permissions
+```
+
+This is a logical boundary diagram, not a claim that these modules or integrations already exist in the repository.
+
+## 38.3 Student authoring and canonical response contract
+
+The composer should support mixed ordered content, for example prose → equation → prose → equation → conclusion. Students may add, edit, delete and reorder content before submission. The interface should be usable on mobile and with a physical keyboard; equation entry must not make ordinary prose cumbersome.
+
+Proposed canonical payload (illustrative contract; final field names must be reconciled with the existing API and database schema before coding):
+
+```json
+{
+  "schema_version": "cadas.free_essay.v1",
+  "question_id": "canonical-question-id",
+  "question_version": 1,
+  "response_revision": 3,
+  "content": [
+    { "type": "text", "id": "b1", "text": "First, I compare the two quantities." },
+    { "type": "math", "id": "b2", "latex": "3(x+2)=21" },
+    { "type": "text", "id": "b3", "text": "Then I divide both sides by 3." },
+    { "type": "math", "id": "b4", "latex": "x+2=7" }
+  ],
+  "final_answer": {
+    "text": "x = 5",
+    "latex": "x=5"
+  }
+}
+```
+
+The example is a design illustration only. The implementation must preserve stable block IDs, source order, raw LaTeX, timestamps/revision linkage and parse status. A normalized MathJSON representation is additional derived data; it must never overwrite the student's original input. If parsing fails, preserve the response and route the unsupported expression through the evaluator's uncertainty policy.
+
+## 38.4 Private question assessment package
+
+Each assessable question needs a versioned server-owned assessment package. It must not be exposed in the student HTML or public API.
+
+Minimum logical fields:
+- canonical question ID and immutable question version;
+- subject, grade, topic and competency identifiers;
+- question statement and allowed assumptions;
+- expected learning objectives;
+- one or more reference solutions;
+- accepted alternative methods (where known);
+- criterion-level rubric and score weights;
+- partial-credit rules;
+- known misconception/error patterns;
+- deterministic expression checks and test vectors;
+- official CADAS method reference/version, if applicable;
+- ambiguity/unsupported-case policy;
+- package author, reviewer, approver and approval timestamp.
+
+Reference solutions are examples, not a closed whitelist of valid reasoning. An unlisted method must be assessed for mathematical validity; it must not be rejected solely because it is absent from the reference package.
+
+## 38.5 Evaluation stages and authority
+
+| Stage | Responsibility | Authoritative output |
+|---|---|---|
+| Input validation | Verify ownership, question/version, response schema, size limits and submission state. | Accepted/rejected submission envelope. |
+| Normalization | Preserve ordered blocks; parse supported expressions; record parse diagnostics. | Canonical representation plus diagnostics. |
+| Deterministic checks | Verify supported numeric/symbolic equivalence and explicitly configured transformations. | PASS / FAIL / UNSUPPORTED per check. |
+| LLM interpretation | Identify candidate steps, explain reasoning, detect likely methods/errors and map evidence to rubric criteria. | Proposed structured assessment only. |
+| Critic/challenger | Independently inspect only selected uncertain/disputed cases. | Agreement/disagreement evidence. |
+| CADAS policy | Apply rubric rules, deterministic constraints, confidence/abstention and review thresholds. | Final accepted result or needs-review status. |
+| Learning adapter | Convert only accepted assessment evidence into learning-system events. | Versioned learning evidence; never raw model text. |
+
+An LLM may explain why a step appears valid or invalid, but it cannot override a deterministic contradiction without a recorded policy exception. Unsupported symbolic transformations are not automatically failures. If the evaluator cannot establish validity from the available evidence, it must abstain.
+
+## 38.6 Structured evaluator result
+
+The evaluator should return schema-validated JSON with at least:
+- assessment status: `assessed`, `needs_review` or `unsupported`;
+- criterion ID, score, maximum score and evidence references;
+- identified step ranges/blocks, with source block IDs;
+- final-answer status;
+- reasoning validity status;
+- method classification: standard, CADAS, alternative, mixed or unknown;
+- error classification, if supported by evidence;
+- partial-credit rationale;
+- confidence/calibration bucket and review reason;
+- deterministic check references;
+- evaluator, provider/model, prompt, rubric and engine versions.
+
+The service must reject malformed or out-of-range model output. Scores must be calculated and constrained by the server-side rubric engine, not trusted directly from free-form model prose. Every assertion about a student's work must point to one or more source blocks or a deterministic check.
+
+## 38.7 Initial rubric dimensions
+
+The initial pilot rubric should be question-specific and configurable, but should test these distinct dimensions:
+
+1. Final result — correctness and equivalence to accepted answer forms.
+2. Mathematical steps — validity of transformations and calculations.
+3. Conceptual reasoning — explanation of why the approach works.
+4. Method selection — suitability and consistency of the chosen method.
+5. Error localization — whether an error is identified at the earliest unsupported/invalid step.
+6. Communication — mathematical clarity, notation and sufficient explanation.
+
+Official CADAS method mastery is a separate learning attribute. A correct alternative method may receive full mathematical correctness credit while not being counted as evidence of CADAS-method mastery. Rubric weights and thresholds must be approved for each pilot question set before the held-out test.
+
+## 38.8 Selective model routing
+
+Initial routing policy:
+- Run the primary candidate once for eligible essay submissions after deterministic preprocessing.
+- Do not invoke the challenger for clear, supported cases that satisfy the calibrated acceptance envelope.
+- Invoke the challenger or critic when the primary model abstains, conflicts with deterministic checks, identifies an unknown alternative method, has low calibrated confidence, or the decision materially affects a high-stakes progression.
+- Route unresolved disagreement to teacher review.
+- Cache only where the full key includes question version, rubric version, prompt version, model configuration and normalized response hash. Never reuse an assessment across changed content or rubric versions.
+
+Neon XHIGH is the first candidate. Carbon is a challenger, not an automatic fallback until access, cost and measured benefit are verified. If provider access fails, return a controlled unavailable/retry state; do not silently mark the answer or fabricate an AI assessment.
+
+## 38.9 Security, privacy and operational controls
+
+- All provider calls execute server-side.
+- Store API keys only in managed server environment secrets; never in client bundles, HTML packages, logs or database response payloads.
+- Minimize provider payloads to the question context and student response needed for evaluation.
+- Define retention, deletion, access and provider data-processing controls before sending identifiable student data.
+- Do not include names, email addresses or unrelated profile data in model prompts.
+- Enforce tenant/class/student authorization before retrieving the essay or private rubric.
+- Keep private reference answers and rubric configuration out of student-facing endpoints.
+- Log model ID/configuration, prompt version, rubric version, latency, token/cost metadata and outcome; redact raw sensitive content from operational logs.
+- Apply rate limits, request-size limits, timeouts, retries with bounded backoff and idempotency.
+- Treat provider timeout/unavailability as pending/retry or needs-review, never as zero or full marks.
+- Preserve audit history for teacher overrides, including actor, reason, previous result and new result.
+
+## 38.10 Grade 7 Integers pilot — execution plan
+
+**Pilot is not yet run.** The following is the proposed build-and-test sequence:
+
+1. Select 30–50 integer questions with clear learning objectives and question-specific rubrics.
+2. Create gold reference solutions and known valid alternative methods; approve them academically.
+3. Build at least 500 varied response cases, including real de-identified student work where authorization exists.
+4. Have qualified reviewers label criterion-level scores and evidence; resolve disagreements before locking the gold set.
+5. Split development/calibration data from a sealed held-out set before prompt or policy tuning.
+6. Run deterministic-only baseline, Neon XHIGH, and Carbon challenger on the same data and versioned harness.
+7. Evaluate false acceptance/rejection, partial credit, weighted agreement/MAE, abstention, calibration, consistency, evidence traceability, latency and cost.
+8. Fix defects and rerun regression on development data; do not tune against the sealed held-out answers.
+9. Run the final held-out evaluation once the thresholds and evaluator versions are frozen.
+10. Publish a report with exact dataset hash, rubric/prompt/model versions, metrics, limitations and go/no-go decision.
+
+No score-to-mastery/FastTrack integration is permitted until the pilot acceptance thresholds have been approved and met.
+
+## 38.11 Implementation milestones and gates
+
+| Milestone | Deliverable | Acceptance evidence | Gate |
+|---|---|---|---|
+| D0 — Contract/schema audit | Map this design to current submission API, assessment tables, RLS and runtime-role grants. | Field mapping, migration impact review, authorization and data-flow tests. | P1/P2 |
+| D1 — Free Essay Composer | Mixed prose/equation editor, autosave/resume and revision support. | Browser tests desktop/mobile, keyboard and accessibility checks, loss/retry tests. | P1 |
+| D2 — Math normalization | LaTeX preservation, MathJSON derivation and supported deterministic checks. | Unit/property tests, malformed/unsupported expression fixtures. | P2 |
+| D3 — Assessment package + rubric engine | Private versioned context and server-side criterion scoring. | Access-control tests, rubric fixtures, partial-credit regression. | P2 |
+| D4 — Gemini adapter + evaluation harness | Server-side Neon XHIGH integration and Carbon challenger path behind configuration/feature flag. | Provider contract tests, structured-output validation, timeout/security tests, cost/latency capture. | P2 |
+| D5 — Benchmark and calibration | Locked Grade 7 Integers gold corpus and held-out report. | Approved thresholds met; independent review of failure cases. | P2 |
+| D6 — Learning integration | Accepted evidence mapped to learning dimensions without trusting raw model output. | Evidence-to-mastery tests, idempotency, replay and audit checks. | P3 |
+| D7 — Full browser acceptance | Student → evaluator → teacher exception review → parent/teacher report. | E2E and UI-to-database reconciliation with authorized test identities. | P4 |
+
+Do not create a new Neon branch or Git branch solely for this design. Before any schema change, inspect the current schema, migrations, RLS policies and restricted runtime-role grants. Preserve the repository's existing branch/PR workflow and do not alter production data without an explicit approved migration plan.
+
+## 38.12 Immediate next engineering task
+
+Start with **D0 — Contract/schema audit**, not with adding a model SDK. Inspect the current API submission contract, assessment result schema, restricted database evaluator function, RLS policies and runtime role. Produce a field-by-field mapping for the proposed essay payload and assessment evidence. Only then implement the editor and backend contract in the existing approved work branch. This avoids building a front end that cannot be securely persisted or reconciled with the current database design.
+
+**Current status:** This section is a design proposal. No MathLive or Compute Engine package has been installed, no Gemini API key has been configured, no model call has been made, no evaluator code has been implemented, and no essay benchmark/backtest has been executed.
+
+
+## 38.13 D0 — READ-ONLY CONTRACT / SCHEMA AUDIT
+
+**Audit date:** 8 December 2026  
+**Source reviewed:** `work/p0-p4-nonprod`  
+**Status:** SOURCE REVIEW COMPLETE — NO CODE OR DATABASE CHANGES
+
+### Verified current contracts
+
+1. `api-handlers/learning/submissions.ts` accepts a POST envelope containing `sessionId`, `questionId`, `idempotencyKey` and `response`. The response is currently a generic JSON object capped at 20 KB. The handler authenticates a student, locks and validates the student's in-progress session, resolves the canonical question from the immutable package manifest, validates the response shape, stores `answer_submissions`, and invokes `cadas.evaluate_and_record_submission(submission_id)` in the same actor-scoped transaction.
+2. Duplicate idempotency keys are checked against student, session, question and stable response JSON. The duplicate path returns the existing assessment row if one exists.
+3. `src/lib/learning-contract.ts` currently defines `long_text` as `{ text: string }` with a 20,000-character maximum. It does not yet define ordered mixed prose/equation blocks, LaTeX, MathJSON, block IDs or response revision metadata.
+4. `src/lib/assessment-engine.ts` and SQL function `cadas.evaluate_and_record_submission(uuid)` both explicitly route `long_text` to `needs_review` with reason `long_text_requires_teacher_rubric_review`. The SQL function is deterministic PL/pgSQL and does not call an LLM.
+5. Migration `0009_private_assessment_rubrics.sql` stores private rubric JSON by package version, question and rubric version. It adds `max_score` and `rubric_version` to `assessment_results`.
+6. Migration `0011_private_assessment_executor.sql` creates a NOLOGIN/NOBYPASSRLS executor role. The SECURITY DEFINER evaluation function is owned by this role; the runtime role can execute the function but cannot directly INSERT assessment results after the later restricted-role migration.
+7. Migrations `0010` and `0012` enforce RLS on submissions, results and rubrics. Student result insertion is restricted to the isolated assessment executor. Private rubric SELECT is limited by actor role/assignment policy; the student runtime must not be given unrestricted rubric access.
+8. `src/lib/app-db.ts` uses `CADAS_RUNTIME_DATABASE_URL` and a transaction-local actor context through `withActor()`. This is the required application DB boundary for any new request-scoped database work.
+9. `src/lib/learning-intelligence.ts` consumes persisted score, max score, outcome and learning events to build the six current dimensions. It filters to accepted outcome values and valid score bounds; it does not currently consume criterion-level essay evidence or an AI evaluator's raw output.
+
+### Consequences for implementation
+
+- Do **not** replace the existing submission API with a parallel essay endpoint without a demonstrated need. Extend the current canonical response contract in a backward-compatible, versioned way, and keep the existing session ownership, package-version binding, transaction, and idempotency checks.
+- Keep the full original essay response in `answer_submissions.response` (or a versioned child representation if payload-size/revision requirements demand it). Preserve original LaTeX; MathJSON is derived, nullable data.
+- The existing database evaluator must not be treated as an AI service. A new server-side orchestration boundary is required for LLM evaluation.
+- The application runtime currently cannot simply SELECT all private rubric data for a student essay evaluation. Design a narrowly scoped, audited server-side context retrieval operation or a dedicated service boundary. It must return only the rubric for the already-authorized submission and must never expose it to student-facing HTML/API responses.
+- Do not let the browser provide the final score, outcome, confidence or criterion assessment. The server must validate the model's structured proposal against rubric bounds and evidence references before recording a result.
+- Preserve the isolated assessment-result write boundary. Any new result-recording operation must retain the existing executor/RLS guarantees, student ownership binding, package/rubric version binding, append-only audit semantics and idempotency.
+- Avoid holding a database transaction open during a slow external Gemini request. The likely implementation should persist/claim a submission, run the provider call outside the transaction under a server-only service boundary, then write the validated result in a short transaction. The exact pending/retry/job state must be designed against the existing schema before implementation.
+- Existing `assessment_results.rationale` is a JSONB field that can carry limited rationale metadata, but it is not by itself a substitute for normalized criterion-level evidence, source block references, model/prompt versioning, disagreement records and review workflow. Decide whether to add versioned evidence tables or a strictly validated versioned JSONB contract after schema and query-pattern review.
+- Learning Intelligence currently accepts `correct`, `partially_correct` and `incorrect` outcomes with valid numeric scores. An essay result marked `needs_review` or `unsupported` must remain excluded from mastery evidence until a validated result is finalized.
+
+### D0 acceptance
+
+<badge>PASS — READ-ONLY SOURCE MAPPING</badge>
+
+The key integration contracts and security boundaries have been identified from the reviewed branch source. This does not mean D0 schema migration review, implementation, provider connectivity, live database verification or browser acceptance has passed. No branch, database, migration, dependency, application code or production data was changed during this audit.
+
+### Next engineering action
+
+Prepare the versioned response schema and assessment lifecycle against the existing tables/functions, including pending/retry/idempotency behavior and a narrowly scoped private-rubric retrieval path. Review migration impact and RLS/executor grants before changing any schema. Then implement the editor and orchestration in the existing approved work branch; do not create another branch or Neon branch for this work.
+
+## 38.14 Mobile math-input and composer UX
+
+**Status:** DESIGN DECISION RECORDED — NOT YET IMPLEMENTED OR DEVICE-TESTED
+
+### Keputusan utama
+
+Siswa **tidak perlu memasang aplikasi keyboard matematika tambahan**. CADAS harus menyediakan pengalaman input matematika langsung di dalam HTML Learning Player / Free Essay Composer.
+
+Composer menggunakan pola campuran (mixed-content) dalam satu jawaban berurutan: paragraf teks biasa, blok/inline persamaan, paragraf berikutnya, dan seterusnya. Siswa dapat menulis penjelasan dengan keyboard standar perangkat, lalu menyisipkan persamaan melalui editor matematika tertanam. Jangan memaksa seluruh jawaban ditulis dalam satu bidang rumus atau meminta siswa mengetik sintaks LaTeX secara manual.
+
+### Perilaku berdasarkan perangkat
+
+- **Ponsel dan tablet:** keyboard bawaan Android/iOS digunakan untuk teks biasa. Ketika siswa memilih atau membuat area persamaan, CADAS menampilkan virtual math keyboard dari komponen MathLive yang tertanam. Keyboard matematika hanya muncul saat konteks input matematika aktif dan harus dapat ditutup/dibuka kembali dengan mudah.
+- **Laptop dan desktop:** keyboard fisik menjadi cara utama memasukkan teks dan ekspresi matematika. Virtual math keyboard tetap tersedia sebagai opsi, bukan keharusan.
+- Tidak boleh ada prasyarat instalasi keyboard pihak ketiga atau aplikasi tambahan bagi siswa.
+
+### Kontrol matematika yang kontekstual
+
+Tampilkan kontrol yang relevan dengan jenjang dan tipe soal, bukan seluruh simbol sekaligus. Contoh kontrol awal: angka, operasi dasar (+, −, ×, ÷), tanda kurung, pecahan, pangkat, akar, sama dengan, pertidaksamaan, dan simbol yang memang diperlukan oleh soal. Kontrol ini merupakan contoh kebutuhan desain, bukan daftar final yang sudah diimplementasikan.
+
+MathLive menjadi kandidat komponen editor matematika tertanam. Persamaan ditampilkan secara visual; LaTeX mentah dipertahankan sebagai sumber asli, sedangkan MathJSON dapat dibuat sebagai representasi turunan untuk pemeriksaan deterministik. Kegagalan parsing tidak boleh menghapus atau mengubah input asli siswa; kasus yang tidak didukung harus mengikuti kebijakan abstention/needs-review evaluator.
+
+### Persyaratan UX dan aksesibilitas
+
+- Siswa dapat berpindah secara alami antara teks dan persamaan tanpa kehilangan urutan jawaban.
+- Mendukung tambah, edit, hapus, dan pengurutan ulang blok; identitas blok dan revisi jawaban tetap stabil.
+- Mendukung pecahan bertingkat, superscript/subscript, akar, tanda kurung, persamaan/pertidaksamaan, serta ekspresi multiline sesuai kebutuhan kurikulum.
+- Sediakan undo/redo, autosave, pemulihan setelah reload/koneksi terputus, dan indikator status penyimpanan.
+- Perhatikan fokus input, ukuran area sentuh, scroll dan perubahan tinggi viewport ketika keyboard perangkat atau virtual keyboard muncul.
+- Hindari konflik tata letak ketika keyboard sistem dan virtual math keyboard tampil bersamaan; perilaku aktual harus diverifikasi pada perangkat nyata.
+- Sediakan label/aksesibilitas kontrol dan navigasi keyboard yang layak.
+
+### Pengujian wajib sebelum dinyatakan selesai
+
+1. Android Chrome pada beberapa ukuran layar dan keyboard bawaan yang umum.
+2. iOS Safari pada iPhone/iPad dengan keyboard sistem.
+3. Desktop Chrome/Edge dengan keyboard fisik dan virtual keyboard opsional.
+4. Perpindahan fokus teks ↔ persamaan, paste, undo/redo, scroll, resize/orientation, serta formula panjang/multiline.
+5. Autosave, reload, offline/reconnect, submit ulang, dan pemulihan draft tanpa kehilangan urutan atau isi blok.
+6. Aksesibilitas dasar, termasuk pembacaan label kontrol dan navigasi keyboard.
+7. Round-trip kontrak data: teks dan LaTeX asli tetap utuh; MathJSON hanya data turunan; parse error tetap tersimpan sebagai diagnostik.
+
+### Batas status
+
+Keputusan ini menambah persyaratan desain untuk milestone D1 (Free Essay Composer) dan D2 (Math normalization). Ini **bukan** bukti bahwa MathLive telah dipasang, UI telah dibuat, atau pengujian perangkat telah lulus. Implementasi tetap harus mengikuti hasil audit kontrak/schema D0 pada bagian 38.13, menggunakan alur branch/PR CADAS yang sudah ada, tanpa membuat branch Git atau Neon baru dan tanpa perubahan database produksi yang tidak disetujui.
+
+## 38.15 Execution plan — Free Essay Composer and mobile math input
+
+**Planning status:** PLAN RECORDED — IMPLEMENTATION NOT STARTED
+
+**Target:** Build a student answer composer that works on mobile, tablet and desktop, supports ordinary prose and mathematical expressions in one ordered response, and persists through the existing HTML Learning Player bridge. Automated AI grading is a separate release gate; a working editor must not be represented as an operational AI evaluator.
+
+### 38.15.1 Verified starting point
+
+The current work branch `work/p0-p4-nonprod` already provides these integration points:
+
+- The student Learning Player is rendered inside an iframe. `src/App.tsx` receives messages from the trusted learning-content origin and handles `CADAS_CHECKPOINT` and `CADAS_SUBMISSION`.
+- Checkpoints are stored in `learning_sessions.client_resume_state.drafts`; the API accepts up to 100 KB of draft data and the browser maintains a local outbox for offline/retry behavior.
+- The submission endpoint accepts a response JSON object, validates it against the canonical question's response type, enforces a 20 KB response limit, and stores it in `answer_submissions`.
+- The current `long_text` contract is `{ text: string }` with a 20,000-character limit. The deterministic database evaluator currently returns `needs_review` for `long_text`.
+- Learning content is served from an approved content origin and embedded in a sandboxed iframe. Any editor dependency and asset-loading approach must be compatible with this trust boundary and Content Security Policy.
+
+These existing contracts should be extended rather than bypassed with an unrelated submission service.
+
+### 38.15.2 Product scope for the first release
+
+**Included in Composer v1**
+- One answer composer per long-text/essay question.
+- Ordered content made of text paragraphs and math-expression blocks, with stable block IDs.
+- Insert, edit, delete and reorder blocks.
+- Math expressions rendered visually; students do not need to type LaTeX syntax.
+- Standard device keyboard for prose; embedded MathLive virtual keyboard for equation entry on touch devices.
+- Physical keyboard as the primary desktop input, with an optional virtual math keyboard.
+- Autosave to the existing checkpoint flow, local pending outbox, resume after reload and reconnect.
+- Submission through the existing `CADAS_SUBMISSION` bridge and API.
+- Preserve original text and raw LaTeX. MathJSON, if needed, is derived data and must not replace the student's source input.
+
+**Not included in Composer v1**
+- Handwriting recognition or camera/OCR math input.
+- Audio/oral answers.
+- A full word-processor feature set.
+- Automatic mastery/FastTrack promotion from unvalidated essay scores.
+- Student-visible access to private rubrics, answer keys, model prompts or provider credentials.
+- Claiming that AI marking is operational before the evaluator and benchmark gates pass.
+
+### 38.15.3 Architecture and data contract
+
+The preferred flow is:
+
+```text
+HTML Learning Player (sandboxed iframe)
+  └─ Free Essay Composer
+      ├─ prose blocks
+      └─ MathLive expression fields
+           │
+           ├─ CADAS_CHECKPOINT → existing local outbox → checkpoint API
+           └─ CADAS_SUBMISSION → existing local outbox → submissions API
+                                      │
+                                      └─ canonical response validation
+                                           └─ immutable answer submission
+```
+
+Proposed versioned response shape (illustrative; finalize against current SQL validation before implementation):
+
+```json
+{
+  "schema_version": "cadas.free_essay.v1",
+  "revision": 1,
+  "content": [
+    { "id": "b1", "type": "text", "text": "I group the terms first." },
+    { "id": "b2", "type": "math", "latex": "3(x+2)=21", "display": "block" },
+    { "id": "b3", "type": "text", "text": "Then I divide both sides by 3." }
+  ]
+}
+```
+
+Contract rules:
+- Keep the current `{text:string}` legacy response readable during a compatibility period; do not silently reinterpret or discard existing stored submissions.
+- Require unique, stable block IDs and preserve content order.
+- Validate block count, text length, expression length, allowed block types and total serialized byte size on the server.
+- Do not trust browser-supplied score, correctness, confidence, MathJSON or outcome.
+- Prefer deriving MathJSON on the server in a controlled normalization stage; if a client-side preview is later needed, treat it as untrusted and re-derive/verify it server-side.
+- Define the final size limits after measuring representative responses against both the current 20 KB submission cap and 100 KB checkpoint cap.
+- Version the schema and define explicit behavior for unsupported/malformed expressions: preserve source input and return a controlled `unsupported`/`needs_review` state rather than deleting or falsely marking the answer.
+
+### 38.15.4 Execution phases and deliverables
+
+| Phase | Work | Deliverable | Exit criteria |
+|---|---|---|---|
+| P0 — Integration feasibility | Inspect iframe sandbox/CSP, HTML packaging, trusted origin, bridge protocol and mobile viewport behavior. | Short technical decision record for MathLive asset delivery and bridge compatibility. | No reliance on an unapproved CDN or unsafe iframe permissions; the existing bridge remains the persistence path. |
+| P1 — MathLive spike | Build a disposable local proof of concept using the current React/Vite/browser baseline; test touch and physical keyboard behavior. | Small isolated demo and dependency decision (version, bundle strategy, license, browser support). | Android Chrome, iOS Safari and desktop behavior is viable; no production package or deployment change during the spike. |
+| P2 — Contract and validation | Finalize versioned mixed-content response schema; add backward-compatible Zod validation and server-side size/shape checks. Review SQL evaluator compatibility and migration need. | Contract spec, validators, fixtures and migration decision. | Legacy responses still pass; valid mixed responses persist; malformed, oversized and unknown block payloads are rejected safely. |
+| P3 — Composer implementation | Implement accessible text/math block editing, contextual math controls, responsive layout and focus/keyboard management in the HTML learning-content runtime. | Student Composer v1. | Students can write, insert/edit/reorder equations, resume drafts and submit without losing content. |
+| P4 — Persistence and resilience | Integrate debounced checkpoint messages, existing local outbox, idempotent submission, retry/reconnect and resume-state restoration. | End-to-end save/resume flow. | Reload, offline/reconnect and duplicate delivery do not lose or duplicate a student's final answer. |
+| P5 — Normalization | Preserve LaTeX; add server-side parse diagnostics and optional MathJSON derivation for supported expressions. | Versioned normalized response representation. | Property/fixture tests cover supported, malformed and unsupported expressions without mutating source input. |
+| P6 — Device and security acceptance | Test mobile/tablet/desktop, sandbox/CSP, keyboard collision, viewport resizing, accessibility and bridge-origin checks. | Browser/device acceptance report. | All mandatory device scenarios pass; no unauthorized cross-origin messages or rubric leakage. |
+| P7 — Evaluator integration (separate gate) | Build private rubric retrieval, server-side evaluator orchestration, bounded retry/pending lifecycle, evidence validation and teacher exception workflow. | Essay evaluator service and audit evidence. | No raw model output is trusted; validated results alone may enter Learning Intelligence. |
+| P8 — Benchmark and release | Build the Grade 7 Integers gold set and held-out benchmark; compare deterministic baseline and approved model candidates. | Benchmark report and go/no-go decision. | Approved accuracy, partial-credit, calibration, abstention, traceability, latency and cost thresholds are met before mastery integration. |
+
+### 38.15.5 Test matrix
+
+- **Composer unit tests:** block reducer, stable IDs, ordering, empty blocks, delete/reorder, serialization and schema-version compatibility.
+- **Math input tests:** fractions, superscript/subscript, roots, brackets, equations, inequalities, multiline expressions, paste and undo/redo.
+- **Contract/API tests:** valid mixed response, legacy `long_text`, malformed block, duplicate ID, wrong question type, unknown question, oversized payload and idempotency conflict.
+- **Persistence tests:** debounced checkpoint, reload/resume, outbox replay, offline/reconnect, duplicate message and submitted/read-only session.
+- **Security tests:** only trusted iframe origin can send bridge messages; student cannot read private rubric or set assessment fields; untrusted HTML cannot access parent secrets.
+- **Device tests:** Android Chrome, iOS Safari, tablet viewport, desktop Chrome/Edge; system keyboard plus MathLive keyboard; orientation and viewport resize.
+- **Regression tests:** existing multiple-choice, numeric, matching, ordering and short-text question types continue to behave unchanged.
+
+### 38.15.6 Decisions and risks to resolve before coding
+
+1. **Content packaging:** decide whether MathLive is bundled into each HTML package or delivered as a versioned first-party asset. Prefer a pinned, controlled asset over a public CDN; verify CSP, cache and offline behavior before choosing.
+2. **Editor interaction:** confirm whether v1 needs inline math inside prose or whether ordered paragraph + equation blocks are sufficient for the first acceptance release. Do not let this decision delay a usable block-based composer.
+3. **Mobile keyboard coexistence:** validate focus transitions and viewport resizing on actual Android/iOS devices; browser emulation alone is insufficient.
+4. **Payload budget:** test realistic long answers and nested formulas against the current limits before adjusting limits or schema.
+5. **Normalization:** MathJSON is derived and versioned; raw LaTeX remains the source of truth.
+6. **Assessment lifecycle:** the existing deterministic evaluator routes long-text to `needs_review`. Composer completion does not equal automatic grading completion.
+7. **Database changes:** prefer no migration if the versioned response can safely fit existing JSONB and validation boundaries. If evidence/job lifecycle requires schema changes, prepare a migration impact/RLS/executor review first and obtain explicit approval before production application.
+
+### 38.15.7 Work controls
+
+- Continue on the existing approved CADAS work branch/PR; do not create another Git branch or Neon branch.
+- Do not merge the existing Draft P0–P4 PR merely to start this feature.
+- Do not modify production data or apply a new production migration as part of planning or the MathLive spike.
+- Keep spike files disposable and out of the production repository unless they become approved tests or implementation assets.
+- Do not claim implementation, device acceptance, AI grading or mastery integration until the corresponding evidence exists.
+- Keep human teacher review focused on calibration, exceptions and samples; do not design the evaluator as a workflow that requires teachers to manually mark every essay.
+
+### 38.15.8 Immediate next action
+
+Run P0/P1 as a bounded technical spike: inspect the exact iframe sandbox and HTML asset pipeline, then test a pinned MathLive build in a local isolated HTML fixture against Android/iOS/desktop keyboard behavior. In parallel, draft the final response schema and fixtures without changing the production database. Only after those results are recorded should implementation begin on the existing approved work branch.
+
+**Current status:** Planning recorded. No MathLive dependency installed, no application code changed, no schema migration created/applied, no device test run and no AI essay evaluator deployed.
+
+# 39. OWNER DIRECTIVE — LEGACY HTML PROHIBITION & CURRENT P0–P4 EXECUTION STATUS
 
 **Tanggal pembaruan:** 6 Desember 2026  
 **Status:** MENGIKAT — menggantikan setiap ketentuan terdahulu yang bertentangan  
@@ -2890,7 +3517,7 @@ This is a binding release decision and must be preserved in all future handoffs,
 **Baseline kode yang diperiksa:** `e9b257792b07765f7bfee6059f81493f4fe7f09a`  
 **CI pada baseline:** CADAS CI run #452, workflow run `47662160098`, completed / success.
 
-## 37.1 Larangan mutlak penggunaan HTML lama
+## 39.1 Larangan mutlak penggunaan HTML lama
 
 **SELURUH HTML CADAS LAMA DILARANG DIGUNAKAN KEMBALI DAN DILARANG DIJADIKAN REFERENSI DALAM BENTUK APA PUN.**
 
@@ -2923,15 +3550,15 @@ HTML sintetis yang **dibuat baru dari nol** khusus untuk pengujian teknis aplika
 
 Materi HTML baru untuk siswa hanya boleh dibuat setelah P0–P4 lulus, dengan spesifikasi aplikasi final dan sumber kurikulum/akademik canonical yang disetujui. Tidak ada HTML lama yang menjadi input, contoh, atau referensi proses tersebut.
 
-## 37.2 Sumber kebenaran dan urutan keputusan
+## 39.2 Sumber kebenaran dan urutan keputusan
 
 - Dokumen ini adalah satu-satunya panduan induk aplikasi CADAS.
 - Dokumen eksekusi sementara P0–P4 merupakan log acceptance teknis yang tunduk pada keputusan dan batasan dalam panduan ini.
 - Dokumen akademik canonical yang baru disetujui boleh menjadi sumber isi akademik. HTML lama bukan sumber akademik canonical.
 - Tidak boleh membuat blueprint aplikasi paralel atau menghidupkan kembali keputusan yang sudah digantikan oleh bagian ini.
-- Jika ada konflik, direktif owner di Bagian 34 dan Bagian 37 berlaku; Bagian 37 secara khusus memperketat larangan HTML lama.
+- Jika ada konflik, direktif owner di Bagian 34 dan Bagian 39 berlaku; Bagian 39 secara khusus memperketat larangan HTML lama.
 
-## 37.3 Kondisi teknis terkini — dibedakan antara bukti dan gap
+## 39.3 Kondisi teknis terkini — dibedakan antara bukti dan gap
 
 ### Bukti yang sudah tersedia
 - PR #2 pada branch `work/p0-p4-nonprod` memiliki head SHA `e9b257792b07765f7bfee6059f81493f4fe7f09a` pada pemeriksaan terakhir.
@@ -2949,7 +3576,7 @@ Materi HTML baru untuk siswa hanya boleh dibuat setelah P0–P4 lulus, dengan sp
 - **P4:** full operational E2E antar-role dari admin/guru, siswa, evaluator, guru reviewer sampai orang tua belum lulus dengan browser dan database non-production yang sama.
 - **P5:** tetap HOLD. Tidak ada produksi massal HTML siswa sebelum P0–P4 PASS.
 
-## 37.4 Rencana penyelesaian berbasis loop eksekusi — bukan rencana investigasi berulang
+## 39.4 Rencana penyelesaian berbasis loop eksekusi — bukan rencana investigasi berulang
 
 Setiap temuan wajib langsung masuk siklus berikut tanpa meminta owner mengulang instruksi:
 
@@ -2972,7 +3599,7 @@ Setiap temuan wajib langsung masuk siklus berikut tanpa meminta owner mengulang 
 5. P4 — jalankan satu journey operasional penuh antar-role dan cocokkan seluruh hasil dengan database serta audit log.
 6. Full regression — jalankan CI, browser tests, security tests, build dan migration smoke pada SHA final yang sama.
 
-## 37.5 Batas database, branch, dan deployment
+## 39.5 Batas database, branch, dan deployment
 
 - Dilarang membuat branch NeonDB baru. Jumlah branch harus tetap satu pada project/branch kerja yang telah ditentukan.
 - Jangan membuat branch database sementara untuk migration atau backtest.
@@ -2982,7 +3609,7 @@ Setiap temuan wajib langsung masuk siklus berikut tanpa meminta owner mengulang 
 - Jika target NeonDB yang akan digunakan tidak jelas, hentikan mutasi dan verifikasi project/branch yang benar terlebih dahulu. Jangan menebak.
 - Jangan menampilkan password, token, connection string, atau secret dalam dokumentasi, log, atau chat.
 
-## 37.6 Kriteria selesai
+## 39.6 Kriteria selesai
 
 Pekerjaan P0–P4 dinyatakan selesai hanya bila:
 - P0, P1, P2, P3, dan P4 masing-masing PASS berdasarkan bukti yang bisa diulang.
