@@ -40,7 +40,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return await withActor(actor, async (client) => {
     const session = await client.query(
       `SELECT ls.id,ls.status,pv.manifest FROM cadas.learning_sessions ls JOIN cadas.package_versions pv ON pv.id=ls.package_version_id
-        WHERE ls.id=$1 AND ls.student_user_id=$2 FOR UPDATE`,
+        WHERE ls.id=$1 AND ls.student_user_id=$2 FOR UPDATE OF ls`,
       [parsed.data.sessionId, actor.appUserId],
     );
     if (!session.rowCount) {
