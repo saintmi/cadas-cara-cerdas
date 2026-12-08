@@ -131,6 +131,7 @@ BEGIN
   v_max_score := (v_rubric.rubric->>'maxScore')::numeric;
 
   IF jsonb_typeof(p_result) IS DISTINCT FROM 'object'
+     OR jsonb_typeof(p_result->'deterministicChecks') IS DISTINCT FROM 'array'
      OR p_result->>'provider' IS DISTINCT FROM 'google'
      OR v_model_id IS NULL OR v_model_id NOT IN ('gemini-4-neon', 'gemini-4-carbon')
      OR p_result->>'thinkingLevel' IS DISTINCT FROM 'XHIGH'
