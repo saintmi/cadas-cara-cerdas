@@ -164,6 +164,14 @@ describe("CADAS Free Essay Evaluator contract", () => {
     expect(result).toMatchObject({ status: "needs_review", score: null, confidence: null });
   });
 
+  it("does not auto-score an answer whose reasoning is classified as invalid", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "test-key");
+    vi.stubEnv("GOOGLE_CLOUD_PROJECT", "cadas-test-project");
+    mockGemini(proposal({ reasoningValidity: "invalid" }));
+    const result = await evaluateFreeEssay(context);
+    expect(result).toMatchObject({ status: "needs_review", score: null, outcome: "needs_review" });
+  });
+
   it("does not silently substitute a model when provider credentials are missing", async () => {
     await expect(evaluateFreeEssay(context)).rejects.toMatchObject({ code: "provider_not_configured" });
   });
