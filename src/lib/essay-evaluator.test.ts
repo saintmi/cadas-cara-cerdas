@@ -171,6 +171,42 @@ describe("CADAS Free Essay Evaluator contract", () => {
     expect(result.reviewReason).toContain("Evidence could not be verified");
   });
 
+  it("overrides an optimistic model score when deterministic arithmetic detects a contradiction", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "test-key");
+    vi.stubEnv("GOOGLE_CLOUD_PROJECT", "cadas-test-project");
+    const contradictoryContext = {
+      ...context,
+      response: {
+        schema_version: "cadas.free_essay.v1" as const,
+        revision: 1,
+        content: [
+          { id: "p1", type: "text" as const, text: "Saya menghitung hasilnya." },
+          { id: "m1", type: "math" as const, latex: "3+2=7", display: "block" as const },
+        ],
+      },
+    };
+    const optimistic = proposal();
+    const dimensions = optimistic.dimensions as Array<{
+      evidence: Array<{ blockId: string; quote: string; explanation: string }>;
+    }>;
+    for (const dimension of dimensions) {
+      dimension.evidence = [{
+        blockId: "p1",
+        quote: "Saya menghitung hasilnya.",
+        explanation: "Evidence teks siswa.",
+      }];
+    }
+    mockGemini(optimistic);
+    const result = await evaluateFreeEssay(contradictoryContext);
+    expect(result).toMatchObject({
+      status: "needs_review",
+      score: null,
+      outcome: "needs_review",
+      reviewReason: expect.stringContaining("deterministic arithmetic check"),
+      deterministicChecks: [{ blockId: "m1", status: "contradiction", value: "5 = 7" }],
+    });
+  });
+
   it("abstains on a model-declared ambiguous result and never invents confidence", async () => {
     vi.stubEnv("GEMINI_API_KEY", "test-key");
     vi.stubEnv("GOOGLE_CLOUD_PROJECT", "cadas-test-project");
