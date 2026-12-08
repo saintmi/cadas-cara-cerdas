@@ -3517,6 +3517,8 @@ Run P0/P1 as a bounded technical spike: inspect the exact iframe sandbox and HTM
 **Baseline kode yang diperiksa:** `e9b257792b07765f7bfee6059f81493f4fe7f09a`  
 **CI pada baseline:** CADAS CI run #452, workflow run `47662160098`, completed / success.
 
+> **Catatan status:** Bagian 39 adalah snapshot historis per 6 Desember 2026. Status branch, RLS, migrasi produksi, CI, dan deployment di bagian tersebut telah diperbarui dan sebagian digantikan oleh **Bagian 41**. Larangan HTML lama dan aturan sumber kebenaran tetap berlaku.
+
 ## 39.1 Larangan mutlak penggunaan HTML lama
 
 **SELURUH HTML CADAS LAMA DILARANG DIGUNAKAN KEMBALI DAN DILARANG DIJADIKAN REFERENSI DALAM BENTUK APA PUN.**
@@ -3661,3 +3663,269 @@ Pekerjaan P0–P4 dinyatakan selesai hanya bila:
 - Real Android Chrome and iOS Safari keyboard/viewport acceptance remains open; desktop Chromium CI is not a substitute.
 - This implementation does not add an AI essay evaluator. Long-text evaluation remains under the existing `needs_review` lifecycle until a separately benchmarked evaluator is approved.
 - No production database migration, Neon branch, Git branch, or production data write was performed. The application code was deployed after CI passed.
+
+> **Catatan status:** Bagian 40 mencatat implementasi Composer/MathLive sebelum penerapan migrasi produksi 0013–0018 dan sebelum CI #678. Pernyataan lama bahwa belum ada migrasi produksi merupakan catatan historis, bukan status terkini. Gunakan Bagian 41 untuk kondisi terbaru.
+
+
+# 41. CURRENT APPLICATION STATUS, PRODUCTION HARDENING & NEXT EXECUTION PLAN
+
+**Tanggal pembaruan:** 8 Desember 2026  
+**Status dokumen:** CURRENT — menggantikan status eksekusi lama pada Bagian 39–40 jika terjadi perbedaan  
+**Repository:** `saintmi/cadas-cara-cerdas`  
+**Branch resmi:** `main` saja  
+**Commit aplikasi yang diverifikasi:** `a3f87f1b846033197ece36b7fdab42a81878d2ee`  
+**CI:** CADAS CI run #678 — SUCCESS, 4/4 jobs  
+**Production:** Vercel deployment READY; domain aplikasi `https://lescadas.site`
+
+## 41.1 Aturan pembacaan status
+
+Bagian 39 dan 40 tetap dipertahankan sebagai catatan keputusan dan riwayat implementasi. Informasi branch, commit, migrasi database, status RLS, CI, dan deployment di dalamnya adalah snapshot pada tanggal masing-masing. Jika bertentangan dengan Bagian 41, gunakan bukti bertanggal dan SHA pada Bagian 41.
+
+Tidak ada perubahan pada keputusan produk berikut:
+- CADAS Les tetap menjadi satu-satunya fokus produk aktif.
+- HTML merupakan pengalaman belajar tunggal bagi siswa melalui HTML Learning Player.
+- Guru dan tim akademik tetap memegang keputusan akademik; AI membantu asesmen dan analisis.
+- Seluruh HTML lama tetap **LEGACY — PROHIBITED — DO NOT USE / DO NOT REFERENCE**.
+- HTML sintetis hanya untuk pengujian teknis, bukan materi atau demo akademik, dan harus dibersihkan setelah pengujian yang memerlukannya selesai.
+- Jangan membuat branch Git atau Neon tambahan. Repository saat verifikasi hanya memiliki branch `main`.
+- Jangan membuat Neon project/branch baru, jangan melakukan reset/seed data produksi, dan jangan menampilkan secret.
+
+## 41.2 Kondisi implementasi dan bukti terkini
+
+### A. Repository, build, dan deployment
+
+| Komponen | Kondisi terverifikasi |
+|---|---|
+| Repository | `saintmi/cadas-cara-cerdas` |
+| Branch GitHub | Hanya `main` |
+| Commit | `a3f87f1b846033197ece36b7fdab42a81878d2ee` |
+| Unit tests | 68/68 PASS, 8 test files |
+| CI run #678 | 4/4 jobs SUCCESS |
+| Production deployment | Vercel READY pada commit tersebut |
+| Domain utama | `https://lescadas.site` |
+
+Rincian job CI:
+- `validate`: typecheck, seluruh migrasi pada PostgreSQL bersih, backtest learning evidence/mastery, restricted-role RLS proof, Better Auth login flows, dependency audit, synthetic HTML player, browser smoke, production build, dan MathLive/Composer integration smoke.
+- `learning-intelligence`: backtest aturan evidence Learning Intelligence.
+- `learning-http-api`: API, concurrency, assessment lifecycle, evaluator, teacher review/correction, mastery, intelligence report, dan rekonsiliasi PostgreSQL.
+- `learning-browser-e2e`: browser journey multi-role menggunakan Chromium.
+
+Tautan bukti:
+- CI #678: https://github.com/saintmi/cadas-cara-cerdas/actions/runs/48068384492
+- Commit: https://github.com/saintmi/cadas-cara-cerdas/commit/a3f87f1b846033197ece36b7fdab42a81878d2ee
+- Aplikasi: https://lescadas.site
+
+### B. Produksi database dan RLS
+
+Migrasi produksi `0013–0018` telah diterapkan berurutan pada project Neon produksi yang sudah ada, setelah snapshot pemulihan dibuat. Snapshot yang tersedia adalah `pre-cadas-migrations-0013-0018-2026-12-08`. Tidak dibuat Neon branch baru.
+
+| Pemeriksaan produksi | Hasil |
+|---|---|
+| Ledger migrasi | 0013 sampai 0018 tercatat |
+| Tabel schema `cadas` | 31 |
+| RLS aktif | 31/31 |
+| FORCE RLS | 31/31 |
+| Fungsi helper keamanan yang diaudit | 6 |
+| Owner fungsi helper | `cadas_rls_guard` |
+| `row_security` fungsi | `on` |
+| EXECUTE oleh PUBLIC | Dicabut |
+| Guard role | NOLOGIN, bukan superuser, tanpa BYPASSRLS |
+| Hak CREATE guard role pada schema | Tidak ada |
+| Runtime tanpa actor context | Tidak melihat baris tabel pengguna, profil siswa, dan review |
+
+Fungsi helper yang diperiksa meliputi `resolve_auth_actor`, `can_assign_student_to_class`, `can_manage_student_competency`, `is_valid_canonical_response`, `can_access_student`, dan `can_access_class`.
+
+Makna hasil ini harus dibatasi dengan tepat: hardening katalog database dan pembuktian restricted role sudah dilakukan. Uji tanpa actor context membuktikan perilaku fail-closed; ia bukan pengganti pengujian seluruh endpoint dengan aktor sah, aktor lintas tenant, dan aktor tanpa hubungan kelas. Pengujian endpoint tersebut tetap menjadi bagian acceptance API/browser pada rencana di Bagian 41.5.
+
+### C. Teacher review
+
+Migrasi 0017–0018 telah memperbarui struktur riwayat review:
+- Kolom `review_sequence` tersedia sebagai identity.
+- Indeks unik sequence dan indeks riwayat review tersedia.
+- Constraint lama satu review per submission per guru sudah dilepas.
+- Pada pemeriksaan migrasi, tabel review tidak memiliki baris lama yang perlu dipindahkan.
+
+CI #678 menjalankan pengujian API yang mencakup teacher review/correction dan rekonsiliasi PostgreSQL. Penerimaan produksi tetap perlu memastikan UI guru menampilkan urutan riwayat dan perubahan status secara benar, dengan audit trail yang cocok dengan database.
+
+### D. HTML Learning Player, Free Essay Composer, dan MathLive
+
+Implementasi yang sudah masuk ke commit terverifikasi:
+- MathLive dipatok pada versi `0.111.4` dan disajikan sebagai aset first-party, bukan CDN publik.
+- Package upload untuk pertanyaan `long_text` menyisipkan runtime Composer dan MathLive yang dipatok versinya.
+- Hash HTML paket dihitung setelah injeksi runtime.
+- Composer mendukung blok teks dan matematika, pengurutan, penghapusan, autosave, resume, checkpoint, dan submit.
+- Kontrak jawaban versi `cadas.free_essay.v1` menyimpan blok berurutan dengan ID stabil; payload dibatasi 20 KB UTF-8.
+- Jawaban lama berbentuk `{text:string}` tetap diterima.
+- Server menolak properti tak dikenal, ID duplikat, jawaban kosong, tipe blok invalid, dan ukuran berlebih.
+- Skor, correctness, confidence, rubric, dan hasil evaluator tidak diterima dari browser.
+
+Batas penting:
+- **AI free-essay evaluator belum diimplementasikan.**
+- Long-text tetap mengikuti status `needs_review` dan alur review guru.
+- CI membuktikan fixture browser dan tes upload terotomasi, bukan upload paket pelajaran produksi dengan akun admin riil.
+- Uji keyboard dan viewport pada perangkat Android Chrome dan iOS Safari belum digantikan oleh Chromium desktop CI.
+
+## 41.3 Status gate P0–P5
+
+Status di bawah membedakan bukti yang sudah lulus dari penerimaan yang masih tersisa. PASS pada satu lapisan tidak otomatis menutup lapisan lain.
+
+| Gate | Status saat ini | Bukti dan batas |
+|---|---|---|
+| P0 — Security, database, RLS | **PASS untuk migrasi dan hardening database; endpoint actor-context perlu verifikasi lintas-peran menyeluruh** | Migrasi 0013–0018, 31/31 FORCE RLS, guard ownership, PUBLIC revoke, restricted-role CI. |
+| P1 — Learning Player dan persistence | **PASS untuk regression browser otomatis; real package/device acceptance terbuka** | CI browser, Composer iframe smoke, kontrak upload dan resume; upload paket produksi serta perangkat fisik belum diverifikasi. |
+| P2 — Assessment dan teacher review | **PASS untuk response type dan lifecycle yang diuji CI; AI essay evaluator belum ada** | HTTP backtest mencakup evaluator, review/correction, concurrency, idempotency, dan rekonsiliasi. Long-text tetap needs_review. |
+| P3 — Learning Intelligence | **PASS untuk backtest evidence rules yang ada; kelengkapan seluruh laporan longitudinal perlu acceptance terarah** | Job learning-intelligence PASS; lanjutkan audit enam dimensi, retention, teacher briefing, parent report, dan izin akses pada alur end-to-end. |
+| P4 — Operational multi-role | **PASS untuk browser/API journeys yang tercakup CI; penerimaan alur produksi aktual terbuka** | Browser multi-role dan API CI PASS; belum membuktikan semua variasi akun, paket produksi, dan aktivitas riil. |
+| P5 — Produksi materi siswa | **HOLD sampai acceptance CADAS Les ditutup** | Tidak boleh mulai produksi massal menggunakan HTML lama atau sebelum kontrak aplikasi dan sumber akademik canonical siap. |
+
+**Status keseluruhan:** fondasi produksi, hardening database, Composer/MathLive, dan regresi CI telah maju secara substansial. Jangan menyebut seluruh penerimaan produk P0–P4 selesai hanya dari satu CI run. Sisa pekerjaan yang nyata adalah acceptance terarah yang disebutkan di atas, bukan mengulang audit umum dari awal.
+
+## 41.4 Rencana kerja berikutnya — urutan eksekusi
+
+Prinsip pelaksanaan:
+1. Lanjutkan pada branch `main` yang sudah ada; jangan membuat branch tambahan.
+2. Gunakan bukti CI #678 dan hasil migrasi sebagai baseline, bukan mengulang pemeriksaan yang sudah PASS.
+3. Setiap kegagalan harus langsung diperbaiki dengan regression test; jalankan test terdekat lalu full CI.
+4. Tidak boleh memasukkan fixture atau akun sintetis ke database produksi.
+5. Jangan menahan engineering karena review konten akademik oleh guru; itu merupakan tanggung jawab tim produksi materi.
+6. Pisahkan acceptance engineering otomatis dari post-handoff check yang memerlukan perangkat atau akun owner.
+7. Pertahankan satu dokumen induk ini sebagai sumber status aplikasi; jangan membuat blueprint duplikat.
+
+### Tahap 1 — Tutup acceptance P0 pada jalur request aplikasi
+
+**Tujuan:** membuktikan bahwa seluruh endpoint menggunakan identitas aktor yang benar dan RLS melindungi data lintas siswa/kelas.
+
+Pekerjaan:
+- Inventarisasi semua handler yang membaca/menulis data tenant-scoped dan petakan ke role runtime.
+- Pastikan actor context dipasang transaction-locally pada transaksi yang sama dengan query data; tidak boleh bocor antar request melalui pool.
+- Uji aktor sah, aktor tanpa hubungan, aktor dari kelas lain, siswa lain, guru lain, dan request tanpa autentikasi.
+- Uji SELECT, INSERT, UPDATE, DELETE, serta fungsi SECURITY DEFINER sesuai hak masing-masing role.
+- Pastikan error, log, dan respons API tidak membocorkan data atau detail secret.
+- Jalankan test terhadap PostgreSQL nyata di CI menggunakan role restricted yang sama dengan runtime, bukan owner/superuser.
+
+Kriteria PASS:
+- Seluruh endpoint sensitif menggunakan koneksi dan role yang dibatasi.
+- Cross-tenant read/write ditolak oleh database dan/atau authorization layer.
+- Tidak ada actor context yang tertinggal pada koneksi pooled setelah transaksi selesai.
+- Tes positif dan negatif lulus pada commit yang sama dengan full CI.
+
+### Tahap 2 — Tutup acceptance P1 untuk paket HTML dan Composer
+
+**Tujuan:** membuktikan paket baru yang diunggah benar-benar berjalan pada Learning Player.
+
+Pekerjaan:
+- Buat satu paket uji teknis baru dari nol, dengan satu atau lebih pertanyaan `long_text`; jangan menggunakan atau membaca HTML legacy.
+- Upload melalui endpoint dan sesi admin yang sah; verifikasi injeksi runtime, versi aset, CSP/origin, dan hash HTML hasil publikasi.
+- Jalankan browser journey siswa: buka assignment, tulis paragraf, sisipkan rumus, edit/reorder, autosave, reload/resume, submit, dan buka ulang hasil.
+- Uji checkpoint/outbox, offline/reconnect, pengiriman ulang, idempotency, dan kondisi koneksi terputus.
+- Pastikan paket yang sudah dipublikasikan tidak berubah ketika versi generator atau materi berikutnya diperbarui.
+
+Kriteria PASS:
+- Paket yang diunduh/ditayangkan sama dengan paket yang hash-nya disimpan.
+- Draft dan urutan blok tidak hilang setelah reload/reconnect.
+- Submission tersimpan satu kali dan terikat pada assignment serta versi paket yang benar.
+- Konten HTML tidak dapat membaca secret atau mengakses parent application di luar bridge yang diizinkan.
+
+### Tahap 3 — Tutup acceptance P2 untuk evaluator dan review guru
+
+**Tujuan:** memastikan setiap jenis jawaban mempunyai keputusan yang benar, dapat dijelaskan, dan memiliki jejak koreksi.
+
+Pekerjaan:
+- Jalankan matriks benchmark seluruh response type yang didukung: valid, invalid, kosong, malformed, boundary tolerance, partial credit, duplikat, dan request paralel.
+- Uji alternatif metode yang benar agar tidak ditolak hanya karena berbeda dari metode CADAS.
+- Uji jawaban yang tidak dapat diverifikasi agar abstain/needs_review, bukan dipaksa benar atau salah.
+- Uji review guru berurutan: needs_review → corrected/needs_follow_up → confirmed, termasuk beberapa review pada submission yang sama.
+- Pastikan `review_sequence` monoton, idempotency bekerja, dan setiap perubahan menyimpan reviewer, waktu, alasan, nilai sebelum/sesudah, serta referensi evidence.
+- Audit privasi rubric: siswa tidak dapat membaca rubric privat atau mengirim skor/confidence sendiri.
+
+Kriteria PASS:
+- Benchmark deterministik dan API lulus pada seluruh kasus yang dinyatakan didukung.
+- Long-text tidak diberi nilai otomatis sebelum evaluator AI terpisah memiliki benchmark dan persetujuan.
+- Riwayat review dapat direkonstruksi dan hasilnya cocok dengan database.
+
+### Tahap 4 — Implementasikan AI Free Essay Evaluator secara terpisah
+
+**Tujuan:** menambah penilaian esai/penalaran matematika tanpa mengganti kewenangan guru atau melemahkan evaluator deterministik.
+
+Urutan:
+1. Tetapkan kontrak output evaluator dan pemetaan rubrik privat berversi.
+2. Bangun dataset benchmark CADAS, termasuk jawaban benar/salah, proses parsial, miskonsepsi, notasi berbeda, metode alternatif, dan kasus ambigu.
+3. Implementasikan deterministic math checks terlebih dahulu; LaTeX asli tetap sumber kebenaran dan representasi turunan harus berversi.
+4. Benchmark kandidat model yang tercatat di Bagian 37.8 dengan corpus, rubric, dan harness yang sama. Verifikasi ketersediaan API, model ID, konfigurasi, wilayah, biaya, dan ketentuan data pada saat implementasi; jangan menganggap kandidat sudah terhubung.
+5. Ukur false acceptance, false rejection, partial-credit agreement, calibration, abstention, konsistensi antar-run, latency, dan biaya.
+6. Gunakan model kedua/critic hanya untuk kasus disagreement, low-confidence, atau high-impact; jangan otomatis memanggil dua model untuk semua jawaban.
+7. Simpan output terstruktur beserta bukti per kriteria, versi rubric/model, dan alasan abstention.
+8. Hubungkan ke assessment result dan mastery hanya setelah benchmark melewati ambang penerimaan yang ditetapkan.
+
+Kriteria PASS:
+- Benchmark held-out dan regresi berulang lulus ambang yang disetujui.
+- Evaluator tidak menerima instruksi/score dari payload siswa sebagai otoritas.
+- Ketidakpastian diarahkan ke review guru.
+- Guru tetap pemilik keputusan akademik; review manual dipakai untuk exception dan kalibrasi, bukan diwajibkan untuk setiap esai.
+
+### Tahap 5 — Tutup P3 Learning Intelligence dan pelaporan
+
+**Tujuan:** memastikan profil siswa dibangun dari evidence, bukan dari jumlah halaman atau penyelesaian tugas semata.
+
+Pekerjaan:
+- Verifikasi enam dimensi secara terpisah: Concept Mastery, Standard Method Mastery, Fast Method Mastery, Independent Problem Solving, Exam Fluency, dan Retention.
+- Uji status insufficient evidence/unknown, invalid event, perubahan versi rubric, dan riwayat longitudinal.
+- Pastikan Retention hanya berubah berdasarkan bukti asesmen tertunda yang memenuhi aturan.
+- Cocokkan rekomendasi intervensi dengan bukti kesalahan dan kompetensi.
+- Audit Teacher Intelligence Briefing dan Parent Learning Report terhadap izin akses dan sumber data.
+
+Kriteria PASS:
+- Setiap dimensi memiliki evidence dan aturan versi yang dapat ditelusuri.
+- Data yang tidak cukup tidak diubah menjadi mastery positif/negatif.
+- Guru dan orang tua hanya melihat informasi yang diizinkan bagi perannya.
+
+### Tahap 6 — Tutup P4 operational E2E
+
+**Tujuan:** membuktikan satu perjalanan operasional utuh dari konfigurasi sampai laporan.
+
+Skenario tunggal lintas-peran:
+1. Admin membuat/menyiapkan kelas, pengguna, dan assignment.
+2. Paket HTML yang disetujui diikat ke versi assignment.
+3. Siswa login, mengerjakan, menyimpan progres, dan submit.
+4. Backend mengevaluasi jawaban dan menyimpan evidence.
+5. Guru meninjau kasus yang perlu verifikasi dan menyimpan koreksi.
+6. Sistem memperbarui mastery/intelligence sesuai aturan.
+7. Orang tua melihat laporan yang sesuai hak akses.
+8. Cocokkan UI, API, tabel database, audit trail, dan event sequence.
+
+Kriteria PASS:
+- Semua perubahan status dan hasil dapat ditelusuri.
+- Tidak ada kebocoran lintas peran/kelas.
+- UI, API, dan database konsisten.
+- Journey dapat diulang pada environment pengujian yang sama.
+
+### Tahap 7 — Full regression, release gate, dan H01 pilot
+
+- Jalankan seluruh empat job CI pada SHA final yang sama.
+- Jalankan seluruh browser/API/security tests tanpa skip tersembunyi.
+- Pastikan migrasi bersih dapat diterapkan pada PostgreSQL kosong dan schema produksi tetap sesuai ledger.
+- Hapus seluruh fixture HTML sintetis sementara dan data uji yang aman dihapus; verifikasi tidak ada fixture yang dapat dipilih sebagai materi.
+- Perbarui status P0–P4 dan evidence di Bagian 41, bukan membuat dokumen status paralel.
+- Setelah P0–P4 memenuhi acceptance, mulai H01 pilot dengan materi baru yang dibuat dari sumber akademik canonical yang disetujui. Tidak ada HTML legacy sebagai input atau referensi.
+
+## 41.5 Post-handoff checks — bukan alasan mengulang engineering
+
+Hal berikut membutuhkan perangkat atau akun nyata dan harus dicatat terpisah dari CI:
+- Android Chrome dengan keyboard bawaan perangkat dan virtual keyboard MathLive.
+- iOS Safari dengan keyboard bawaan dan perubahan viewport/orientasi.
+- Pengujian visual pada ponsel/tablet dan desktop.
+- Pengujian upload paket produksi oleh admin yang berwenang.
+- Pemeriksaan alur siswa dan guru dengan akun nyata yang telah disiapkan pemilik.
+
+Engineering tetap wajib menyediakan fixture, browser test, API test, dan instruksi uji yang dapat diulang. Ketiadaan akun atau perangkat owner bukan alasan untuk mengulang audit umum atau menyatakan tes otomatis yang sudah PASS sebagai gagal.
+
+## 41.6 Keputusan dan batas perubahan berikutnya
+
+- Jangan mengubah versi MathLive, kontrak `cadas.free_essay.v1`, batas payload 20 KB, atau mekanisme hash tanpa regression test dan alasan teknis.
+- Jangan mengaktifkan AI grading untuk long-text hanya karena Composer sudah tersedia.
+- Jangan membuat migrasi database baru sebelum kebutuhan schema dibuktikan melalui audit kontrak dan RLS; perubahan produksi memerlukan snapshot, pemeriksaan kompatibilitas, dan persetujuan yang sesuai.
+- Jangan membuat akun bootstrap atau akun test permanen. Jika akun sementara dibutuhkan pada environment non-production, hapus setelah acceptance selesai dan buktikan penghapusannya.
+- Jangan mengubah scope CADAS Free Resource; CADAS Les tetap prioritas.
+- Jangan memulai produksi massal HTML siswa sebelum release gate P0–P4 dan H01 pilot dipenuhi.
+
+**Arahan kerja selanjutnya:** lanjutkan dari acceptance P0 endpoint actor-context dan P1 real package upload, kemudian P2/P3/P4 sesuai urutan di Bagian 41.4. CI #678 dan migrasi produksi 0013–0018 adalah baseline yang sudah selesai; jangan mengulang pekerjaan tersebut tanpa bukti regresi.
