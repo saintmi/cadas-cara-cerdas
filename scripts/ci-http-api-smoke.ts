@@ -1,5 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { createServer } from "node:http";
+import { spawn } from "node:child_process";
+import { setTimeout as delay } from "node:timers/promises";
+import { pathToFileURL } from "node:url";
+import { resolve } from "node:path";
 import { Pool } from "pg";
 import { auth } from "../src/lib/auth.js";
 import { dispatchApiRequest } from "../src/lib/api-router.js";
@@ -136,6 +140,93 @@ async function seedLearningFixture() {
     [ids.assignment, ids.classId, ids.versionId, ids.teacher],
   );
 }
+async function runBrowserRoleJourneys() {
+  const modulePath = process.env.PLAYWRIGHT_MODULE;
+  if (!modulePath) throw new Error("PLAYWRIGHT_MODULE is required for P4 browser backtest.");
+  const { chromium } = await import(pathToFileURL(resolve(modulePath)).href);
+  const vite = spawn("npm", ["run", "dev", "--", "--host", "127.0.0.1", "--port", "4173", "--strictPort"], { stdio: "ignore" });
+  const browser = await chromium.launch({ headless: true });
+  const origin = "http://127.0.0.1:4173";
+  const errors: string[] = [];
+  try {
+    let ready = false;
+    for (let i = 0; i < 80; i++) {
+      try { const response = await fetch(origin); if (response.ok) { ready = true; break; } } catch {}
+      await delay(250);
+    }
+    assert(ready, "Vite UI server becomes ready for browser acceptance");
+    async function newRolePage() {
+      const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
+      page.setDefaultTimeout(10000);
+      page.on("pageerror", error => errors.push(error.message));
+      await page.route("**/api/**", async route => {
+        const request = route.request();
+        const incoming = new URL(request.url());
+        const requestHeaders = request.headers();
+        const upstream = await fetch(`${baseUrl}${incoming.pathname}${incoming.search}`, {
+          method: request.method(),
+          headers: {
+            ...(requestHeaders["content-type"] ? { "content-type": requestHeaders["content-type"] } : {}),
+            ...(requestHeaders.cookie ? { cookie: requestHeaders.cookie } : {}),
+            origin,
+            "x-forwarded-for": "203.0.113.21",
+          },
+          ...(["GET", "HEAD"].includes(request.method()) ? {} : { body: request.postData() ?? "" }),
+        });
+        const headers: Record<string, string> = {};
+        const contentType = upstream.headers.get("content-type");
+        if (contentType) headers["content-type"] = contentType;
+        const cacheControl = upstream.headers.get("cache-control");
+        if (cacheControl) headers["cache-control"] = cacheControl;
+        const setCookies = (upstream.headers as Headers & { getSetCookie?: () => string[] }).getSetCookie?.() ?? [];
+        if (setCookies.length) headers["set-cookie"] = setCookies.join(", ");
+        await route.fulfill({ status: upstream.status, headers, body: Buffer.from(await upstream.arrayBuffer()) });
+      });
+      await page.goto(origin, { waitUntil: "domcontentloaded" });
+      await page.getByRole("heading", { name: "Masuk ke CADAS" }).waitFor();
+      return page;
+    }
+    const studentPage = await newRolePage();
+    await studentPage.locator("#identifier").fill(`ci-${suffix}`);
+    await studentPage.locator("#password").fill(password);
+    await studentPage.getByRole("button", { name: "Masuk" }).click();
+    await studentPage.locator(".dashboard-title").waitFor();
+    assert((await studentPage.locator(".dashboard-title").innerText()).includes("CI."), "student dashboard is rendered from real session");
+    await studentPage.getByRole("heading", { name: "Tugas belajar" }).waitFor();
+    await studentPage.getByRole("button", { name: "Mulai / lanjutkan" }).click();
+    await studentPage.getByRole("button", { name: /Kembali ke dashboard/ }).waitFor();
+    await studentPage.getByRole("button", { name: /Kembali ke dashboard/ }).click();
+    await studentPage.getByRole("heading", { name: "Learning Intelligence · 6 dimensi" }).waitFor();
+    await studentPage.close();
+
+    const adultChecks = [
+      { user: users.find(x => x.key === "admin")!, heading: "Akun staf", label: "super_admin" },
+      { user: users.find(x => x.key === "academic")!, heading: "Ringkasan akademik", label: "academic" },
+      { user: users.find(x => x.key === "teacher")!, heading: "Jawaban menunggu review", label: "teacher" },
+      { user: users.find(x => x.key === "guardian")!, heading: "Anak yang terhubung", label: "guardian" },
+    ];
+    for (const item of adultChecks) {
+      const page = await newRolePage();
+      await page.getByRole("tab", { name: "Guru / Admin / Orang Tua" }).click();
+      await page.locator("#identifier").fill(item.user.email);
+      await page.locator("#password").fill(password);
+      await page.getByRole("button", { name: "Masuk" }).click();
+      await page.locator(".dashboard-title").waitFor();
+      assert((await page.locator(".dashboard-title").innerText()).includes("CI."), `${item.label} dashboard is rendered from real session`);
+      await page.getByRole("heading", { name: item.heading }).waitFor();
+      if (item.label === "guardian") {
+        await page.getByText("CI Student", { exact: true }).waitFor();
+      }
+      await page.close();
+    }
+    assert(errors.length === 0, `browser has no uncaught page errors: ${errors.join("; ")}`);
+    console.log("P4 BROWSER ROLE JOURNEY PASS: student starts/resumes a learning activity; super admin, academic, teacher and guardian authenticate and render their role-specific dashboards against live API handlers and PostgreSQL.");
+  } finally {
+    await browser.close();
+    vite.kill("SIGTERM");
+  }
+}
+
 async function cleanup() {
   const client = await owner.connect();
   try {
@@ -207,6 +298,7 @@ try {
     server!.listen(3000, "127.0.0.1", resolve);
   });
   for (const user of users) await login(user.key, user);
+  await runBrowserRoleJourneys();
 
   const me = await api("/api/me", cookies.student);
   assert(me.status === 200 && me.data.user?.role === "student", "student session and /api/me");
