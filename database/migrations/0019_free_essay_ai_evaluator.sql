@@ -133,7 +133,7 @@ BEGIN
   IF jsonb_typeof(p_result) IS DISTINCT FROM 'object'
      OR jsonb_typeof(p_result->'deterministicChecks') IS DISTINCT FROM 'array'
      OR p_result->>'provider' IS DISTINCT FROM 'google'
-     OR v_model_id IS NULL OR v_model_id NOT IN ('gemini-4-neon', 'gemini-4-carbon')
+     OR v_model_id IS DISTINCT FROM 'gemini-4-neon'
      OR p_result->>'thinkingLevel' IS DISTINCT FROM 'XHIGH'
      OR v_prompt_version IS DISTINCT FROM 'cadas-essay-evaluator-v1'
      OR COALESCE(jsonb_array_length(
