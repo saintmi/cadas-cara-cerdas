@@ -2877,3 +2877,162 @@ This is a binding release decision and must be preserved in all future handoffs,
 - P5: **ON HOLD** — final HTML production remains prohibited until P0–P4 pass.
 
 **Go/no-go:** NO-GO for operational launch and mass final HTML production. Do not treat source deletion as production verification until the new deployment is READY and the public route returns 404 on the deployed build.
+
+---
+
+# 37. AI MACHINE — FULL FREE ESSAY & MATHEMATICAL REASONING EVALUATOR
+
+**Decision/update date:** 8 December 2026  
+**Status:** ARCHITECTURE SELECTED — IMPLEMENTATION NOT YET VERIFIED  
+**Scope:** AI-assisted assessment of student-authored mathematical essays, including free-form prose and equations.
+
+## 37.1 Product requirement
+
+CADAS must support **Full Free Essay** as the primary mode for assessing mathematical reasoning. Students must be able to compose a complete answer freely, rather than being forced into predefined “step 1 / step 2 / step 3” fields.
+
+The editor must allow students to combine:
+- ordinary prose and explanations;
+- equations and mathematical expressions;
+- multiple lines of working;
+- alternative solution methods;
+- corrections and revisions within the same response.
+
+Students should be able to insert, edit, and rearrange content naturally. The assessment service must receive the ordered complete essay and the original question context, not merely the final answer.
+
+**Guided Essay** remains available as a teaching/remediation mode. It may scaffold students into smaller prompts or checkpoints, but must not replace the unrestricted Full Free Essay assessment requirement.
+
+## 37.2 Assessment behavior expected
+
+During practice, CADAS should provide feedback that helps students recognize an error and continue learning. At final submission, CADAS should produce a rubric-based assessment and evidence that can be consumed by the existing learning/mastery system.
+
+The evaluator must distinguish at least:
+1. correctness of the final answer;
+2. mathematical validity of each identifiable transformation or step;
+3. conceptual understanding and reasoning;
+4. arithmetic or algebraic execution errors;
+5. valid alternative methods;
+6. partial work and partial credit;
+7. use or non-use of the official CADAS method;
+8. ambiguity, missing context, or unsupported notation.
+
+A correct final answer must not conceal invalid reasoning. An incorrect final answer must not erase valid reasoning before the error. An academically valid alternative method must not be rejected merely because it differs from the reference solution. A valid alternative does not, by itself, prove mastery of the official CADAS method.
+
+The evaluator must not fabricate missing steps or infer an unstated method as fact. When notation or reasoning is ambiguous, it must ask for clarification or return an unverified/needs-review outcome rather than guess.
+
+## 37.3 Selected open-source components and adaptation policy
+
+No single reviewed open-source project was found to provide a complete, directly reusable, production-ready evaluator for CADAS's unrestricted grade 4–9 mathematical essays. The selected approach is a **composite implementation**, with CADAS-owned orchestration and assessment policy.
+
+| Component / project | Intended use in CADAS | License / adoption note |
+|---|---|---|
+| MathLive — https://github.com/arnog/mathlive | Browser equation editor; students enter equations in LaTeX-capable math fields and retain a natural prose-plus-equations composition experience. | MIT. Use as the equation-input component, subject to dependency/version and accessibility checks. |
+| CortexJS Compute Engine — https://github.com/cortex-js/compute-engine | Parse LaTeX into MathJSON and perform deterministic symbolic/numeric operations where the expression and transformation are supported. | MIT. Use as a deterministic mathematical validation layer, not as a judge of the whole written explanation. |
+| Math-Verify — https://github.com/huggingface/Math-Verify | Optional offline benchmark/cross-check utility for extracted mathematical answers, intervals, sets, matrices, units and equivalent forms. | Apache-2.0. Python-oriented and not selected as the primary production runtime. |
+| STACK — https://github.com/maths/moodle-qtype_stack | Borrow assessment design principles: answer tests, property-based checking, Potential Response Tree (PRT)-style branching, explicit partial-credit rules and feedback. | GPL-3.0. Do not transplant the whole Moodle/Maxima plugin into the Vercel application. Its free-text proof grading is limited and often manual. |
+| RefGrader — https://github.com/ref-grader/ref-grader | Research reference for preparing question-specific reference solutions, milestones, rubrics and cached evaluation context. | No confirmed repository license in the reviewed material. Do not copy its source code; independently implement permitted ideas only. |
+| ProofGrader — https://github.com/euclidgame/proofgrader | Research/benchmark reference for fine-grained proof scoring and evaluator consistency. | No confirmed repository license in the reviewed material. Do not copy its source code. Contest-proof results must not be assumed to transfer to school mathematics. |
+| RealMath-Eval — https://github.com/RicharMd/RealMath-Eval | External stress-test reference using real student mathematical reasoning, in addition to synthetic answers. | MIT. Use as a benchmark-design warning/reference, not as a substitute for CADAS curriculum-specific gold data. |
+
+Dependency versions, package compatibility, security posture, bundle impact and license notices must be checked at implementation time. Do not copy code from a repository unless its applicable license is explicitly verified and the required notices/obligations are followed.
+
+## 37.4 Proposed CADAS evaluator architecture
+
+The target design is:
+
+1. **Free-form composition layer:** MathLive-powered equation fields integrated with editable prose blocks. The student can author a whole response without fixed step slots.
+2. **Canonical response representation:** Preserve the ordered source content and revisions. Store prose as text and equations as their original LaTeX plus parsed MathJSON when parsing succeeds. Retain source text even when parsing fails.
+3. **Question assessment context:** A versioned, private question package containing the question, expected learning objectives, reference solution(s), accepted alternative approaches where known, scoring rubric, misconception/error patterns and deterministic test cases.
+4. **Expression and step validation:** Use Compute Engine for supported symbolic and numeric checks. Validate adjacent transformations only when the operation can be checked reliably. An unsupported transformation is “unknown/unverified”, not automatically wrong.
+5. **Reasoning assessment:** A server-side AI evaluator reads the complete essay and question-specific rubric to assess explanation, conceptual reasoning, method selection, partial progress and likely misconceptions.
+6. **Independent conflict check:** Run a second evaluator/critic selectively for low-confidence results, disagreement between deterministic checks and AI interpretation, or high-impact scoring decisions. Do not default to multiple expensive model calls for every answer.
+7. **Decision and evidence layer:** Return structured criterion-level outcomes, evidence spans/steps, score and rationale, uncertainty state, evaluator/prompt/model/rubric versions, and a traceable assessment record.
+8. **Learning integration:** Only server-validated assessment outcomes can update assessment evidence and the six learning dimensions. Preserve submission idempotency, revision history, actor authorization and auditability.
+
+All model-provider requests and secrets must remain server-side. Never place an API key in HTML, browser JavaScript, a public package manifest, or a student response. Client-supplied score, confidence, evaluator outcome or mastery status must never be authoritative.
+
+## 37.5 Human review policy — calibration, not routine marking
+
+The operational goal is not to ask the owner or teacher to read every student essay. Human involvement should be concentrated in:
+- one-time initial gold-set creation and calibration for each curriculum/domain or materially changed rubric;
+- sampling/audit of evaluator quality after release;
+- exception handling for ambiguous, unsupported, disputed or low-confidence submissions;
+- academic approval of reference solutions, official CADAS methods and rubrics.
+
+Routine submissions that meet benchmarked acceptance criteria should be assessed automatically. Cases outside the validated operating envelope must be explicitly routed to an authorized reviewer. The system must expose why a case was routed and what evidence was uncertain.
+
+This policy does not authorize the AI to approve or alter official academic content, methods, curriculum or rubrics.
+
+## 37.6 Backtest and release acceptance plan
+
+Begin with a bounded pilot on Grade 7 Integers (Bilangan Bulat), then extend to other topics only after the pilot meets acceptance criteria.
+
+Initial target corpus:
+- 30–50 question/rubric items;
+- at least 500 student-answer variants;
+- a separate held-out test set that is not used to tune prompts or scoring policies.
+
+The corpus must include:
+- correct standard solutions;
+- correct alternative methods;
+- correct final answer with invalid or unsupported steps;
+- wrong final answer after a valid sequence with one arithmetic/algebraic slip;
+- partially completed solutions;
+- conceptual misconceptions;
+- omitted steps;
+- mixed prose and equations;
+- ambiguous notation and malformed expressions;
+- irrelevant/filler content;
+- plausible-sounding but mathematically invalid reasoning;
+- revisions and repeated submissions.
+
+Use real student work where appropriately authorized and de-identified. Synthetic-only testing is insufficient because model evaluators can perform materially worse on authentic student reasoning than on synthetic answers.
+
+Required metrics:
+- false acceptance of invalid reasoning;
+- false rejection of valid reasoning and alternative methods;
+- weighted agreement / mean absolute error against the approved gold rubric;
+- partial-credit accuracy;
+- calibration and selective-review quality;
+- consistency across repeated runs;
+- safe handling of ambiguous/unsupported notation;
+- evidence citation/traceability;
+- latency and cost per 1,000 submitted answers;
+- revision, retry and duplicate-evidence/idempotency correctness.
+
+Thresholds must be approved before the final held-out run and recorded with dataset, rubric, model and evaluator versions. Do not claim “100% correct for every possible essay”; report measured performance and the validated operating envelope. AI assessment must not drive mastery/FastTrack until these acceptance criteria are met.
+
+## 37.7 Current implementation audit — 8 December 2026
+
+The following points were checked against the current source on branch `work/p0-p4-nonprod` and the current repository metadata:
+
+| Item | Verified state |
+|---|---|
+| `src/lib/assessment-engine.ts` | Has server-side deterministic/rubric assessment for supported canonical response types. `long_text` explicitly returns `needs_review` with reason `long_text_requires_teacher_rubric_review`. |
+| `src/lib/assessment-engine.test.ts` | Explicitly tests that `long_text` is sent to teacher review. This confirms free-text AI grading is not implemented by this engine. |
+| `api-handlers/learning/submissions.ts` | Validates the response contract and persists the submission with idempotency. Calls the restricted database evaluator function and returns its assessment record. This does not establish that a full free-form essay AI evaluator exists. |
+| `package.json` on the reviewed branch | Does not list `mathlive` or `@cortex-js/compute-engine` as dependencies. |
+| Full Free Essay editor | NOT IMPLEMENTED / NOT VERIFIED. |
+| LaTeX + MathJSON essay storage and step parser | NOT IMPLEMENTED / NOT VERIFIED. |
+| AI reasoning evaluator, critic/confidence calibration and provider integration | NOT IMPLEMENTED / NOT VERIFIED. |
+| CADAS-specific essay benchmark corpus and repeated held-out backtests | NOT IMPLEMENTED / NOT RUN. |
+
+### Repository / CI context
+
+- The repository default branch is `main`.
+- PR #2, titled “P0–P4: harden rubric binding and learning outbox”, is still **OPEN / DRAFT**, targeting `main` from `work/p0-p4-nonprod`.
+- The PR description records GitHub Actions CI run #515 as **PASS** on commit `4924224eda0cf0e7ac7ec0b6e1da570aa2773020`, including clean database migrations, learning evidence/mastery, restricted-role RLS, Better Auth login smoke, security audits, unit tests, synthetic HTML5 player backtest and production build.
+- This CI pass is evidence for the checks listed in the PR; it is **not** evidence that Full Free Essay AI evaluation has been implemented or backtested.
+- The current PR head reported by GitHub is `af048c69521cc52366572ec2ab81fb84eae48714`. The PR description's CI #515 evidence is tied to the earlier commit above; re-check CI for the current head before treating the current PR state as green.
+- No MathLive/Compute Engine dependency addition, AI essay evaluator implementation, essay benchmark run, or corresponding passing CI evidence was verified in this audit.
+
+### Next implementation sequence
+
+1. Add the free-form prose/equation composition model and MathLive editor, with accessible keyboard behavior and mobile testing.
+2. Add MathJSON parsing/storage and deterministic expression-validation utilities using Compute Engine. Preserve original LaTeX and gracefully handle unsupported syntax.
+3. Implement a CADAS-owned server-side essay evaluator contract with private versioned rubric/reference context, structured evidence, uncertainty and exception routing. Do not copy unlicensed RefGrader/ProofGrader code.
+4. Add the Grade 7 Integers benchmark corpus, evaluator fixtures, deterministic checks and repeated regression/held-out backtests.
+5. Verify evaluator outputs and security boundaries before connecting AI results to assessment_results, mastery, FastTrack or parent/teacher reports.
+6. Run browser E2E for free composition, autosave/resume, edits/revisions, submit/retry, offline/reconnect and role/data isolation; then update P2/P3/P4 evidence separately.
+
+**Gate effect:** This work belongs primarily to P2 (Assessment Engine), with editor and submission integration in P1, mastery/report integration in P3, and end-to-end validation in P4. The general P0–P4 release gate and the hold on final HTML production in Section 34 remain unchanged.
+
