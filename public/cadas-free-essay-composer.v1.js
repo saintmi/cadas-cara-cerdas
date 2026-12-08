@@ -26,10 +26,7 @@
     if (localMathKeyboard) localMathKeyboard.show();
     else if (window.mathVirtualKeyboard) window.mathVirtualKeyboard.show();
   }
-  function hideMathKeyboard() {
-    if (localMathKeyboard && localMathKeyboard.visible) localMathKeyboard.hide();
-    else hideMathKeyboard();
-  }
+
 
   var style = document.createElement("style");
   style.textContent = [
@@ -159,7 +156,6 @@
         text.placeholder = "Tuliskan penjelasan atau langkah penyelesaian...";
         text.maxLength = 10000;
         text.value = block.text;
-        text.addEventListener("focusin", function () { hideMathKeyboard(); });
         text.addEventListener("input", function (event) {
           event.stopPropagation();
           block.text = text.value;
@@ -211,6 +207,7 @@
       else keyboard.show();
     });
     toolbar.append(addText, addMath, keyboardToggle);
+    root.keyboardToggle = keyboardToggle;
     root.status.className = "cadas-essay-status";
     root.status.setAttribute("aria-live", "polite");
     root.submit.type = "button";
@@ -231,7 +228,6 @@
         setStatus(root, "Jawaban terlalu panjang. Ringkas jawaban sebelum mengirim.");
         return;
       }
-      hideMathKeyboard();
       resumeDrafts[root.questionId] = response;
       send({ type: "CADAS_SUBMISSION", questionId: root.questionId, idempotencyKey: makeId(), response: response });
       send({ type: "CADAS_CHECKPOINT", drafts: clone(resumeDrafts) });
@@ -242,7 +238,10 @@
     marker.insertAdjacentElement("afterend", panel);
     root.panel = panel;
     root.setEnabled = function (enabled) {
-      root.panel.querySelectorAll("button,textarea,math-field").forEach(function (control) { control.disabled = !enabled; });
+      root.panel.querySelectorAll("button,textarea,math-field").forEach(function (control) {
+        if (control === root.keyboardToggle) return;
+        control.disabled = !enabled;
+      });
     };
     render(root);
     var card = marker.closest(".card");
@@ -278,7 +277,6 @@
       });
     } else if (event.data.type === "CADAS_SUBMITTED") {
       canSubmit = false;
-      if (window.mathVirtualKeyboard && window.mathVirtualKeyboard.visible) window.mathVirtualKeyboard.hide();
       roots.forEach(function (root) {
         root.setEnabled(false);
         setStatus(root, "Sesi telah dikirim. Jawaban sekarang hanya dapat dibaca.");
@@ -290,7 +288,6 @@
   if (completeButton) completeButton.addEventListener("click", function () {
     syncAllDrafts();
     canSubmit = false;
-    if (window.mathVirtualKeyboard && window.mathVirtualKeyboard.visible) window.mathVirtualKeyboard.hide();
     roots.forEach(function (root) { root.setEnabled(false); });
   }, true);
   roots.forEach(function (root) {
