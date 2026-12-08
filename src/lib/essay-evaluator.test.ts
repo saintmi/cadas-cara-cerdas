@@ -155,7 +155,9 @@ describe("CADAS Free Essay Evaluator contract", () => {
     const result = await evaluateFreeEssayWithCarbon(context);
     expect(result.modelId).toBe("gemini-4-carbon");
     expect(result.thinkingLevel).toBe("HIGH");
-    expect(String(vi.mocked(fetch).mock.calls[0][0])).toContain("/models/gemini-4-carbon:generateContent");
+    expect(String(vi.mocked(fetch).mock.calls[0][0])).toContain("/projects/cadas-test-project/locations/global/publishers/google/models/gemini-4-carbon:generateContent");
+    const body = JSON.parse(String(vi.mocked(fetch).mock.calls[0][1]?.body));
+    expect(body.generationConfig.thinkingConfig.thinkingLevel).toBe("HIGH");
   });
 
   it("abstains when a model cites a quote that does not exist in the student's source", async () => {
