@@ -3380,3 +3380,131 @@ MathLive menjadi kandidat komponen editor matematika tertanam. Persamaan ditampi
 
 Keputusan ini menambah persyaratan desain untuk milestone D1 (Free Essay Composer) dan D2 (Math normalization). Ini **bukan** bukti bahwa MathLive telah dipasang, UI telah dibuat, atau pengujian perangkat telah lulus. Implementasi tetap harus mengikuti hasil audit kontrak/schema D0 pada bagian 38.13, menggunakan alur branch/PR CADAS yang sudah ada, tanpa membuat branch Git atau Neon baru dan tanpa perubahan database produksi yang tidak disetujui.
 
+## 38.15 Execution plan — Free Essay Composer and mobile math input
+
+**Planning status:** PLAN RECORDED — IMPLEMENTATION NOT STARTED
+
+**Target:** Build a student answer composer that works on mobile, tablet and desktop, supports ordinary prose and mathematical expressions in one ordered response, and persists through the existing HTML Learning Player bridge. Automated AI grading is a separate release gate; a working editor must not be represented as an operational AI evaluator.
+
+### 38.15.1 Verified starting point
+
+The current work branch `work/p0-p4-nonprod` already provides these integration points:
+
+- The student Learning Player is rendered inside an iframe. `src/App.tsx` receives messages from the trusted learning-content origin and handles `CADAS_CHECKPOINT` and `CADAS_SUBMISSION`.
+- Checkpoints are stored in `learning_sessions.client_resume_state.drafts`; the API accepts up to 100 KB of draft data and the browser maintains a local outbox for offline/retry behavior.
+- The submission endpoint accepts a response JSON object, validates it against the canonical question's response type, enforces a 20 KB response limit, and stores it in `answer_submissions`.
+- The current `long_text` contract is `{ text: string }` with a 20,000-character limit. The deterministic database evaluator currently returns `needs_review` for `long_text`.
+- Learning content is served from an approved content origin and embedded in a sandboxed iframe. Any editor dependency and asset-loading approach must be compatible with this trust boundary and Content Security Policy.
+
+These existing contracts should be extended rather than bypassed with an unrelated submission service.
+
+### 38.15.2 Product scope for the first release
+
+**Included in Composer v1**
+- One answer composer per long-text/essay question.
+- Ordered content made of text paragraphs and math-expression blocks, with stable block IDs.
+- Insert, edit, delete and reorder blocks.
+- Math expressions rendered visually; students do not need to type LaTeX syntax.
+- Standard device keyboard for prose; embedded MathLive virtual keyboard for equation entry on touch devices.
+- Physical keyboard as the primary desktop input, with an optional virtual math keyboard.
+- Autosave to the existing checkpoint flow, local pending outbox, resume after reload and reconnect.
+- Submission through the existing `CADAS_SUBMISSION` bridge and API.
+- Preserve original text and raw LaTeX. MathJSON, if needed, is derived data and must not replace the student's source input.
+
+**Not included in Composer v1**
+- Handwriting recognition or camera/OCR math input.
+- Audio/oral answers.
+- A full word-processor feature set.
+- Automatic mastery/FastTrack promotion from unvalidated essay scores.
+- Student-visible access to private rubrics, answer keys, model prompts or provider credentials.
+- Claiming that AI marking is operational before the evaluator and benchmark gates pass.
+
+### 38.15.3 Architecture and data contract
+
+The preferred flow is:
+
+```text
+HTML Learning Player (sandboxed iframe)
+  └─ Free Essay Composer
+      ├─ prose blocks
+      └─ MathLive expression fields
+           │
+           ├─ CADAS_CHECKPOINT → existing local outbox → checkpoint API
+           └─ CADAS_SUBMISSION → existing local outbox → submissions API
+                                      │
+                                      └─ canonical response validation
+                                           └─ immutable answer submission
+```
+
+Proposed versioned response shape (illustrative; finalize against current SQL validation before implementation):
+
+```json
+{
+  "schema_version": "cadas.free_essay.v1",
+  "revision": 1,
+  "content": [
+    { "id": "b1", "type": "text", "text": "I group the terms first." },
+    { "id": "b2", "type": "math", "latex": "3(x+2)=21", "display": "block" },
+    { "id": "b3", "type": "text", "text": "Then I divide both sides by 3." }
+  ]
+}
+```
+
+Contract rules:
+- Keep the current `{text:string}` legacy response readable during a compatibility period; do not silently reinterpret or discard existing stored submissions.
+- Require unique, stable block IDs and preserve content order.
+- Validate block count, text length, expression length, allowed block types and total serialized byte size on the server.
+- Do not trust browser-supplied score, correctness, confidence, MathJSON or outcome.
+- Prefer deriving MathJSON on the server in a controlled normalization stage; if a client-side preview is later needed, treat it as untrusted and re-derive/verify it server-side.
+- Define the final size limits after measuring representative responses against both the current 20 KB submission cap and 100 KB checkpoint cap.
+- Version the schema and define explicit behavior for unsupported/malformed expressions: preserve source input and return a controlled `unsupported`/`needs_review` state rather than deleting or falsely marking the answer.
+
+### 38.15.4 Execution phases and deliverables
+
+| Phase | Work | Deliverable | Exit criteria |
+|---|---|---|---|
+| P0 — Integration feasibility | Inspect iframe sandbox/CSP, HTML packaging, trusted origin, bridge protocol and mobile viewport behavior. | Short technical decision record for MathLive asset delivery and bridge compatibility. | No reliance on an unapproved CDN or unsafe iframe permissions; the existing bridge remains the persistence path. |
+| P1 — MathLive spike | Build a disposable local proof of concept using the current React/Vite/browser baseline; test touch and physical keyboard behavior. | Small isolated demo and dependency decision (version, bundle strategy, license, browser support). | Android Chrome, iOS Safari and desktop behavior is viable; no production package or deployment change during the spike. |
+| P2 — Contract and validation | Finalize versioned mixed-content response schema; add backward-compatible Zod validation and server-side size/shape checks. Review SQL evaluator compatibility and migration need. | Contract spec, validators, fixtures and migration decision. | Legacy responses still pass; valid mixed responses persist; malformed, oversized and unknown block payloads are rejected safely. |
+| P3 — Composer implementation | Implement accessible text/math block editing, contextual math controls, responsive layout and focus/keyboard management in the HTML learning-content runtime. | Student Composer v1. | Students can write, insert/edit/reorder equations, resume drafts and submit without losing content. |
+| P4 — Persistence and resilience | Integrate debounced checkpoint messages, existing local outbox, idempotent submission, retry/reconnect and resume-state restoration. | End-to-end save/resume flow. | Reload, offline/reconnect and duplicate delivery do not lose or duplicate a student's final answer. |
+| P5 — Normalization | Preserve LaTeX; add server-side parse diagnostics and optional MathJSON derivation for supported expressions. | Versioned normalized response representation. | Property/fixture tests cover supported, malformed and unsupported expressions without mutating source input. |
+| P6 — Device and security acceptance | Test mobile/tablet/desktop, sandbox/CSP, keyboard collision, viewport resizing, accessibility and bridge-origin checks. | Browser/device acceptance report. | All mandatory device scenarios pass; no unauthorized cross-origin messages or rubric leakage. |
+| P7 — Evaluator integration (separate gate) | Build private rubric retrieval, server-side evaluator orchestration, bounded retry/pending lifecycle, evidence validation and teacher exception workflow. | Essay evaluator service and audit evidence. | No raw model output is trusted; validated results alone may enter Learning Intelligence. |
+| P8 — Benchmark and release | Build the Grade 7 Integers gold set and held-out benchmark; compare deterministic baseline and approved model candidates. | Benchmark report and go/no-go decision. | Approved accuracy, partial-credit, calibration, abstention, traceability, latency and cost thresholds are met before mastery integration. |
+
+### 38.15.5 Test matrix
+
+- **Composer unit tests:** block reducer, stable IDs, ordering, empty blocks, delete/reorder, serialization and schema-version compatibility.
+- **Math input tests:** fractions, superscript/subscript, roots, brackets, equations, inequalities, multiline expressions, paste and undo/redo.
+- **Contract/API tests:** valid mixed response, legacy `long_text`, malformed block, duplicate ID, wrong question type, unknown question, oversized payload and idempotency conflict.
+- **Persistence tests:** debounced checkpoint, reload/resume, outbox replay, offline/reconnect, duplicate message and submitted/read-only session.
+- **Security tests:** only trusted iframe origin can send bridge messages; student cannot read private rubric or set assessment fields; untrusted HTML cannot access parent secrets.
+- **Device tests:** Android Chrome, iOS Safari, tablet viewport, desktop Chrome/Edge; system keyboard plus MathLive keyboard; orientation and viewport resize.
+- **Regression tests:** existing multiple-choice, numeric, matching, ordering and short-text question types continue to behave unchanged.
+
+### 38.15.6 Decisions and risks to resolve before coding
+
+1. **Content packaging:** decide whether MathLive is bundled into each HTML package or delivered as a versioned first-party asset. Prefer a pinned, controlled asset over a public CDN; verify CSP, cache and offline behavior before choosing.
+2. **Editor interaction:** confirm whether v1 needs inline math inside prose or whether ordered paragraph + equation blocks are sufficient for the first acceptance release. Do not let this decision delay a usable block-based composer.
+3. **Mobile keyboard coexistence:** validate focus transitions and viewport resizing on actual Android/iOS devices; browser emulation alone is insufficient.
+4. **Payload budget:** test realistic long answers and nested formulas against the current limits before adjusting limits or schema.
+5. **Normalization:** MathJSON is derived and versioned; raw LaTeX remains the source of truth.
+6. **Assessment lifecycle:** the existing deterministic evaluator routes long-text to `needs_review`. Composer completion does not equal automatic grading completion.
+7. **Database changes:** prefer no migration if the versioned response can safely fit existing JSONB and validation boundaries. If evidence/job lifecycle requires schema changes, prepare a migration impact/RLS/executor review first and obtain explicit approval before production application.
+
+### 38.15.7 Work controls
+
+- Continue on the existing approved CADAS work branch/PR; do not create another Git branch or Neon branch.
+- Do not merge the existing Draft P0–P4 PR merely to start this feature.
+- Do not modify production data or apply a new production migration as part of planning or the MathLive spike.
+- Keep spike files disposable and out of the production repository unless they become approved tests or implementation assets.
+- Do not claim implementation, device acceptance, AI grading or mastery integration until the corresponding evidence exists.
+- Keep human teacher review focused on calibration, exceptions and samples; do not design the evaluator as a workflow that requires teachers to manually mark every essay.
+
+### 38.15.8 Immediate next action
+
+Run P0/P1 as a bounded technical spike: inspect the exact iframe sandbox and HTML asset pipeline, then test a pinned MathLive build in a local isolated HTML fixture against Android/iOS/desktop keyboard behavior. In parallel, draft the final response schema and fixtures without changing the production database. Only after those results are recorded should implementation begin on the existing approved work branch.
+
+**Current status:** Planning recorded. No MathLive dependency installed, no application code changed, no schema migration created/applied, no device test run and no AI essay evaluator deployed.
+
