@@ -79,11 +79,10 @@ function getComposerAppOrigin(): string | null {
 }
 
 function injectComposerRuntime(html: string, appOrigin: string): string {
-  const cleanHtml = html.replace(/<script\\b[^>]*data-cadas-composer-runtime[^>]*>[\\s\\S]*?<\\/script>/gi, "");
-  const tags = [
-    '<script defer src="' + appOrigin + '/mathlive/0.111.4/mathlive.min.js" data-cadas-composer-runtime="mathlive"></script>',
-    '<script defer src="' + appOrigin + '/cadas-free-essay-composer.v1.js" data-cadas-composer-runtime="composer" data-app-origin="' + appOrigin + '"></script>',
-  ].join("\\n");
+  const mathLiveTag = '<script defer src="' + appOrigin + '/mathlive/0.111.4/mathlive.min.js" data-cadas-composer-runtime="mathlive"></script>';
+  const composerTag = '<script defer src="' + appOrigin + '/cadas-free-essay-composer.v1.js" data-cadas-composer-runtime="composer" data-app-origin="' + appOrigin + '"></script>';
+  const cleanHtml = html.replace(mathLiveTag, "").replace(composerTag, "");
+  const tags = [mathLiveTag, composerTag].join("\\n");
   const lower = cleanHtml.toLowerCase();
   const headEnd = lower.lastIndexOf("</head>");
   return headEnd < 0
