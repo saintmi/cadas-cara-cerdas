@@ -27,7 +27,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!parsed.success) {
     return res.status(400).json({ error: "invalid_input", details: z.flattenError(parsed.error) });
   }
-  if (JSON.stringify(parsed.data.response).length > 20_000) {
+  if (Buffer.byteLength(JSON.stringify(parsed.data.response), "utf8") > 20_000) {
     return res.status(413).json({ error: "response_too_large" });
   }
 

@@ -27,12 +27,12 @@ const videoBlock = /^[A-Za-z0-9_-]{11}$/.test(videoId)
 const questions = manifest.questions.map((q, i) => {
   const options = (q.options ?? []).map(o => "<label><input type='" + (q.responseType === "single_choice" ? "radio" : "checkbox") + "' name='q" + i + "' value='" + escapeHtml(o.id) + "'> " + escapeHtml(o.text) + "</label>").join("");
   const choices = (q.options ?? []).map(o => "<span class='choice-id'><strong>" + escapeHtml(o.id) + "</strong> · " + escapeHtml(o.text) + "</span>").join("");
-  const control = q.responseType === "matching"
+  const control = q.responseType === "long_text" ? "<div data-cadas-essay-composer data-question-id='" + escapeHtml(q.id) + "'></div>" : q.responseType === "matching"
     ? "<p>Masukkan pasangan ID pilihan dengan format ID-kiri=ID-kanan, satu pasangan per baris.</p>" + choices + "<textarea id='a" + i + "' rows='4'></textarea>"
     : q.responseType === "ordering"
       ? "<p>Masukkan ID pilihan sesuai urutan yang benar, satu ID per baris.</p>" + choices + "<textarea id='a" + i + "' rows='4'></textarea>"
-      : options || (q.responseType === "numeric" ? "<input type='number' id='a" + i + "'>" : q.responseType === "boolean" ? "<label><input type='radio' name='q" + i + "' value='true'> Benar</label><label><input type='radio' name='q" + i + "' value='false'> Salah</label>" : "<textarea id='a" + i + "' rows='4'></textarea>");
-  return "<article class='card' data-index='" + i + "'><h2>Soal " + (i + 1) + "</h2><p>" + escapeHtml(q.prompt) + "</p>" + control + "<button type='button' class='save'>Simpan jawaban</button></article>";
+      : options || (q.responseType === "numeric" ? "<input type='number' id='a" + i + "'>" : q.responseType === "boolean" ? "<label><input type='radio' name='q" + i + "' value='true'> Benar</label><label><input type='radio' name='q" + i + "' value='false'> Salah</label>" : q.responseType === "long_text" ? "<div data-cadas-essay-composer data-question-id='" + escapeHtml(q.id) + "'></div>" : "<textarea id='a" + i + "' rows='4'></textarea>");
+  return "<article class='card' data-index='" + i + "'><h2>Soal " + (i + 1) + "</h2><p>" + escapeHtml(q.prompt) + "</p>" + control + (q.responseType === "long_text" ? "" : "<button type='button' class='save'>Simpan jawaban</button>") + "</article>";
 }).join("");
 const runtimeScript = `(() => {
   const manifest = JSON.parse(document.getElementById("cadas-manifest").textContent || "{}");
@@ -64,6 +64,7 @@ const runtimeScript = `(() => {
   };
 
   function applyResponse(question, response) {
+    if (question.responseType === "long_text") return;
     const index = manifest.questions.findIndex(item => item.id === question.id);
     const card = document.querySelector('.card[data-index="' + index + '"]');
     if (!card || !response) return;
@@ -89,6 +90,7 @@ const runtimeScript = `(() => {
   }
 
   function applyDraft(question, draft) {
+    if (question.responseType === "long_text") return;
     if (draft && typeof draft.draftText === "string") {
       const index = manifest.questions.findIndex(item => item.id === question.id);
       const card = document.querySelector('.card[data-index="' + index + '"]');
@@ -100,6 +102,7 @@ const runtimeScript = `(() => {
   }
 
   function readDraft(question, card) {
+    if (question.responseType === "long_text") return null;
     if (question.responseType === "single_choice") {
       const value = card.querySelector('input[type="radio"]:checked')?.value;
       return value ? { selectedOption: value } : null;
@@ -122,7 +125,7 @@ const runtimeScript = `(() => {
       const next = { ...drafts };
       document.querySelectorAll(".card").forEach(card => {
         const question = manifest.questions[Number(card.dataset.index)];
-        if (!question || submitted.has(question.id)) return;
+        if (!question || question.responseType === "long_text" || submitted.has(question.id)) return;
         const draft = readDraft(question, card);
         if (draft === null) delete next[question.id];
         else next[question.id] = draft;
@@ -174,26 +177,31 @@ const runtimeScript = `(() => {
   });
 
   for (const eventName of ["copy", "cut", "paste", "contextmenu"]) {
-    document.addEventListener(eventName, event => event.preventDefault());
+    document.addEventListener(eventName, event => {
+    if (event.target && event.target.closest && event.target.closest("[data-cadas-essay-composer-root]")) return;
+    event.preventDefault();
+  });
   }
   document.addEventListener("keydown", event => {
-    if ((event.ctrlKey || event.metaKey) && ["c", "v", "x"].includes(event.key.toLowerCase())) event.preventDefault();
+    if ((event.ctrlKey || event.metaKey) && ["c", "v", "x"].includes(event.key.toLowerCase()) &&
+      !(event.target && event.target.closest && event.target.closest("[data-cadas-essay-composer-root]"))) event.preventDefault();
   });
 
   document.querySelectorAll(".card").forEach(card => {
     const index = Number(card.dataset.index);
     const question = manifest.questions[index];
     card.addEventListener("input", () => {
-      if (!canSubmit) return;
+      if (question.responseType === "long_text" || !canSubmit) return;
       submitted.delete(question.id);
       scheduleCheckpoint();
     });
     card.addEventListener("change", () => {
-      if (!canSubmit) return;
+      if (question.responseType === "long_text" || !canSubmit) return;
       submitted.delete(question.id);
       scheduleCheckpoint();
     });
-    card.querySelector(".save").addEventListener("click", () => {
+    const saveButton = card.querySelector(".save");
+    if (saveButton) saveButton.addEventListener("click", () => {
       if (!canSubmit) return;
       let response = {};
       if (question.responseType === "single_choice") {

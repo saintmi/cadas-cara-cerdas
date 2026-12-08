@@ -78,6 +78,37 @@ export function validateLearningEventPayload(eventType:keyof typeof eventPayload
   return eventPayloadSchemas[eventType].safeParse(payload);
 }
 
+
+export const freeEssayTextBlockSchema = z.object({
+  id: z.string().min(1).max(64).regex(/^[A-Za-z0-9_-]+$/),
+  type: z.literal("text"),
+  text: z.string().max(10000),
+}).strict();
+
+export const freeEssayMathBlockSchema = z.object({
+  id: z.string().min(1).max(64).regex(/^[A-Za-z0-9_-]+$/),
+  type: z.literal("math"),
+  latex: z.string().min(1).max(2000),
+  display: z.enum(["block","inline"]),
+}).strict();
+
+export const freeEssayResponseSchema = z.object({
+  schema_version: z.literal("cadas.free_essay.v1"),
+  revision: z.number().int().positive().max(1000000),
+  content: z.array(z.discriminatedUnion("type", [
+    freeEssayTextBlockSchema,
+    freeEssayMathBlockSchema,
+  ])).min(1).max(50),
+}).strict().superRefine((value,ctx) => {
+  const ids = value.content.map(block => block.id);
+  if (new Set(ids).size !== ids.length) {
+    ctx.addIssue({code:"custom",path:["content"],message:"Essay block IDs must be unique"});
+  }
+  if (!value.content.some(block => block.type === "text" ? block.text.trim().length > 0 : block.latex.trim().length > 0)) {
+    ctx.addIssue({code:"custom",path:["content"],message:"Essay response must contain text or a math expression"});
+  }
+});
+
 const responseSchemas = {
   single_choice: z.object({selectedOption:z.string().min(1).max(80)}),
   multiple_choice: z.object({selectedOptions:z.array(z.string().min(1).max(80)).min(1).max(30)}),
@@ -86,7 +117,10 @@ const responseSchemas = {
   boolean: z.object({value:z.boolean()}),
   matching: z.object({matches:z.record(z.string(),z.string())}),
   ordering: z.object({order:z.array(z.string().min(1).max(80)).min(1).max(100)}),
-  long_text: z.object({text:z.string().max(20000)}),
+  long_text: z.union([
+    z.object({text:z.string().max(20000)}).strict(),
+    freeEssayResponseSchema,
+  ]),
 } as const;
 
 export function validateCanonicalResponse(responseType: keyof typeof responseSchemas, response: unknown) {

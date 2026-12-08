@@ -42,6 +42,13 @@ try {
   }
   await sendInit({ answers: [], drafts: {} });
   if (await first.locator(".save").isDisabled()) throw new Error("CADAS_INIT did not unlock player controls.");
+  await page.evaluate(() => {
+    const iframe = document.querySelector("#player");
+    iframe.contentWindow.postMessage({
+      type: "CADAS_DRAFTS_SYNC",
+      drafts: { "DEMO-Q05": { schema_version:"cadas.free_essay.v1", revision:1, content:[{id:"b1",type:"text",text:"Draft esai tetap ada"}] } }
+    }, "*");
+  });
 
   const radio = first.locator('input[type="radio"]').first();
   const checkbox = first.locator('input[type="checkbox"]').first();
@@ -59,10 +66,10 @@ try {
   // A separate new unsaved response is checkpointed, matching real resume semantics.
   const second = frame.locator('.card[data-index="1"]');
   await second.locator('input[type="number"]').fill("42");
-  await page.waitForFunction(() => window.__cadasMessages.some(message => message.type === "CADAS_CHECKPOINT" && message.drafts?.["DEMO-Q02"]?.draftText === "42"), null, { timeout: 5000 });
+  await page.waitForFunction(() => window.__cadasMessages.some(message => message.type === "CADAS_CHECKPOINT" && message.drafts?.["DEMO-Q02"]?.draftText === "42" && message.drafts?.["DEMO-Q05"]?.schema_version === "cadas.free_essay.v1"), null, { timeout: 5000 });
   observedMessages.push(...await page.evaluate(() => window.__cadasMessages));
   const checkpoint = observedMessages.filter(message => message.type === "CADAS_CHECKPOINT").at(-1);
-  if (!checkpoint?.drafts || checkpoint.drafts["DEMO-Q02"]?.draftText !== "42") {
+  if (!checkpoint?.drafts || checkpoint.drafts["DEMO-Q02"]?.draftText !== "42" || checkpoint.drafts["DEMO-Q05"]?.schema_version !== "cadas.free_essay.v1") {
     throw new Error("Player did not emit the expected unsaved numeric draft checkpoint.");
   }
 

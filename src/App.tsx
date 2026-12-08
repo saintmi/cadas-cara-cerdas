@@ -220,6 +220,12 @@ function LearningPlayer({ sessionId, onExit }: { sessionId: string; onExit: () =
         }, "Aktivitas belajar tersimpan.", eventId);
       } else if (message.type === "CADAS_CHECKPOINT") {
         if (!message.drafts || typeof message.drafts !== "object" || Array.isArray(message.drafts)) return;
+        pendingDraftsRef.current = message.drafts as Record<string, unknown>;
+        const contentOrigin = getTrustedLearningOrigin(resource?.content_uri ?? "", window.location.origin);
+        if (contentOrigin) frame.current?.contentWindow?.postMessage({
+          type: "CADAS_DRAFTS_SYNC",
+          drafts: message.drafts,
+        }, contentOrigin);
         await queueRequest("/api/learning/checkpoint", {
           sessionId,
           drafts: message.drafts as Record<string, unknown>,

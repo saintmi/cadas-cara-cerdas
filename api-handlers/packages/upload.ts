@@ -36,10 +36,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
   if (!process.env.BLOB_READ_WRITE_TOKEN) return res.status(503).json({ error: "package_storage_not_configured" });
 
-  const hash = createHash("sha256").update(parsed.data.html, "utf8").digest("hex");
+  const hasLongText = manifest.data.questions.some(question => question.responseType === "long_text");
+  const appOrigin = hasLongText ? getComposerAppOrigin() : null;
+  if (hasLongText && !appOrigin) return res.status(503).json({ error: "composer_runtime_not_configured" });
+  const uploadedHtml = hasLongText ? injectComposerRuntime(parsed.data.html, appOrigin!) : parsed.data.html;
+  if (Buffer.byteLength(uploadedHtml, "utf8") > 4_000_000) return res.status(413).json({ error: "packaged_html_too_large" });
+  const hash = createHash("sha256").update(uploadedHtml, "utf8").digest("hex");
   const pathname = `cadas/packages/${parsed.data.packageCode}/${parsed.data.version}/index.html`;
   try {
-    const blob = await put(pathname, parsed.data.html, {
+    const blob = await put(pathname, uploadedHtml, {
       access: "public",
       addRandomSuffix: true,
       allowOverwrite: false,
@@ -50,9 +55,38 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       contentUri: blob.url,
       contentSha256: hash,
       pathname: blob.pathname,
-      sizeBytes: Buffer.byteLength(parsed.data.html, "utf8"),
+      sizeBytes: Buffer.byteLength(uploadedHtml, "utf8"),
+      composerRuntimeInjected: hasLongText,
+      composerRuntimeVersion: hasLongText ? "1.0.0" : null,
     });
   } catch {
     return res.status(409).json({ error: "package_version_path_exists_or_upload_failed" });
   }
+}
+
+function getComposerAppOrigin(): string | null {
+  const configured = process.env.CADAS_PUBLIC_APP_URL ?? process.env.BETTER_AUTH_URL;
+  if (!configured) return null;
+  try {
+    const url = new URL(configured);
+    if (url.username || url.password || (url.pathname !== "/" && url.pathname !== "")) return null;
+    if (process.env.NODE_ENV === "production" && url.protocol !== "https:") return null;
+    if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+    return url.origin;
+  } catch {
+    return null;
+  }
+}
+
+function injectComposerRuntime(html: string, appOrigin: string): string {
+  if (html.includes("data-cadas-composer-runtime")) return html;
+  const tags = [
+    '<script defer src="' + appOrigin + '/mathlive/0.111.4/mathlive.min.js" data-cadas-composer-runtime="mathlive"></script>',
+    '<script defer src="' + appOrigin + '/cadas-free-essay-composer.v1.js" data-cadas-composer-runtime="composer" data-app-origin="' + appOrigin + '"></script>',
+  ].join("\\n");
+  const lower = html.toLowerCase();
+  const headEnd = lower.lastIndexOf("</head>");
+  return headEnd < 0
+    ? tags + "\\n" + html
+    : html.slice(0, headEnd) + tags + "\\n" + html.slice(headEnd);
 }

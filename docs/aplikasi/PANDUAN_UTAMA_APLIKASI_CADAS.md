@@ -3506,7 +3506,7 @@ Contract rules:
 
 Run P0/P1 as a bounded technical spike: inspect the exact iframe sandbox and HTML asset pipeline, then test a pinned MathLive build in a local isolated HTML fixture against Android/iOS/desktop keyboard behavior. In parallel, draft the final response schema and fixtures without changing the production database. Only after those results are recorded should implementation begin on the existing approved work branch.
 
-**Current status:** Planning recorded. No MathLive dependency installed, no application code changed, no schema migration created/applied, no device test run and no AI essay evaluator deployed.
+**Planning snapshot:** The original plan was recorded before implementation. The current implementation and verification status is maintained in Section 40; do not treat this historical planning snapshot as the current runtime state.
 
 # 39. OWNER DIRECTIVE — LEGACY HTML PROHIBITION & CURRENT P0–P4 EXECUTION STATUS
 
@@ -3621,3 +3621,40 @@ Pekerjaan P0–P4 dinyatakan selesai hanya bila:
 - Tidak ada branch NeonDB tambahan dan tidak ada perubahan Production DB yang tidak diotorisasi.
 
 **Status saat pembaruan ini: P0–P4 BELUM SELESAI / NO-GO. CI #452 PASS adalah bukti validasi source pada satu commit, bukan kelulusan keseluruhan gate. HTML lama: DILARANG DIGUNAKAN DAN DILARANG DIJADIKAN REFERENSI. P5: HOLD.**
+
+
+# 40. EXECUTION LOG — FREE ESSAY COMPOSER & MATHLIVE V1
+
+**Tanggal:** 8 Desember 2026  
+**Status:** IMPLEMENTATION COMMITTED FOR CI VALIDATION — DEVICE ACCEPTANCE OPEN
+
+## 40.1 MathLive packaging
+
+- MathLive is pinned to `0.111.4` (MIT).
+- Production build copies the versioned UMD runtime, fonts, sounds and license to `public/mathlive/0.111.4/`.
+- Long-text package uploads are augmented with two first-party, version-pinned script references. No public CDN is used.
+- Versioned MathLive assets receive immutable cache headers and cross-origin font access headers so Blob-hosted lesson HTML can load the app-hosted fonts.
+- The uploaded HTML hash is calculated after controlled runtime injection; the published package hash therefore covers the actual delivered HTML.
+
+## 40.2 Essay response contract
+
+- Existing legacy `{text:string}` submissions remain accepted.
+- New responses use `schema_version: "cadas.free_essay.v1"`, revision, ordered text/math blocks and stable unique block IDs.
+- The server rejects unknown block properties, duplicate IDs, empty essays, invalid block types and excessive field lengths.
+- The existing 20 KB submission budget is enforced in UTF-8 bytes. No score, correctness, confidence, rubric or evaluator outcome is accepted from the browser.
+- Checkpoints continue through the existing `CADAS_CHECKPOINT` outbox and submission through `CADAS_SUBMISSION`; no new persistence endpoint or database migration is introduced.
+
+## 40.3 Learning Player integration
+
+- The canonical material generator emits an explicit `data-cadas-essay-composer` mount for `long_text` questions.
+- The legacy generator runtime skips long-text draft/answer serialization so it cannot overwrite the block-based Composer draft.
+- Composer controls support paragraph and math blocks, reordering, deletion, keyboard-accessible buttons, autosave, resume, and final submission.
+- MathLive uses the sandboxed virtual keyboard policy and a keyboard container inside the iframe.
+
+## 40.4 Acceptance still required
+
+- CI typecheck, unit tests, package build and all existing learning/API/browser regressions must pass on the implementation commit.
+- Real Android Chrome and iOS Safari keyboard/viewport acceptance remains open; desktop Chromium CI is not a substitute.
+- Blob-hosted browser verification must confirm MathLive script and font requests succeed under the deployed origin/CORS headers.
+- This implementation does not add an AI essay evaluator. Long-text evaluation remains under the existing `needs_review` lifecycle until a separately benchmarked evaluator is approved.
+- No production database migration, Neon branch, Git branch, production data write or deployment is part of this implementation commit.
