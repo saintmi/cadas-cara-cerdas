@@ -1,10 +1,25 @@
-# Folder Materi
+# Folder Materi CADAS
 
-Materi CADAS dibagi menjadi dua jalur utama:
+Materi CADAS dipisahkan berdasarkan program agar kurikulum reguler tidak tercampur dengan persiapan asesmen.
 
-- **reguler/** — pembelajaran reguler. Urutan folder: mata pelajaran → jenjang → kelas → semester → bab/topik.
-- **TKA/** — persiapan Tes Kemampuan Akademik. Urutan folder: mata pelajaran → paket/komponen → materi.
+## Kalender dan urutan kerja akademik
+- [Kalender Akademik CADAS 2026–2027 baseline](KALENDER_AKADEMIK_CADAS_2026-2027_BASELINE.md) — mengacu kalender resmi Disdikbud Kota Balikpapan.
+- Material Mapping wajib diselesaikan sebelum Chapter Session Planning.
+- Chapter Session Planning baru menghitung target sesi setelah kalender efektif, cakupan materi, prasyarat, dan materi sulit dipadukan.
 
-Mata pelajaran TKA yang disiapkan: **Matematika** dan **Bahasa Indonesia (Bindo)**. Folder TKA disediakan sebagai struktur awal dan akan diisi ketika penyusunan TKA dimulai.
+## Reguler
+- Lokasi: reguler/matematika/
+- Mapping kelas 4–9 tersedia di folder masing-masing tingkat.
+- Saat ini struktur reguler yang sudah dibuat dalam repository adalah Matematika. Mata pelajaran reguler lain harus dipetakan setelah folder/ruang lingkup programnya ditetapkan; jangan menganggap mapping Matematika mewakili semua mata pelajaran.
 
-Setiap materi harus merujuk sumber akademik yang disetujui dan menggunakan metode CADAS yang telah ditetapkan. Jangan mencampur materi Reguler dengan TKA.
+## TKA
+- Lokasi: TKA/
+- Kelas 6 SD dan kelas 9 SMP dipetakan terpisah dari Reguler.
+- Mata uji TKA SD/SMP: Matematika dan Bahasa Indonesia.
+- Folder mapping tersedia untuk kedua mata uji di kedua tingkat.
+
+## Aturan
+- Jangan menyalin mapping Reguler ke TKA atau sebaliknya.
+- Materi sulit/prasyarat harus ditandai sebelum estimasi sesi.
+- Sumber resmi dan versi dokumen dicantumkan pada setiap mapping.
+- Tidak ada angka sesi final pada tahap Material Mapping.
