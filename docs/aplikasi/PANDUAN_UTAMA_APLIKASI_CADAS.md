@@ -3933,4 +3933,39 @@ Engineering tetap wajib menyediakan fixture, browser test, API test, dan instruk
 - Jangan mengubah scope CADAS Free Resource; CADAS Les tetap prioritas.
 - Jangan memulai produksi massal HTML siswa sebelum release gate P0–P4 dan H01 pilot dipenuhi.
 
-**Arahan kerja selanjutnya:** lanjutkan dari acceptance P0 endpoint actor-context dan P1 real package upload, kemudian P2/P3/P4 sesuai urutan di Bagian 41.4. CI #678 dan migrasi produksi 0013–0018 adalah baseline yang sudah selesai; jangan mengulang pekerjaan tersebut tanpa bukti regresi.
+**Arahan kerja selanjutnya:** lihat pembaruan verifikasi dan pembagian tanggung jawab pada Bagian 41.7. CI #678–#681 dan migrasi produksi 0013–0018 adalah baseline yang sudah selesai; jangan mengulang pekerjaan tersebut tanpa bukti regresi.
+
+
+## 41.7 Pembaruan finalisasi dan pembagian tanggung jawab — 8 Desember 2026
+
+### Verifikasi terbaru pada repository dan produksi
+
+- GitHub Actions **CADAS CI #681 — SUCCESS, 4/4 jobs** pada run [48079286879](https://github.com/saintmi/cadas-cara-cerdas/actions/runs/48079286879).
+- Keempat job yang lulus: `validate`, `learning-intelligence`, `learning-http-api`, dan `learning-browser-e2e`.
+- Dalam job `validate`, langkah yang lulus mencakup typecheck, migrasi pada PostgreSQL bersih, restricted-role RLS proof, Better Auth login flows, dependency audit, synthetic HTML player, Chromium smoke, production build, serta Free Essay Composer/MathLive iframe integration smoke.
+- Job `learning-http-api` lulus untuk HTTP API, concurrency, dan assessment lifecycle.
+- Job `learning-browser-e2e` lulus untuk multi-role browser journeys.
+- Job `learning-intelligence` lulus untuk evidence rules.
+- Repository GitHub hanya memiliki branch `main`. Project Neon produksi hanya memiliki branch `main`; tidak ada branch tambahan yang dibuat.
+- Deployment Vercel production untuk commit dokumentasi `d13be5da192c5182cd86cb326ef9c89f21773800` berstatus **READY**, dengan alias `https://lescadas.site`.
+- Pemeriksaan Vercel runtime errors pada rentang 24 jam terakhir: **tidak ditemukan runtime errors**.
+- Hasil tersebut memperbarui snapshot CI #680 di atas; tidak mengubah bukti historis pada bagian sebelumnya.
+
+### Pembagian pekerjaan setelah finalisasi engineering
+
+| Area | Tanggung jawab engineering (ChatGPT) — wajib diselesaikan sebelum serah terima | Tanggung jawab pemilik (Anda) — post-handoff, bukan blocker engineering |
+|---|---|---|
+| P0 Security/RLS | Menjaga migrasi, role runtime, actor context, inventaris route, test restricted-role, dan regression CI. CI #681 lulus. | Tidak ada tindakan teknis rutin yang perlu Anda lakukan untuk mengulang audit ini. |
+| P1 Learning Player/Composer | Menjaga generator, runtime injection, hash, persistence contract, test browser/API, dan dokumentasi. CI #681 lulus. | Menguji keyboard/viewport pada Android Chrome dan iOS Safari; melakukan upload paket uji/produksi menggunakan sesi admin milik Anda untuk membuktikan alur akun nyata. |
+| P2 Assessment/review | Menjaga kontrak jawaban, validasi server, lifecycle assessment, concurrency/idempotency, teacher review, dan test API. CI #681 lulus. | Menyetujui rubrik dan ambang mutu akademik bila fitur AI essay evaluator akan diaktifkan. |
+| P3 Learning Intelligence | Menjaga evidence rules, backtest enam dimensi, konsistensi perhitungan, dan test regresi. CI #681 lulus untuk job intelligence. | Menilai apakah briefing guru dan laporan orang tua memenuhi kebutuhan operasional/akademik sebelum dipakai secara resmi. |
+| P4 Multi-role journey | Menjaga test otomatis lintas role, API/browser journey, konsistensi data, dan regression CI. CI #681 lulus. | Menjalankan penerimaan akhir menggunakan akun admin/guru/siswa/orang tua nyata yang telah Anda siapkan. |
+| P5 Materi | Menyediakan pipeline teknis, player, dan validasi paket; tidak memakai HTML legacy. | Persetujuan akademik dan produksi materi merupakan tanggung jawab tim materi/guru/pemilik produk. |
+
+### Batas fitur AI Free Essay Evaluator
+
+AI Free Essay Evaluator **belum diimplementasikan**. Ini bukan kegagalan CI dan bukan alasan menahan penyerahan fondasi CADAS Les yang sudah lulus tes otomatis. Sampai rubrik, benchmark, dan ambang false-acceptance/false-rejection disetujui, jawaban `long_text` tetap `needs_review` dan ditangani melalui review guru. Implementasi evaluator AI merupakan pengembangan fitur tersendiri yang memerlukan keputusan rubrik/ambang akademik dari pemilik produk; jangan mengaktifkan penilaian AI dengan rubrik rekaan atau memberi skor otomatis tanpa benchmark.
+
+### Status penyerahan engineering
+
+Pada commit ini, seluruh empat job CI #681 telah lulus, deployment produksi berstatus READY, inventaris branch sesuai kebijakan satu branch, dan tidak ada runtime error terdeteksi pada jendela pemeriksaan 24 jam. Dengan demikian, **paket engineering yang dapat diverifikasi secara otomatis sudah siap untuk penerimaan pemilik**. Tes perangkat fisik, upload dengan sesi admin nyata, dan persetujuan akademik dicatat sebagai penerimaan pasca-serah-terima, bukan blocker pekerjaan engineering. Jika penerimaan pemilik menemukan defect yang dapat direproduksi, defect tersebut kembali menjadi pekerjaan engineering dan harus diperbaiki dengan regression test.
