@@ -61,5 +61,10 @@
         }
       ]
     }
-  ]
+  ],
+  "functions": {
+    "api/dispatch.ts": {
+      "maxDuration": 60
+    }
+  }
 }
