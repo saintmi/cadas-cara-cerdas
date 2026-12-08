@@ -134,24 +134,26 @@ BEGIN
      OR v_model_id IS NULL OR v_model_id NOT IN ('gemini-4-neon', 'gemini-4-carbon')
      OR p_result->>'thinkingLevel' IS DISTINCT FROM 'XHIGH'
      OR v_prompt_version IS DISTINCT FROM 'cadas-essay-evaluator-v1'
-     OR CASE WHEN jsonb_typeof(p_result->'dimensions') = 'array'
-             THEN jsonb_array_length(p_result->'dimensions') <> 6
-             ELSE true END
+     OR COALESCE(jsonb_array_length(
+          CASE WHEN jsonb_typeof(p_result->'dimensions') = 'array'
+               THEN p_result->'dimensions' ELSE '[]'::jsonb END
+        ), 0) <> 6
      OR (p_result->>'maxScore')::numeric IS DISTINCT FROM v_max_score THEN
     RAISE EXCEPTION 'record_essay_evaluation: invalid evaluator metadata or rubric binding' USING ERRCODE = '22023';
   END IF;
 
   IF v_status = 'assessed' THEN
     v_score := (p_result->>'score')::numeric;
-    IF v_outcome NOT IN ('correct','partially_correct','incorrect')
+    IF v_score IS NULL
+       OR v_outcome IS NULL OR v_outcome NOT IN ('correct','partially_correct','incorrect')
        OR v_score < 0 OR v_score > v_max_score
-       OR (p_result->>'confidence') IS DISTINCT FROM 'null' THEN
+       OR p_result->'confidence' IS DISTINCT FROM 'null'::jsonb THEN
       RAISE EXCEPTION 'record_essay_evaluation: assessed result is outside rubric bounds' USING ERRCODE = '22023';
     END IF;
   ELSIF v_status IN ('needs_review','unsupported') THEN
     v_score := NULL;
     IF v_outcome IS DISTINCT FROM 'needs_review'
-       OR p_result->>'score' IS DISTINCT FROM 'null' THEN
+       OR p_result->'score' IS DISTINCT FROM 'null'::jsonb THEN
       RAISE EXCEPTION 'record_essay_evaluation: abstaining result cannot contain a score' USING ERRCODE = '22023';
     END IF;
   ELSE
