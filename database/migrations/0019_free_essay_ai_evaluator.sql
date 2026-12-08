@@ -200,7 +200,8 @@ BEGIN
         'methodClassification', p_result->'methodClassification',
         'errorClassification', p_result->'errorClassification',
         'criticalErrorCodes', p_result->'criticalErrorCodes',
-        'reviewReason', p_result->'reviewReason'
+        'reviewReason', p_result->'reviewReason',
+        'deterministicChecks', p_result->'deterministicChecks'
       ),
       p_rubric_version
     )
