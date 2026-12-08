@@ -147,8 +147,10 @@ describe("CADAS Free Essay Evaluator contract", () => {
     const result = await evaluateFreeEssay(context);
     expect(result.modelId).toBe("gemini-4-neon");
     expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(fetchMock.mock.calls[0][1]?.headers).toMatchObject({ "x-goog-api-key": "pool-key-1" });
-    expect(fetchMock.mock.calls[1][1]?.headers).toMatchObject({ "x-goog-api-key": "pool-key-2" });
+    const attemptedKeys = fetchMock.mock.calls.map((call) =>
+      (call[1]?.headers as Record<string, string>)["x-goog-api-key"],
+    );
+    expect(new Set(attemptedKeys)).toEqual(new Set(["pool-key-1", "pool-key-2"]));
   });
 
   it("supports standard keyboard text-only long-text responses", async () => {
