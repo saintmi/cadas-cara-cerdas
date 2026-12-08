@@ -20,7 +20,7 @@ const suffix = randomUUID().replaceAll("-", "").slice(0, 10);
 const ids = {
   admin: randomUUID(), teacher: randomUUID(), student: randomUUID(), guardian: randomUUID(), academic: randomUUID(),
   subject: randomUUID(), level: "", program: randomUUID(), classId: randomUUID(), competency: randomUUID(),
-  packageId: randomUUID(), versionId: randomUUID(), assignment: randomUUID(),
+  packageId: randomUUID(), versionId: randomUUID(), assignment: randomUUID(), assignmentConcurrent: randomUUID(),
 };
 const users = [
   { key: "admin", role: "super_admin", name: "CI Super Admin", email: `ci-admin-${suffix}@example.test` },
@@ -245,7 +245,7 @@ async function cleanup() {
     await client.query("DELETE FROM cadas.student_progress WHERE student_user_id=$1", [ids.student]);
     await client.query("DELETE FROM cadas.audit_logs WHERE actor_user_id=ANY($1::uuid[])", [[ids.admin,ids.teacher,ids.student,ids.guardian,ids.academic]]);
     await client.query("DELETE FROM cadas.learning_sessions WHERE student_user_id=$1", [ids.student]);
-    await client.query("DELETE FROM cadas.assignments WHERE id=$1", [ids.assignment]);
+    await client.query("DELETE FROM cadas.assignments WHERE id=ANY($1::uuid[])", [[ids.assignment,ids.assignmentConcurrent]]);
     await client.query("DELETE FROM cadas.class_members WHERE class_id=$1", [ids.classId]);
     await client.query("DELETE FROM cadas.class_teachers WHERE class_id=$1", [ids.classId]);
     await client.query("DELETE FROM cadas.guardian_students WHERE guardian_user_id=$1 OR student_user_id=$2", [ids.guardian, ids.student]);
@@ -311,6 +311,25 @@ try {
   const teacherClasses = await api("/api/classes", cookies.teacher);
   assert(teacherClasses.status === 200 && teacherClasses.data.classes?.some((x: any) => x.id === ids.classId), "teacher class scope");
 
+  await owner.query(
+    `INSERT INTO cadas.assignments(id,class_id,package_version_id,title,status,created_by)
+     VALUES($1,$2,$3,'CI HTTP Concurrent Assignment','available',$4)`,
+    [ids.assignmentConcurrent, ids.classId, ids.versionId, ids.teacher],
+  );
+  const concurrentSessions = await Promise.all([
+    api("/api/learning/sessions", cookies.student, { assignmentId: ids.assignmentConcurrent }),
+    api("/api/learning/sessions", cookies.student, { assignmentId: ids.assignmentConcurrent }),
+  ]);
+  assert(concurrentSessions.every(x => x.status === 200 || x.status === 201) &&
+    concurrentSessions.filter(x => x.status === 201).length === 1 &&
+    concurrentSessions[0].data.session?.id === concurrentSessions[1].data.session?.id,
+    "concurrent session creation produces exactly one durable session");
+  const concurrentSessionCount = await owner.query(
+    "SELECT count(*)::int AS total FROM cadas.learning_sessions WHERE assignment_id=$1 AND student_user_id=$2",
+    [ids.assignmentConcurrent, ids.student],
+  );
+  assert(concurrentSessionCount.rows[0]?.total === 1, "concurrent session creation uniqueness in PostgreSQL");
+
   const createdSession = await api("/api/learning/sessions", cookies.student, { assignmentId: ids.assignment });
   assert((createdSession.status === 200 || createdSession.status === 201) && createdSession.data.session?.status === "in_progress", "student creates or resumes the browser-created learning session");
   const sessionId = createdSession.data.session.id as string;
@@ -320,9 +339,19 @@ try {
   assert(sessionDetail.status === 200 && sessionDetail.data.session?.can_submit === true, "student opens canonical learning session");
   const checkpoint = await api("/api/learning/checkpoint", cookies.student, { sessionId, drafts: { Q01: { selectedOption: "B" } } });
   assert(checkpoint.status === 200 && checkpoint.data.saved === true, "checkpoint save");
+  const invalidCheckpoint = await api("/api/learning/checkpoint", cookies.student, { sessionId, drafts: { UNKNOWN: { text: "not canonical" } } });
+  assert(invalidCheckpoint.status === 422, "checkpoint rejects non-canonical question IDs");
   const restored = await api(`/api/learning/session?sessionId=${sessionId}`, cookies.student);
   assert(restored.status === 200 && restored.data.session.resume_state.drafts.Q01.selectedOption === "B", "checkpoint restore");
 
+  const unknownQuestion = await api("/api/learning/submissions", cookies.student, {
+    sessionId, questionId: "Q99", idempotencyKey: randomUUID(), response: { selectedOption: "B" },
+  });
+  assert(unknownQuestion.status === 422, "submission rejects question IDs outside the canonical manifest");
+  const invalidResponse = await api("/api/learning/submissions", cookies.student, {
+    sessionId, questionId: "Q01", idempotencyKey: randomUUID(), response: { value: 42 },
+  });
+  assert(invalidResponse.status === 400, "submission rejects response-type mismatch");
   const answer1Key = randomUUID();
   const answer1Body = { sessionId, questionId: "Q01", idempotencyKey: answer1Key, response: { selectedOption: "B" } };
   const answer1 = await api("/api/learning/submissions", cookies.student, answer1Body);
@@ -353,6 +382,14 @@ try {
   assert(event1.status === 201 && eventReplay.status === 200 && eventReplay.data.duplicate === true, "event idempotent replay");
   const eventConflict = await api("/api/learning/events", cookies.student, { ...eventBody, payload: { questionId: "Q02" } });
   assert(eventConflict.status === 409, "event ID cannot be reused for different payload");
+  const concurrentEventBody = { sessionId, eventId: randomUUID(), eventType: "question.viewed", occurredAt: new Date().toISOString(), payload: { questionId: "Q03" } };
+  const concurrentEvents = await Promise.all([
+    api("/api/learning/events", cookies.student, concurrentEventBody),
+    api("/api/learning/events", cookies.student, concurrentEventBody),
+  ]);
+  assert(concurrentEvents.every(x => x.status === 200 || x.status === 201) &&
+    concurrentEvents.filter(x => x.status === 201).length === 1,
+    "concurrent duplicate event delivery persists exactly one event");
 
   const answer8 = await api("/api/learning/submissions", cookies.student, {
     sessionId, questionId: "Q08", idempotencyKey: randomUUID(), response: { text: "Jawaban uraian untuk dikoreksi guru." },
