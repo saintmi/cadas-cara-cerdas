@@ -158,8 +158,8 @@ async function runBrowserRoleJourneys() {
     async function newRolePage() {
       const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
       page.setDefaultTimeout(10000);
-      page.on("pageerror", error => errors.push(error.message));
-      await page.route("**/api/**", async route => {
+      page.on("pageerror", (error: Error) => errors.push(error.message));
+      await page.route("**/api/**", async (route: any) => {
         const request = route.request();
         const incoming = new URL(request.url());
         const requestHeaders = request.headers();
