@@ -140,6 +140,30 @@ try {
       submission.response.content[1]?.latex !== "3(x+2)=21") {
     throw new Error("Submission payload did not preserve ordered text and raw LaTeX blocks.");
   }
+  await page.evaluate(() => {
+    const frame = document.getElementById("player");
+    frame.contentWindow.postMessage({
+      type:"CADAS_ASSESSMENT_RESULT",
+      questionId:"ESSAY-Q01",
+      result:{status:"assessed",feedback:"Penalaran dan hasil akhir sesuai dengan rubrik."}
+    },window.__contentOrigin);
+  });
+  const feedback = frame.locator(".cadas-essay-feedback");
+  await feedback.waitFor({state:"visible",timeout:5000});
+  if (!(await feedback.textContent()).includes("Penalaran dan hasil akhir")) {
+    throw new Error("Composer did not render the server-validated essay feedback.");
+  }
+  await page.evaluate(() => {
+    const frame = document.getElementById("player");
+    frame.contentWindow.postMessage({
+      type:"CADAS_ASSESSMENT_RESULT",
+      questionId:"ESSAY-Q01",
+      result:{status:"needs_review",reviewReason:"Ambiguous notation."}
+    },window.__contentOrigin);
+  });
+  if (!(await feedback.textContent()).includes("memerlukan pemeriksaan guru")) {
+    throw new Error("Composer did not render the safe teacher-review state.");
+  }
   if (badAssets.length) throw new Error("MathLive static assets failed: " + JSON.stringify(badAssets));
   if (failures.length) throw new Error(failures.join("\\n"));
   console.log(JSON.stringify({status:"PASS",checks:[
@@ -147,7 +171,7 @@ try {
     "Mathfield custom element initialized in sandboxed iframe",
     "touch viewport and sandboxed virtual keyboard policy",
     "text/math block autosave through CADAS_CHECKPOINT",
-    "ordered text and raw LaTeX submission through CADAS_SUBMISSION",
+    "ordered text and raw LaTeX submission through CADAS_SUBMISSION",\n    "server assessment feedback and teacher-review state rendered in composer",
     "no failed MathLive asset requests",
     "no browser page errors"
   ]},null,2));
