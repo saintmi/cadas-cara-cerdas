@@ -116,7 +116,7 @@ export type EssayEvaluationResult = {
   reviewReason: string | null;
   provider: "google";
   modelId: string;
-  thinkingLevel: "XHIGH";
+  thinkingLevel: "XHIGH" | "HIGH";
   promptVersion: "cadas-essay-evaluator-v1";
   latencyMs: number;
   deterministicChecks: EssayMathCheck[];
@@ -224,7 +224,7 @@ async function callGemini(
   context: EssayEvaluationContext,
   modelId: "gemini-4-neon" | "gemini-4-carbon",
   deterministicChecks: EssayMathCheck[],
-): Promise<{ proposal: EssayModelProposal; latencyMs: number }> {
+): Promise<{ proposal: EssayModelProposal; latencyMs: number; thinkingLevel: "XHIGH" | "HIGH" }> {
   const apiKey = process.env.GEMINI_API_KEY;
   const projectId = process.env.GOOGLE_CLOUD_PROJECT;
   const location = process.env.GOOGLE_CLOUD_LOCATION ?? "global";
@@ -235,6 +235,7 @@ async function callGemini(
     );
   }
 
+  const thinkingLevel = modelId === "gemini-4-neon" ? "XHIGH" : "HIGH";
   const startedAt = Date.now();
   let response: Response;
   try {
@@ -249,7 +250,7 @@ async function callGemini(
         body: JSON.stringify({
           contents: [{ role: "user", parts: [{ text: makePrompt(context, deterministicChecks) }] }],
           generationConfig: {
-            thinkingConfig: { thinkingLevel: "XHIGH" },
+            thinkingConfig: { thinkingLevel },
             maxOutputTokens: 32768,
             responseMimeType: "application/json",
             responseSchema: googleResponseSchema,
@@ -293,7 +294,7 @@ async function callGemini(
     throw new EssayEvaluatorError("provider_invalid_response", "Gemini response did not satisfy the CADAS essay evaluation contract.");
   }
 
-  return { proposal: parsed.data, latencyMs: Date.now() - startedAt };
+  return { proposal: parsed.data, latencyMs: Date.now() - startedAt, thinkingLevel };
 }
 
 function buildResult(
@@ -302,6 +303,7 @@ function buildResult(
   modelId: "gemini-4-neon" | "gemini-4-carbon",
   latencyMs: number,
   deterministicChecks: EssayMathCheck[],
+  thinkingLevel: "XHIGH" | "HIGH",
 ): EssayEvaluationResult {
   const rubric = essayRubricSchema.safeParse(context.rubric.essayRubric);
   if (!rubric.success || !Number.isFinite(context.rubric.maxScore) || context.rubric.maxScore <= 0) {
@@ -389,7 +391,7 @@ function buildResult(
       : null,
     provider: "google",
     modelId,
-    thinkingLevel: "XHIGH",
+    thinkingLevel,
     promptVersion: "cadas-essay-evaluator-v1",
     latencyMs,
     deterministicChecks,
@@ -404,8 +406,8 @@ export async function evaluateFreeEssay(
     throw new EssayEvaluatorError("rubric_invalid", "No enabled, approved essay rubric is configured.");
   }
   const deterministicChecks = runDeterministicEssayMathChecks(context.response);
-  const { proposal, latencyMs } = await callGemini(context, "gemini-4-neon", deterministicChecks);
-  return buildResult(context, proposal, "gemini-4-neon", latencyMs, deterministicChecks);
+  const { proposal, latencyMs, thinkingLevel } = await callGemini(context, "gemini-4-neon", deterministicChecks);
+  return buildResult(context, proposal, "gemini-4-neon", latencyMs, deterministicChecks, thinkingLevel);
 }
 
 /** Benchmark/critic entry point. Carbon is never called automatically for every student response. */
@@ -417,6 +419,6 @@ export async function evaluateFreeEssayWithCarbon(
     throw new EssayEvaluatorError("rubric_invalid", "No enabled essay rubric is configured.");
   }
   const deterministicChecks = runDeterministicEssayMathChecks(context.response);
-  const { proposal, latencyMs } = await callGemini(context, "gemini-4-carbon", deterministicChecks);
-  return buildResult(context, proposal, "gemini-4-carbon", latencyMs, deterministicChecks);
+  const { proposal, latencyMs, thinkingLevel } = await callGemini(context, "gemini-4-carbon", deterministicChecks);
+  return buildResult(context, proposal, "gemini-4-carbon", latencyMs, deterministicChecks, thinkingLevel);
 }
