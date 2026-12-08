@@ -18,24 +18,38 @@ Fokus kelas 8 adalah transisi dari prosedur ke alasan matematis: pemodelan, inte
 
 Sumber: Panduan Matematika Fase A–F BSKAP 2025 https://repositori.kemendikdasmen.go.id/33608/1/5.%20Final%20Panduan%20Mata%20Pelajaran%20Matematika_12_09_2025_Revisi%203.pdf
 
+
 ## Target waktu penguasaan materi berbasis kalender CADAS
 
-**Status target:** baseline tahunan yang fleksibel, bukan tanggal ujian sekolah. Geser sekitar 1–2 minggu mengikuti kalender sekolah mitra. Periode Idulfitri menyesuaikan tanggal aktual setiap tahun.
+**Status target:** baseline tahunan fleksibel, bukan tanggal ujian sekolah. Jendela ujian/libur dapat bergeser sekitar 1–2 minggu. Idulfitri mengikuti tanggal aktual setiap tahun.
 
-Jalur Reguler mengikuti ritme satu sesi manual + tiga sesi online per mata pelajaran per minggu. Semester 1 ditargetkan selesai sebelum jendela SAS/UAS akhir November–awal Desember. Semester 2 dilanjutkan mulai Januari; materi inti ditargetkan selesai sebelum review/ujian akhir tahun ajaran pada Mei–Juni.
+Jalur Reguler mengikuti ritme satu sesi manual + tiga sesi online per mata pelajaran per minggu. Materi semester 1 ditargetkan tuntas sebelum SAS/UAS akhir November–awal Desember. Materi semester 2 ditargetkan tuntas sebelum review/ujian akhir tahun ajaran Mei–Juni.
 
 | Kode materi | Target pengajaran utama | Target penguasaan / bukti belajar |
 |---|---|---|
-
+| G08-M01 | Juli | Tuntaskan konsep, latihan bertingkat, aplikasi konteks, lalu cek penguasaan. |
+| G08-M02 | Juli–Agustus | Tuntaskan konsep, latihan bertingkat, aplikasi konteks, lalu cek penguasaan. |
+| G08-M03 | Agustus | Tuntaskan konsep, latihan bertingkat, aplikasi konteks, lalu cek penguasaan. |
+| G08-M04 | September | Tuntaskan konsep, latihan bertingkat, aplikasi konteks, lalu cek penguasaan. |
+| G08-M05 | September–Oktober | Tuntaskan konsep, latihan bertingkat, aplikasi konteks, lalu cek penguasaan. |
+| G08-M06 | Oktober | Tuntaskan konsep, latihan bertingkat, aplikasi konteks, lalu cek penguasaan. |
+| G08-M07 | Januari | Tuntaskan konsep, latihan bertingkat, aplikasi konteks, lalu cek penguasaan. |
+| G08-M08 | Januari–Februari | Tuntaskan konsep, latihan bertingkat, aplikasi konteks, lalu cek penguasaan. |
+| G08-M09 | Maret | Tuntaskan konsep, latihan bertingkat, aplikasi konteks, lalu cek penguasaan. |
+| G08-M10 | April | Tuntaskan konsep, latihan bertingkat, aplikasi konteks, lalu cek penguasaan. |
 
 ### Milestone kalender untuk jalur ini
 
-- Akhir November–awal Desember: tidak membuka materi berat baru; gunakan review, latihan campuran, dan remedial untuk SAS/UAS semester 1.\n- Akhir Desember–awal Januari: libur semester; materi inti tidak dikejar melalui tugas wajib.\n- Maret–April: sisipkan jeda/penyesuaian beban sekitar Idulfitri sesuai kalender aktual; jangan menumpuk target pada pekan libur.\n- Mei–Juni: konsolidasi, latihan komprehensif, dan review untuk ujian akhir tahun ajaran.\n- Akhir Juni–pertengahan Juli: libur panjang; tawarkan mini-games/pengayaan opsional, bukan penuntasan bab wajib.
+- Akhir November–awal Desember: tidak membuka materi berat baru; gunakan review, latihan campuran, dan remedial untuk SAS/UAS semester 1.
+- Akhir Desember–awal Januari: libur semester; materi inti tidak dikejar melalui tugas wajib.
+- Maret–April: sesuaikan beban dengan Idulfitri dan kalender aktual; jangan menumpuk target pada pekan libur.
+- Mei–Juni: konsolidasi, latihan komprehensif, dan review untuk ujian akhir tahun ajaran.
+- Akhir Juni–pertengahan Juli: mini-games/pengayaan opsional, bukan penuntasan bab wajib.
 
 ### Aturan adaptasi target
 
-1. Kolom target menunjukkan jendela utama mengajar, bukan satu-satunya kesempatan siswa mempelajari materi.
-2. Materi berlabel sulit/prasyarat pada tabel mapping harus mendapat siklus mastery tambahan sebelum berpindah ke materi yang bergantung padanya.
-3. Jika hasil diagnosis menunjukkan prasyarat belum dikuasai, lakukan bridge/remedial tanpa menghapus target kompetensi berikutnya; sesuaikan kedalaman dan urutan mikro.
-4. Minggu ujian dan libur tidak dihitung sebagai minggu efektif. Jadwal CADAS menyesuaikan layanan aktual siswa.
-5. Estimasi jumlah sesi per materi ditetapkan pada Chapter Session Planning setelah mapping dan target kalender ini disepakati; jangan menyamakan satu baris materi dengan satu pekan atau satu sesi.
+1. Target menunjukkan jendela utama pengajaran, bukan satu-satunya kesempatan belajar.
+2. Materi sulit/prasyarat harus mendapat siklus mastery tambahan sebelum siswa berpindah ke materi yang bergantung padanya.
+3. Jika diagnosis menunjukkan prasyarat belum dikuasai, lakukan bridge/remedial tanpa menghapus target kompetensi; sesuaikan kedalaman dan urutan mikro.
+4. Pekan ujian dan libur bukan pekan untuk mengejar materi inti yang tertunda secara paksa.
+5. Estimasi jumlah sesi per materi ditetapkan pada Chapter Session Planning berdasarkan cakupan, kedalaman, kesulitan, prasyarat, dan bukti diagnosis; satu baris materi tidak otomatis sama dengan satu sesi atau satu pekan.
