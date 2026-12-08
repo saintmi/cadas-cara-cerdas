@@ -24,7 +24,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
               st.student_code, au.display_name AS student_name,
               a.id AS assignment_id, a.title AS assignment_title,
               c.id AS class_id, c.name AS class_name,
-              ls.id AS session_id, ar.score AS assessment_score, ar.max_score,
+              ls.id AS session_id, ar.score AS assessment_score, ar.max_score,\n              ar.outcome AS assessment_outcome, ar.evaluator_type, ar.evaluator_version,\n              ar.rationale AS assessment_evidence, ar.rubric_version,
               tr.decision AS previous_review_decision
          FROM cadas.answer_submissions s
          JOIN cadas.learning_sessions ls ON ls.id=s.session_id
@@ -33,7 +33,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
          JOIN cadas.student_profiles st ON st.user_id=s.student_user_id
          JOIN cadas.app_users au ON au.id=st.user_id
          LEFT JOIN LATERAL (
-           SELECT score,max_score FROM cadas.assessment_results
+           SELECT score,max_score,outcome,evaluator_type,evaluator_version,rationale,rubric_version FROM cadas.assessment_results
             WHERE submission_id=s.id ORDER BY created_at DESC LIMIT 1
          ) ar ON true
          LEFT JOIN LATERAL (
