@@ -4007,7 +4007,7 @@ Belum ada kredensial `GEMINI_API_KEY` atau `GOOGLE_CLOUD_PROJECT` pada environme
 1. Pemilik Google Cloud menyediakan project, API key/credential, billing, dan akses model Gemini 4 Enterprise.
 2. Tim akademik menyediakan serta mengesahkan rubrik per soal dan gold labels untuk minimal 500 variasi dari minimal 30 soal.
 3. Jalankan benchmark; target engineering awal adalah kesepakatan skor Neon minimal 95% dalam toleransi ±5% dari skor maksimum dan nol critical false acceptance. Hasil Carbon dan seluruh abstention harus ditinjau.
-4. Audit symbolic/math equivalence deterministik di sisi server masih perlu diputuskan/ditambahkan bila diwajibkan oleh spesifikasi akademik final; implementasi saat ini belum mengklaim verifikasi aljabar deterministik di luar validasi evidence sumber.
+4. Guard aritmetika deterministik di sisi server sudah memeriksa persamaan numerik yang didukung (bilangan bulat/desimal, operasi dasar, tanda negatif, tanda kurung, perkalian implisit, dan pecahan LaTeX). Persamaan yang terbukti tidak setara memaksa status `needs_review` walaupun model mengusulkan skor. Ekspresi simbolik dengan variabel atau notasi di luar parser diberi status `unsupported`; parser ini belum menggantikan verifikasi aljabar simbolik penuh/Compute Engine.
 5. Setelah hasil benchmark dan persetujuan akademik diterima, pemilik produk memberi persetujuan eksplisit untuk mengaktifkan dua environment gate dan melakukan deployment.
 
 ### Batas operasional
