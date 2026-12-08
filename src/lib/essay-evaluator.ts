@@ -234,7 +234,7 @@ async function callGemini(
             responseSchema: googleResponseSchema,
           },
         }),
-        signal: AbortSignal.timeout(60_000),
+        signal: AbortSignal.timeout(45_000),
       },
     );
   } catch {
