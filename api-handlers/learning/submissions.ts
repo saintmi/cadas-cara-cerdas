@@ -80,6 +80,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             LIMIT 1`,
           [existing.id],
         );
+        const savedRationale = existingAssessment.rows[0]?.rationale as Record<string, unknown> | undefined;
+        const savedAiEvaluation = existingAssessment.rows[0]?.evaluator_type === "ai_assisted"
+          ? {
+              status: existingAssessment.rows[0].outcome === "needs_review" ? "needs_review" : "assessed",
+              feedback: typeof savedRationale?.feedback === "string" ? savedRationale.feedback : null,
+              dimensions: Array.isArray(savedRationale?.dimensions) ? savedRationale.dimensions : [],
+              reviewReason: typeof savedRationale?.reviewReason === "string" ? savedRationale.reviewReason : null,
+            }
+          : null;
         const essayContext = essayAiEnabled && existingAssessment.rows[0]?.evaluator_type !== "ai_assisted"
           ? (await client.query(
               "SELECT cadas.get_essay_evaluation_context($1) AS context",
@@ -88,7 +97,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           : null;
         return {
           status: 200 as const,
-          body: { submission: existing, assessment: existingAssessment.rows[0] ?? null, duplicate: true },
+          body: { submission: existing, assessment: existingAssessment.rows[0] ?? null, aiEvaluation: savedAiEvaluation, duplicate: true },
           essayContext,
         };
       }
