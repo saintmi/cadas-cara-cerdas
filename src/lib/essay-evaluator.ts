@@ -333,6 +333,7 @@ function buildResult(
     !evidenceValid ||
     proposal.reviewReason !== null ||
     proposal.reasoningValidity === "unknown" ||
+    proposal.reasoningValidity === "invalid" ||
     proposal.finalAnswerStatus === "unknown" ||
     proposal.methodClassification === "unknown" ||
     matchedCriticalErrors.length > 0 ||
