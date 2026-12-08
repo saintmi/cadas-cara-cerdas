@@ -118,6 +118,32 @@ try {
   ) {
     throw new Error(`Private assessment executor is missing or unsafe: ${JSON.stringify(assessmentExecutor.rows[0])}`);
   }
+  const essayFunctions = await client.query(
+    `SELECT p.proname, pg_get_userbyid(p.proowner) AS owner, p.prosecdef,
+            has_function_privilege('cadas_app_runtime',p.oid,'EXECUTE') AS runtime_can_execute,
+            NOT EXISTS (
+              SELECT 1 FROM aclexplode(COALESCE(p.proacl,acldefault('f',p.proowner))) a
+               WHERE a.grantee=0 AND a.privilege_type='EXECUTE'
+            ) AS public_cannot_execute
+       FROM pg_proc p
+       JOIN pg_namespace n ON n.oid=p.pronamespace
+      WHERE n.nspname='cadas'
+        AND p.proname = ANY($1::text[])
+      ORDER BY p.proname`,
+    [["get_essay_evaluation_context", "record_essay_evaluation"]],
+  );
+  if (
+    essayFunctions.rowCount !== 2 ||
+    essayFunctions.rows.some((row) =>
+      row.owner !== "cadas_assessment_executor" ||
+      row.prosecdef !== true ||
+      row.runtime_can_execute !== true ||
+      row.public_cannot_execute !== true
+    )
+  ) {
+    throw new Error(`Essay evaluator functions are missing or have unsafe grants: ${JSON.stringify(essayFunctions.rows)}`);
+  }
+
   const guardRole = await client.query(
     `SELECT rolcanlogin,rolsuper,rolcreatedb,rolcreaterole,rolbypassrls,rolinherit,
        NOT EXISTS (SELECT 1 FROM pg_auth_members WHERE member='cadas_rls_guard'::regrole) AS no_inherited_roles
