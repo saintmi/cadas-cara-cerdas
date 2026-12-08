@@ -3626,7 +3626,7 @@ Pekerjaan P0–P4 dinyatakan selesai hanya bila:
 # 40. EXECUTION LOG — FREE ESSAY COMPOSER & MATHLIVE V1
 
 **Tanggal:** 8 Desember 2026  
-**Status:** IMPLEMENTATION COMMITTED FOR CI VALIDATION — DEVICE ACCEPTANCE OPEN
+**Status:** IMPLEMENTED — CI PASS — PRODUCTION DEPLOYED — REAL-DEVICE ACCEPTANCE OPEN
 
 ## 40.1 MathLive packaging
 
@@ -3651,10 +3651,13 @@ Pekerjaan P0–P4 dinyatakan selesai hanya bila:
 - Composer controls support paragraph and math blocks, reordering, deletion, keyboard-accessible buttons, autosave, resume, and final submission.
 - MathLive uses the sandboxed virtual keyboard policy and a keyboard container inside the iframe. Touch input explicitly opens the local virtual keyboard on mathfield focus; a visible “Papan rumus” control also allows manual opening/closing on desktop.
 
-## 40.4 Acceptance still required
+## 40.4 Verification and remaining acceptance
 
-- CI typecheck, unit tests, package build and all existing learning/API/browser regressions must pass on the implementation commit.
+- GitHub Actions run [#48059251687](https://github.com/saintmi/cadas-cara-cerdas/actions/runs/48059251687): **PASS**. All four jobs passed, including TypeScript, unit tests, clean PostgreSQL migrations, RLS restricted-role proof, Better Auth flows, learning/API/browser regressions, production build, and the MathLive iframe Composer smoke.
+- Production commit: `641f44c817dde0372f33515516869cee82a4604f`.
+- Vercel production deployment: **READY** — [open deployment](https://cadas-cara-cerdas-72d52d99r-appmi.vercel.app).
+- Live asset checks on `https://lescadas.site`: Composer runtime JavaScript, MathLive UMD runtime, and a MathLive WOFF2 font returned HTTP 200. Font responses include `Access-Control-Allow-Origin: *`, `Cross-Origin-Resource-Policy: cross-origin`, and immutable caching.
+- The browser fixture verified sandboxed iframe keyboard opening/closing, text/math checkpoint, and mixed-content submission. No production lesson package was uploaded as part of this verification; the upload-time HTML injection path is typechecked and deployed but still needs a real newly generated `long_text` package acceptance.
 - Real Android Chrome and iOS Safari keyboard/viewport acceptance remains open; desktop Chromium CI is not a substitute.
-- Blob-hosted browser verification must confirm MathLive script and font requests succeed under the deployed origin/CORS headers.
 - This implementation does not add an AI essay evaluator. Long-text evaluation remains under the existing `needs_review` lifecycle until a separately benchmarked evaluator is approved.
-- No production database migration, Neon branch, Git branch, production data write or deployment is part of this implementation commit.
+- No production database migration, Neon branch, Git branch, or production data write was performed. The application code was deployed after CI passed.
