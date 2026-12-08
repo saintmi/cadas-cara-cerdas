@@ -133,6 +133,24 @@ describe("CADAS Free Essay Evaluator contract", () => {
     expect(request[1]?.headers).toMatchObject({ "x-goog-api-key": "test-key" });
   });
 
+  it("rotates through numbered Google API keys when a key is rate-limited", async () => {
+    vi.stubEnv("GOOGLE_API_KEY_1", "pool-key-1");
+    vi.stubEnv("GOOGLE_API_KEY_2", "pool-key-2");
+    vi.stubEnv("GOOGLE_CLOUD_PROJECT", "cadas-test-project");
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response("rate limited", { status: 429 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        candidates: [{ content: { parts: [{ text: JSON.stringify(proposal()) }] } }],
+      }), { status: 200, headers: { "content-type": "application/json" } }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await evaluateFreeEssay(context);
+    expect(result.modelId).toBe("gemini-4-neon");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock.mock.calls[0][1]?.headers).toMatchObject({ "x-goog-api-key": "pool-key-1" });
+    expect(fetchMock.mock.calls[1][1]?.headers).toMatchObject({ "x-goog-api-key": "pool-key-2" });
+  });
+
   it("supports standard keyboard text-only long-text responses", async () => {
     vi.stubEnv("GEMINI_API_KEY", "test-key");
     vi.stubEnv("GOOGLE_CLOUD_PROJECT", "cadas-test-project");
