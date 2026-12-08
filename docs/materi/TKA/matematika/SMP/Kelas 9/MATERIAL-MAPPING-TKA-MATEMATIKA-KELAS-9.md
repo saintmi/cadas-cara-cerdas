@@ -20,33 +20,37 @@ Sumber resmi:
 - Perka BSKAP 047/H/AN/2025: https://pusmendik.kemendikdasmen.go.id/uploads/regulasi/6023_Salinan%20Perkaban%20Nomor%2047%20Tahun%202025%20tentang%20Kerangka%20Asesmen%20TKA_SD_MI%20dan%20SMP_MTs.pdf
 - Portal TKA: https://pusmendik.kemendikdasmen.go.id/tka/
 
+
 ## Target waktu penguasaan materi berbasis kalender CADAS
 
-**Status target:** baseline tahunan yang fleksibel, bukan tanggal ujian sekolah. Geser sekitar 1–2 minggu mengikuti kalender sekolah mitra. Periode Idulfitri menyesuaikan tanggal aktual setiap tahun.
+**Status target:** baseline tahunan fleksibel, bukan tanggal ujian sekolah. Jendela ujian/libur dapat bergeser sekitar 1–2 minggu. Idulfitri mengikuti tanggal aktual setiap tahun.
 
-Jalur TKA berdiri sendiri. Target berikut membangun kesiapan bertahap sebelum jendela TKA yang secara umum diperkirakan berada pada Maret–April. Jadwal resmi tahunan tetap menjadi acuan final; jangan menganggap bulan ini sebagai tanggal ujian yang ditetapkan pemerintah.
+Jalur TKA berdiri sendiri dari Reguler. Target disusun untuk membangun kesiapan bertahap sebelum jendela TKA indikatif Maret–April. Jadwal resmi tahunan tetap menjadi acuan final.
 
 | Kode materi | Target pengajaran utama | Target penguasaan / bukti belajar |
 |---|---|---|
-| T9M-01 | Januari | Penguasaan konsep + latihan aplikasi; naikkan porsi penalaran setelah prasyarat stabil. |
-| T9M-02 | Januari | Penguasaan konsep + latihan aplikasi; naikkan porsi penalaran setelah prasyarat stabil. |
-| T9M-03 | Januari–Februari | Penguasaan konsep + latihan aplikasi; naikkan porsi penalaran setelah prasyarat stabil. |
-| T9M-04 | Februari | Penguasaan konsep + latihan aplikasi; naikkan porsi penalaran setelah prasyarat stabil. |
-| T9M-05 | Februari | Penguasaan konsep + latihan aplikasi; naikkan porsi penalaran setelah prasyarat stabil. |
-| T9M-06 | Februari–Maret | Penguasaan konsep + latihan aplikasi; naikkan porsi penalaran setelah prasyarat stabil. |
-| T9M-07 | Maret | Penguasaan konsep + latihan aplikasi; naikkan porsi penalaran setelah prasyarat stabil. |
-| T9M-08 | Maret | Penguasaan konsep + latihan aplikasi; naikkan porsi penalaran setelah prasyarat stabil. |
-| T9M-09 | Maret–April | Penguasaan konsep + latihan aplikasi; naikkan porsi penalaran setelah prasyarat stabil. |
-| T9M-10 | April | Penguasaan konsep + latihan aplikasi; naikkan porsi penalaran setelah prasyarat stabil. |
+| T9M-01 | Januari | Penguasaan konsep dan latihan aplikasi; tingkatkan penalaran setelah prasyarat stabil. |
+| T9M-02 | Januari | Penguasaan konsep dan latihan aplikasi; tingkatkan penalaran setelah prasyarat stabil. |
+| T9M-03 | Januari–Februari | Penguasaan konsep dan latihan aplikasi; tingkatkan penalaran setelah prasyarat stabil. |
+| T9M-04 | Februari | Penguasaan konsep dan latihan aplikasi; tingkatkan penalaran setelah prasyarat stabil. |
+| T9M-05 | Februari | Penguasaan konsep dan latihan aplikasi; tingkatkan penalaran setelah prasyarat stabil. |
+| T9M-06 | Februari–Maret | Penguasaan konsep dan latihan aplikasi; tingkatkan penalaran setelah prasyarat stabil. |
+| T9M-07 | Maret | Penguasaan konsep dan latihan aplikasi; tingkatkan penalaran setelah prasyarat stabil. |
+| T9M-08 | Maret | Penguasaan konsep dan latihan aplikasi; tingkatkan penalaran setelah prasyarat stabil. |
+| T9M-09 | Maret–April | Penguasaan konsep dan latihan aplikasi; tingkatkan penalaran setelah prasyarat stabil. |
+| T9M-10 | April | Penguasaan konsep dan latihan aplikasi; tingkatkan penalaran setelah prasyarat stabil. |
 
 ### Milestone kalender untuk jalur ini
 
-- Januari–Februari: pemetaan kelemahan dan penguatan prasyarat lintas domain.\n- Februari–Maret: latihan aplikasi dan variasi representasi.\n- Menjelang jendela TKA (baseline Maret–April): simulasi, penalaran, evaluasi kesalahan; sesuaikan dengan tanggal resmi.\n- Setelah TKA: jangan menganggap program reguler selesai; kembali ke kebutuhan belajar dan transisi kelas.
+- Januari–Februari: diagnosis dan penguatan prasyarat lintas domain.
+- Februari–Maret: latihan aplikasi, variasi representasi, dan penalaran.
+- Menjelang jendela indikatif TKA Maret–April: simulasi dan evaluasi kesalahan; sesuaikan dengan jadwal resmi.
+- Setelah TKA: jalur Reguler tetap berjalan sesuai kebutuhan belajar dan transisi kelas.
 
 ### Aturan adaptasi target
 
-1. Kolom target menunjukkan jendela utama mengajar, bukan satu-satunya kesempatan siswa mempelajari materi.
-2. Materi berlabel sulit/prasyarat pada tabel mapping harus mendapat siklus mastery tambahan sebelum berpindah ke materi yang bergantung padanya.
-3. Jika hasil diagnosis menunjukkan prasyarat belum dikuasai, lakukan bridge/remedial tanpa menghapus target kompetensi berikutnya; sesuaikan kedalaman dan urutan mikro.
-4. Minggu ujian dan libur tidak dihitung sebagai minggu efektif. Jadwal CADAS menyesuaikan layanan aktual siswa.
-5. Estimasi jumlah sesi per materi ditetapkan pada Chapter Session Planning setelah mapping dan target kalender ini disepakati; jangan menyamakan satu baris materi dengan satu pekan atau satu sesi.
+1. Target menunjukkan jendela utama pengajaran, bukan satu-satunya kesempatan belajar.
+2. Materi sulit/prasyarat harus mendapat siklus mastery tambahan sebelum siswa berpindah ke materi yang bergantung padanya.
+3. Jika diagnosis menunjukkan prasyarat belum dikuasai, lakukan bridge/remedial tanpa menghapus target kompetensi; sesuaikan kedalaman dan urutan mikro.
+4. Pekan ujian dan libur bukan pekan untuk mengejar materi inti yang tertunda secara paksa.
+5. Estimasi jumlah sesi per materi ditetapkan pada Chapter Session Planning berdasarkan cakupan, kedalaman, kesulitan, prasyarat, dan bukti diagnosis; satu baris materi tidak otomatis sama dengan satu sesi atau satu pekan.
