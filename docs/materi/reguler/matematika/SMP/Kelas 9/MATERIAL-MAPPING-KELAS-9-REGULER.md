@@ -1,53 +1,41 @@
 # Material Mapping — Matematika Reguler Kelas 9 SMP
-Fase CP D. Jalur Reguler, terpisah dari TKA.
 
-| Kode | Kelompok materi | Cakupan | Materi sulit / prasyarat |
+**Fase acuan:** D (umumnya kelas 7–9). Jalur Reguler menyelesaikan CP Fase D dan menyiapkan transisi SMA; jalur TKA dipetakan secara terpisah.
+
+## Urutan materi dan prasyarat
+
+| Urutan / kode | Kelompok materi | Cakupan kompetensi yang harus tampak | Prasyarat dan titik sulit |
 |---|---|---|---|
-| G09R-M01 | Bilangan real | Rasional/irasional, operasi, estimasi, pangkat dan akar sesuai CP/ATP | Operasi campuran dan estimasi |
-| G09R-M02 | Aljabar dan persamaan | Bentuk aljabar, PLSV/pertidaksamaan, SPLDV dan pemodelan | Translasi konteks ke model |
-| G09R-M03 | Relasi, fungsi dan pola | Fungsi, domain-range, representasi, barisan dan generalisasi sesuai ATP | Koneksi representasi dan generalisasi |
-| G09R-M04 | Rasio dan laju | Senilai/berbalik nilai, skala, proporsi dan laju perubahan | Model multiplikatif |
-| G09R-M05 | Geometri | Relasi sudut, Pythagoras, kesebangunan/kekongruenan | Pembuktian dan relasi geometri |
-| G09R-M06 | Transformasi | Refleksi, translasi, rotasi, dilatasi dan koordinat | Komposisi dan faktor skala |
-| G09R-M07 | Pengukuran/ruang | Keliling/luas bangun/lingkaran, volume dan jaring-jaring sesuai ATP | Bangun gabungan dan pemilihan rumus |
-| G09R-M08 | Data dan peluang | Pertanyaan statistik, penyajian data, mean/median/modus/range, peluang | Membandingkan distribusi dan menyimpulkan |
-| G09R-M09 | Integrasi dan transisi SMA | Lintas domain, komunikasi solusi, penalaran dan review prasyarat | Masalah nonrutin multi-konsep |
+| 1 — G09R-M01 | Konsolidasi bilangan real dan literasi finansial | Bilangan rasional/irasional, pangkat bulat, akar, notasi ilmiah, operasi/estimasi, masalah keuangan. | Operasi rasional, kuadrat/akar, rasio. |
+| 2 — G09R-M02 | Aljabar, persamaan dan sistem | Ekspresi ekuivalen, PLSV, pertidaksamaan linear, SPLDV, pemodelan dan interpretasi solusi. | Distributif, operasi invers, representasi grafik. |
+| 3 — G09R-M03 | Relasi, fungsi, pola, barisan dan deret | Domain/range, diagram/tabel/grafik, fungsi linear/non-linear; generalisasi pola; barisan berhingga dan deret berhingga. | Koordinat, operasi aljabar dan pola. |
+| 4 — G09R-M04 | Rasio, proporsi dan perubahan ukuran | Skala, laju perubahan, senilai/berbalik nilai, perubahan panjang/luas/volume secara proporsional. | Rasio dan persen; hubungan pangkat dua/tiga pada skala. |
+| 5 — G09R-M05 | Geometri, sudut dan Pythagoras | Hubungan sudut dua garis/transversal, jumlah sudut segitiga, Pythagoras termasuk jarak dua titik pada bidang Kartesius; kongruen dan sebangun. | Akar, koordinat, rasio dan sifat segitiga. |
+| 6 — G09R-M06 | Transformasi geometri | Refleksi, translasi, rotasi, dilatasi titik/garis/bangun pada bidang koordinat; interpretasi faktor skala. | Koordinat Kartesius, aturan transformasi, kesebangunan. |
+| 7 — G09R-M07 | Lingkaran dan pengukuran bangun datar | Keliling, luas, panjang busur dan luas juring lingkaran; bangun gabungan dan satuan. | Rasio, sudut, π dan pengukuran. |
+| 8 — G09R-M08 | Bangun ruang dan pengukuran tiga dimensi | Jaring-jaring dan luas permukaan/volume prisma, tabung, bola, limas, kerucut; perubahan ukuran proporsional dan bangun gabungan. | Luas datar, visualisasi ruang, satuan kubik. |
+| 9 — G09R-M09 | Statistik, peluang dan integrasi transisi SMA | Pertanyaan statistik, populasi/sampel representatif, diagram batang/lingkaran, mean/median/modus/range, perbandingan dua kelompok, dampak perubahan data; peluang, frekuensi relatif dan frekuensi harapan kejadian tunggal. | Representasi data, pecahan/desimal, interpretasi konteks dan penalaran. |
 
-Reguler mencakup seluruh kompetensi ATP/CP sekolah, tidak dibatasi domain TKA. Persiapan TKA berada di folder terpisah.
+## Target waktu penguasaan berbasis kalender CADAS
 
-Sumber: Panduan Matematika Fase A–F BSKAP 2025 https://repositori.kemendikdasmen.go.id/33608/1/5.%20Final%20Panduan%20Mata%20Pelajaran%20Matematika_12_09_2025_Revisi%203.pdf
+Ritme reguler: 1 sesi manual + 3 sesi online per mata pelajaran per minggu. Jendela target dapat bergeser 1–2 minggu; Idulfitri mengikuti tanggal aktual.
 
-
-## Target waktu penguasaan materi berbasis kalender CADAS
-
-**Status target:** baseline tahunan fleksibel, bukan tanggal ujian sekolah. Jendela ujian/libur dapat bergeser sekitar 1–2 minggu. Idulfitri mengikuti tanggal aktual setiap tahun.
-
-Jalur Reguler mengikuti ritme satu sesi manual + tiga sesi online per mata pelajaran per minggu. Materi semester 1 ditargetkan tuntas sebelum SAS/UAS akhir November–awal Desember. Materi semester 2 ditargetkan tuntas sebelum review/ujian akhir tahun ajaran Mei–Juni.
-
-| Kode materi | Target pengajaran utama | Target penguasaan / bukti belajar |
+| Kode | Target pengajaran utama | Bukti penguasaan minimum |
 |---|---|---|
-| G09R-M01 | Juli | Tuntaskan konsep, latihan bertingkat, aplikasi konteks, lalu cek penguasaan. |
-| G09R-M02 | Juli–Agustus | Tuntaskan konsep, latihan bertingkat, aplikasi konteks, lalu cek penguasaan. |
-| G09R-M03 | Agustus | Tuntaskan konsep, latihan bertingkat, aplikasi konteks, lalu cek penguasaan. |
-| G09R-M04 | September–Oktober | Tuntaskan konsep, latihan bertingkat, aplikasi konteks, lalu cek penguasaan. |
-| G09R-M05 | Oktober | Tuntaskan konsep, latihan bertingkat, aplikasi konteks, lalu cek penguasaan. |
-| G09R-M06 | Januari | Tuntaskan konsep, latihan bertingkat, aplikasi konteks, lalu cek penguasaan. |
-| G09R-M07 | Januari–Februari | Tuntaskan konsep, latihan bertingkat, aplikasi konteks, lalu cek penguasaan. |
-| G09R-M08 | Maret | Tuntaskan konsep, latihan bertingkat, aplikasi konteks, lalu cek penguasaan. |
-| G09R-M09 | April | Tuntaskan konsep, latihan bertingkat, aplikasi konteks, lalu cek penguasaan. |
+| G09R-M01 | Juli | Menyelesaikan masalah bilangan real/finansial dengan estimasi dan alasan. |
+| G09R-M02 | Juli–Agustus | Menyelesaikan dan menafsirkan model persamaan/pertidaksamaan/SPLDV. |
+| G09R-M03 | September | Menggunakan fungsi dan pola/barisan untuk memodelkan situasi. |
+| G09R-M04 | Oktober | Menalar rasio, laju, dan perubahan ukuran secara proporsional. |
+| G09R-M05 | Januari | Menggunakan relasi sudut, Pythagoras, kongruen dan sebangun. |
+| G09R-M06 | Februari | Melakukan dan menjelaskan transformasi pada koordinat. |
+| G09R-M07 | Maret | Menyelesaikan masalah lingkaran, busur, juring dan bangun gabungan. |
+| G09R-M08 | April | Menyelesaikan masalah luas permukaan/volume bangun ruang dan skala. |
+| G09R-M09 | Mei | Menganalisis data/peluang dan menyelesaikan asesmen integratif transisi SMA. |
 
-### Milestone kalender untuk jalur ini
+**Penempatan kalender:** target materi inti dituntaskan sebelum jendela ujian akhir tahun ajaran Mei–Juni. Kelas 9 juga memiliki persiapan TKA tersendiri; jangan menghapus pembelajaran Reguler atau menganggap TKA sebagai pengganti seluruh CP Fase D.
 
-- Akhir November–awal Desember: tidak membuka materi berat baru; gunakan review, latihan campuran, dan remedial untuk SAS/UAS semester 1.
-- Akhir Desember–awal Januari: libur semester; materi inti tidak dikejar melalui tugas wajib.
-- Maret–April: sesuaikan beban dengan Idulfitri dan kalender aktual; jangan menumpuk target pada pekan libur.
-- Mei–Juni: konsolidasi, latihan komprehensif, dan review untuk ujian akhir tahun ajaran.
-- Akhir Juni–pertengahan Juli: mini-games/pengayaan opsional, bukan penuntasan bab wajib.
+## Prasyarat kritis dan mastery
+Prioritas mastery: akar/irasional, model SPLDV, fungsi dan barisan, perubahan skala panjang-luas-volume, Pythagoras dan jarak koordinat, kesebangunan, panjang busur/juring, luas permukaan/volume bangun ruang, sampling dan perbandingan distribusi. Materi yang menjadi prasyarat SMA harus diperkuat melalui masalah transfer, bukan sekadar latihan prosedural.
 
-### Aturan adaptasi target
-
-1. Target menunjukkan jendela utama pengajaran, bukan satu-satunya kesempatan belajar.
-2. Materi sulit/prasyarat harus mendapat siklus mastery tambahan sebelum siswa berpindah ke materi yang bergantung padanya.
-3. Jika diagnosis menunjukkan prasyarat belum dikuasai, lakukan bridge/remedial tanpa menghapus target kompetensi; sesuaikan kedalaman dan urutan mikro.
-4. Pekan ujian dan libur bukan pekan untuk mengejar materi inti yang tertunda secara paksa.
-5. Estimasi jumlah sesi per materi ditetapkan pada Chapter Session Planning berdasarkan cakupan, kedalaman, kesulitan, prasyarat, dan bukti diagnosis; satu baris materi tidak otomatis sama dengan satu sesi atau satu pekan.
+## Rujukan
+- Panduan Matematika Fase A–F BSKAP 2025: https://repositori.kemendikdasmen.go.id/33608/1/5.%20Final%20Panduan%20Mata%20Pelajaran%20Matematika_12_09_2025_Revisi%203.pdf
