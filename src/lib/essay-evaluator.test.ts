@@ -112,6 +112,7 @@ describe("CADAS Free Essay Evaluator contract", () => {
 
   it("uses Gemini 4 Neon with XHIGH and calculates the weighted score server-side", async () => {
     vi.stubEnv("GEMINI_API_KEY", "test-key");
+    vi.stubEnv("GOOGLE_CLOUD_PROJECT", "cadas-test-project");
     mockGemini(proposal());
     const result = await evaluateFreeEssay(context);
     expect(result).toMatchObject({
