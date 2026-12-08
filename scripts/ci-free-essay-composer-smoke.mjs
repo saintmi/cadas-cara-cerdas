@@ -171,7 +171,8 @@ try {
     "Mathfield custom element initialized in sandboxed iframe",
     "touch viewport and sandboxed virtual keyboard policy",
     "text/math block autosave through CADAS_CHECKPOINT",
-    "ordered text and raw LaTeX submission through CADAS_SUBMISSION",\n    "server assessment feedback and teacher-review state rendered in composer",
+    "ordered text and raw LaTeX submission through CADAS_SUBMISSION",
+    "server assessment feedback and teacher-review state rendered in composer",
     "no failed MathLive asset requests",
     "no browser page errors"
   ]},null,2));
