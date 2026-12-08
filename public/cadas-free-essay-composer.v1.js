@@ -135,6 +135,13 @@
           block.latex = math.value;
           scheduleCheckpoint();
         });
+        var touchInput = (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) || navigator.maxTouchPoints > 0;
+        math.addEventListener("focusin", function () {
+          if (touchInput && window.mathVirtualKeyboard) window.mathVirtualKeyboard.show();
+        });
+        math.addEventListener("focusout", function () {
+          if (touchInput && window.mathVirtualKeyboard && window.mathVirtualKeyboard.visible) window.mathVirtualKeyboard.hide();
+        });
         card.appendChild(math);
       } else {
         var text = document.createElement("textarea");
@@ -184,7 +191,14 @@
     var addMath = document.createElement("button");
     addMath.type = "button"; addMath.textContent = "+ Rumus";
     addMath.addEventListener("click", function () { addBlock(root, "math"); });
-    toolbar.append(addText, addMath);
+    var keyboardToggle = document.createElement("button");
+    keyboardToggle.type = "button"; keyboardToggle.textContent = "Papan rumus";
+    keyboardToggle.addEventListener("click", function () {
+      if (!window.mathVirtualKeyboard) return;
+      if (window.mathVirtualKeyboard.visible) window.mathVirtualKeyboard.hide();
+      else window.mathVirtualKeyboard.show();
+    });
+    toolbar.append(addText, addMath, keyboardToggle);
     root.status.className = "cadas-essay-status";
     root.status.setAttribute("aria-live", "polite");
     root.submit.type = "button";
@@ -251,6 +265,7 @@
       });
     } else if (event.data.type === "CADAS_SUBMITTED") {
       canSubmit = false;
+      if (window.mathVirtualKeyboard && window.mathVirtualKeyboard.visible) window.mathVirtualKeyboard.hide();
       roots.forEach(function (root) {
         root.setEnabled(false);
         setStatus(root, "Sesi telah dikirim. Jawaban sekarang hanya dapat dibaca.");
@@ -262,6 +277,7 @@
   if (completeButton) completeButton.addEventListener("click", function () {
     syncAllDrafts();
     canSubmit = false;
+    if (window.mathVirtualKeyboard && window.mathVirtualKeyboard.visible) window.mathVirtualKeyboard.hide();
     roots.forEach(function (root) { root.setEnabled(false); });
   }, true);
   roots.forEach(function (root) {

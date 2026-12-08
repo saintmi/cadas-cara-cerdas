@@ -111,7 +111,7 @@ try {
   ),null,{timeout:5000});
   const keyboardPolicy = await math.getAttribute("math-virtual-keyboard-policy");
   if (keyboardPolicy !== "sandboxed") throw new Error("MathLive virtual keyboard is not configured for the iframe sandbox.");
-  await math.focus();
+  await math.click();
   const keyboardVisible = await math.evaluate(() => Boolean(window.mathVirtualKeyboard?.visible));
   if (!keyboardVisible) throw new Error("MathLive virtual keyboard did not open inside the sandboxed mobile iframe.");
   await frame.getByRole("button",{name:"Kirim jawaban esai"}).click();

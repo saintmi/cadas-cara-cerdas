@@ -3649,7 +3649,7 @@ Pekerjaan P0–P4 dinyatakan selesai hanya bila:
 - The canonical material generator emits an explicit `data-cadas-essay-composer` mount for `long_text` questions.
 - The legacy generator runtime skips long-text draft/answer serialization so it cannot overwrite the block-based Composer draft.
 - Composer controls support paragraph and math blocks, reordering, deletion, keyboard-accessible buttons, autosave, resume, and final submission.
-- MathLive uses the sandboxed virtual keyboard policy and a keyboard container inside the iframe.
+- MathLive uses the sandboxed virtual keyboard policy and a keyboard container inside the iframe. Touch input explicitly opens the local virtual keyboard on mathfield focus; a visible “Papan rumus” control also allows manual opening/closing on desktop.
 
 ## 40.4 Acceptance still required
 
