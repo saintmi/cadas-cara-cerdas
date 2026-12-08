@@ -3969,3 +3969,51 @@ AI Free Essay Evaluator **belum diimplementasikan**. Ini bukan kegagalan CI dan 
 ### Status penyerahan engineering
 
 Pada commit ini, seluruh empat job CI #681 telah lulus, deployment produksi berstatus READY, inventaris branch sesuai kebijakan satu branch, dan tidak ada runtime error terdeteksi pada jendela pemeriksaan 24 jam. Dengan demikian, **paket engineering yang dapat diverifikasi secara otomatis sudah siap untuk penerimaan pemilik**. Tes perangkat fisik, upload dengan sesi admin nyata, dan persetujuan akademik dicatat sebagai penerimaan pasca-serah-terima, bukan blocker pekerjaan engineering. Jika penerimaan pemilik menemukan defect yang dapat direproduksi, defect tersebut kembali menjadi pekerjaan engineering dan harus diperbaiki dengan regression test.
+
+
+## 41. IMPLEMENTASI AI FREE ESSAY EVALUATOR — 8 DESEMBER 2026
+
+### Status
+
+Implementasi engineering telah masuk ke `main`, tetapi **fitur belum diaktifkan dan belum dinyatakan lulus acceptance akademik**. Seluruh perubahan tetap menunggu persetujuan deployment.
+
+### Komponen yang sudah diimplementasikan
+
+1. Kontrak rubrik uraian `cadas.essay.rubric.v1` dengan enam dimensi:
+   - `final_result`
+   - `mathematical_steps`
+   - `conceptual_reasoning`
+   - `method_selection`
+   - `error_localization`
+   - `communication`
+2. Input evaluator mendukung `cadas.free_essay.v1` (blok teks dan LaTeX berurutan) maupun jawaban teks biasa. Keyboard standar HP tetap dapat digunakan; MathLive bukan prasyarat untuk mengirim jawaban uraian.
+3. Adapter Gemini Enterprise Vertex AI: Gemini 4 Neon sebagai model utama dengan `XHIGH`; Gemini 4 Carbon hanya sebagai challenger benchmark.
+4. Penilaian server-side menghitung skor berbobot dari enam dimensi, memverifikasi kutipan evidence terhadap blok jawaban asli, tidak memakai confidence buatan model, dan mengalihkan jawaban ambigu, evidence tidak valid, reasoning invalid, atau critical error ke `needs_review`.
+5. API submission telah dihubungkan dengan evaluator di luar transaksi database. Hasil AI dicatat sebagai assessment result baru (append-only), terikat ke pemilik submission dan versi rubrik.
+6. Migration `0019_free_essay_ai_evaluator` menambahkan fungsi database terbatas untuk mengambil konteks rubrik privat dan mencatat hasil AI. Kedua fungsi dimiliki role `cadas_assessment_executor`; akses PUBLIC dicabut.
+7. Composer siswa dapat menampilkan feedback penilaian awal. Antarmuka guru dapat melihat feedback, skor dimensi, dan kutipan evidence.
+8. Benchmark harness tersedia melalui `npm run benchmark:essay`, termasuk pembandingan Neon dan sampel Carbon. Harness menolak dataset yang belum mencapai 500 variasi jawaban dan 30 soal unik serta memerlukan konfirmasi eksplisit sebelum membuat panggilan model berbayar.
+
+### Gerbang aktivasi — tetap nonaktif
+
+Environment berikut harus tetap `false`:
+- `CADAS_AI_ESSAY_EVALUATION_ENABLED`
+- `CADAS_AI_ESSAY_BENCHMARK_APPROVED`
+
+Belum ada kredensial `GEMINI_API_KEY` atau `GOOGLE_CLOUD_PROJECT` pada environment Vercel proyek saat audit. Gemini 4 Neon/Carbon juga memerlukan akses Gemini Enterprise yang telah diverifikasi pada project dan region yang didukung. Tidak ada pemanggilan model nyata yang dilakukan dalam tahap ini.
+
+### Pekerjaan lanjutan sebelum acceptance
+
+1. Pemilik Google Cloud menyediakan project, API key/credential, billing, dan akses model Gemini 4 Enterprise.
+2. Tim akademik menyediakan serta mengesahkan rubrik per soal dan gold labels untuk minimal 500 variasi dari minimal 30 soal.
+3. Jalankan benchmark; target engineering awal adalah kesepakatan skor Neon minimal 95% dalam toleransi ±5% dari skor maksimum dan nol critical false acceptance. Hasil Carbon dan seluruh abstention harus ditinjau.
+4. Audit symbolic/math equivalence deterministik di sisi server masih perlu diputuskan/ditambahkan bila diwajibkan oleh spesifikasi akademik final; implementasi saat ini belum mengklaim verifikasi aljabar deterministik di luar validasi evidence sumber.
+5. Setelah hasil benchmark dan persetujuan akademik diterima, pemilik produk memberi persetujuan eksplisit untuk mengaktifkan dua environment gate dan melakukan deployment.
+
+### Batas operasional
+
+- Auto-deployment Git Vercel dijeda melalui `git.deploymentEnabled=false` pada `vercel.json`; durasi fungsi API dibatasi 60 detik untuk kebutuhan evaluasi sinkron.
+- Tidak ada deployment Vercel baru sejak jeda diberlakukan.
+- Branch GitHub tetap hanya `main`; tidak dibuat branch baru.
+- Migration 0019 hanya ada di repository dan diuji pada PostgreSQL CI bersih. Neon production tidak disentuh.
+- Fitur tidak boleh dianggap siap untuk siswa nyata sampai seluruh gerbang di atas lulus.
