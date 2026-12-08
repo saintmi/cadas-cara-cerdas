@@ -47,11 +47,15 @@ const manifest = (responseType: "long_text" | "single_choice") => ({
     ...(responseType === "single_choice" ? { options: [{ id: "A", text: "A" }, { id: "B", text: "B" }] } : {}),
   }],
 });
-const htmlFor = (responseType: "long_text" | "single_choice") =>
-  '<!doctype html><html><head><title>CI</title></head><body><main>Materi</main></body>' +
-  '<script id="cadas-manifest" type="application/cadas+json">' +
-  JSON.stringify(manifest(responseType)) +
-  "</script></html>";
+const htmlFor = (responseType: "long_text" | "single_choice") => {
+  const composerMarker = responseType === "long_text"
+    ? '<div data-cadas-essay-composer data-question-id="Q01"></div>'
+    : "";
+  return '<!doctype html><html><head><title>CI</title></head><body><main>Materi' + composerMarker + '</main></body>' +
+    '<script id="cadas-manifest" type="application/cadas+json">' +
+    JSON.stringify(manifest(responseType)) +
+    "</script></html>";
+};
 
 async function callUpload(html: string) {
   const req = {
