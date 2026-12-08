@@ -419,7 +419,7 @@ try {
   assert(followUp.status === 201, "teacher requests follow-up");
   const reopened = await api("/api/learning/sessions", cookies.student, { assignmentId: ids.assignment });
   assert(reopened.status === 200 && reopened.data.followUpRequired === true && reopened.data.session.status === "in_progress", "student resumes after teacher follow-up");
-  for (const submission of [answer1, answer2, concurrent.find(x => x.status === 201)!.data]) {
+  for (const submission of [answer1, answer2, concurrent.find(x => x.status === 201)!]) {
     const id = submission.data.submission.id as string;
     const review = await api("/api/teacher/reviews", cookies.teacher, { submissionId: id, decision: "confirmed", notes: "CI auto-assessed answer confirmed" });
     assert(review.status === 201, `teacher confirms submission ${id}`);
