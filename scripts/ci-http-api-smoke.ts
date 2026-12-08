@@ -1,0 +1,287 @@
+import { randomUUID } from "node:crypto";
+import { createServer } from "node:http";
+import { Pool } from "pg";
+import { auth } from "../src/lib/auth.js";
+import { dispatchApiRequest } from "../src/lib/api-router.js";
+import type { VercelRequest, VercelResponse } from "../src/lib/vercel-types.js";
+
+const ownerUrl = process.env.DATABASE_URL;
+const runtimeUrl = process.env.CADAS_RUNTIME_DATABASE_URL;
+const provisioningSecret = process.env.CADAS_PROVISIONING_SECRET;
+const baseUrl = process.env.BETTER_AUTH_URL ?? "http://127.0.0.1:3000";
+if (!ownerUrl || !runtimeUrl || !provisioningSecret) throw new Error("CI database/runtime/auth secrets are required.");
+const owner = new Pool({ connectionString: ownerUrl });
+const password = "CADAS-HTTP-CI-Strong-Password-2026!";
+const suffix = randomUUID().replaceAll("-", "").slice(0, 10);
+const ids = {
+  admin: randomUUID(), teacher: randomUUID(), student: randomUUID(), guardian: randomUUID(), academic: randomUUID(),
+  subject: randomUUID(), level: "", program: randomUUID(), classId: randomUUID(), competency: randomUUID(),
+  packageId: randomUUID(), versionId: randomUUID(), assignment: randomUUID(),
+};
+const users = [
+  { key: "admin", role: "super_admin", name: "CI Super Admin", email: `ci-admin-${suffix}@example.test` },
+  { key: "teacher", role: "teacher", name: "CI Teacher", email: `ci-teacher-${suffix}@example.test` },
+  { key: "student", role: "student", name: "CI Student", email: `ci-student-${suffix}@example.test`, username: `ci-${suffix}` },
+  { key: "guardian", role: "guardian", name: "CI Guardian", email: `ci-guardian-${suffix}@example.test` },
+  { key: "academic", role: "academic", name: "CI Academic", email: `ci-academic-${suffix}@example.test` },
+] as const;
+const authIds: string[] = [];
+let server: ReturnType<typeof createServer> | undefined;
+const cookies: Record<string, string> = {};
+
+function assert(condition: unknown, message: string): asserts condition {
+  if (!condition) throw new Error(`HTTP API BACKTEST FAILED: ${message}`);
+}
+function responseCookie(response: Response): string {
+  const headers = response.headers as Headers & { getSetCookie?: () => string[] };
+  const setCookies = headers.getSetCookie?.() ?? [response.headers.get("set-cookie") ?? ""];
+  return setCookies.map(x => x.split(";")[0]).filter(Boolean).join("; ");
+}
+async function api(path: string, cookie: string, body?: unknown, method = body === undefined ? "GET" : "POST") {
+  const response = await fetch(`${baseUrl}${path}`, {
+    method,
+    headers: {
+      ...(cookie ? { cookie } : {}),
+      origin: baseUrl,
+      "x-forwarded-for": "203.0.113.20",
+      ...(body === undefined ? {} : { "content-type": "application/json" }),
+    },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  });
+  const data = await response.json().catch(() => ({}));
+  return { status: response.status, data };
+}
+async function login(key: keyof typeof cookies, user: typeof users[number]) {
+  const student = "username" in user;
+  const response = await fetch(`${baseUrl}/api/auth/sign-in/${student ? "username" : "email"}`, {
+    method: "POST",
+    headers: { "content-type": "application/json", origin: baseUrl, "x-forwarded-for": "203.0.113.20" },
+    body: JSON.stringify({ [student ? "username" : "email"]: student ? user.username : user.email, password }),
+  });
+  assert(response.ok, `${user.role} sign-in returned ${response.status}: ${await response.text()}`);
+  cookies[key] = responseCookie(response);
+  assert(!!cookies[key], `${user.role} sign-in did not issue a session cookie`);
+}
+async function createAuthUsers() {
+  for (const user of users) {
+    const created = await auth.api.signUpEmail({
+      headers: new Headers({ "x-cadas-provisioning-key": provisioningSecret! }),
+      body: { name: user.name, email: user.email, password, ...("username" in user ? { username: user.username } : {}) },
+    });
+    authIds.push(created.user.id);
+    const appId = ids[user.key];
+    await owner.query(
+      `INSERT INTO cadas.app_users(id,auth_provider,auth_subject,email,display_name,role,status)
+       VALUES($1,'better-auth',$2,$3,$4,$5,'active')`,
+      [appId, created.user.id, user.email, user.name, user.role],
+    );
+  }
+  await owner.query("INSERT INTO cadas.teacher_profiles(user_id) VALUES($1)", [ids.teacher]);
+  await owner.query("INSERT INTO cadas.student_profiles(user_id,student_code) VALUES($1,$2)", [ids.student, `CI-${suffix.toUpperCase()}`]);
+  await owner.query("INSERT INTO cadas.guardian_profiles(user_id) VALUES($1)", [ids.guardian]);
+  await owner.query("INSERT INTO cadas.academic_profiles(user_id) VALUES($1)", [ids.academic]);
+}
+async function seedLearningFixture() {
+  await owner.query("INSERT INTO cadas.subjects(id,code,name) VALUES($1,$2,'CI HTTP Mathematics')", [ids.subject, `CI-HTTP-${suffix}`]);
+  const level = await owner.query("SELECT id FROM cadas.academic_levels ORDER BY education_level,grade LIMIT 1");
+  if (level.rowCount) ids.level = level.rows[0].id as string;
+  else {
+    ids.level = randomUUID();
+    await owner.query("INSERT INTO cadas.academic_levels(id,education_level,grade) VALUES($1,'SD',4)", [ids.level]);
+  }
+  await owner.query("INSERT INTO cadas.programs(id,code,name,program_type) VALUES($1,$2,'CI HTTP Program','regular')", [ids.program, `CI-PROG-${suffix}`]);
+  await owner.query(
+    `INSERT INTO cadas.classes(id,code,name,program_id,subject_id,academic_level_id,status)
+     VALUES($1,$2,'CI HTTP Class',$3,$4,$5,'active')`,
+    [ids.classId, `CI-CLASS-${suffix}`, ids.program, ids.subject, ids.level],
+  );
+  await owner.query("INSERT INTO cadas.class_members(class_id,student_user_id) VALUES($1,$2)", [ids.classId, ids.student]);
+  await owner.query("INSERT INTO cadas.class_teachers(class_id,teacher_user_id) VALUES($1,$2)", [ids.classId, ids.teacher]);
+  await owner.query("INSERT INTO cadas.guardian_students(guardian_user_id,student_user_id,relationship) VALUES($1,$2,'parent')", [ids.guardian, ids.student]);
+  await owner.query("INSERT INTO cadas.competencies(id,code,subject_id,academic_level_id,name) VALUES($1,$2,$3,$4,'CI HTTP Number Sense')", [ids.competency, `CI-HTTP-COMP-${suffix}`, ids.subject, ids.level]);
+  await owner.query("INSERT INTO cadas.learning_packages(id,package_code,subject_id,academic_level_id,title) VALUES($1,$2,$3,$4,'CI HTTP Package')", [ids.packageId, `CI-HTTP-PKG-${suffix}`, ids.subject, ids.level]);
+  const manifest = {
+    schemaVersion: "1.0", packageCode: `CI-HTTP-PKG-${suffix}`, version: "1.0.0", packageType: "core_learning",
+    competencies: [ids.competency],
+    questions: [
+      { id: "Q01", responseType: "single_choice", prompt: "CI question 1", options: [{ id: "A", text: "A" }, { id: "B", text: "B" }] },
+      { id: "Q02", responseType: "multiple_choice", prompt: "CI question 2", options: [{ id: "A", text: "A" }, { id: "B", text: "B" }, { id: "C", text: "C" }] },
+      { id: "Q03", responseType: "numeric", prompt: "CI question 3" },
+      { id: "Q08", responseType: "long_text", prompt: "CI written response" },
+    ],
+  };
+  await owner.query(
+    `INSERT INTO cadas.package_versions(id,package_id,version,package_type,manifest,content_uri,content_sha256,publication_status,published_at)
+     VALUES($1,$2,'1.0.0','core_learning',$3::jsonb,'http://127.0.0.1:3000/ci-material.html',repeat('a',64),'published',now())`,
+    [ids.versionId, ids.packageId, JSON.stringify(manifest)],
+  );
+  const rubrics: Array<[string, Record<string, unknown>]> = [
+    ["Q01", { maxScore: 10, correctOptionIds: ["B"] }],
+    ["Q02", { maxScore: 8, correctOptionIds: ["A", "B"], partialCredit: true }],
+    ["Q03", { maxScore: 4, numericAnswer: 3.14, numericTolerance: 0.01 }],
+    ["Q08", { maxScore: 10 }],
+  ];
+  for (const [questionId, rubric] of rubrics) {
+    await owner.query(
+      "INSERT INTO cadas.assessment_rubrics(package_version_id,question_id,rubric,created_by) VALUES($1,$2,$3::jsonb,$4)",
+      [ids.versionId, questionId, JSON.stringify(rubric), ids.teacher],
+    );
+  }
+  await owner.query("INSERT INTO cadas.package_competencies(package_version_id,competency_id) VALUES($1,$2)", [ids.versionId, ids.competency]);
+  await owner.query(
+    `INSERT INTO cadas.assignments(id,class_id,package_version_id,title,status,created_by)
+     VALUES($1,$2,$3,'CI HTTP Assignment','available',$4)`,
+    [ids.assignment, ids.classId, ids.versionId, ids.teacher],
+  );
+}
+async function cleanup() {
+  const client = await owner.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query("DELETE FROM cadas.learning_sessions WHERE student_user_id=$1", [ids.student]);
+    await client.query("DELETE FROM cadas.assignments WHERE id=$1", [ids.assignment]);
+    await client.query("DELETE FROM cadas.class_members WHERE class_id=$1", [ids.classId]);
+    await client.query("DELETE FROM cadas.class_teachers WHERE class_id=$1", [ids.classId]);
+    await client.query("DELETE FROM cadas.guardian_students WHERE guardian_user_id=$1 OR student_user_id=$2", [ids.guardian, ids.student]);
+    await client.query("DELETE FROM cadas.classes WHERE id=$1", [ids.classId]);
+    await client.query("DELETE FROM cadas.assessment_rubrics WHERE package_version_id=$1", [ids.versionId]);
+    await client.query("DELETE FROM cadas.package_competencies WHERE package_version_id=$1", [ids.versionId]);
+    await client.query("DELETE FROM cadas.package_versions WHERE id=$1", [ids.versionId]);
+    await client.query("DELETE FROM cadas.learning_packages WHERE id=$1", [ids.packageId]);
+    await client.query("DELETE FROM cadas.competencies WHERE id=$1", [ids.competency]);
+    await client.query("DELETE FROM cadas.subjects WHERE id=$1", [ids.subject]);
+    await client.query("DELETE FROM cadas.programs WHERE id=$1", [ids.program]);
+    await client.query("DELETE FROM cadas.student_profiles WHERE user_id=$1", [ids.student]);
+    await client.query("DELETE FROM cadas.teacher_profiles WHERE user_id=$1", [ids.teacher]);
+    await client.query("DELETE FROM cadas.guardian_profiles WHERE user_id=$1", [ids.guardian]);
+    await client.query("DELETE FROM cadas.academic_profiles WHERE user_id=$1", [ids.academic]);
+    await client.query("DELETE FROM cadas.app_users WHERE id=ANY($1::uuid[])", [[ids.admin,ids.teacher,ids.student,ids.guardian,ids.academic]]);
+    for (const id of authIds) await client.query('DELETE FROM auth."user" WHERE id=$1', [id]);
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => undefined);
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+try {
+  await createAuthUsers();
+  await seedLearningFixture();
+  server = createServer(async (incoming, outgoing) => {
+    const req = incoming as unknown as VercelRequest;
+    const res = outgoing as unknown as VercelResponse;
+    Object.assign(res, {
+      status(code: number) { outgoing.statusCode = code; return res; },
+      json(value: unknown) {
+        if (!outgoing.headersSent) outgoing.setHeader("content-type", "application/json; charset=utf-8");
+        outgoing.end(JSON.stringify(value));
+        return res;
+      },
+    });
+    try { await dispatchApiRequest(req, res); }
+    catch (error) {
+      if (!outgoing.headersSent) { outgoing.statusCode = 500; outgoing.setHeader("content-type", "application/json"); }
+      if (!outgoing.writableEnded) outgoing.end(JSON.stringify({ error: "ci_dispatch_error", detail: error instanceof Error ? error.message : "unknown" }));
+    }
+  });
+  await new Promise<void>((resolve, reject) => {
+    server!.once("error", reject);
+    server!.listen(3000, "127.0.0.1", resolve);
+  });
+  for (const user of users) await login(user.key, user);
+
+  const me = await api("/api/me", cookies.student);
+  assert(me.status === 200 && me.data.user?.role === "student", "student session and /api/me");
+  const adminStaff = await api("/api/staff", cookies.admin);
+  assert(adminStaff.status === 200 && adminStaff.data.accounts?.some((x: any) => x.id === ids.teacher), "admin staff directory");
+  const academicOverview = await api("/api/academic/overview", cookies.academic);
+  assert(academicOverview.status === 200 && Number(academicOverview.data.overview?.active_students) >= 1, "academic overview");
+  const guardianChildren = await api("/api/guardians/students", cookies.guardian);
+  assert(guardianChildren.status === 200 && guardianChildren.data.children?.some((x: any) => x.id === ids.student), "guardian linked-student scope");
+  const teacherClasses = await api("/api/classes", cookies.teacher);
+  assert(teacherClasses.status === 200 && teacherClasses.data.classes?.some((x: any) => x.id === ids.classId), "teacher class scope");
+
+  const createdSession = await api("/api/learning/sessions", cookies.student, { assignmentId: ids.assignment });
+  assert(createdSession.status === 201 && createdSession.data.session?.status === "in_progress", "student creates a learning session");
+  const sessionId = createdSession.data.session.id as string;
+  const resumed = await api("/api/learning/sessions", cookies.student, { assignmentId: ids.assignment });
+  assert(resumed.status === 200 && resumed.data.resumed === true && resumed.data.session.id === sessionId, "session creation is idempotent/resumable");
+  const sessionDetail = await api(`/api/learning/session?sessionId=${sessionId}`, cookies.student);
+  assert(sessionDetail.status === 200 && sessionDetail.data.session?.can_submit === true, "student opens canonical learning session");
+  const checkpoint = await api("/api/learning/checkpoint", cookies.student, { sessionId, drafts: { Q01: { selectedOption: "B" } } });
+  assert(checkpoint.status === 200 && checkpoint.data.saved === true, "checkpoint save");
+  const restored = await api(`/api/learning/session?sessionId=${sessionId}`, cookies.student);
+  assert(restored.status === 200 && restored.data.session.resume_state.drafts.Q01.selectedOption === "B", "checkpoint restore");
+
+  const answer1Key = randomUUID();
+  const answer1Body = { sessionId, questionId: "Q01", idempotencyKey: answer1Key, response: { selectedOption: "B" } };
+  const answer1 = await api("/api/learning/submissions", cookies.student, answer1Body);
+  assert(answer1.status === 201 && answer1.data.assessment?.outcome === "correct", "canonical answer evaluator via HTTP");
+  const duplicateAnswer = await api("/api/learning/submissions", cookies.student, answer1Body);
+  assert(duplicateAnswer.status === 200 && duplicateAnswer.data.duplicate === true, "answer idempotent replay");
+  const conflictingAnswer = await api("/api/learning/submissions", cookies.student, { ...answer1Body, response: { selectedOption: "A" } });
+  assert(conflictingAnswer.status === 409, "idempotency key cannot be reused for a different answer");
+
+  const answer2Body = { sessionId, questionId: "Q02", idempotencyKey: randomUUID(), response: { selectedOptions: ["A", "C"] } };
+  const answer2 = await api("/api/learning/submissions", cookies.student, answer2Body);
+  assert(answer2.status === 201 && answer2.data.assessment?.outcome === "partially_correct", "partial-credit answer evaluator via HTTP");
+  const answer3Key = randomUUID();
+  const answer3Body = { sessionId, questionId: "Q03", idempotencyKey: answer3Key, response: { value: "3.14" } };
+  const concurrent = await Promise.all([
+    api("/api/learning/submissions", cookies.student, answer3Body),
+    api("/api/learning/submissions", cookies.student, answer3Body),
+  ]);
+  assert(concurrent.every(x => x.status === 200 || x.status === 201) && concurrent.filter(x => x.status === 201).length === 1, "concurrent duplicate answer creates exactly one submission");
+  const answerCount = await owner.query("SELECT count(*)::int AS total FROM cadas.answer_submissions WHERE session_id=$1 AND question_id='Q03'", [sessionId]);
+  assert(answerCount.rows[0]?.total === 1, "concurrent answer uniqueness in PostgreSQL");
+
+  const eventId = randomUUID();
+  const occurredAt = new Date().toISOString();
+  const eventBody = { sessionId, eventId, eventType: "question.viewed", occurredAt, payload: { questionId: "Q01" } };
+  const event1 = await api("/api/learning/events", cookies.student, eventBody);
+  const eventReplay = await api("/api/learning/events", cookies.student, eventBody);
+  assert(event1.status === 201 && eventReplay.status === 200 && eventReplay.data.duplicate === true, "event idempotent replay");
+  const eventConflict = await api("/api/learning/events", cookies.student, { ...eventBody, payload: { questionId: "Q02" } });
+  assert(eventConflict.status === 409, "event ID cannot be reused for different payload");
+
+  const answer8 = await api("/api/learning/submissions", cookies.student, {
+    sessionId, questionId: "Q08", idempotencyKey: randomUUID(), response: { text: "Jawaban uraian untuk dikoreksi guru." },
+  });
+  assert(answer8.status === 201 && answer8.data.assessment?.outcome === "needs_review", "long-text is routed to teacher review");
+  const studentReport = await api("/api/learning/intelligence", cookies.student);
+  const dimensions = studentReport.data.reports?.[0]?.competencies?.[0]?.dimensions ?? [];
+  assert(studentReport.status === 200 && dimensions.length === 6, "student six-dimension intelligence report");
+  assert(dimensions.find((x: any) => x.key === "concept_understanding")?.evidenceCount === 3, "intelligence counts three unique assessed questions");
+
+  const queue = await api("/api/teacher/submissions", cookies.teacher);
+  assert(queue.status === 200 && queue.data.submissions?.some((x: any) => x.submission_id === answer8.data.submission.id), "teacher sees scoped submission queue");
+  const followUp = await api("/api/teacher/reviews", cookies.teacher, { submissionId: answer8.data.submission.id, decision: "needs_follow_up", notes: "CI follow-up" });
+  assert(followUp.status === 201, "teacher requests follow-up");
+  const reopened = await api("/api/learning/sessions", cookies.student, { assignmentId: ids.assignment });
+  assert(reopened.status === 200 && reopened.data.followUpRequired === true && reopened.data.session.status === "in_progress", "student resumes after teacher follow-up");
+  for (const submission of [answer1, answer2, concurrent.find(x => x.status === 201)!.data]) {
+    const id = submission.data.submission.id as string;
+    const review = await api("/api/teacher/reviews", cookies.teacher, { submissionId: id, decision: "confirmed", notes: "CI auto-assessed answer confirmed" });
+    assert(review.status === 201, `teacher confirms submission ${id}`);
+  }
+  const corrected = await api("/api/teacher/reviews", cookies.teacher, { submissionId: answer8.data.submission.id, decision: "corrected", correctedScore: 80, notes: "CI teacher correction" });
+  assert(corrected.status === 201, "teacher corrects long-text score");
+  const mastery = await api("/api/teacher/mastery", cookies.teacher, { studentUserId: ids.student, competencyId: ids.competency, decision: "teacher_confirmed", notes: "CI mastery acceptance" });
+  assert(mastery.status === 201, "teacher records evidence-scoped mastery decision");
+
+  const guardianReport = await api("/api/learning/intelligence", cookies.guardian);
+  assert(guardianReport.status === 200 && guardianReport.data.reports?.some((x: any) => x.studentUserId === ids.student), "guardian sees only linked student intelligence");
+  const teacherReport = await api("/api/learning/intelligence", cookies.teacher);
+  assert(teacherReport.status === 200 && teacherReport.data.reports?.some((x: any) => x.studentUserId === ids.student), "teacher sees class student intelligence");
+  const academicReport = await api("/api/learning/intelligence", cookies.academic);
+  assert(academicReport.status === 200 && academicReport.data.reports?.some((x: any) => x.studentUserId === ids.student), "academic sees student intelligence");
+  const finalSession = await owner.query("SELECT status FROM cadas.learning_sessions WHERE id=$1", [sessionId]);
+  assert(finalSession.rows[0]?.status === "assessed", "final learning session state reconciles in PostgreSQL");
+  console.log("HTTP API / MULTI-ROLE BACKTEST PASS: real Better Auth cookies, admin, academic, teacher, student and guardian endpoints; session create/resume; canonical content; checkpoints; answer and event idempotency; concurrent duplicate submission; evaluator; teacher review/correction; mastery; intelligence report; PostgreSQL reconciliation.");
+} finally {
+  if (server) await new Promise<void>(resolve => server!.close(() => resolve()));
+  await cleanup().catch(error => { console.error("CI fixture cleanup failed:", error); throw error; });
+  await owner.end();
+}
