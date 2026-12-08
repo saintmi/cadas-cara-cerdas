@@ -1,81 +1,81 @@
-# Kalender Operasional Akademik CADAS 2026–2027
-Status: Baseline operasional CADAS berdasarkan Kalender Pendidikan Kota Balikpapan Tahun Ajaran 2026/2027. Dokumen ini BUKAN perhitungan hari/minggu efektif sekolah.
+# Kalender Operasional Tahunan CADAS — Baseline Umum
+Status: baseline perencanaan produk tahunan. Kalender ini menggunakan pola umum tahun ajaran Indonesia dan konteks sekolah mitra Balikpapan. Bukan kalender tanggal resmi satu sekolah dan bukan perhitungan hari/minggu efektif.
 
-## Dasar resmi
-- Keputusan Kepala Dinas Pendidikan dan Kebudayaan Kota Balikpapan Nomor 400.3/604/Disdikbud tentang Kalender Pendidikan Kota Balikpapan Tahun Ajaran 2026/2027, ditetapkan 2 Juni 2026.
-- Publikasi kalender/keputusan: https://flipbook.so/flip/5bpD5IjV6sCC2erm4T0Z
-- Salinan visual kalender: https://www.slideshare.net/slideshow/kalender-pendidikan-kota-balikpapan-tahun-ajaran-2026-2027/288888473
-- Situs Disdikbud Balikpapan: https://disdikbud.balikpapan.go.id/
+## Tujuan kalender
+Kalender CADAS menjadi patokan untuk:
+1. Menentukan kapan materi reguler perlu diajarkan dan ditargetkan tuntas.
+2. Menentukan kapan review/latihan ujian perlu menggantikan pembukaan materi baru.
+3. Menentukan jendela persiapan TKA untuk kelas 6 dan 9.
+4. Mengalihkan layanan saat libur semester/libur panjang ke mini-games dan enrichment opsional.
 
-## Prinsip desain kalender CADAS
-1. Tidak menghitung hari efektif sekolah, minggu efektif, atau kapasitas dari jumlah hari sekolah.
-2. Kalender sekolah hanya menjadi penanda konteks dan ritme keluarga/siswa: awal tahun ajaran, MPLS, periode belajar normal, asesmen, pembagian rapor, hari besar, dan liburan.
-3. Jadwal sesi CADAS tetap mengikuti jadwal layanan siswa. Dalam pola normal, satu mata pelajaran memiliki 1 sesi manual + 3 sesi online per pekan.
-4. Ketika sekolah memasuki masa asesmen, CADAS dapat mengubah sesi reguler menjadi review, latihan terarah, atau pendampingan sesuai kebutuhan siswa.
-5. Saat libur sekolah, sesi inti tidak otomatis dipaksakan. CADAS dapat menawarkan program tambahan opsional: mini games, challenge, proyek singkat, eksplorasi, literasi/numerasi ringan, dan penguatan prasyarat.
-6. TKA diberi program persiapan khusus hanya pada jendela yang relevan dan mengikuti jadwal resmi terbaru; perkiraan kalender bukan tanggal final TKA.
-7. Tidak ada kewajiban siswa mengambil seluruh program liburan. Materi tambahan bersifat ringan, menyenangkan, dan tidak menambah beban seperti minggu intensif.
+## Prinsip tetap
+- Tidak menghitung hari efektif sekolah atau mengubah jumlah hari sekolah menjadi jumlah sesi.
+- Ritme normal CADAS: **1 sesi manual + 3 sesi online per mata pelajaran per minggu**.
+- Kalender ini adalah patokan tahunan. Jendela ujian dan libur sekolah dapat bergeser sekitar **1–2 minggu** dari baseline.
+- **Idulfitri merupakan pengecualian:** posisinya mengikuti kalender Hijriah sehingga dapat bergeser jauh antar tahun; kalender CADAS wajib menyesuaikan tanggal aktual setiap tahun.
+- Jadwal resmi pemerintah, Disdikbud, dan sekolah mitra mengalahkan estimasi baseline ini.
+- Tanggal TKA tidak boleh diklaim resmi sebelum jadwal tahunan diterbitkan.
+- Libur tidak otomatis menjadi kewajiban belajar. Mini-games/enrichment bersifat opsional dan menyenangkan.
 
-## Pemetaan fase CADAS
-| Periode kalender sekolah | Konteks | Mode CADAS yang disarankan |
+## Baseline kalender tahunan
+
+| Jendela tahunan (patokan umum) | Peristiwa / konteks | Mode CADAS dan target |
 |---|---|---|
-| 13–17 Juli 2026 | MPLS / awal tahun ajaran | Orientasi CADAS, placement, pengenalan platform dan target; jangan langsung memadatkan bab |
-| Mulai 20 Juli 2026 | Pembelajaran sekolah berjalan | **REGULER INTENSIF**: bab inti, 1 sesi manual + 3 online per mata pelajaran per minggu |
-| Agustus–awal September 2026 | Ritme belajar semester 1 | **REGULER INTENSIF**; selingi mastery untuk konsep prasyarat yang terdeteksi lemah |
-| Rentang asesmen tengah semester (kalender menandai September 2026) | Fokus sekolah dapat bergeser ke asesmen | **REVIEW MODE**: retrieval practice, kuis adaptif, latihan campuran; kurangi materi baru yang berat |
-| Setelah asesmen tengah semester hingga menjelang SAS | Pembelajaran semester 1 berlanjut | **REGULER INTENSIF + SKILL MASTERY** untuk bab sulit; target CADAS tetap sama cepat atau lebih awal dari sekolah |
-| 23 November–awal Desember 2026 (rentang SAS pada pedoman kalender yang ditemukan; sesuaikan sekolah) | Asesmen akhir semester | **ASSESSMENT SUPPORT**: review, simulasi singkat, remedial berbasis data; hindari membuka bab berat baru |
-| Setelah SAS hingga pembagian rapor 19 Desember 2026 | Penutupan semester | Konsolidasi, refleksi progres, perbaikan konsep prioritas, showcase hasil/proyek |
-| 21 Desember 2026–2 Januari 2027 | Libur semester ganjil pada kalender | **HOLIDAY MODE**: mini games, challenge sukarela, proyek kreatif, puzzle, literasi/numerasi ringan; bukan target penuntasan bab inti |
-| Mulai 4 Januari 2027 | Semester genap dimulai | **REGULER INTENSIF** untuk bab inti semester 2; placement singkat ulang dari data semester 1 |
-| Januari–menjelang asesmen semester genap | Ritme pembelajaran semester 2 | **REGULER INTENSIF + SKILL MASTERY**; untuk kelas 6/9 sisipkan persiapan TKA sesuai jadwal resmi yang terbit |
-| Masa asesmen akhir tahun / ujian sekolah (kalender menandai rentang kegiatan pada semester genap) | Fokus sekolah pada evaluasi akhir | **REVIEW MODE**: latihan terpadu, simulasi, refleksi dan remedial prioritas |
-| Setelah penutupan tahun ajaran hingga libur akhir tahun | Liburan akhir tahun | **HOLIDAY MODE**: full mini games, mission, eksplorasi, proyek dan bridge ke kelas berikutnya |
+| Juli (awal tahun ajaran) | Awal tahun ajaran, orientasi/MPLS | Placement, pemetaan prasyarat, orientasi platform; mulai materi setelah kesiapan awal terbaca. |
+| Juli–Oktober | Pembelajaran semester 1 | Reguler intensif. Materi semester 1 berjalan bertahap; konsep sulit mendapat mastery sebelum lanjut. |
+| Akhir Oktober–November | Persiapan asesmen semester 1 | Review bertahap, latihan campuran dan remedial; kurangi pembukaan bab berat. |
+| Akhir November–awal Desember | Jendela umum SAS/UAS semester 1 | Assessment support dan konsolidasi. Target materi semester 1 sebaiknya sudah tuntas sebelum jendela ini. |
+| Pertengahan–akhir Desember hingga awal Januari | Libur semester 1 | Holiday mode: mini-games, challenge sukarela, proyek kreatif, puzzle, literasi/numerasi ringan. |
+| Januari | Semester 2 dimulai | Kembali ke reguler intensif; cek ulang prasyarat berdasarkan hasil semester 1. |
+| Januari–Februari | Pembelajaran semester 2 dan fondasi TKA | Materi reguler berlanjut. Kelas 6/9 menjalankan jalur TKA terpisah: diagnosis dan penguatan fondasi. |
+| Maret–April (jendela indikatif) | Perkiraan periode TKA SD/SMP; dapat beririsan dengan Idulfitri | Kelas 6/9: latihan aplikasi, penalaran, simulasi, dan analisis kesalahan sesuai jadwal resmi. Jika beririsan Idulfitri, sesuaikan beban dan jeda. |
+| Mei | Penuntasan materi dan review akhir tahun | Materi inti reguler ditargetkan tuntas; mulai latihan komprehensif dan remedial prioritas. |
+| Akhir Mei–Juni | Jendela umum ujian akhir tahun ajaran/asesmen akhir | Assessment support, simulasi, review lintas bab, refleksi penguasaan. Tanggal tiap sekolah dapat berbeda. |
+| Akhir Juni–pertengahan Juli | Libur panjang akhir tahun ajaran | Holiday mode penuh: mini-games, quest, proyek, eksplorasi, dan bridge ke kelas berikutnya; bukan penuntasan bab reguler wajib. |
 
-Catatan: Tanggal asesmen dan TKA pada kalender visual adalah penanda/perkiraan. Jadwal rinci tiap sekolah dapat berbeda. Jangan menjadikan perkiraan sebagai deadline atau jadwal resmi CADAS.
+## Perlakuan khusus Idulfitri
+- Tidak ditetapkan pada bulan tetap di kalender baseline.
+- Setiap tahun, tanggal Idulfitri dan cuti bersama harus diperbarui berdasarkan keputusan resmi.
+- Buat jendela penyesuaian layanan yang mencakup hari libur dan perjalanan keluarga yang lazim terjadi; jangan memadatkan sesi yang tertunda ke pekan sebelum/sesudahnya.
+- Materi yang targetnya berdekatan dengan Idulfitri dapat dimajukan atau diundur, dengan toleransi penyesuaian kalender umum sekitar 1–2 minggu di luar pergeseran hari raya itu sendiri.
 
-## Definisi mode konten
-### 1. REGULER INTENSIF
-- Mengikuti pola normal CADAS: 1 manual + 3 online per mata pelajaran per pekan.
-- Fokus pada bab inti yang telah dipetakan.
-- Tiap sesi online tetap memiliki tujuan belajar, latihan, umpan balik, dan penyimpanan progres.
+## Jalur TKA kelas 6 dan 9
+- Jalur TKA terpisah dari jalur Reguler, baik dalam mapping materi, tujuan belajar, latihan, maupun evaluasi.
+- Baseline perencanaan: diagnosis dan penguatan prasyarat Januari–Februari; aplikasi dan penalaran Februari–Maret; simulasi dan evaluasi kesalahan menjelang jendela indikatif Maret–April.
+- Bulan tersebut hanya patokan produksi CADAS. Jadwal resmi TKA tahunan harus menggantikan estimasi ini saat diterbitkan.
+- Setelah TKA, jalur Reguler tetap berlanjut sesuai target kurikulum dan kebutuhan transisi kelas.
 
-### 2. SKILL MASTERY
-- Ditempatkan setelah atau di sela bab yang memiliki prasyarat/tingkat kesulitan tinggi.
-- Berisi latihan bertahap, variasi representasi, spaced retrieval, transfer ke konteks baru, dan evaluasi penguasaan.
-- Bukan pengulangan soal yang sama dan bukan sekadar menambah jumlah soal.
+## Aturan target materi per kelas
+- Setiap mapping materi harus memiliki target pengajaran utama dan target penguasaan/bukti belajar yang diletakkan pada jendela kalender.
+- Materi Reguler semester 1 dipetakan untuk tuntas sebelum SAS/UAS semester 1.
+- Materi Reguler semester 2 dipetakan untuk tuntas sebelum jendela ujian akhir tahun ajaran.
+- Kelas 6 dan 9 memiliki dua peta paralel: Reguler sepanjang tahun ajaran dan TKA dengan jendela persiapan tersendiri.
+- Materi sulit/prasyarat harus diberi waktu mastery tambahan; jangan menganggap satu baris materi sama dengan satu sesi atau satu minggu.
+- Estimasi jumlah sesi tiap bab ditentukan berdasarkan cakupan, kedalaman, kesulitan, prasyarat, serta bukti diagnosis, lalu ditempatkan pada jendela kalender.
 
-### 3. REVIEW / ASSESSMENT SUPPORT
-- Kuis adaptif, latihan campuran, simulasi singkat, pembahasan kesalahan umum, dan remedial yang dipilih dari data belajar.
-- Beban disesuaikan dengan kalender asesmen sekolah dan kondisi siswa.
+## Mode layanan CADAS
+### Reguler intensif
+Satu sesi manual + tiga sesi online per mata pelajaran per minggu. Fokus pada materi inti sesuai mapping dan target penguasaan.
 
-### 4. HOLIDAY MODE / MINI GAMES
-- Aktivitas singkat, menyenangkan, dapat dimainkan mandiri, dan tidak terasa seperti kelas reguler.
-- Contoh: math quest, vocabulary hunt, reading detective, logic puzzle, daily streak, mini project, scavenger hunt, dan creative challenge.
-- Materi tambahan/enrichment boleh lintas bab dan lintas mata pelajaran.
-- Tidak menggeser atau mengklaim menuntaskan target bab inti kecuali aktivitas memang dirancang dan divalidasi sebagai pembelajaran bab.
+### Skill mastery
+Latihan bertahap, variasi representasi, retrieval, transfer konteks, dan evaluasi miskonsepsi untuk materi sulit atau prasyarat.
 
-## Aturan perencanaan bab dan sesi
-Kalender ini hanya menentukan kapan mode CADAS berganti. Jumlah sesi per bab dihitung pada tahap Chapter Session Planning setelah Material Mapping selesai.
+### Review / assessment support
+Latihan campuran, kuis adaptif, simulasi, analisis kesalahan, dan remedial prioritas menjelang asesmen.
 
-Untuk setiap bab, perencana harus mempertimbangkan:
-- cakupan submateri dan kedalaman kompetensi;
-- tingkat kesulitan dan prasyarat;
-- diagnosis awal serta data penguasaan;
-- target sekolah/ATP yang relevan;
-- porsi pengajaran manual dan latihan online;
-- kemungkinan satu bab membutuhkan lebih dari satu siklus mastery.
+### Holiday mode / mini-games
+Math quest, vocabulary hunt, reading detective, logic puzzle, daily streak, mini-project, scavenger hunt, dan creative challenge. Aktivitas bersifat opsional dan tidak diklaim menuntaskan bab inti kecuali memang dirancang dan divalidasi untuk tujuan tersebut.
 
-Jangan mengubah jumlah minggu kalender menjadi estimasi hari efektif sekolah. Perkirakan kebutuhan bab berdasarkan kompleksitas materi dan pola empat sesi CADAS per minggu yang dijadwalkan, lalu tempatkan review/mastery/liburan pada jendela yang sesuai.
+## Urutan kerja produksi
+1. Selesaikan Material Mapping Matematika kelas 4–9, dengan Reguler dan TKA terpisah untuk kelas 6 dan 9.
+2. Pastikan setiap materi memiliki target waktu kalender, tingkat kesulitan, prasyarat, dan bukti penguasaan.
+3. Lanjutkan mapping mata pelajaran CADAS lainnya dengan prinsip kalender yang sama.
+4. Setelah mapping dan target kalender stabil, lakukan Chapter Session Planning untuk menghitung kebutuhan sesi manual/online per bab.
+5. Produksi HTML setelah spesifikasi bab dan sesi disetujui.
 
-## Batas dan pembaruan
-- Kalender resmi Balikpapan dapat diperbarui; sekolah mitra dapat memiliki agenda rinci masing-masing.
-- Kalender ini berlaku sebagai baseline produk CADAS, bukan janji jadwal individu.
-- Tanggal rinci akhir semester genap, asesmen, libur, dan TKA perlu disesuaikan dengan lampiran resmi/edaran terbaru dan kalender sekolah mitra.
-- Jangan menyalin tanggal TKA tahun sebelumnya sebagai tanggal pelaksanaan tahun berjalan.
+## Referensi kalender
+Untuk operasional Balikpapan, periksa kalender pendidikan Disdikbud Balikpapan dan kalender sekolah mitra setiap tahun. Dokumen tahun ajaran 2026/2027 yang menjadi titik pembanding:
+- https://disdikbud.balikpapan.go.id/kalender-pendidikan-tahun-ajaran-2026-2027
+- https://flipbook.so/flip/5bpD5IjV6sCC2erm4T0Z
 
-## Urutan kerja berikutnya
-1. Finalisasi Material Mapping semua mata pelajaran dan tingkat yang dilayani.
-2. Tandai tingkat kesulitan/prasyarat setiap bab.
-3. Baru lakukan Chapter Session Planning: estimasi siklus sesi manual-online per bab dan penempatan review/mastery.
-4. Produksi HTML setelah spesifikasi bab/sesi ditetapkan. Program mini games liburan dapat diproduksi sebagai jalur konten tersendiri.
+Tanggal pada dokumen tahun tertentu hanya menjadi referensi pembanding, bukan tanggal permanen kalender CADAS.
