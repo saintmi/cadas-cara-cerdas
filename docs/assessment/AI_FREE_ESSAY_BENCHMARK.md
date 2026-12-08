@@ -10,7 +10,7 @@ Dokumen ini menetapkan format dataset dan prosedur pengujian evaluator. Dataset 
 - Jawaban yang ambigu, penalaran yang dinilai tidak valid, evidence yang tidak dapat diverifikasi, atau kode kesalahan kritis harus abstain ke `needs_review`.
 - Pemeriksaan aritmetika deterministik memverifikasi persamaan numerik yang didukung (integer/desimal, operasi dasar, tanda negatif, tanda kurung, perkalian implisit, pecahan LaTeX). Ketidaksamaan yang terdeteksi memaksa `needs_review`; ekspresi simbolik/variabel yang tidak didukung tidak dianggap benar atau salah oleh parser.
 - Model tidak menghasilkan probabilitas confidence. Skor akhir dihitung server dari bobot rubrik.
-- Gemini 4 Neon adalah model utama. Gemini 4 Carbon hanya challenger benchmark; tidak dipanggil otomatis pada setiap jawaban siswa.
+- Gemini 4 Neon adalah model utama dengan `XHIGH`. Gemini 4 Carbon hanya challenger benchmark dengan `HIGH` (tingkat tertinggi yang didukung Carbon); Carbon tidak dipanggil otomatis pada setiap jawaban siswa.
 
 ## Ukuran dataset dan ambang awal
 
