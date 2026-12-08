@@ -4,6 +4,7 @@ import { getCadasActor, toRequestHeaders } from "../../src/lib/server-auth.js";
 import { withActor } from "../../src/lib/app-db.js";
 import { findCanonicalQuestion, validateResponseForQuestion } from "../../src/lib/learning-contract.js";
 import { stableJson } from "../../src/lib/stable-json.js";
+import { evaluateFreeEssay, type EssayEvaluationContext } from "../../src/lib/essay-evaluator.js";
 
 const schema = z.object({
   sessionId: z.string().uuid(),
@@ -30,6 +31,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (Buffer.byteLength(JSON.stringify(parsed.data.response), "utf8") > 20_000) {
     return res.status(413).json({ error: "response_too_large" });
   }
+
+  const essayAiEnabled = process.env.CADAS_AI_ESSAY_EVALUATION_ENABLED === "true" &&
+    process.env.CADAS_AI_ESSAY_BENCHMARK_APPROVED === "true";
 
   try {
     const result = await withActor(actor, async (client) => {
@@ -76,9 +80,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             LIMIT 1`,
           [existing.id],
         );
+        const essayContext = essayAiEnabled && existingAssessment.rows[0]?.evaluator_type !== "ai_assisted"
+          ? (await client.query(
+              "SELECT cadas.get_essay_evaluation_context($1) AS context",
+              [existing.id],
+            )).rows[0]?.context ?? null
+          : null;
         return {
           status: 200 as const,
           body: { submission: existing, assessment: existingAssessment.rows[0] ?? null, duplicate: true },
+          essayContext,
         };
       }
 
@@ -129,9 +140,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             LIMIT 1`,
           [existing.id],
         );
+        const essayContext = essayAiEnabled && existingAssessment.rows[0]?.evaluator_type !== "ai_assisted"
+          ? (await client.query(
+              "SELECT cadas.get_essay_evaluation_context($1) AS context",
+              [existing.id],
+            )).rows[0]?.context ?? null
+          : null;
         return {
           status: 200 as const,
           body: { submission: existing, assessment: existingAssessment.rows[0] ?? null, duplicate: true },
+          essayContext,
         };
       }
 
@@ -147,6 +165,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         [parsed.data.sessionId],
       );
 
+      const essayContext = essayAiEnabled
+        ? (await client.query(
+            "SELECT cadas.get_essay_evaluation_context($1) AS context",
+            [inserted.rows[0].id],
+          )).rows[0]?.context ?? null
+        : null;
+
       return {
         status: 201 as const,
         body: {
@@ -154,10 +179,42 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           assessment: assessment.rows[0],
           duplicate: false,
         },
+        essayContext,
       };
     });
 
-    return res.status(result.status).json(result.body);
+    const responseBody: Record<string, unknown> = { ...result.body };
+    const essayContext = (result as typeof result & { essayContext?: EssayEvaluationContext | null }).essayContext;
+    if (essayContext) {
+      try {
+        const evaluated = await evaluateFreeEssay(essayContext);
+        const stored = await withActor(actor, async (client) => client.query(
+          "SELECT * FROM cadas.record_essay_evaluation($1, $2, $3::jsonb)",
+          [essayContext.submissionId, essayContext.rubricVersion, JSON.stringify(evaluated)],
+        ));
+        responseBody.assessment = stored.rows[0] ?? responseBody.assessment;
+        responseBody.aiEvaluation = {
+          status: evaluated.status,
+          feedback: evaluated.status === "assessed" ? evaluated.feedback : null,
+          dimensions: evaluated.status === "assessed" ? evaluated.dimensions : [],
+          reviewReason: evaluated.reviewReason,
+          modelId: evaluated.modelId,
+          promptVersion: evaluated.promptVersion,
+        };
+      } catch (error) {
+        const code = typeof error === "object" && error !== null && "code" in error
+          ? String((error as { code: unknown }).code)
+          : "provider_unavailable";
+        responseBody.aiEvaluation = {
+          status: "unavailable",
+          reason: ["provider_not_configured", "provider_unavailable", "provider_invalid_response", "rubric_invalid"].includes(code)
+            ? code
+            : "evaluation_unavailable",
+        };
+      }
+    }
+    delete responseBody.essayContext;
+    return res.status(result.status).json(responseBody);
   } catch {
     // withActor rolls the entire transaction back before control reaches this handler.
     return res.status(500).json({ error: "submission_failed" });
