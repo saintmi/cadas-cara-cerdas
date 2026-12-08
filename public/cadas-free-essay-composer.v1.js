@@ -16,10 +16,20 @@
     window.MathfieldElement.fontsDirectory = assetBase + "/fonts";
     window.MathfieldElement.soundsDirectory = assetBase + "/sounds";
   }
+  var localMathKeyboard = null;
   if (window.MathLive && typeof window.MathLive.initVirtualKeyboardInCurrentBrowsingContext === "function") {
-    window.MathLive.initVirtualKeyboardInCurrentBrowsingContext();
+    localMathKeyboard = window.MathLive.initVirtualKeyboardInCurrentBrowsingContext();
   }
-  if (window.mathVirtualKeyboard) window.mathVirtualKeyboard.container = document.body;
+  if (!localMathKeyboard && window.mathVirtualKeyboard) localMathKeyboard = window.mathVirtualKeyboard;
+  if (localMathKeyboard) localMathKeyboard.container = document.body;
+  function showMathKeyboard() {
+    if (localMathKeyboard) localMathKeyboard.show();
+    else if (window.mathVirtualKeyboard) window.mathVirtualKeyboard.show();
+  }
+  function hideMathKeyboard() {
+    if (localMathKeyboard && localMathKeyboard.visible) localMathKeyboard.hide();
+    else hideMathKeyboard();
+  }
 
   var style = document.createElement("style");
   style.textContent = [
@@ -136,11 +146,14 @@
           scheduleCheckpoint();
         });
         var touchInput = (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) || navigator.maxTouchPoints > 0;
+        math.addEventListener("focus", function () {
+          if (touchInput) showMathKeyboard();
+        });
         math.addEventListener("focusin", function () {
-          if (touchInput && window.mathVirtualKeyboard) window.mathVirtualKeyboard.show();
+          if (touchInput) showMathKeyboard();
         });
         math.addEventListener("focusout", function () {
-          if (touchInput && window.mathVirtualKeyboard && window.mathVirtualKeyboard.visible) window.mathVirtualKeyboard.hide();
+          if (touchInput) hideMathKeyboard();
         });
         card.appendChild(math);
       } else {
@@ -194,9 +207,10 @@
     var keyboardToggle = document.createElement("button");
     keyboardToggle.type = "button"; keyboardToggle.textContent = "Papan rumus";
     keyboardToggle.addEventListener("click", function () {
-      if (!window.mathVirtualKeyboard) return;
-      if (window.mathVirtualKeyboard.visible) window.mathVirtualKeyboard.hide();
-      else window.mathVirtualKeyboard.show();
+      if (!localMathKeyboard && !window.mathVirtualKeyboard) return;
+      var keyboard = localMathKeyboard || window.mathVirtualKeyboard;
+      if (keyboard.visible) keyboard.hide();
+      else keyboard.show();
     });
     toolbar.append(addText, addMath, keyboardToggle);
     root.status.className = "cadas-essay-status";

@@ -112,8 +112,21 @@ try {
   const keyboardPolicy = await math.getAttribute("math-virtual-keyboard-policy");
   if (keyboardPolicy !== "sandboxed") throw new Error("MathLive virtual keyboard is not configured for the iframe sandbox.");
   await math.click();
-  const keyboardVisible = await math.evaluate(() => Boolean(window.mathVirtualKeyboard?.visible));
-  if (!keyboardVisible) throw new Error("MathLive virtual keyboard did not open inside the sandboxed mobile iframe.");
+  const keyboardState = await math.evaluate(async element => {
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      if (window.mathVirtualKeyboard?.visible) break;
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
+    return {
+      visible: Boolean(window.mathVirtualKeyboard?.visible),
+      hasKeyboard: Boolean(window.mathVirtualKeyboard),
+      hasLocalMathLive: Boolean(window.MathLive?.initVirtualKeyboardInCurrentBrowsingContext),
+      maxTouchPoints: navigator.maxTouchPoints,
+      coarsePointer: window.matchMedia("(pointer: coarse)").matches,
+      policy: element.mathVirtualKeyboardPolicy
+    };
+  });
+  if (!keyboardState.visible) throw new Error("MathLive virtual keyboard did not open inside the sandboxed mobile iframe: " + JSON.stringify(keyboardState));
   await frame.getByRole("button",{name:"Kirim jawaban esai"}).click();
   await page.waitForFunction(() => window.__cadasMessages.some(message =>
     message.type === "CADAS_SUBMISSION" && message.questionId === "ESSAY-Q01"
