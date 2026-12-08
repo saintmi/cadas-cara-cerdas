@@ -24,7 +24,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
               st.student_code, au.display_name AS student_name,
               a.id AS assignment_id, a.title AS assignment_title,
               c.id AS class_id, c.name AS class_name,
-              ls.id AS session_id, ar.score AS assessment_score, ar.max_score,\n              ar.outcome AS assessment_outcome, ar.evaluator_type, ar.evaluator_version,\n              ar.rationale AS assessment_evidence, ar.rubric_version,
+              ls.id AS session_id, ar.score AS assessment_score, ar.max_score,
+              ar.outcome AS assessment_outcome, ar.evaluator_type, ar.evaluator_version,
+              ar.rationale AS assessment_evidence, ar.rubric_version,
               tr.decision AS previous_review_decision
          FROM cadas.answer_submissions s
          JOIN cadas.learning_sessions ls ON ls.id=s.session_id
