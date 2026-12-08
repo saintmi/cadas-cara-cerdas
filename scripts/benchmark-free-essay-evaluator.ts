@@ -126,21 +126,13 @@ if (cases.some((item) => !item.essayRubric.enabled)) {
 }
 
 console.log(`Running Neon on ${cases.length} synthetic/de-identified cases; Carbon challenger sample: ${Math.min(carbonSampleSize, cases.length)}.`);
-const neon = await mapLimit(cases, 2, async (item) => {
-  try {
-    return summarize(await evaluateFreeEssay(toContext(item)));
-  } catch (error) {
-    return {
-      status: "needs_review" as const,
-      outcome: "needs_review" as const,
-      score: null,
-      maxScore: item.maxScore,
-      latencyMs: 0,
-      reviewReason: error instanceof Error ? error.message : "provider_error",
-      modelId: "gemini-4-neon",
-    };
-  }
-});
+// Fail fast on missing credentials, enterprise access, or provider configuration.
+// A provider outage must never be miscounted as a model abstention.
+const neonFirst = summarize(await evaluateFreeEssay(toContext(cases[0])));
+const neonRest = await mapLimit(cases.slice(1), 2, async (item) =>
+  summarize(await evaluateFreeEssay(toContext(item))),
+);
+const neon = [neonFirst, ...neonRest];
 
 const carbonIndexes = new Set<number>();
 if (carbonSampleSize > 0) {
@@ -148,24 +140,19 @@ if (carbonSampleSize > 0) {
     carbonIndexes.add(Math.floor(i * cases.length / Math.min(carbonSampleSize, cases.length)));
   }
 }
-const carbon = await mapLimit([...carbonIndexes], 2, async (index) => {
-  try {
-    return { index, result: summarize(await evaluateFreeEssayWithCarbon(toContext(cases[index]))) };
-  } catch (error) {
-    return {
-      index,
-      result: {
-        status: "needs_review" as const,
-        outcome: "needs_review" as const,
-        score: null,
-        maxScore: cases[index].maxScore,
-        latencyMs: 0,
-        reviewReason: error instanceof Error ? error.message : "provider_error",
-        modelId: "gemini-4-carbon",
+const carbonIndexList = [...carbonIndexes];
+const carbon = carbonIndexList.length
+  ? [
+      {
+        index: carbonIndexList[0],
+        result: summarize(await evaluateFreeEssayWithCarbon(toContext(cases[carbonIndexList[0]]))),
       },
-    };
-  }
-});
+      ...await mapLimit(carbonIndexList.slice(1), 2, async (index) => ({
+        index,
+        result: summarize(await evaluateFreeEssayWithCarbon(toContext(cases[index]))),
+      })),
+    ]
+  : [];
 
 function metrics(results: Array<ModelResult | undefined>, indexes: number[]) {
   let comparable = 0;
