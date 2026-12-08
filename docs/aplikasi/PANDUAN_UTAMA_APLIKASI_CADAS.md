@@ -3036,3 +3036,259 @@ The following points were checked against the current source on branch `work/p0-
 
 **Gate effect:** This work belongs primarily to P2 (Assessment Engine), with editor and submission integration in P1, mastery/report integration in P3, and end-to-end validation in P4. The general P0–P4 release gate and the hold on final HTML production in Section 34 remain unchanged.
 
+
+
+## 37.8 LLM PROVIDER DECISION — GEMINI CANDIDATES
+
+**Update date:** 8 December 2026  
+**Status:** CANDIDATE SELECTED FOR BENCHMARK — NOT YET CONNECTED OR PRODUCTION-APPROVED
+
+The first provider/model candidate for the CADAS mathematical reasoning evaluator is **Google Gemini 4 Neon with XHIGH thinking**, subject to API availability for the actual CADAS account, region, billing tier and deployment channel.
+
+| Candidate | Proposed role | Decision |
+|---|---|---|
+| Gemini 4 Neon, model ID `gemini-4-neon`, thinking level `XHIGH` | Primary candidate for full-essay reasoning evaluation, rubric interpretation and alternative-method analysis. | First model to benchmark. |
+| Gemini 4 Carbon, model ID `gemini-4-carbon` | Challenger for unusually complex, lengthy or ambiguous reasoning cases; also useful for measuring whether a stronger model materially improves quality. | Benchmark on the same held-out corpus; do not assume it is automatically better or economical. |
+| Gemini 3.1 Deep Think | Research/benchmark reference for difficult mathematical reasoning. | Not selected as the default production API path. |
+
+Google's published model guidance describes Neon as a reasoning model for complex analytical work and recommends XHIGH for demanding mathematical/scientific reasoning. Actual access restrictions may apply: model availability in the Gemini API, AI Studio, Vertex AI or enterprise channels can differ. Before implementation, verify the exact model ID, supported thinking configuration, regional eligibility, rate limits, data-processing terms, pricing and service availability using the CADAS-owned account. If Neon is unavailable, do not silently substitute a different model; record the tested fallback and its evidence.
+
+**No model is currently integrated into CADAS.** This is a benchmark candidate, not a claim that CADAS is already using Gemini.
+
+Provider documentation to re-check at implementation time:
+- Gemini API models: https://ai.google.dev/gemini-api/docs/models
+- Gemini API thinking: https://ai.google.dev/gemini-api/docs/thinking
+- Vertex AI generative AI model availability and regional support: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+
+### Model selection rule
+
+Run Neon XHIGH and Carbon against the same versioned CADAS corpus, rubric and evaluation harness. Compare:
+- false acceptance of invalid mathematics;
+- false rejection of valid reasoning and alternative methods;
+- criterion-level weighted agreement and partial-credit accuracy;
+- calibration and useful abstention/teacher-review rate;
+- repeated-run consistency;
+- evidence quality and unsupported-claim rate;
+- latency and total cost per 1,000 answers.
+
+Select on measured CADAS performance and operational feasibility, not public benchmark rank alone. The model must return structured evidence; deterministic checks and CADAS rubric policy remain authoritative. A second model/critic is invoked selectively for disagreement, low confidence or high-impact cases, not for every answer by default.
+
+---
+
+# 38. TECHNICAL DESIGN DRAFT — CADAS FREE ESSAY EVALUATOR
+
+**Design version:** 0.1  
+**Date:** 8 December 2026  
+**Status:** INITIAL TECHNICAL DESIGN — REVIEW AND IMPLEMENTATION PENDING  
+**Target:** P1 editor/submission integration, P2 assessment engine, P3 learning intelligence, P4 end-to-end acceptance.
+
+## 38.1 Design objectives and non-goals
+
+The design must let a student write a complete mathematical solution naturally, preserve the exact submitted work, evaluate mathematical validity and reasoning against a private versioned rubric, and produce auditable criterion-level evidence.
+
+The design must not:
+- force the student into predefined step slots;
+- treat the final answer as the only evidence;
+- reject a mathematically valid alternative merely because it differs from the reference;
+- allow an LLM to invent missing work or silently repair a student's answer;
+- let browser-supplied scores or model output directly modify mastery;
+- send student data to an unapproved provider or expose provider credentials in the browser;
+- require a teacher to mark every routine answer.
+
+## 38.2 Logical architecture
+
+```text
+Student HTML Learning Player
+  └─ Free Essay Composer
+       ├─ Prose blocks
+       ├─ MathLive equation fields (LaTeX)
+       └─ Ordered response + revision snapshots
+              │ authenticated submission
+              ▼
+Submission API / authorization / idempotency
+              │
+              ▼
+Canonical Essay Normalizer
+  ├─ preserve original ordered content
+  ├─ parse LaTeX → MathJSON where supported
+  └─ retain parse errors and source text
+              │
+              ▼
+Assessment Orchestrator (server only)
+  ├─ load private question + rubric version
+  ├─ deterministic checks (Compute Engine)
+  ├─ Gemini evaluator (Neon XHIGH candidate)
+  ├─ selective critic / Carbon challenger
+  └─ CADAS decision policy + confidence/abstention
+              │
+              ▼
+Immutable Assessment Evidence + Result
+  ├─ criterion scores and evidence spans
+  ├─ final score / partial credit
+  ├─ uncertainty and review reason
+  ├─ model, prompt, rubric and engine versions
+  └─ audit and idempotency identifiers
+              │
+              ▼
+Learning Intelligence Adapter
+  ├─ accepted assessment evidence
+  ├─ mastery dimensions (only validated outcomes)
+  └─ teacher/parent reporting permissions
+```
+
+This is a logical boundary diagram, not a claim that these modules or integrations already exist in the repository.
+
+## 38.3 Student authoring and canonical response contract
+
+The composer should support mixed ordered content, for example prose → equation → prose → equation → conclusion. Students may add, edit, delete and reorder content before submission. The interface should be usable on mobile and with a physical keyboard; equation entry must not make ordinary prose cumbersome.
+
+Proposed canonical payload (illustrative contract; final field names must be reconciled with the existing API and database schema before coding):
+
+```json
+{
+  "schema_version": "cadas.free_essay.v1",
+  "question_id": "canonical-question-id",
+  "question_version": 1,
+  "response_revision": 3,
+  "content": [
+    { "type": "text", "id": "b1", "text": "First, I compare the two quantities." },
+    { "type": "math", "id": "b2", "latex": "3(x+2)=21" },
+    { "type": "text", "id": "b3", "text": "Then I divide both sides by 3." },
+    { "type": "math", "id": "b4", "latex": "x+2=7" }
+  ],
+  "final_answer": {
+    "text": "x = 5",
+    "latex": "x=5"
+  }
+}
+```
+
+The example is a design illustration only. The implementation must preserve stable block IDs, source order, raw LaTeX, timestamps/revision linkage and parse status. A normalized MathJSON representation is additional derived data; it must never overwrite the student's original input. If parsing fails, preserve the response and route the unsupported expression through the evaluator's uncertainty policy.
+
+## 38.4 Private question assessment package
+
+Each assessable question needs a versioned server-owned assessment package. It must not be exposed in the student HTML or public API.
+
+Minimum logical fields:
+- canonical question ID and immutable question version;
+- subject, grade, topic and competency identifiers;
+- question statement and allowed assumptions;
+- expected learning objectives;
+- one or more reference solutions;
+- accepted alternative methods (where known);
+- criterion-level rubric and score weights;
+- partial-credit rules;
+- known misconception/error patterns;
+- deterministic expression checks and test vectors;
+- official CADAS method reference/version, if applicable;
+- ambiguity/unsupported-case policy;
+- package author, reviewer, approver and approval timestamp.
+
+Reference solutions are examples, not a closed whitelist of valid reasoning. An unlisted method must be assessed for mathematical validity; it must not be rejected solely because it is absent from the reference package.
+
+## 38.5 Evaluation stages and authority
+
+| Stage | Responsibility | Authoritative output |
+|---|---|---|
+| Input validation | Verify ownership, question/version, response schema, size limits and submission state. | Accepted/rejected submission envelope. |
+| Normalization | Preserve ordered blocks; parse supported expressions; record parse diagnostics. | Canonical representation plus diagnostics. |
+| Deterministic checks | Verify supported numeric/symbolic equivalence and explicitly configured transformations. | PASS / FAIL / UNSUPPORTED per check. |
+| LLM interpretation | Identify candidate steps, explain reasoning, detect likely methods/errors and map evidence to rubric criteria. | Proposed structured assessment only. |
+| Critic/challenger | Independently inspect only selected uncertain/disputed cases. | Agreement/disagreement evidence. |
+| CADAS policy | Apply rubric rules, deterministic constraints, confidence/abstention and review thresholds. | Final accepted result or needs-review status. |
+| Learning adapter | Convert only accepted assessment evidence into learning-system events. | Versioned learning evidence; never raw model text. |
+
+An LLM may explain why a step appears valid or invalid, but it cannot override a deterministic contradiction without a recorded policy exception. Unsupported symbolic transformations are not automatically failures. If the evaluator cannot establish validity from the available evidence, it must abstain.
+
+## 38.6 Structured evaluator result
+
+The evaluator should return schema-validated JSON with at least:
+- assessment status: `assessed`, `needs_review` or `unsupported`;
+- criterion ID, score, maximum score and evidence references;
+- identified step ranges/blocks, with source block IDs;
+- final-answer status;
+- reasoning validity status;
+- method classification: standard, CADAS, alternative, mixed or unknown;
+- error classification, if supported by evidence;
+- partial-credit rationale;
+- confidence/calibration bucket and review reason;
+- deterministic check references;
+- evaluator, provider/model, prompt, rubric and engine versions.
+
+The service must reject malformed or out-of-range model output. Scores must be calculated and constrained by the server-side rubric engine, not trusted directly from free-form model prose. Every assertion about a student's work must point to one or more source blocks or a deterministic check.
+
+## 38.7 Initial rubric dimensions
+
+The initial pilot rubric should be question-specific and configurable, but should test these distinct dimensions:
+
+1. Final result — correctness and equivalence to accepted answer forms.
+2. Mathematical steps — validity of transformations and calculations.
+3. Conceptual reasoning — explanation of why the approach works.
+4. Method selection — suitability and consistency of the chosen method.
+5. Error localization — whether an error is identified at the earliest unsupported/invalid step.
+6. Communication — mathematical clarity, notation and sufficient explanation.
+
+Official CADAS method mastery is a separate learning attribute. A correct alternative method may receive full mathematical correctness credit while not being counted as evidence of CADAS-method mastery. Rubric weights and thresholds must be approved for each pilot question set before the held-out test.
+
+## 38.8 Selective model routing
+
+Initial routing policy:
+- Run the primary candidate once for eligible essay submissions after deterministic preprocessing.
+- Do not invoke the challenger for clear, supported cases that satisfy the calibrated acceptance envelope.
+- Invoke the challenger or critic when the primary model abstains, conflicts with deterministic checks, identifies an unknown alternative method, has low calibrated confidence, or the decision materially affects a high-stakes progression.
+- Route unresolved disagreement to teacher review.
+- Cache only where the full key includes question version, rubric version, prompt version, model configuration and normalized response hash. Never reuse an assessment across changed content or rubric versions.
+
+Neon XHIGH is the first candidate. Carbon is a challenger, not an automatic fallback until access, cost and measured benefit are verified. If provider access fails, return a controlled unavailable/retry state; do not silently mark the answer or fabricate an AI assessment.
+
+## 38.9 Security, privacy and operational controls
+
+- All provider calls execute server-side.
+- Store API keys only in managed server environment secrets; never in client bundles, HTML packages, logs or database response payloads.
+- Minimize provider payloads to the question context and student response needed for evaluation.
+- Define retention, deletion, access and provider data-processing controls before sending identifiable student data.
+- Do not include names, email addresses or unrelated profile data in model prompts.
+- Enforce tenant/class/student authorization before retrieving the essay or private rubric.
+- Keep private reference answers and rubric configuration out of student-facing endpoints.
+- Log model ID/configuration, prompt version, rubric version, latency, token/cost metadata and outcome; redact raw sensitive content from operational logs.
+- Apply rate limits, request-size limits, timeouts, retries with bounded backoff and idempotency.
+- Treat provider timeout/unavailability as pending/retry or needs-review, never as zero or full marks.
+- Preserve audit history for teacher overrides, including actor, reason, previous result and new result.
+
+## 38.10 Grade 7 Integers pilot — execution plan
+
+**Pilot is not yet run.** The following is the proposed build-and-test sequence:
+
+1. Select 30–50 integer questions with clear learning objectives and question-specific rubrics.
+2. Create gold reference solutions and known valid alternative methods; approve them academically.
+3. Build at least 500 varied response cases, including real de-identified student work where authorization exists.
+4. Have qualified reviewers label criterion-level scores and evidence; resolve disagreements before locking the gold set.
+5. Split development/calibration data from a sealed held-out set before prompt or policy tuning.
+6. Run deterministic-only baseline, Neon XHIGH, and Carbon challenger on the same data and versioned harness.
+7. Evaluate false acceptance/rejection, partial credit, weighted agreement/MAE, abstention, calibration, consistency, evidence traceability, latency and cost.
+8. Fix defects and rerun regression on development data; do not tune against the sealed held-out answers.
+9. Run the final held-out evaluation once the thresholds and evaluator versions are frozen.
+10. Publish a report with exact dataset hash, rubric/prompt/model versions, metrics, limitations and go/no-go decision.
+
+No score-to-mastery/FastTrack integration is permitted until the pilot acceptance thresholds have been approved and met.
+
+## 38.11 Implementation milestones and gates
+
+| Milestone | Deliverable | Acceptance evidence | Gate |
+|---|---|---|---|
+| D0 — Contract/schema audit | Map this design to current submission API, assessment tables, RLS and runtime-role grants. | Field mapping, migration impact review, authorization and data-flow tests. | P1/P2 |
+| D1 — Free Essay Composer | Mixed prose/equation editor, autosave/resume and revision support. | Browser tests desktop/mobile, keyboard and accessibility checks, loss/retry tests. | P1 |
+| D2 — Math normalization | LaTeX preservation, MathJSON derivation and supported deterministic checks. | Unit/property tests, malformed/unsupported expression fixtures. | P2 |
+| D3 — Assessment package + rubric engine | Private versioned context and server-side criterion scoring. | Access-control tests, rubric fixtures, partial-credit regression. | P2 |
+| D4 — Gemini adapter + evaluation harness | Server-side Neon XHIGH integration and Carbon challenger path behind configuration/feature flag. | Provider contract tests, structured-output validation, timeout/security tests, cost/latency capture. | P2 |
+| D5 — Benchmark and calibration | Locked Grade 7 Integers gold corpus and held-out report. | Approved thresholds met; independent review of failure cases. | P2 |
+| D6 — Learning integration | Accepted evidence mapped to learning dimensions without trusting raw model output. | Evidence-to-mastery tests, idempotency, replay and audit checks. | P3 |
+| D7 — Full browser acceptance | Student → evaluator → teacher exception review → parent/teacher report. | E2E and UI-to-database reconciliation with authorized test identities. | P4 |
+
+Do not create a new Neon branch or Git branch solely for this design. Before any schema change, inspect the current schema, migrations, RLS policies and restricted runtime-role grants. Preserve the repository's existing branch/PR workflow and do not alter production data without an explicit approved migration plan.
+
+## 38.12 Immediate next engineering task
+
+Start with **D0 — Contract/schema audit**, not with adding a model SDK. Inspect the current API submission contract, assessment result schema, restricted database evaluator function, RLS policies and runtime role. Produce a field-by-field mapping for the proposed essay payload and assessment evidence. Only then implement the editor and backend contract in the existing approved work branch. This avoids building a front end that cannot be securely persisted or reconciled with the current database design.
+
+**Current status:** This section is a design proposal. No MathLive or Compute Engine package has been installed, no Gemini API key has been configured, no model call has been made, no evaluator code has been implemented, and no essay benchmark/backtest has been executed.
