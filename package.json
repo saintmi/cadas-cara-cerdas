@@ -18,7 +18,8 @@
     "test:http": "tsx scripts/ci-http-api-smoke.ts",
     "test:rls": "tsx scripts/ci-rls-smoke.ts",
     "material:generate": "tsx scripts/generate-material.ts",
-    "prebuild": "node scripts/copy-mathlive-assets.mjs"
+    "prebuild": "node scripts/copy-mathlive-assets.mjs",
+    "benchmark:essay": "tsx scripts/benchmark-free-essay-evaluator.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.2",
