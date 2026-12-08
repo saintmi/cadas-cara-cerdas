@@ -49,7 +49,7 @@ async function api(path: string, cookie: string, body?: unknown, method = body =
     },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
-  const data = await response.json().catch(() => ({}));
+  const data: any = await response.json().catch(() => ({}));
   return { status: response.status, data };
 }
 async function login(key: keyof typeof cookies, user: typeof users[number]) {
