@@ -1,0 +1,31 @@
+1
+00:00:00,000 --> 00:00:13,000
+Hari ini kita belajar membaca bentuk aljabar. Kita akan mengenali bagian-bagiannya, menemukan suku yang sejenis, lalu menyederhanakannya dengan langkah yang lebih ringkas.
+
+2
+00:00:13,000 --> 00:00:30,000
+Bayangkan ada satu kotak yang isinya belum kita ketahui. Kita wakili nilainya dengan huruf x. Jika ada tiga benda satuan di sampingnya, seluruhnya dapat ditulis x tambah tiga. Huruf membantu kita mewakili nilai yang belum diketahui.
+
+3
+00:00:30,000 --> 00:00:49,000
+Perhatikan empat x tambah tujuh. Angka empat adalah koefisien, yaitu pengali variabel. Huruf x adalah variabel. Angka tujuh adalah konstanta karena nilainya tidak memuat variabel. Kita perlu mengenali bagian ini sebelum melakukan operasi.
+
+4
+00:00:49,000 --> 00:01:07,000
+Sekarang lihat tiga x dan dua x. Keduanya sama-sama memuat variabel x dengan bagian variabel yang sama. Karena itu, keduanya disebut suku sejenis dan dapat digabungkan. Yang kita jumlahkan adalah koefisiennya.
+
+5
+00:01:07,000 --> 00:01:27,000
+Tiga x tambah dua x. Jumlahkan koefisiennya: tiga tambah dua sama dengan lima. Bagian variabel x tetap dipertahankan. Jadi hasilnya lima x. Ingat: jumlahkan koefisien, jangan mengubah bagian variabel.
+
+6
+00:01:27,000 --> 00:01:42,000
+Sekarang giliran kamu. Sederhanakan lima a tambah tiga a dikurangi dua a. Kerjakan sendiri di kotak jawaban. Setelah menjawab, periksa alasanmu: suku-suku ini memiliki bagian variabel yang sama.
+
+7
+00:01:42,000 --> 00:02:00,000
+Bandingkan tiga x tambah dua y. Variabelnya berbeda: yang satu x, yang lain y. Jadi keduanya bukan suku sejenis dan tidak dapat digabung menjadi satu suku. Jangan menjumlahkan koefisien jika bagian variabelnya berbeda.
+
+8
+00:02:00,000 --> 00:02:15,000
+Saat menyederhanakan bentuk aljabar, lakukan tiga hal. Kenali variabelnya. Gabungkan hanya suku sejenis. Lalu jumlahkan atau kurangkan koefisien sambil mempertahankan bagian variabel. Sekarang lanjutkan latihan di CADAS.
