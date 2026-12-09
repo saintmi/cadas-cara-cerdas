@@ -4703,3 +4703,5 @@ Changes committed to the single `main` branch after the #748 baseline:
 After run #761 passed, the browser acceptance suite was expanded to exercise each standard response type through a real iframe and verify the exact submission payload: single choice, multiple choice, short text, numeric, boolean, matching, and ordering. The Free Essay Composer/long-text path remains covered by its separate integration smoke because it has a distinct composer protocol.
 
 The new matrix is synthetic and verifies renderer/control-to-bridge serialization, not academic correctness or AI scoring. The next CI run must pass on the exact resulting commit before this increment is accepted. Offline/reconnect, generated-HTML security scanning, batch release gating, and H01 pilot remain outstanding. No production deployment or production database change is authorized by this work.
+
+- Follow-up correction before acceptance: the ordering fixture's textarea input was changed to contain an actual newline, matching the generator's line-based ordering parser. The first matrix CI run is still in progress; its result must be checked separately from the corrected commit's run.
