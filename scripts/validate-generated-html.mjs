@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { createHash } from "node:crypto";
 
 const htmlPath = process.argv[2] ?? process.env.CADAS_HTML ?? "/tmp/cadas-generator-output.html";
 const html = await readFile(resolve(htmlPath), "utf8");
@@ -56,8 +57,19 @@ for (const match of html.matchAll(/<iframe\b[^>]*\bsrc=["']([^"']+)["']/gi)) {
   try { parsed = new URL(match[1]); } catch { fail("Invalid iframe URL: " + match[1]); continue; }
   check(parsed.protocol === "https:" && parsed.hostname === "www.youtube-nocookie.com" && parsed.pathname.startsWith("/embed/"), "Only HTTPS YouTube privacy-enhanced embeds are allowed");
 }
-if (!/<meta\b[^>]*http-equiv=["']Content-Security-Policy["']/i.test(html)) {
-  warnings.push("Content-Security-Policy meta is not present; add a nonce/hash-based policy before production publishing.");
+const cspMeta = html.match(/<meta\b[^>]*http-equiv=["']Content-Security-Policy["'][^>]*content=["']([^"']+)["'][^>]*>/i);
+check(!!cspMeta, "Content-Security-Policy meta is required");
+const styleMatch = html.match(/<style>([\s\S]*?)<\/style>/i);
+check(!!styleMatch, "Inline stylesheet missing");
+const sha256 = (value) => createHash("sha256").update(value, "utf8").digest("base64");
+if (cspMeta && scripts.length === 2 && styleMatch) {
+  const policy = cspMeta[1];
+  check(policy.includes("'sha256-" + sha256(scripts[1][2]) + "'"), "CSP script hash does not match generated runtime");
+  check(policy.includes("'sha256-" + sha256(styleMatch[1]) + "'"), "CSP style hash does not match generated stylesheet");
+  check(/default-src\s+'none'/i.test(policy), "CSP default-src must be none");
+  check(/object-src\s+'none'/i.test(policy), "CSP object-src must be none");
+  check(/base-uri\s+'none'/i.test(policy), "CSP base-uri must be none");
+  check(/frame-src\s+https:\/\/www\.youtube-nocookie\.com/i.test(policy), "CSP must allow only the privacy-enhanced YouTube frame origin");
 }
 for (const warning of warnings) process.stdout.write("WARN: " + warning + "\n");
 if (failures.length) {
