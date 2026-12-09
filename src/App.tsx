@@ -357,7 +357,7 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
       tasks.push(api<{assignments:Assignment[]}>("/api/assignments").then(v => setAssignments(v.assignments)));
     }
     if (["super_admin","admin","academic"].includes(profile.role)) {
-      tasks.push(api<{jobs:typeof mediaJobs}>("/api/media/voice-studio").then(v => setMediaJobs(v.jobs)));
+      tasks.push(api<{jobs:typeof mediaJobs}>("/api/media/voice-studio").then(v => setMediaJobs(v.jobs)).catch(() => setMediaJobs([])));
     }
     if (profile.role === "super_admin" || profile.role === "admin") {
       tasks.push(api<{packages:Array<{package_version_id:string;version:string;package_type:string;publication_status:string;title:string}>}>("/api/packages").then(v => setPackageVersions(v.packages)));
