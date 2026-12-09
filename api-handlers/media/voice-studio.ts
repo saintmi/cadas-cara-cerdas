@@ -105,7 +105,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const jobId = randomUUID();
   const created = await withActor(actor, async (client) => {
     const existing = await client.query(
-      "SELECT id, status, asset_url, asset_sha256, asset_size_bytes, voice, model, provider, lesson_code, video_code FROM cadas.media_generation_jobs WHERE idempotency_key=$1",
+      "SELECT id, status, asset_url, asset_sha256, asset_size_bytes, voice, model, provider, lesson_code, video_code, source_sha256 FROM cadas.media_generation_jobs WHERE idempotency_key=$1",
       [input.idempotencyKey],
     );
     if (existing.rowCount) return { existing: existing.rows[0] as JobRow };
@@ -129,6 +129,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   if ("existing" in created) {
     const existing = created.existing;
+    if (existing.source_sha256 !== sourceSha256 || existing.lesson_code !== input.lessonCode ||
+        existing.video_code !== input.videoCode || existing.status === "failed") {
+      return res.status(409).json({ error: "idempotency_key_conflict", jobId: existing.id, status: existing.status });
+    }
     if (existing.status === "generated" || existing.status === "approved") {
       return res.status(200).json({ job: existing, reused: true });
     }
