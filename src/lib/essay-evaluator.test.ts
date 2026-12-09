@@ -132,6 +132,15 @@ describe("CADAS Free Essay Evaluator contract", () => {
     expect(request[1]?.headers).toMatchObject({ "x-goog-api-key": "test-key" });
   });
 
+  it("falls back to the paired Gemini key when a numbered Google key slot is blank", async () => {
+    vi.stubEnv("GOOGLE_API_KEY_1", "   ");
+    vi.stubEnv("GEMINI_API_KEY_1", "gemini-slot-key");
+    mockGemini(proposal());
+    const result = await evaluateFreeEssay(context);
+    expect(result.modelId).toBe("gemini-4-neon");
+    expect((vi.mocked(fetch).mock.calls[0][1]?.headers as Record<string, string>)["x-goog-api-key"]).toBe("gemini-slot-key");
+  });
+
   it("rotates keys from independent Google Cloud projects without requiring one shared project ID", async () => {
     vi.stubEnv("GOOGLE_API_KEY_1", "pool-key-1");
     vi.stubEnv("GOOGLE_API_KEY_2", "pool-key-2");
