@@ -1078,6 +1078,413 @@ CADAS tidak sekadar mengukur apakah siswa memperoleh jawaban benar. CADAS juga b
 **Separate companion document:** Academic Content & Module Development Blueprint  
 **Change control:** Keputusan yang berstatus Approved tidak boleh diubah diam-diam. Perubahan harus dicatat dan disetujui secara eksplisit.
 
+
+---
+
+# 42. PRODUCT CONTRACT — AI-ASSISTED IMMEDIATE LEARNING LOOP
+
+**Status:** Approved product direction from owner discussion, 9 December 2026  
+**Scope:** CADAS Les online practice, HTML Learning Player, assessment, retry/remediation, learning intelligence, and teacher briefing.
+
+This section supersedes any earlier wording in this document that limits student-facing AI to post-assessment reporting or says AI must not provide direct learning feedback. It does not replace the teacher's responsibility for formal academic decisions, curriculum, official CADAS methods, or mastery confirmation.
+
+## 42.1 Product rationale and non-negotiable principle
+
+CADAS serves students through a hybrid model: **three online practice sessions and one teacher-led in-person session per week** for the relevant learning program. The online work is not merely homework collection. It is an active, guided practice loop that must hold the student's attention while the question and the student's thinking are still present.
+
+The product rule is:
+
+> **A student must receive a useful response immediately after each submitted answer, correct or improve the response while still on that item, and satisfy the item's completion criteria before proceeding.**
+
+The system must not defer all feedback until the end of a worksheet or session. The Learning Player must not depend on students remembering to return later to inspect corrections.
+
+AI is allowed and expected to teach at the point of need through concise feedback, hints, worked micro-examples, misconception correction, and targeted follow-up questions. This is not autonomous replacement of the teacher: content, methods, rubrics, and intervention boundaries remain academically governed; formal mastery decisions remain teacher-owned.
+
+## 42.2 Immediate response contract
+
+For every answer submission, the player must produce a visible response before the student can continue to the next required item. Response time should be minimized by routing:
+- deterministic objective/numeric checks to the local/server assessment engine;
+- rubric-backed semantic, procedural, and reasoning assessment to the AI evaluator;
+- ambiguous, unsupported, low-evidence, or model-unavailable cases to a safe clarification/retry or teacher-review state.
+
+The interface must not silently wait for a batch evaluation. It must show a clear state such as checking, correct, needs correction, hint available, or teacher review required. It must preserve the student's work while checking and recover gracefully on network interruption.
+
+For each item, the student-facing feedback should normally contain only:
+1. a clear verdict or uncertainty message;
+2. the specific part that is correct or needs attention;
+3. one actionable next hint or question;
+4. an invitation to retry.
+
+Do not expose answer keys, private rubrics, hidden reference solutions, model prompts, or internal evaluator reasoning. Never invent a definitive wrong/correct verdict when evidence is insufficient. In such cases, request a clearer response or record an exception for teacher review.
+
+## 42.3 Guided correction and adaptive remediation
+
+An incorrect or incomplete response starts a correction loop on the same item. The progression should be adaptive rather than a rigid script:
+
+1. **Targeted nudge:** identify the error location or misconception without revealing the answer.
+2. **Focused hint:** provide one next step, concept reminder, representation, or question.
+3. **Simpler parallel example:** demonstrate the underlying concept with a different, easier example.
+4. **Prerequisite remediation:** briefly reteach a missing prerequisite, then return the student to the original item.
+5. **Return and verify:** require the student to solve the original item and then demonstrate the learning on a fresh related item.
+
+The system should escalate based on repeated error patterns, not only a fixed attempt count. Any attempt thresholds, hint policy, session time safeguards, or special accommodations must be configurable and academically reviewed. A student must never be trapped in an endless retry loop. When repeated effort is not productive, the AI should change instructional strategy and record a teacher follow-up need.
+
+Do not reveal the complete answer immediately after the first mistake. The objective is to support student thinking, not train the student to wait for the answer.
+
+## 42.4 Per-item completion and session completion
+
+The default completion rule for a required practice item is:
+- a correct final response on the original item after any necessary correction; and
+- sufficient evidence for the skill being assessed, based on item type and the approved package policy.
+
+Where the learning objective requires reasoning or method evidence, an answer-only correction is insufficient. The player should request the necessary steps or a short explanation, or issue a related verification item. For objective items whose construct is answer recognition only, do not invent a written-reasoning requirement.
+
+A practice session is completed only when **every required item reaches its defined completion state**. For a standard practice session whose required items are scored, the target is **100% correct after correction**, not necessarily 100% on first attempt. Preserve the first-attempt score as a separate diagnostic measure.
+
+A session must not be marked complete solely because the student has viewed all pages, spent the expected time, submitted once, or clicked a completion control. Backend state is authoritative.
+
+Exceptions must be explicit and auditable: teacher-authorized accommodation, item invalidation, evaluator outage, or another approved operational exception. An exception must not be silently represented as a normal 100% mastery result.
+
+## 42.5 Retry evidence and learning analytics
+
+All attempts are append-only. Never overwrite the original response with the corrected response. The evidence model must retain, where applicable:
+- student, assignment, session, package/version, competency, item, and attempt identifiers;
+- original response and every subsequent response;
+- server receipt and evaluation timestamps;
+- elapsed time and time-to-first-response;
+- first-attempt correctness and final corrected correctness;
+- error category/misconception classification with evidence;
+- hint/remediation level and exact help shown;
+- whether the retry was independent, hinted, or scaffolded;
+- evaluator path (deterministic, AI, human review), evaluator/model/prompt/rubric versions;
+- score, partial credit, uncertainty/abstention, and teacher correction;
+- parallel/transfer item identity and result;
+- final item/session completion reason.
+
+The student profile and teacher report must distinguish at least:
+- **First-attempt accuracy:** unassisted initial performance before feedback.
+- **Corrected completion:** correctness after the correction loop.
+- **Hint dependency:** amount and type of assistance required.
+- **Retry burden:** attempts needed per item and recurring items of difficulty.
+- **Independent retry success:** success after feedback is withdrawn or reduced.
+- **Transfer performance:** performance on a new but related item.
+- **Fluency:** time/accuracy only where the item type and age/grade benchmark make timing meaningful.
+- **Retention:** delayed evidence from a later session; never inferred from same-session retries alone.
+
+Attempt count is diagnostic evidence, not a moral score or a standalone measure of ability. More attempts may indicate a productive learning process; interpretation must consider help, error type, prior knowledge, accessibility needs, and task difficulty.
+
+## 42.6 Three online practices — distinct learning purposes
+
+The three weekly online practices should not be three interchangeable worksheets. Their intended roles are:
+
+| Practice | Primary purpose | Expected evidence |
+|---|---|---|
+| Practice 1 — Understand | Confirm concept, prerequisite, vocabulary/representation, and basic understanding | Correct response plus concept evidence appropriate to the subject |
+| Practice 2 — Apply | Practice standard method, official CADAS method where relevant, steps, and alternative valid strategies | Method choice, valid steps, accuracy, and ability to explain key decisions |
+| Practice 3 — Transfer | Apply learning to unfamiliar, mixed, or contextual problems and choose a method independently | Independent reasoning, transfer accuracy, and reduced dependence on hints |
+
+Each practice uses immediate response and correction. Item formats must be mixed according to the learning objective: multiple choice, multiple answer, numeric, short answer, structured solution, explanation, matching, ordering, reading evidence, or other supported interaction. Do not make the entire system essay-only or multiple-choice-only.
+
+The weekly cycle culminates in the in-person teacher session. The teacher reviews the evidence from all three practices, chooses the highest-value misconceptions and difficult questions, explains techniques, supports deeper reasoning, and conducts any required formal mastery verification.
+
+## 42.7 Transfer verification and protection against answer memorization
+
+A corrected response to the same item proves that the student can repair that response; it does not alone prove durable understanding or independent transfer.
+
+Where appropriate to the learning objective, the package should include:
+1. **Retry on the original item** — repair the identified error.
+2. **Parallel item** — use changed values, wording, representation, or context to check the same underlying skill.
+3. **Transfer item** — use a new context or combined challenge requiring the student to select an approach.
+
+Transfer verification is required when the objective claims independent application, reasoning, or method selection. It is not required mechanically for every recall or recognition item. The package author and academic reviewer must specify the evidence required for each item/objective.
+
+Corrected session completion at 100% must never be mislabeled as formal mastery. The system keeps these states separate:
+- practice item corrected;
+- practice session completed;
+- transfer evidence sufficient/insufficient;
+- competency evidence developing/insufficient/ready for teacher review;
+- teacher-confirmed formal mastery.
+
+## 42.8 Teacher Intelligence Briefing — evidence from the three practices
+
+Before the in-person session, the teacher should receive one consolidated briefing across the three online practices, not three disconnected score summaries.
+
+The briefing should surface:
+- first-attempt accuracy versus corrected completion;
+- students/items requiring the most retries;
+- recurring error and misconception patterns;
+- which hints/remediation steps were needed;
+- correct answers with weak or absent reasoning;
+- students who succeeded only with scaffolding;
+- independent retry and transfer results;
+- competencies or prerequisites not yet evidenced;
+- suggested difficult questions for group discussion;
+- differentiated intervention and enrichment recommendations;
+- evidence links back to the actual response/attempt.
+
+Recommendations must explain their evidence and must not make unsupported diagnosis. Teacher remains responsible for classroom interpretation, teaching decisions, accommodations, and formal mastery confirmation. Teacher feedback/corrections become append-only evidence for future reporting and evaluation calibration under the approved governance policy.
+
+## 42.9 Direct feedback architecture and reliability
+
+Direct feedback is an interaction requirement, not a requirement to call a large LLM for every click. CADAS should prioritize:
+- deterministic evaluation for supported objective and numeric items;
+- cached, versioned feedback for known deterministic error patterns;
+- AI calls for procedural work, free text, semantic interpretation, misconception analysis, or novel reasoning;
+- bounded retries/timeouts and user-visible pending/error recovery;
+- graceful fallback hints when provider access is unavailable;
+- server-side validation and persistence before accepting state transitions.
+
+The browser must not own the score, completion state, rubric, answer key, or mastery decision. It renders the trusted response returned by the backend and can preserve a local recovery copy during connectivity failures. The next item remains locked until the backend has recorded an acceptable item state.
+
+AI-generated feedback must be short, age-appropriate, specific, and actionable. A response must never block the student indefinitely. Where assessment is unavailable, use a clearly labeled pending/retry/teacher-review state; do not fake an instant score.
+
+## 42.10 Acceptance tests for the immediate learning loop
+
+Required automated acceptance scenarios:
+1. Correct first attempt receives immediate feedback and advances only after the result is persisted.
+2. Incorrect first attempt receives immediate targeted feedback and remains on the same item.
+3. Student correction is stored as a new attempt; the original attempt remains unchanged.
+4. A correct retry completes the item but preserves first-attempt accuracy below 100%.
+5. Repeated same misconception triggers a different remediation level rather than the same hint indefinitely.
+6. Excessive retries cannot trap a student; the session enters an explicit support/follow-up state.
+7. Parallel/transfer items are used when required by the learning objective and their results are recorded separately.
+8. An answer-only item is not forced to provide reasoning evidence unless its objective requires it.
+9. AI provider timeout/unavailability never fabricates a result or loses the student's response.
+10. Duplicate and concurrent submissions are idempotent and ordered; attempts cannot overwrite each other.
+11. The browser cannot forge a score, item completion, 100% session result, or mastery state.
+12. A session cannot complete while a required item is incomplete or awaiting assessment, unless a recorded authorized exception applies.
+13. Teacher briefing aggregates all three practices and links every finding to source evidence.
+14. Cross-student and cross-class access to attempts, feedback, rubrics, and briefings is denied by server/database authorization.
+15. Full browser/API/database E2E proves the same state from student view to teacher briefing.
+
+## 42.11 Product success measures
+
+Track the learning loop with separate measures rather than one blended score:
+- first-attempt accuracy;
+- corrected completion rate;
+- average/median attempts per item and distribution;
+- hint/remediation level distribution;
+- independent retry success;
+- transfer accuracy;
+- delayed retention where measured;
+- time-to-feedback and evaluator latency by route;
+- student abandonment and interrupted-session recovery;
+- teacher usefulness of briefing, measured through structured teacher feedback.
+
+Do not optimize only for fewer attempts or faster completion: that could reward easier questions, guessing, or answer exposure. The goal is increased independent performance and durable learning, while keeping the interaction immediate and low-friction.
+
+---
+
+# 43. PRODUCT STRATEGY — CADAS LES PRIORITY AND FUTURE FREE RESOURCE
+
+**Status:** Strategy consolidated from owner-approved discussion recorded 6 December 2026  
+**Scope:** Product portfolio and future expansion. This section does not add Free Resource to the active CADAS Les engineering sprint.
+
+## 43.1 Product portfolio
+
+CADAS has two intended offerings with distinct audiences and operating models:
+
+- **CADAS Les:** the active priority, a structured tutoring service for students and parents with hybrid instruction, learning packages, AI-assisted practice, teacher intervention, assessment, and progress reporting.
+- **CADAS Free Resource:** a future free resource platform for teachers, intended to provide practical teaching resources and planning tools. It is a later-phase concept, not an active build target until CADAS Les reaches its approved expansion gate.
+
+The offerings may share suitable identity, competency, content, class, and infrastructure capabilities after an architecture review. Separate product positioning does not require duplicated databases or duplicated canonical content.
+
+## 43.2 CADAS Les operating principle
+
+Keep the service affordable while maintaining strong learning outcomes. The technology is justified by whether it improves student capability, supports teacher intervention, reduces repetitive marking work, or improves operational sustainability. Do not add features solely because they are technically attractive.
+
+The weekly hybrid model is three differentiated online practices with immediate AI-assisted response and correction, followed by one teacher-led in-person session informed by consolidated learning evidence. The teacher concentrates on difficult questions, misconceptions, deeper techniques, reasoning, and formal mastery verification.
+
+The three practices are:
+- Understand — concepts and prerequisites;
+- Apply — standard/CADAS method, steps, and valid alternatives;
+- Transfer — unfamiliar or mixed context with independent method selection.
+
+Details and mandatory system behavior are specified in Section 42.
+
+## 43.3 CADAS Free Resource — future scope
+
+Potential capabilities include teacher registration/profile, configurable education calendar, subject/class/topic planning, free resource library, ready-to-use HTML/PDF/video resources, basic lesson-plan/module generation, free teacher classes and student invitations, basic assignments, and simple progress tracking.
+
+These are concepts, not an approved final MVP. Prior to implementation, validate teacher demand, scope, cost sustainability, privacy, and the architecture that can be reused from CADAS Les. Free access must provide meaningful value without forcing users to subscribe to CADAS Les.
+
+## 43.4 Ecosystem and promotion
+
+If Free Resource is launched, it may introduce CADAS Les through contextually relevant, transparent, non-disruptive promotion. Free content must not be deliberately degraded to force purchase. Promotion must not expose student/teacher personal data and should use privacy-conscious attribution.
+
+Potential placements include the resource home page, relevant resource pages, appropriate HTML/PDF attribution, teacher dashboard information, and parent-facing program information. Any student-facing promotion must be age-appropriate and non-disruptive.
+
+## 43.5 Teacher partnership concept
+
+A voluntary teacher partnership/referral program may be explored after unit economics and contractual terms are defined. Referral compensation should be based on valid, received transactions and a documented attribution/refund policy. Teaching compensation and referral compensation must be distinguished to avoid double payment for the same work. No commission percentage is approved by this section.
+
+## 43.6 CADAS Berbagi concept
+
+CADAS Berbagi is a proposed education-access support program. A previous concept discussed allocating around 20% of class capacity for aid; this remains indicative, not a finalized policy. Before launch, define sustainable funding, fair eligibility and review, rounding for small classes, confidentiality, and transparent aggregate reporting. A student's aid status must not become a public class label.
+
+## 43.7 Education calendar, curriculum, and mapping
+
+Keep these separate:
+1. education calendar — learning days, holidays, exams, and school events;
+2. curriculum — competencies and learning content;
+3. material mapping — allocation and sequence across effective weeks/sessions.
+
+Calendar configuration should support regional and school variations. It must not be treated as curriculum or force every school into a single teaching sequence.
+
+## 43.8 Expansion gate and scope protection
+
+Free Resource planning/building may begin only after CADAS Les meets its separately approved operational and release criteria, including secure access control, reliable package-to-assignment-to-player-to-evidence flow, assessment and teacher-review integrity, and regression acceptance. The current status of those gates must be taken from the latest evidence in this guide; this strategy section does not declare them passed.
+
+No domain, database, migration, deployment, commercial policy, referral percentage, or launch date is authorized by this strategy section. Such decisions require explicit approval.
+
+---
+
+# 44. P0–P4 EXECUTION AND ACCEPTANCE RECORD — CONSOLIDATED
+
+This section absorbs the essential purpose, definitions, workstreams, acceptance scenarios, and historical execution notes from the former temporary P0–P4 document. It is not a second status dashboard. The latest source commit, current CI, and current runtime evidence always supersede historical notes. Never copy an old PASS/NO-GO into the current status without re-verifying it.
+
+## 44.1 Purpose and status vocabulary
+
+The P0–P4 gates exist to ensure that the product is secure, that student learning is persisted and assessed correctly, and that teacher/parent workflows reflect the same underlying evidence.
+
+Allowed statuses:
+- **PASS:** all stated acceptance criteria are proven on the same candidate SHA and relevant environment.
+- **PARTIAL:** some implementation/tests exist but one or more acceptance criteria remain unproven.
+- **FAIL:** an acceptance test or required behavior fails.
+- **NOT_RUN:** required evidence has not been collected.
+- **BLOCKED:** a required access/decision/credential is unavailable to the engineering workflow.
+- **NOT_APPLICABLE:** only with explicit rationale and approval.
+
+Do not treat code presence, an old CI run, a green build alone, or a deployment READY state as complete product acceptance.
+
+## 44.2 P0 — Security and application stability
+
+Required work and acceptance:
+- Audit API authentication, actor identity, role, ownership, tenant/class scoping, input validation, rate limits, trusted origins, session/cookie handling, and safe errors.
+- Verify runtime database role and transaction-local actor context; test pooled connection isolation.
+- Prove positive and negative access for Admin, Academic, Teacher, Guardian, and Student; test cross-student and cross-class denial.
+- Verify migrations on a disposable PostgreSQL database and ensure production schema is never reset for convenience.
+- Test restricted runtime RLS for SELECT/INSERT/UPDATE/DELETE and SECURITY DEFINER functions.
+- Confirm CSP, iframe sandbox, bridge allowlist, secret handling, dependency audit, and absence of answer/rubric leakage.
+- PASS requires all relevant security/regression checks on the same candidate SHA, no open High/Critical finding, and reproducible evidence.
+
+## 44.3 P1 — HTML Learning Player and student learning system
+
+Required work and acceptance:
+- Authenticate student and open the exact assignment/package version.
+- Exercise all supported question/response types.
+- Prove event/answer persistence, checkpointing, refresh/restart resume, local recovery, offline/reconnect, idempotent retries, version isolation, and responsive browser behavior.
+- Prove iframe sandbox, CSP, message origin/source, payload schema, and authenticated backend binding.
+- Implement the Section 42 immediate response and correction loop: one item at a time, persisted feedback, mandatory retry where required, and no moving forward while assessment is unresolved.
+- PASS requires a reproducible browser/API journey with no lost/duplicate evidence and no client authority over score/completion.
+
+## 44.4 P2 — Assessment and AI evaluator
+
+Required work and acceptance:
+- Cover deterministic response types, partial credit, tolerance boundaries, malformed/unsupported answers, duplicate/concurrent requests, and versioned private rubrics.
+- Evaluate procedural and reasoning responses using a benchmarked AI rubric evaluator; preserve evidence and abstain on ambiguity.
+- Accept valid alternative methods without falsely recording official CADAS method mastery.
+- Ensure all feedback is grounded in the student's actual response and the approved rubric/reference package.
+- Keep AI provider/model configurable behind a stable adapter; use only direct Gemini Developer API if owner-approved configuration specifies it. Do not assume Vertex AI/Google Cloud, Google Benchmark, or model IDs without explicit current approval and API verification.
+- PASS requires CADAS-specific expert-labeled benchmark, robust false-acceptance/false-rejection analysis, safe abstention, private rubric isolation, and append-only audit evidence. Model-provider availability alone is not acceptance.
+
+## 44.5 P3 — Learning Intelligence and Teacher Briefing
+
+Required work and acceptance:
+- Keep the six dimensions separate: Concept Mastery, Standard Method Mastery, Fast Method Mastery, Independent Problem Solving, Exam Fluency, and Retention.
+- Integrate first-attempt accuracy, corrected completion, attempt counts, hint dependency, error patterns, independent retry, transfer, and delayed retention without collapsing them into one score.
+- Use the three practices as distinct learning evidence (Understand, Apply, Transfer).
+- Produce a single teacher briefing that aggregates the three practice sessions and links every claim/recommendation to source attempts.
+- Treat insufficient evidence as unknown; never infer mastery from completion or same-session retry alone.
+- Verify reporting role permissions and reproducibility against stored evidence.
+
+## 44.6 P4 — Full operational end-to-end acceptance
+
+Automate one complete non-production journey:
+1. Admin/Academic configures class, approved package, version, and assignment.
+2. Student authenticates and completes the three online practice purposes.
+3. Each answer gets immediate feedback; errors trigger correction and remediation; attempts are preserved.
+4. All required items meet the session's corrected-completion criteria or enter an explicit authorized exception state.
+5. Evaluations, transfer evidence, and learning profile are persisted.
+6. Teacher views one consolidated briefing, performs in-person follow-up workflow, and records formal mastery decisions when supported.
+7. Guardian sees only permitted, evidence-backed reports.
+8. Browser, API, database, role authorization, and audit trail agree.
+
+PASS only when the complete journey is repeatable on the same candidate SHA with synthetic data and all acceptance checks pass.
+
+## 44.7 Execution ownership and handoff discipline
+
+Engineering-owned work must be completed and automatically tested before handoff wherever it can be reproduced with code, synthetic fixtures, CI, API, or database tests. Do not label owner tasks as engineering blockers before explicitly requesting owner intervention.
+
+Owner/academic post-handoff activities may include device-specific keyboard/viewport checks, approval of official academic content/rubrics, and supervised real-student pilot review. These are not excuses to leave reproducible engineering scenarios unimplemented or untested. Any reproducible defect found in handoff returns to engineering with a regression test.
+
+## 44.8 Historical execution record and supersession
+
+The former temporary execution document records baseline and historical attempts from 6–8 December 2026, including earlier branches, CI runs, and evolving acceptance assessments. Those historical observations are retained in summarized form only; branch names and results from old snapshots are not current state. The current operating rule remains a single `main` branch, no new Neon branch, and no Production database/deployment action without the applicable explicit approval.
+
+Current status must be re-read from GitHub Actions and current source at the time of each engineering decision. The historical sequence included:
+- initial CI #445 at the 6 December baseline, which was evidence only for that SHA;
+- subsequent P0–P4 investigations that distinguished unit/SQL smoke from authenticated browser/API acceptance;
+- security hardening, teacher-review lifecycle and browser smoke improvements;
+- later consolidated CI evidence recorded in Section 41.7;
+- a subsequent Free Essay Evaluator implementation record in Section 41, with its own activation and benchmark gates.
+
+Do not treat any of these historical entries as proof that the newly specified Section 42 immediate correction loop has been implemented. It requires its own code and acceptance evidence.
+
+---
+
+# 45. DOCUMENT GOVERNANCE AND SINGLE SOURCE OF TRUTH
+
+## 45.1 Authoritative documentation
+
+`docs/aplikasi/PANDUAN_UTAMA_APLIKASI_CADAS.md` is the single authoritative application and product guide. It owns:
+- product and learning model decisions;
+- application architecture and feature contracts;
+- AI/assessment behavior;
+- Learning Player and package standards;
+- security, privacy, and data contracts;
+- development priorities, acceptance criteria, and evidence-based status;
+- product strategy and future expansion notes.
+
+Other documents in `docs/aplikasi` must not create competing specifications or duplicate status reports.
+
+## 45.2 Folder limit
+
+The folder `docs/aplikasi` may contain at most two Markdown documents:
+1. `PANDUAN_UTAMA_APLIKASI_CADAS.md` — mandatory canonical source.
+2. `README.md` — brief index that points to the canonical source and states the folder policy.
+
+No temporary execution report, alternate blueprint, or strategy duplicate should be added there. Important decisions and status belong in the main guide.
+
+## 45.3 Maintenance rules
+
+- Before changing application requirements, read and update the canonical guide.
+- Preserve historical facts but label old CI, branches, and deployment snapshots as historical.
+- Do not state current PASS/FAIL without a current evidence reference.
+- Record new approved product decisions in the relevant contract section and update the decision register.
+- Add implementation status only after inspecting source/test/run evidence.
+- Do not delete substantive decisions merely to reduce document count; merge, deduplicate, and preserve them in the main guide.
+- Keep the README concise and link only to the canonical guide.
+
+---
+
+# 46. DECISION REGISTER ADDENDUM — 9 DECEMBER 2026
+
+| ID | Approved decision |
+|---|---|
+| D-22 | The three weekly online practices are active learning sessions, not unattended homework. |
+| D-23 | AI gives immediate, item-level student-facing feedback after every submitted answer. |
+| D-24 | An incorrect/incomplete answer begins an adaptive correction/remediation loop on that item. |
+| D-25 | Required items must reach 100% corrected completion before a standard practice session is marked complete; first-attempt score remains separately visible. |
+| D-26 | The system stores every attempt append-only, including hint/remediation and timing evidence. |
+| D-27 | Retry count is interpreted with error type, assistance, independent success, and transfer—not as a standalone ability score. |
+| D-28 | Parallel/transfer verification is required when the learning objective claims independent application, reasoning, or method selection. |
+| D-29 | The three online practices have distinct purposes: Understand, Apply, Transfer. |
+| D-30 | Teacher receives one evidence-linked briefing aggregating the three practices for the weekly in-person session. |
+| D-31 | Practice completion, transfer evidence, and teacher-confirmed formal mastery remain separate states. |
+| D-32 | CADAS Les remains active product priority; CADAS Free Resource is a later-phase strategy. |
+| D-33 | The main application guide is the single source of truth; the application docs folder is limited to the main guide and its README.
+
 ---
 
 # 22. LEARNING SYSTEM CONTRACT — FOUNDATION FREEZE
