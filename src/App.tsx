@@ -87,7 +87,7 @@ function ChangePassword({ onComplete }: { onComplete: () => void }) {
 
 function LearningPlayer({ sessionId, onExit }: { sessionId: string; onExit: () => void }) {
   const frame = useRef<HTMLIFrameElement>(null);
-  const [resource, setResource] = useState<{content_uri:string;assignment_title:string;can_submit:boolean;resume_state:{answers:Array<{question_id:string;response:Record<string,unknown>;attempt_no:number;submitted_at:string}>;events:Array<{event_id:string;event_type:string;occurred_at:string;payload:Record<string,unknown>}>;drafts:Record<string,unknown>}} | null>(null);
+  const [resource, setResource] = useState<{content_uri:string;assignment_title:string;can_submit:boolean;resume_state:{answers:Array<{question_id:string;response:Record<string,unknown>;attempt_no:number;submitted_at:string;assessment?:Record<string,unknown>|null}>;events:Array<{event_id:string;event_type:string;occurred_at:string;payload:Record<string,unknown>}>;drafts:Record<string,unknown>}} | null>(null);
   const [status, setStatus] = useState("Memuat materi…");
   const [error, setError] = useState("");
   const [pendingCount, setPendingCount] = useState(0);
@@ -154,12 +154,13 @@ function LearningPlayer({ sessionId, onExit }: { sessionId: string; onExit: () =
         while (outbox.length) {
           const item = outbox[0];
           const responseData = await api<Record<string, unknown>>(item.path, { method:"POST", body:JSON.stringify(item.body) });
-          if (item.path === "/api/learning/submissions" && responseData.aiEvaluation) {
+          if (item.path === "/api/learning/submissions") {
             const contentOrigin = getTrustedLearningOrigin(resource?.content_uri ?? "", window.location.origin);
             if (contentOrigin) frame.current?.contentWindow?.postMessage({
               type: "CADAS_ASSESSMENT_RESULT",
               questionId: item.body.questionId,
-              result: responseData.aiEvaluation,
+              assessment: responseData.assessment ?? null,
+              aiEvaluation: responseData.aiEvaluation ?? null,
             }, contentOrigin);
           }
           if (item.path === "/api/learning/events" && item.body.eventType === "session.completed") {
