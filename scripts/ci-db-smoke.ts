@@ -46,8 +46,8 @@ try {
     "SELECT version FROM auth.schema_migrations ORDER BY version",
   );
 
-  if (cadasTables.rows[0].count !== 31) {
-    throw new Error(`Expected 31 CADAS tables, got ${cadasTables.rows[0].count}`);
+  if (cadasTables.rows[0].count !== 32) {
+    throw new Error(`Expected 32 CADAS tables, got ${cadasTables.rows[0].count}`);
   }
   if (authTables.rows[0].count !== 5) {
     throw new Error(`Expected 5 auth tables, got ${authTables.rows[0].count}`);
@@ -72,6 +72,7 @@ try {
     "0018_monotonic_teacher_review_sequence",
     "0019_free_essay_ai_evaluator",
     "0020_teacher_adjudicated_session_completion",
+    "0021_media_generation_jobs",
   ];
   const actualCadas = cadasVersions.rows.map((row) => row.version);
   if (JSON.stringify(actualCadas) !== JSON.stringify(expectedCadas)) {
@@ -88,6 +89,28 @@ try {
   if (unprotected.rowCount !== 0) {
     throw new Error(`Tables missing ENABLE+FORCE ROW LEVEL SECURITY: ${unprotected.rows.map((r) => r.relname).join(",")}`);
   }
+  const mediaJobSecurity = await client.query(
+    `SELECT c.relrowsecurity, c.relforcerowsecurity,
+            has_table_privilege('cadas_app_runtime','cadas.media_generation_jobs','SELECT') AS can_select,
+            has_table_privilege('cadas_app_runtime','cadas.media_generation_jobs','INSERT') AS can_insert,
+            has_table_privilege('cadas_app_runtime','cadas.media_generation_jobs','UPDATE') AS can_update,
+            has_table_privilege('cadas_app_runtime','cadas.media_generation_jobs','DELETE') AS can_delete,
+            (SELECT count(*)::int FROM pg_policy WHERE polrelid='cadas.media_generation_jobs'::regclass) AS policy_count
+       FROM pg_class c WHERE c.oid='cadas.media_generation_jobs'::regclass`,
+  );
+  if (
+    mediaJobSecurity.rowCount !== 1 ||
+    mediaJobSecurity.rows[0].relrowsecurity !== true ||
+    mediaJobSecurity.rows[0].relforcerowsecurity !== true ||
+    mediaJobSecurity.rows[0].can_select !== true ||
+    mediaJobSecurity.rows[0].can_insert !== true ||
+    mediaJobSecurity.rows[0].can_update !== true ||
+    mediaJobSecurity.rows[0].can_delete !== false ||
+    mediaJobSecurity.rows[0].policy_count !== 3
+  ) {
+    throw new Error(`Voice Studio media registry grants/RLS are unsafe: ${JSON.stringify(mediaJobSecurity.rows[0])}`);
+  }
+
   const runtimeRole = await client.query(
     "SELECT rolsuper, rolbypassrls, rolcanlogin FROM pg_roles WHERE rolname='cadas_app_runtime'",
   );
