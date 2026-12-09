@@ -4712,6 +4712,32 @@ The HTML5 generator now emits a restrictive Content Security Policy using SHA-25
 
 The static HTML validator now requires the CSP meta policy and independently recomputes both hashes from the generated HTML. A mismatch fails validation. This is a meta-delivered policy for the generated document; it does not replace response-header controls such as `frame-ancestors`, nor does it prove hosting-origin isolation or production HTTP security headers.
 
-CI run #773 is the first full acceptance run for this change. Do not mark CSP accepted until all four jobs pass on the same candidate SHA and a real browser test confirms that the generated runtime, assessment bridge, MathLive integration, and allowed video embed continue to work under the policy.
+CI #773 and #774 exposed a validator parsing defect: the CSP meta content was truncated at the single quotes used inside CSP directives. Commit 2ed1d717346625b4108f2c7ae228340abc524cba changed the parser to read the complete double-quoted attribute and validate directive tokens independently. CI #775 passed all four jobs on that exact SHA. The generated player browser smoke and separate MathLive integration smoke passed there; the full policy still requires deployed-origin header verification before release.
 
 Offline/reconnect remains a separate acceptance item. Current application code persists pending events, submissions, and checkpoints in session-scoped localStorage before attempting network delivery, then retries when the browser emits `online`. However, reload/resume while offline, storage quota failure, browser/device eviction, and durable server reconciliation after reconnect have not yet been proven by an end-to-end offline browser test. Do not describe the platform as fully offline-capable; current evidence supports a best-effort offline outbox while an already-open learning session remains loaded.
+
+
+### 44.9 Offline/reconnect browser acceptance — test added, validation in progress
+
+A real application-level browser journey is being added to the existing authenticated P4 browser harness. It opens the assigned learning player, sends a checkpoint from the cross-origin learning iframe while Chromium is offline, verifies the session-scoped localStorage outbox, restores connectivity, waits for the queue to drain, and reads the authoritative session API to prove the draft was persisted. The test uses the existing disposable CI PostgreSQL fixtures and does not touch production data.
+
+The first attempts found and corrected test-harness issues:
+- The Playwright test file is TypeScript-checked under the server tsconfig, so browser-side expressions are passed as Playwright string expressions and inferred callback parameters are explicitly typed.
+- The synthetic iframe now posts the actual CADAS_CHECKPOINT message to its parent; a previous fixture version listened for a parent message that the test never sent.
+- The offline API route abort is scoped to /api/learning/*; assignment creation and authentication remain online.
+
+Do not mark offline/reconnect PASS until the complete run passes on one SHA. This test currently covers an already-open, authorized session and a checkpoint replay. It does not prove offline reload/resume, browser storage eviction recovery, quota exhaustion recovery, or multi-device conflict resolution. Those remain distinct acceptance cases.
+
+### 44.10 Vercel security configuration regression test — added, CI pending
+
+A repository test now checks the committed vercel.json security-header configuration for CSP restrictions, frame-ancestors none, MIME sniffing protection, referrer policy, clickjacking protection, camera/microphone/geolocation restrictions, MathLive static-asset cross-origin loading policy, and the authenticated API dispatcher rewrite. The test is wired into the validate CI job.
+
+This is a configuration regression test, not proof of headers on the live domain. The current Vercel production deployment inspected during this pass still points to an older commit (d13be5da192c5182cd86cb326ef9c89f21773800), while the current source candidate is newer. Do not claim the current security headers are live until an authorized deployment and deployed-response verification are completed.
+
+### 44.11 H01 source audit and release boundary
+
+The Library copy of CADAS_Kelas4_Semester1_Bab1_H01_Misi_Kurir_Angka.html was reopened and inspected. It is a 7-screen standalone prototype; its script stores progress under cadas-h01-prototype-v1 in browser localStorage and explicitly states that it does not send student data to the CADAS backend. Its exit check uses 5.608.
+
+The production handoff inventory identifies a Canva candidate containing a 5.074 practice slide while the supplied HTML/script/video materials use 5.608. This source-version/content discrepancy must be resolved before freezing canonical lesson data. The existing video master is silent; the muxed MP4 is only a candidate until full narration listening and academic/technical review are complete. No YouTube URL or release approval exists.
+
+Engineering may prepare the backend integration contract and test harness, but must not silently convert the prototype into an approved production package or invent the missing approval. Owner/academic acceptance after engineering handoff is not an engineering CI blocker.
