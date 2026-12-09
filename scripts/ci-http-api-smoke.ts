@@ -408,6 +408,14 @@ try {
     sessionId, questionId: "Q08", idempotencyKey: randomUUID(), response: { text: "Jawaban uraian untuk dikoreksi guru." },
   });
   assert(answer8.status === 201 && answer8.data.assessment?.outcome === "needs_review", "long-text is routed to teacher review");
+  const blockedCompletion = await api("/api/learning/events", cookies.student, {
+    sessionId, eventId: randomUUID(), eventType: "session.completed", payload: { source: "ci_incomplete_attempt" },
+  });
+  assert(blockedCompletion.status === 409 &&
+    blockedCompletion.data.error === "required_items_not_corrected" &&
+    blockedCompletion.data.incompleteQuestionIds.includes("Q02") &&
+    blockedCompletion.data.incompleteQuestionIds.includes("Q08"),
+    "server blocks completion while required items are partial or need teacher review");
   const telemetryEvents = [
     { eventType: "method.standard_used", payload: { questionId: "Q01", methodId: "standard-v1" } },
     { eventType: "method.fast_used", payload: { questionId: "Q01", methodId: "fast-v1" } },
