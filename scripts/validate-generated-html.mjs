@@ -57,24 +57,31 @@ for (const match of html.matchAll(/<iframe\b[^>]*\bsrc=["']([^"']+)["']/gi)) {
   try { parsed = new URL(match[1]); } catch { fail("Invalid iframe URL: " + match[1]); continue; }
   check(parsed.protocol === "https:" && parsed.hostname === "www.youtube-nocookie.com" && parsed.pathname.startsWith("/embed/"), "Only HTTPS YouTube privacy-enhanced embeds are allowed");
 }
-const cspMeta = html.match(/<meta\b[^>]*http-equiv=["']Content-Security-Policy["'][^>]*content=["']([^"']+)["'][^>]*>/i);
-check(!!cspMeta, "Content-Security-Policy meta is required");
+
+// Parse the complete meta element first, then its double-quoted content value.
+// CSP directives themselves contain single quotes, so [^"'] would truncate the policy.
+const cspTag = html.match(/<meta\b(?=[^>]*\bhttp-equiv=["']Content-Security-Policy["'])[^>]*>/i);
+const cspContent = cspTag?.[0].match(/\bcontent="([^"]*)"/i);
+check(!!cspContent, "Content-Security-Policy meta with a double-quoted content attribute is required");
 const styleMatch = html.match(/<style>([\s\S]*?)<\/style>/i);
 check(!!styleMatch, "Inline stylesheet missing");
 const sha256 = (value) => createHash("sha256").update(value, "utf8").digest("base64");
-if (cspMeta && scripts.length === 2 && styleMatch) {
-  const policy = cspMeta[1];
-  check(policy.includes("'sha256-" + sha256(scripts[1][2]) + "'"), "CSP script hash does not match generated runtime");
-  check(policy.includes("'sha256-" + sha256(styleMatch[1]) + "'"), "CSP style hash does not match generated stylesheet");
-  check(/default-src\s+'none'/i.test(policy), "CSP default-src must be none");
-  check(/object-src\s+'none'/i.test(policy), "CSP object-src must be none");
-  check(/base-uri\s+'none'/i.test(policy), "CSP base-uri must be none");
-  check(/frame-src\s+https:\/\/www\.youtube-nocookie\.com/i.test(policy), "CSP must allow only the privacy-enhanced YouTube frame origin");
+if (cspContent && scripts.length === 2 && styleMatch) {
+  const policy = cspContent[1];
+  const directives = new Map(policy.split(";").map(part => part.trim().split(/\s+/)).filter(parts => parts[0]).map(parts => [parts[0].toLowerCase(), parts.slice(1)]));
+  const has = (directive, value) => (directives.get(directive) ?? []).includes(value);
+  check(has("script-src", "'sha256-" + sha256(scripts[1][2]) + "'"), "CSP script hash does not match generated runtime");
+  check(has("style-src", "'sha256-" + sha256(styleMatch[1]) + "'"), "CSP style hash does not match generated stylesheet");
+  check(has("default-src", "'none'"), "CSP default-src must be none");
+  check(has("object-src", "'none'"), "CSP object-src must be none");
+  check(has("base-uri", "'none'"), "CSP base-uri must be none");
+  check((directives.get("frame-src") ?? []).length === 1 && has("frame-src", "https://www.youtube-nocookie.com"), "CSP must allow only the privacy-enhanced YouTube frame origin");
+  check(has("form-action", "'none'"), "CSP form-action must be none");
 }
 for (const warning of warnings) process.stdout.write("WARN: " + warning + "\n");
 if (failures.length) {
   for (const failure of failures) process.stderr.write("FAIL: " + failure + "\n");
   process.exitCode = 1;
 } else {
-  process.stdout.write("STATIC HTML VALIDATION PASS: structure, manifest privacy, script surface, URL and embed allowlist\n");
+  process.stdout.write("STATIC HTML VALIDATION PASS: structure, manifest privacy, script surface, URL, CSP hashes and directives\n");
 }
