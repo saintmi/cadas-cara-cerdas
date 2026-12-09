@@ -131,6 +131,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   if ("existing" in created) {
     const existing = created.existing;
+    if (!existing) return res.status(409).json({ error: "idempotency_key_conflict" });
     if (existing.source_sha256 !== sourceSha256 || existing.lesson_code !== input.lessonCode ||
         existing.video_code !== input.videoCode || existing.job_type !== input.jobType ||
         (input.model && existing.model && existing.model !== input.model) ||
