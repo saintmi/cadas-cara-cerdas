@@ -4459,3 +4459,169 @@ Belum ada kredensial `GEMINI_API_KEY` atau `GOOGLE_CLOUD_PROJECT` pada environme
 - Branch GitHub tetap hanya `main`; tidak dibuat branch baru.
 - Migration 0019 hanya ada di repository dan diuji pada PostgreSQL CI bersih. Neon production tidak disentuh.
 - Fitur tidak boleh dianggap siap untuk siswa nyata sampai seluruh gerbang di atas lulus.
+
+
+## 42. PRODUKSI MASSAL HTML5 — CADAS HTML5 PRODUCTION ENGINE
+
+**Keputusan produk dan engineering — 9 Desember 2026**
+
+### 42.1 Keputusan utama
+
+CADAS menggunakan **generator HTML5 internal sebagai mesin produksi utama**. Jangan memindahkan seluruh produksi ke Lumi, H5P, eXeLearning, Adapt, atau authoring platform lain. Alat authoring eksternal boleh dipakai secara terbatas untuk prototipe/aktivitas khusus, tetapi hasilnya hanya boleh masuk CADAS setelah dikonversi ke kontrak canonical, melewati validator, dan lulus browser acceptance.
+
+Alasan:
+- CADAS sudah memiliki Learning Player, kontrak komunikasi iframe, penyimpanan progres, assessment API, dan generator yang harus tetap menjadi satu sistem terpadu.
+- Format authoring eksternal tidak otomatis memenuhi kontrak CADAS, terutama feedback langsung setiap jawaban, koreksi pada soal yang sama, penyimpanan progres, submission idempotent, dan evidence learning.
+- Mengganti mesin utama dengan platform authoring lain akan menambah pekerjaan integrasi, ketergantungan format, dan risiko ketidakcocokan.
+- Bottleneck yang harus diselesaikan adalah kemampuan produksi batch, validasi otomatis, dan laporan kegagalan — bukan kebutuhan menulis HTML dari awal untuk setiap sesi.
+
+### 42.2 Baseline repository yang sudah terverifikasi
+
+Pada pemeriksaan repository `saintmi/cadas-cara-cerdas` branch `main`, ditemukan:
+- Script `npm run material:generate` yang menjalankan `scripts/generate-material.ts`.
+- Input menggunakan `docs/produksi/CANONICAL_LESSON_DATA.template.json` dan divalidasi melalui `validateCanonicalManifest` dari learning contract.
+- Generator sudah menghasilkan HTML mandiri, menyematkan manifest JSON, menangani beberapa response type, mengirim event melalui `parent.postMessage()`, serta mendukung checkpoint/resume melalui bridge.
+- Workflow `.github/workflows/ci.yml` sudah membuat paket sintetis, menjalankan generator, memeriksa signature/elemen HTML, menjalankan HTML di Chromium dalam iframe, dan melakukan build.
+- `package.json` sudah menyediakan perintah `material:generate`.
+
+**Batas baseline yang wajib diakui:** generator yang ada adalah fondasi, belum terbukti sebagai mass-production engine yang siap memproduksi seluruh kurikulum. Kode generator saat pemeriksaan menghasilkan kontrol jawaban dan mengirim submission ke parent; ia belum dengan sendirinya membuktikan seluruh pengalaman feedback langsung, evaluasi jawaban, koreksi pada item yang sama, penahanan navigasi, dan 100% corrected completion yang diwajibkan Bagian 42 sebelumnya. CI sintetis juga bukan bukti seluruh jenis materi akademik telah lulus. Jangan mengubah status menjadi PASS tanpa tes khusus untuk kontrak tersebut.
+
+### 42.3 Arsitektur target produksi
+
+Alur baku:
+
+1. **Canonical lesson data** — sumber terstruktur per paket/sesi: identitas paket dan versi, kelas/level, kompetensi/tujuan, instruksi, materi/bacaan, soal, opsi, jawaban benar atau rubrik privat, pembahasan, misconception tags, tingkat kesulitan, dan metadata sumber.
+2. **Schema and content validator** — memeriksa tipe data, field wajib, ID stabil/unik, relasi kompetensi, jumlah item, referensi aset, response type, kelengkapan kunci/rubrik, konsistensi instruksi, dan larangan memasukkan kunci privat ke HTML siswa.
+3. **Template renderer** — satu renderer deterministik dengan komponen/tema terversi. Data berbeda menghasilkan konten berbeda tanpa menyalin atau mengedit HTML manual.
+4. **Runtime integration** — menggunakan kontrak CADAS Player dan bridge yang sudah ada; tidak boleh membuat protokol kedua.
+5. **Static package validation** — HTML parse, manifest, CSP/security checks, asset references, ukuran file, link/media, accessibility dasar, dan pemeriksaan bahwa jawaban/rubrik privat tidak terekspos.
+6. **Browser acceptance** — Chromium headless menjalankan skenario tiap response type dan alur siswa, termasuk viewport ponsel, reload/resume, submit, retry, feedback, koreksi, serta pencegahan lanjut sebelum syarat item terpenuhi.
+7. **Batch report** — menghasilkan ringkasan jumlah input, sukses, gagal, kategori error, versi generator/template/schema, SHA/hash output, dan daftar item untuk diperbaiki. Satu paket gagal tidak boleh menggagalkan publikasi paket lain yang lulus, tetapi batch tidak boleh dinyatakan seluruhnya PASS jika ada paket gagal.
+8. **Release/publish gate** — hanya paket dengan seluruh pemeriksaan wajib PASS yang boleh dipublikasikan; versi yang sudah diterbitkan immutable dan dapat ditelusuri kembali ke input dan versi generator.
+
+### 42.4 Bentuk batch dan operasi
+
+- Satu input canonical per paket/sesi atau satu batch index yang menunjuk ke sejumlah file canonical.
+- CLI mendukung mode `single`, `batch`, `validate-only`, dan `report`; opsi aktual harus terdokumentasi dan dites.
+- Batch bersifat reproducible: input dan versi toolchain yang sama harus menghasilkan output/hash yang sama, kecuali field build metadata yang secara eksplisit dikecualikan.
+- Kegagalan dicatat per paket dengan exit code batch non-zero jika ada paket gagal.
+- Batch dapat dilanjutkan tanpa mengulang paket yang sudah lulus dan hash input/output-nya tidak berubah.
+- Produksi awal harus dibatasi ke satu pilot H01 yang representatif, mencakup semua response type yang benar-benar digunakan; setelah pilot lulus, barulah produksi per batch kurikulum.
+- Jangan mengarang atau mengisi otomatis konten akademik, kunci, rubrik, atau pembahasan yang belum disetujui. Generator mengemas konten canonical; generator bukan otoritas kebenaran akademik.
+
+### 42.5 Quality gates minimum per paket
+
+Setiap paket wajib melewati:
+
+| Gate | Pemeriksaan | Kriteria |
+|---|---|---|
+| G1 — Schema | Canonical manifest | Schema valid, field wajib lengkap, ID unik/stabil, versi dikenali |
+| G2 — Academic integrity | Soal, kunci, rubrik, pembahasan | Konsisten; sumber dan persetujuan akademik tercatat; kunci privat tidak masuk HTML siswa |
+| G3 — HTML integrity | Struktur dan aset | HTML valid, aset tersedia, tidak ada script/error yang tidak diizinkan |
+| G4 — CADAS bridge | Init, checkpoint, submission, completion | Pesan valid, origin/source tervalidasi parent, idempotency dan persistence terjaga |
+| G5 — Immediate feedback | Setiap jawaban | Status jawaban tampil langsung; tidak menunggu akhir sesi |
+| G6 — Same-item correction | Jawaban salah/tidak lengkap | Siswa tetap pada soal yang sama, menerima intervensi, mencoba ulang, dan tidak bisa melewati item wajib sebelum state memenuhi aturan |
+| G7 — Completion | Semua item wajib | Corrected completion tercapai sesuai kontrak; first-attempt score tetap disimpan terpisah |
+| G8 — Resume/reliability | Reload, reconnect, retry | Draft dan state pulih; submission tidak ganda; tidak ada jawaban hilang |
+| G9 — Responsive/browser | Ponsel dan desktop | Layout/interaction berfungsi pada viewport target; Chromium CI dan post-handoff device test dibedakan |
+| G10 — Security/privacy | Payload dan runtime | Tidak ada secret/kunci privat, unsafe HTML injection, bridge liar, atau akses lintas sesi |
+
+Gate G5–G7 wajib menjadi regression test khusus. Pemeriksaan keberadaan string/DOM saja tidak cukup untuk menyatakan perilaku belajar telah lulus.
+
+### 42.6 Pembagian peran aplikasi dan alat
+
+- **CADAS generator internal:** mesin utama untuk batch, versioning, rendering, validasi, dan pelaporan.
+- **GitHub + GitHub Actions:** version control, reproducible build, automated tests, artifact/report, dan release gate.
+- **Chromium/Playwright:** browser automation untuk seluruh paket dan skenario yang didefinisikan.
+- **ChatGPT/Codex:** membantu mengembangkan generator, membuat test, meninjau kegagalan, dan memperbaiki kode dalam repository yang terhubung. Akses konektor GitHub biasa tidak boleh disamakan dengan kemampuan menjalankan seluruh browser lokal atau perangkat fisik.
+- **Lumi/H5P atau eXeLearning:** alat opsional untuk authoring/prototipe tertentu, bukan dependensi runtime dan bukan jalur produksi wajib. Hasilnya harus diadaptasi ke canonical schema; jika tidak bisa memenuhi bridge dan feedback contract CADAS, jangan dipakai untuk paket siswa.
+- **Guru/tim akademik:** menyetujui kebenaran materi, sumber, kunci, rubrik, dan kualitas pembahasan. Ini bukan pekerjaan yang dapat digantikan oleh HTML validator.
+
+### 42.7 Acceptance untuk menyatakan mass-production engine siap
+
+Mass-production engine baru dinyatakan siap setelah:
+1. Batch fixture sintetis mencakup semua response type yang didukung.
+2. Batch dapat menghasilkan banyak paket dalam satu invocation dan menghasilkan report yang dapat dibaca.
+3. Paket invalid ditolak dengan alasan per paket; paket valid lain tetap diproses.
+4. Re-run atas input yang sama reproducible dan tidak menggandakan output publikasi.
+5. Browser tests membuktikan immediate feedback, same-item correction, resume, submission, dan corrected completion.
+6. Kunci/rubrik privat tidak ditemukan dalam HTML final maupun asset publik.
+7. Full CI lulus pada commit yang sama.
+8. Satu batch H01 materi akademik yang disetujui melewati semua gate dan diverifikasi guru sebelum batch kurikulum berikutnya.
+
+Tidak ada target jumlah file per menit yang boleh ditetapkan sebelum pengukuran benchmark nyata. Ukur throughput, durasi per paket, tingkat kegagalan, dan biaya operasional dari batch fixture, lalu tentukan kapasitas produksi berdasarkan hasil tersebut.
+
+---
+
+## 43. FINAL EXECUTION PLAN — CADAS HTML5 MASS PRODUCTION
+
+**Status rencana:** siap dieksekusi bertahap pada branch `main`; bukan klaim bahwa implementasi mass-production telah selesai.
+
+### 43.1 Prinsip eksekusi
+
+- Satu branch saja: `main`. Jangan membuat branch Git atau branch Neon tambahan.
+- Kerjakan berurutan dalam satu rangkaian maraton; paralelkan hanya pekerjaan yang tidak mengubah file atau kontrak yang sama.
+- Jangan mengulang fitur yang sudah terbukti lulus CI. Mulai dari baseline source dan test yang ada.
+- Setiap defect harus diperbaiki bersama regression test.
+- Jangan deploy ke production atau mengubah database production untuk pekerjaan generator ini tanpa persetujuan eksplisit dan kebutuhan yang terbukti.
+- Jangan memulai produksi massal konten siswa sebelum H01 pilot lulus.
+- Pekerjaan owner berupa persetujuan akademik dan uji perangkat nyata dicatat sebagai post-handoff, bukan blocker engineering. Namun materi yang memerlukan keputusan akademik tidak boleh dipublikasikan tanpa persetujuan tersebut.
+
+### 43.2 Urutan kerja engineering
+
+| Urutan | Pekerjaan engineering | Output / acceptance |
+|---|---|---|
+| E0 | Audit source generator, learning contract, Player bridge, template, dan seluruh CI test saat ini | Gap matrix berbasis file/test; tandai reuse, defect, dan belum diuji |
+| E1 | Tetapkan/rapikan canonical lesson schema dan batch manifest | Schema berversi, contoh fixture, validasi kunci privat |
+| E2 | Tingkatkan CLI generator dari single-file ke batch | Single/batch/validate-only/report, error isolation, deterministic output |
+| E3 | Buat template/component contract terversi | Renderer konsisten; konten tidak ditulis sebagai HTML manual |
+| E4 | Tutup integrasi runtime | Immediate feedback, same-item correction, persistence, retry, completion; tetap satu bridge |
+| E5 | Buat paket test matrix per response type | Fixture valid/invalid, boundary, malformed, missing key/rubric, media, long text |
+| E6 | Otomasi HTML/static/security validation | Report per paket dan batch; tidak ada kebocoran jawaban/rubrik |
+| E7 | Otomasi Chromium/Playwright untuk batch | Uji viewport, item interaction, correction loop, resume, offline/reconnect bila didukung, dan submission |
+| E8 | CI release gate dan artifact | CI memproduksi paket/report; fail jika ada gate wajib gagal |
+| E9 | H01 technical + academic pilot | Satu batch representatif disetujui, browser pass, diperiksa guru |
+| E10 | Benchmark throughput dan produksi bertahap | Ukur kapasitas nyata; lanjutkan batch berikut setelah pilot diterima |
+
+### 43.3 Pembagian tanggung jawab
+
+**Engineering (ChatGPT/Codex) — dikerjakan sebelum meminta tindakan owner:**
+- Audit dan perubahan source generator serta schema.
+- CLI batch, template renderer, validator, browser tests, CI workflow.
+- Perbaikan seluruh test failure yang dapat direproduksi.
+- Dokumentasi penggunaan dan report batch di repository.
+- Menyediakan contoh batch sintetis dan hasil benchmark.
+- Menyiapkan H01 package pipeline tanpa mengarang konten akademik.
+
+**Owner/tim akademik — setelah paket teknis siap:**
+- Menyediakan atau menyetujui sumber, tujuan kompetensi, soal, kunci, rubrik, dan pembahasan H01.
+- Memeriksa kualitas akademik hasil H01 dan memberi keputusan terima/revisi.
+- Melakukan post-handoff check Android Chrome/iOS Safari dan upload menggunakan akun admin riil.
+- Memberi persetujuan eksplisit sebelum publikasi materi produksi atau deployment yang berdampak ke siswa.
+
+Tidak meminta owner melakukan audit source, menulis validator, atau memperbaiki kegagalan CI yang dapat dikerjakan engineering.
+
+### 43.4 Definition of Done untuk sesi engineering ini
+
+Sesi engineering dianggap selesai untuk diserahkan jika:
+- Generator batch bekerja dan dapat diulang.
+- Static/schema/security/browser gates terhubung dalam CI.
+- Immediate feedback dan same-item correction benar-benar dibuktikan dengan test interaksi, bukan sekadar klaim dokumentasi.
+- Semua response type yang didukung memiliki fixture.
+- Output memiliki manifest, version/hash, dan report yang dapat diaudit.
+- Paket gagal tidak dapat dipublikasikan.
+- Full CI lulus pada SHA final.
+- Dokumen utama dan instruksi batch diperbarui.
+- Daftar tindakan owner hanya berisi keputusan akademik dan pemeriksaan perangkat/akun riil.
+
+**Batas klaim:** lulusnya engineering pipeline tidak berarti seluruh materi akademik sudah dibuat, disetujui, atau dipublikasikan. Itu tahap produksi konten setelah mesin siap.
+
+### 43.5 Keputusan yang mengikat
+
+- Generator internal CADAS adalah pilihan utama; authoring tool eksternal bersifat opsional.
+- Tidak ada migrasi total ke H5P/Lumi/Adapt.
+- Tidak ada HTML manual per sesi sebagai jalur produksi reguler.
+- Tidak ada produksi massal sebelum H01 pilot lulus.
+- Tidak ada branch tambahan, Neon branch tambahan, atau perubahan production DB untuk kebutuhan ini.
+- Satu dokumen ini tetap menjadi sumber kebenaran; README hanya indeks dan governance.
+
