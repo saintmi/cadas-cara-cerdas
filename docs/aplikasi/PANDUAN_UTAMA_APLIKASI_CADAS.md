@@ -4671,3 +4671,19 @@ Continue in this order:
 
 The batch runner is a completed engineering increment, not permission to publish student content. Continue to use the latest main commit and do not create another branch.
 
+
+
+### 44.5 Runtime feedback and completion gate — implementation added, CI pending
+
+Changes committed to the single `main` branch after the #748 baseline:
+
+- `src/App.tsx`: the trusted iframe now receives both deterministic `assessment` and optional `aiEvaluation` for each persisted submission, rather than forwarding only AI evaluation.
+- `scripts/generate-material.ts`: generated question cards include an accessible per-item feedback region. Assessment outcomes are rendered immediately; incorrect, partially correct, unverified, and needs-review outcomes remain retryable on the same item. Correct outcomes are retained as corrected item state. Resume initialization restores each answer's latest assessment result.
+- `api-handlers/learning/session.ts`: resume payload now includes the latest assessment record for each submission.
+- `api-handlers/learning/events.ts`: `session.completed` is rejected with HTTP 409 and the list of unresolved required question IDs unless every required item has a latest correct assessment or an explicit teacher confirmation/correction. The completion event may finalize a session in `assessed` state after teacher adjudication; ordinary events remain restricted to `in_progress`.
+- `scripts/ci-player-browser-smoke.mjs`: adds Chromium checks for immediate feedback, a same-item retry, and corrected feedback.
+- `scripts/ci-http-api-smoke.ts`: adds HTTP checks that partial and needs-review required items block completion, and that teacher-adjudicated required items allow completion.
+
+**Important verification status:** these changes are committed, but the GitHub Actions run lookup for the latest commit returned no workflow run and no status checks. Therefore this increment is **not yet CI-verified** and must not be described as PASS. The previous #748 result applies only to its recorded code SHA. No production deployment or production database change was made.
+
+**Remaining before engineering handoff:** obtain a full CI run on the current `main` SHA; fix any failures; expand the browser matrix across all supported response types and actual offline/reconnect behavior; complete static/security/package gates and batch reports; then run the H01 technical pilot after academic content and private rubrics are approved. H01 real-device checks remain owner-side acceptance after engineering passes.
