@@ -53,7 +53,7 @@ Server-side Vercel Production variables (jangan gunakan prefix VITE_):
 - CADAS_VOICE_STUDIO_BYPASS — automation bypass secret milik deployment Voice Studio.
 - BLOB_READ_WRITE_TOKEN sudah digunakan CADAS package upload; pastikan scope token mencakup storage CADAS.
 
-Voice Studio tetap mempertahankan Deployment Protection. Jangan membuka endpoint generation untuk publik. Jika salah satu env tidak ada, API CADAS mengembalikan 503 tanpa mencoba mengirim kredensial ke browser.
+Voice Studio tetap mempertahankan Deployment Protection. Jangan membuka endpoint generation untuk publik. Jika salah satu env tidak ada, API CADAS mengembalikan 503 tanpa mencoba mengirim kredensial ke browser. Fungsi dispatcher CADAS diberi maxDuration 300 detik agar sesuai dengan batas maksimum route voiceover Voice Studio (300 detik); bila provider lebih lama, job gagal dengan status tercatat dan tidak boleh dianggap selesai.
 
 ## Database dan RLS
 
