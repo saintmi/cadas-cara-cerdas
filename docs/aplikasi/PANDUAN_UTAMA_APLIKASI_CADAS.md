@@ -4687,3 +4687,12 @@ Changes committed to the single `main` branch after the #748 baseline:
 **Important verification status:** these changes are committed, but the GitHub Actions run lookup for the latest commit returned no workflow run and no status checks. Therefore this increment is **not yet CI-verified** and must not be described as PASS. The previous #748 result applies only to its recorded code SHA. No production deployment or production database change was made.
 
 **Remaining before engineering handoff:** obtain a full CI run on the current `main` SHA; fix any failures; expand the browser matrix across all supported response types and actual offline/reconnect behavior; complete static/security/package gates and batch reports; then run the H01 technical pilot after academic content and private rubrics are approved. H01 real-device checks remain owner-side acceptance after engineering passes.
+
+
+### 44.6 CI follow-up — Chromium retry test locator corrected
+
+- Run #760 on commit `bde74ed`: database migration and RLS checks, HTTP API tests, browser E2E job, Learning Intelligence, batch generator, and typecheck passed. The `validate` job failed only at the new generated-player Chromium retry step.
+- Log diagnosis: the test stored a locator already narrowed to the first radio input, then attempted `.nth(1)` on that single-element locator. The synthetic single-choice question correctly has two options (A and B); the test locator, not the player fixture, was wrong.
+- Commit `337b3ab516fc266aa3f552dc871fbd526cc4509d` corrects the locator to cover all radio inputs, uses `.first()` for the initial answer and `.nth(1)` for the alternate retry answer.
+- CI run #761 was created for this correction. At documentation time it was still running; no PASS claim is made until all jobs finish successfully.
+- Branch audit still shows only `main`. No production deployment or production database migration was performed.
