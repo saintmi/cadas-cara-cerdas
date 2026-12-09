@@ -112,7 +112,6 @@ describe("CADAS Free Essay Evaluator contract", () => {
 
   it("uses Gemini 4 Neon with XHIGH and calculates the weighted score server-side", async () => {
     vi.stubEnv("GEMINI_API_KEY", "test-key");
-    vi.stubEnv("GOOGLE_CLOUD_PROJECT", "cadas-test-project");
     mockGemini(proposal());
     const result = await evaluateFreeEssay(context);
     expect(result).toMatchObject({
@@ -126,17 +125,16 @@ describe("CADAS Free Essay Evaluator contract", () => {
       promptVersion: "cadas-essay-evaluator-v1",
     });
     const request = vi.mocked(fetch).mock.calls[0];
-    expect(request[0]).toContain("/models/gemini-4-neon:generateContent");
+    expect(request[0]).toBe("https://generativelanguage.googleapis.com/v1beta/models/gemini-4-neon:generateContent");
     const body = JSON.parse(String(request[1]?.body));
     expect(body.generationConfig.thinkingConfig.thinkingLevel).toBe("XHIGH");
     expect(body.generationConfig.responseMimeType).toBe("application/json");
     expect(request[1]?.headers).toMatchObject({ "x-goog-api-key": "test-key" });
   });
 
-  it("rotates through numbered Google API keys when a key is rate-limited", async () => {
+  it("rotates keys from independent Google Cloud projects without requiring one shared project ID", async () => {
     vi.stubEnv("GOOGLE_API_KEY_1", "pool-key-1");
     vi.stubEnv("GOOGLE_API_KEY_2", "pool-key-2");
-    vi.stubEnv("GOOGLE_CLOUD_PROJECT", "cadas-test-project");
     const fetchMock = vi.fn()
       .mockResolvedValueOnce(new Response("rate limited", { status: 429 }))
       .mockResolvedValueOnce(new Response(JSON.stringify({
@@ -155,7 +153,6 @@ describe("CADAS Free Essay Evaluator contract", () => {
 
   it("supports standard keyboard text-only long-text responses", async () => {
     vi.stubEnv("GEMINI_API_KEY", "test-key");
-    vi.stubEnv("GOOGLE_CLOUD_PROJECT", "cadas-test-project");
     const textOnlyContext = { ...context, response: { text: "Saya membagi kedua sisi dengan 3, lalu memperoleh x=5." } };
     const textOnlyProposal = proposal();
     const dimensions = textOnlyProposal.dimensions as Array<{ evidence: Array<{ blockId: string; quote: string; explanation: string }> }>;
@@ -170,19 +167,17 @@ describe("CADAS Free Essay Evaluator contract", () => {
 
   it("sends the Carbon challenger only through its explicit benchmark entry point", async () => {
     vi.stubEnv("GEMINI_API_KEY", "test-key");
-    vi.stubEnv("GOOGLE_CLOUD_PROJECT", "cadas-test-project");
     mockGemini(proposal());
     const result = await evaluateFreeEssayWithCarbon(context);
     expect(result.modelId).toBe("gemini-4-carbon");
     expect(result.thinkingLevel).toBe("HIGH");
-    expect(String(vi.mocked(fetch).mock.calls[0][0])).toContain("/projects/cadas-test-project/locations/global/publishers/google/models/gemini-4-carbon:generateContent");
+    expect(String(vi.mocked(fetch).mock.calls[0][0])).toBe("https://generativelanguage.googleapis.com/v1beta/models/gemini-4-carbon:generateContent");
     const body = JSON.parse(String(vi.mocked(fetch).mock.calls[0][1]?.body));
     expect(body.generationConfig.thinkingConfig.thinkingLevel).toBe("HIGH");
   });
 
   it("abstains when a model cites a quote that does not exist in the student's source", async () => {
     vi.stubEnv("GEMINI_API_KEY", "test-key");
-    vi.stubEnv("GOOGLE_CLOUD_PROJECT", "cadas-test-project");
     const invalidEvidence = proposal();
     const dimensions = invalidEvidence.dimensions as Array<{ evidence: Array<{ quote: string }> }>;
     dimensions[0].evidence[0].quote = "Jawaban yang tidak pernah ditulis siswa.";
@@ -196,7 +191,6 @@ describe("CADAS Free Essay Evaluator contract", () => {
 
   it("overrides an optimistic model score when deterministic arithmetic detects a contradiction", async () => {
     vi.stubEnv("GEMINI_API_KEY", "test-key");
-    vi.stubEnv("GOOGLE_CLOUD_PROJECT", "cadas-test-project");
     const contradictoryContext = {
       ...context,
       response: {
@@ -232,7 +226,6 @@ describe("CADAS Free Essay Evaluator contract", () => {
 
   it("abstains on a model-declared ambiguous result and never invents confidence", async () => {
     vi.stubEnv("GEMINI_API_KEY", "test-key");
-    vi.stubEnv("GOOGLE_CLOUD_PROJECT", "cadas-test-project");
     mockGemini(proposal({ status: "needs_review", reviewReason: "Notasi tidak jelas." }));
     const result = await evaluateFreeEssay(context);
     expect(result).toMatchObject({ status: "needs_review", score: null, confidence: null });
@@ -240,7 +233,6 @@ describe("CADAS Free Essay Evaluator contract", () => {
 
   it("does not auto-score an answer whose reasoning is classified as invalid", async () => {
     vi.stubEnv("GEMINI_API_KEY", "test-key");
-    vi.stubEnv("GOOGLE_CLOUD_PROJECT", "cadas-test-project");
     mockGemini(proposal({ reasoningValidity: "invalid" }));
     const result = await evaluateFreeEssay(context);
     expect(result).toMatchObject({ status: "needs_review", score: null, outcome: "needs_review" });
@@ -252,7 +244,6 @@ describe("CADAS Free Essay Evaluator contract", () => {
 
   it("fails closed when a provider returns an error", async () => {
     vi.stubEnv("GEMINI_API_KEY", "test-key");
-    vi.stubEnv("GOOGLE_CLOUD_PROJECT", "cadas-test-project");
     vi.stubGlobal("fetch", vi.fn(async () => new Response("unavailable", { status: 503 })));
     await expect(evaluateFreeEssay(context)).rejects.toMatchObject({ code: "provider_unavailable" });
   });
