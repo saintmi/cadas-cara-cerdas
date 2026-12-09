@@ -4696,3 +4696,10 @@ Changes committed to the single `main` branch after the #748 baseline:
 - Commit `337b3ab516fc266aa3f552dc871fbd526cc4509d` corrects the locator to cover all radio inputs, uses `.first()` for the initial answer and `.nth(1)` for the alternate retry answer.
 - CI run #761 was created for this correction. At documentation time it was still running; no PASS claim is made until all jobs finish successfully.
 - Branch audit still shows only `main`. No production deployment or production database migration was performed.
+
+
+### 44.7 Standard response-type browser matrix — added, CI pending
+
+After run #761 passed, the browser acceptance suite was expanded to exercise each standard response type through a real iframe and verify the exact submission payload: single choice, multiple choice, short text, numeric, boolean, matching, and ordering. The Free Essay Composer/long-text path remains covered by its separate integration smoke because it has a distinct composer protocol.
+
+The new matrix is synthetic and verifies renderer/control-to-bridge serialization, not academic correctness or AI scoring. The next CI run must pass on the exact resulting commit before this increment is accepted. Offline/reconnect, generated-HTML security scanning, batch release gating, and H01 pilot remain outstanding. No production deployment or production database change is authorized by this work.
