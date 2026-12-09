@@ -43,10 +43,21 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!isAllowedLearningContentUri(row.content_uri)) return res.status(409).json({ error: "learning_content_origin_not_allowed" });
   const [answers, events] = await Promise.all([
     client.query(
-      `SELECT question_id,response,attempt_no,submitted_at
-         FROM cadas.answer_submissions
-        WHERE session_id=$1
-        ORDER BY submitted_at,attempt_no`,
+      `SELECT s.question_id,s.response,s.attempt_no,s.submitted_at,
+              CASE WHEN ar.id IS NULL THEN NULL ELSE jsonb_build_object(
+                'id',ar.id,'evaluatorType',ar.evaluator_type,'score',ar.score,
+                'maxScore',ar.max_score,'outcome',ar.outcome,'confidence',ar.confidence,
+                'rationale',ar.rationale,'createdAt',ar.created_at
+              ) END AS assessment
+         FROM cadas.answer_submissions s
+         LEFT JOIN LATERAL (
+           SELECT id,evaluator_type,score,max_score,outcome,confidence,rationale,created_at
+             FROM cadas.assessment_results
+            WHERE submission_id=s.id
+            ORDER BY created_at DESC LIMIT 1
+         ) ar ON true
+        WHERE s.session_id=$1
+        ORDER BY s.submitted_at,s.attempt_no`,
       [sessionId],
     ),
     client.query(
