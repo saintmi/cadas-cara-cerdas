@@ -448,6 +448,10 @@ try {
   }
   const corrected = await api("/api/teacher/reviews", cookies.teacher, { submissionId: answer8.data.submission.id, decision: "corrected", correctedScore: 80, notes: "CI teacher correction" });
   assert(corrected.status === 201, "teacher corrects long-text score");
+  const completion = await api("/api/learning/events", cookies.student, {
+    sessionId, eventId: randomUUID(), eventType: "session.completed", payload: { source: "ci_acceptance" },
+  });
+  assert(completion.status === 201, `session completion accepts all required items after teacher adjudication: ${completion.status} ${JSON.stringify(completion.data)}`);
   const mastery = await api("/api/teacher/mastery", cookies.teacher, { studentUserId: ids.student, competencyId: ids.competency, decision: "teacher_confirmed", notes: "CI mastery acceptance" });
   assert(mastery.status === 201, "teacher records evidence-scoped mastery decision");
 
@@ -458,7 +462,7 @@ try {
   const academicReport = await api("/api/learning/intelligence", cookies.academic);
   assert(academicReport.status === 200 && academicReport.data.reports?.some((x: any) => x.studentUserId === ids.student), "academic sees student intelligence");
   const finalSession = await owner.query("SELECT status FROM cadas.learning_sessions WHERE id=$1", [sessionId]);
-  assert(finalSession.rows[0]?.status === "assessed", "final learning session state reconciles in PostgreSQL");
+  assert(finalSession.rows[0]?.status === "submitted", "corrected completion event transitions assessed session to submitted");
   console.log("P2 HTTP API BACKTEST PASS: real Better Auth cookies, role-scoped endpoints, session create/resume and concurrency, canonical content validation, checkpoints, answer/event idempotency, concurrent duplicate submission/event, evaluator, teacher review/correction, mastery, intelligence report and PostgreSQL reconciliation.");
   }
 } finally {
