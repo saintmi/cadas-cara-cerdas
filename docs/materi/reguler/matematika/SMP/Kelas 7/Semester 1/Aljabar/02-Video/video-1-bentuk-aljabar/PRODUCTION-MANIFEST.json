@@ -1,0 +1,38 @@
+{
+  "chapter": "G07-M04",
+  "video": "V1",
+  "title": "Bentuk Aljabar",
+  "status": {
+    "narration_script": "complete",
+    "srt": "complete",
+    "timecodes": "draft",
+    "canva_slides": "generated",
+    "official_logo_imported": true,
+    "charon_voiceover": "not_generated",
+    "final_video": "not_generated",
+    "html_embed": "not_started"
+  },
+  "canva": {
+    "design_id": "DAHdPUEymow",
+    "edit_url": "https://canva.link/o89pnilr3t04py1",
+    "page_count": 9,
+    "width": 1920,
+    "height": 1080,
+    "logo_media_id": "MAHdPbh0FeA"
+  },
+  "branding": {
+    "logo": "docs/cadas-logo.png",
+    "website": "www.lescadas.net"
+  },
+  "voice": {
+    "provider": "CADAS Voice Studio",
+    "target_voice": "Charon",
+    "srt_file": "VIDEO-1.srt"
+  },
+  "checkpoint": {
+    "timecode": "00:01:27",
+    "question": "Sederhanakan 5a + 3a - 2a.",
+    "answer_in_video": false,
+    "interaction": "HTML checkpoint"
+  }
+}
