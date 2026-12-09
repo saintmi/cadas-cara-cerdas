@@ -240,7 +240,7 @@ async function cleanup() {
       [ids.student],
     );
     await client.query("DELETE FROM cadas.answer_submissions WHERE session_id IN (SELECT id FROM cadas.learning_sessions WHERE student_user_id=$1)", [ids.student]);
-    await client.query("DELETE FROM cadas.learning_events WHERE student_user_id=$1", [ids.student]);
+    await client.query("DELETE FROM cadas.learning_events WHERE student_user_id=$1 OR session_id IN (SELECT id FROM cadas.learning_sessions WHERE student_user_id=$1)", [ids.student]);
     await client.query("DELETE FROM cadas.mastery_decisions WHERE student_user_id=$1", [ids.student]);
     await client.query("DELETE FROM cadas.student_progress WHERE student_user_id=$1", [ids.student]);
     await client.query("DELETE FROM cadas.audit_logs WHERE actor_user_id=ANY($1::uuid[])", [[ids.admin,ids.teacher,ids.student,ids.guardian,ids.academic]]);
