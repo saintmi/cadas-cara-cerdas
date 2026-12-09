@@ -62,6 +62,23 @@ try {
   if (!submission || submission.questionId !== "DEMO-Q01" || submission.response?.selectedOption !== "A") {
     throw new Error("Player did not emit the expected first-answer submission payload.");
   }
+  await page.evaluate(() => document.querySelector("#player").contentWindow.postMessage({
+    type: "CADAS_ASSESSMENT_RESULT",
+    questionId: "DEMO-Q01",
+    assessment: { outcome: "incorrect", rationale: { feedback: "Belum tepat. Coba lagi." } },
+    aiEvaluation: null,
+  }, "*"));
+  await frame.locator('.card[data-index="0"] .feedback').getByText("Belum tepat. Coba lagi.").waitFor();
+  await radio.nth(1).check();
+  await first.locator(".save").click();
+  await page.waitForFunction(() => window.__cadasMessages.filter(message => message.type === "CADAS_SUBMISSION" && message.questionId === "DEMO-Q01").length === 2, null, { timeout: 5000 });
+  await page.evaluate(() => document.querySelector("#player").contentWindow.postMessage({
+    type: "CADAS_ASSESSMENT_RESULT",
+    questionId: "DEMO-Q01",
+    assessment: { outcome: "correct", rationale: { feedback: "Benar." } },
+    aiEvaluation: null,
+  }, "*"));
+  await frame.locator('.card[data-index="0"] .feedback').getByText("Benar.").waitFor();
 
   // A separate new unsaved response is checkpointed, matching real resume semantics.
   const second = frame.locator('.card[data-index="1"]');
@@ -89,7 +106,7 @@ try {
   observedMessages.push(...await page.evaluate(() => window.__cadasMessages));
   if (failures.length) throw new Error(failures.join("\\n"));
   console.log(JSON.stringify({ status: "PASS", checks: [
-    "locked-before-init", "init-unlocks", "answer-submission-payload",
+    "locked-before-init", "init-unlocks", "answer-submission-payload", "immediate-feedback", "same-item-correction-retry",
     "autosave-checkpoint-payload", "resume-restores-answer-and-draft",
     "completion-bridge", "no-page-errors",
   ] }, null, 2));
