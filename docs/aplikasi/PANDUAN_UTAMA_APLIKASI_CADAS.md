@@ -4839,3 +4839,30 @@ Perubahan provider ini tidak mengaktifkan evaluator di produksi dan tidak mengub
 - The required held-out gold dataset and approved labels/rubrics are not present in the repository. The benchmark specification requires a pilot corpus of at least 30–50 questions and 500 student-answer variants, with held-out evaluation; the Carbon challenger sample has its own minimum of 100. Synthetic-only fixtures cannot substitute for authentic/de-identified student work and academic gold labels.
 - Therefore `CADAS_AI_ESSAY_EVALUATION_ENABLED=false` and `CADAS_AI_ESSAY_BENCHMARK_APPROVED=false` must remain in force. No production deployment, evaluator activation, or production database migration is authorized by this status update.
 - Next engineering-safe step: provide a server-side, secret-redacting preflight runner that reports only key slot, model, HTTP status/category, and latency; then execute it in an authorized environment. Benchmark scoring and release approval remain contingent on the approved dataset and academic review.
+
+
+# ADDENDUM RELEASE 2026-12-09 — LARANGAN HTML LEGACY
+
+## Keputusan wajib sebelum publikasi
+
+1. **HTML lama dilarang digunakan kembali.** File HTML yang dibuat oleh generator/template versi terdahulu tidak boleh dipakai sebagai materi siswa, fallback, salinan deploy, atau sumber paket baru.
+2. Semua paket siswa untuk release baru wajib dibuat ulang dari sumber materi kanonis menggunakan generator dan template yang ditetapkan pada commit release final.
+3. Paket hasil regenerasi wajib memiliki identitas versi, manifest kanonis, metadata paket, serta status review/approval yang dapat ditelusuri. Paket tidak boleh dipublikasikan hanya karena file HTML berhasil dibuat.
+4. Setiap HTML baru wajib melewati validasi statis dan keamanan, termasuk tidak membocorkan answer key, validitas CSP hash, larangan script eksternal/event handler inline, serta batas iframe yang diizinkan.
+5. Uji browser wajib membuktikan penyimpanan dan pemulihan progres, pengumpulan jawaban, feedback, completion, serta ekspor hasil yang menjadi bagian dari spesifikasi paket.
+6. HTML lama harus dikarantina dari jalur publikasi. Jika paket lama belum mempunyai sumber kanonis yang dapat diregenerasi dan divalidasi, paket tersebut **tidak boleh dipublikasikan** sampai sumbernya dipulihkan dan HTML baru dibuat.
+7. Release artifact harus mencatat commit generator, versi template, package/version ID, hash file HTML, hasil validator, dan persetujuan akademik. Hash HTML yang dipublikasikan harus cocok dengan artifact yang lulus pengujian.
+
+## Gate larangan HTML lama
+
+Release dinyatakan gagal apabila salah satu kondisi berikut terjadi:
+- artifact publikasi berasal dari HTML lama;
+- paket tidak dapat ditautkan ke sumber kanonis dan versi generator/template;
+- validator atau browser acceptance belum lulus pada artifact yang sama dengan artifact publikasi;
+- terdapat fallback diam-diam ke HTML lama saat generator, storage, atau jaringan gagal.
+
+Jika paket baru belum tersedia, sistem harus menampilkan status belum tersedia/menunggu regenerasi; jangan menyajikan HTML lama sebagai pengganti.
+
+## Dampak operasional
+
+Larangan ini berlaku untuk seluruh mata pelajaran, kelas, paket reguler, TKA, latihan lanjutan, preview, dan materi yang diunggah guru. HTML historis boleh dipertahankan hanya sebagai arsip non-publik untuk audit; tidak boleh dijalankan oleh siswa atau diikutkan ke deployment produksi.
