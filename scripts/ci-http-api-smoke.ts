@@ -270,6 +270,13 @@ async function cleanup() {
     await client.query("DELETE FROM cadas.mastery_decisions WHERE student_user_id=$1", [ids.student]);
     await client.query("DELETE FROM cadas.student_progress WHERE student_user_id=$1", [ids.student]);
     await client.query("DELETE FROM cadas.audit_logs WHERE actor_user_id=ANY($1::uuid[])", [[ids.admin,ids.teacher,ids.student,ids.guardian,ids.academic]]);
+    // Remove session-linked telemetry immediately before its parent rows. Keep this
+    // final FK cleanup adjacent to the session delete so any events emitted by
+    // preceding cleanup triggers cannot leave an orphaned reference.
+    await client.query(
+      "DELETE FROM cadas.learning_events WHERE session_id IN (SELECT id FROM cadas.learning_sessions WHERE student_user_id=$1)",
+      [ids.student],
+    );
     await client.query("DELETE FROM cadas.learning_sessions WHERE student_user_id=$1", [ids.student]);
     await client.query("DELETE FROM cadas.assignments WHERE id=ANY($1::uuid[])", [[ids.assignment,ids.assignmentConcurrent]]);
     await client.query("DELETE FROM cadas.class_members WHERE class_id=$1", [ids.classId]);
