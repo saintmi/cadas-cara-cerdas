@@ -82,13 +82,16 @@ Ketentuan:
 
 ## Menjalankan benchmark
 
-Konfigurasi server-only:
+Konfigurasi server-only untuk Gemini Developer API:
 
-- `GEMINI_API_KEY`
-- `GOOGLE_CLOUD_PROJECT`
-- `GOOGLE_CLOUD_LOCATION=global` (atau `us` / `eu` yang didukung)
-- `FREE_ESSAY_BENCHMARK_FILE` (path JSONL)
-- `FREE_ESSAY_BENCHMARK_OUTPUT` (path laporan JSON, opsional)
+- `GOOGLE_API_KEY_1` sampai `GOOGLE_API_KEY_50` dan/atau `GEMINI_API_KEY_1` sampai `GEMINI_API_KEY_50`.
+- Fallback satu key: `GEMINI_API_KEY` atau `GOOGLE_API_KEY`.
+- Setiap key mengidentifikasi Google Cloud project pemiliknya; tidak diperlukan satu `GOOGLE_CLOUD_PROJECT` bersama.
+- Gunakan key dari project berbeda bila memang ingin memanfaatkan kuota project yang berbeda. Beberapa key dalam project yang sama tetap berbagi kuota project.
+- `FREE_ESSAY_BENCHMARK_FILE` (path JSONL).
+- `FREE_ESSAY_BENCHMARK_OUTPUT` (path laporan JSON, opsional).
+
+Key wajib disimpan hanya di environment server (Vercel Production/Preview sesuai target pengujian), tidak boleh ditulis ke dataset, log, HTML, atau artefak benchmark. Runner menggunakan endpoint `generativelanguage.googleapis.com/v1beta/models/{model}:generateContent` dan mengirim key melalui header `x-goog-api-key`.
 
 Perintah:
 
@@ -103,9 +106,23 @@ Opsional:
 
 Benchmark menjalankan Neon pada semua kasus dan Carbon pada sampel terdistribusi. Laporan tidak menyimpan teks jawaban mentah; hanya ID kasus, gold label, skor/outcome, latensi, dan alasan abstain.
 
-## Akses model
+## Akses model dan preflight provider
 
-Gemini 4 Neon/Carbon menggunakan endpoint Gemini Enterprise di Vertex AI, bukan endpoint Gemini Developer API lama. Google menyatakan Neon tersedia bagi pelanggan enterprise terverifikasi di wilayah tertentu. Sebelum live benchmark, pastikan project Google Cloud telah memperoleh akses model, billing/API aktif, dan key/credential yang sesuai. Kegagalan akses harus dilaporkan sebagai kegagalan konfigurasi/provider; jangan mengganti model diam-diam.
+Implementasi CADAS saat ini menggunakan **Gemini Developer API** (API key), bukan Vertex AI. Model yang dikonfigurasi:
+
+- `gemini-4-neon`: evaluator utama, `thinkingLevel: XHIGH`.
+- `gemini-4-carbon`: challenger benchmark, `thinkingLevel: HIGH`.
+
+Google mendokumentasikan XHIGH untuk Gemini 4 Neon dan HIGH sebagai tingkat yang didukung pada Gemini 4 Carbon. Gemini 4 menggunakan `thinkingLevel`; jangan mengirim `thinkingBudget` karena dapat menghasilkan HTTP 400. Rujukan: https://docs.cloud.google.com/gemini/platform/models/capabilities/thinking
+
+Sebelum benchmark penuh, lakukan preflight berbiaya rendah terhadap key pool:
+1. Pastikan setiap slot yang dimaksud untuk digunakan benar-benar terisi; daftar nama variabel saja bukan bukti key valid.
+2. Uji model Neon dan Carbon secara terpisah menggunakan prompt sintetis non-siswa.
+3. Catat hanya nomor slot, model, status HTTP, latensi, dan kategori error. Jangan catat key, prompt privat, atau respons mentah.
+4. Pastikan key dari project berbeda benar-benar mengarah ke project dan kuota yang dimaksud. Jangan menyimpulkan jumlah project hanya dari jumlah key.
+5. Jika model/key ditolak atau kuota habis, hentikan pengujian dan laporkan sebagai kegagalan provider/configuration; jangan mengganti model diam-diam.
+
+Ketersediaan model, kuota, billing, dan akses API tetap harus diverifikasi pada project pemilik masing-masing key. Keberadaan 50 nama environment variable di Vercel bukan bukti bahwa 50 nilainya terisi atau valid. Kegagalan akses harus dilaporkan sebagai kegagalan konfigurasi/provider; jangan mengganti model diam-diam.
 
 ## Mengaktifkan fitur setelah lulus
 
