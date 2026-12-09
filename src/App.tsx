@@ -335,6 +335,8 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
   const [staff, setStaff] = useState<Array<{id:string;display_name:string;email:string;role:string}>>([]);
   const [catalog, setCatalog] = useState<{subjects:Array<{id:string;name:string}>;programs:Array<{id:string;name:string}>;academicLevels:Array<{id:string;education_level:string;grade:number}>;features?:{academicRole:boolean}}>({subjects:[],programs:[],academicLevels:[]});
   const [academicOverview, setAcademicOverview] = useState<{active_students:number;active_teachers:number;active_classes:number;pending_submissions:number;awaiting_mastery_review:number;teacher_confirmed:number;developing:number;active_competencies:number;packageStatuses:Array<{publication_status:string;total:number}>} | null>(null);
+  const [mediaJobs, setMediaJobs] = useState<Array<{id:string;lesson_code:string;video_code:string;job_type:string;status:string;voice?:string|null;model?:string|null;asset_url?:string|null;asset_sha256?:string|null;created_at:string}>>([]);
+  const [mediaForm, setMediaForm] = useState({lessonCode:"G07-M04",videoCode:"V1",jobType:"voiceover",sourceText:"",voice:"Charon",model:"gemini-3.8-flash-lite-tts",credentialSlot:""});
   const [notice, setNotice] = useState("");
   const [oneTimePassword, setOneTimePassword] = useState("");
   const [busyId, setBusyId] = useState("");
@@ -353,6 +355,9 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
     if (profile.role !== "guardian") {
       tasks.push(api<{classes:ClassItem[]}>("/api/classes").then(v => setClasses(v.classes)));
       tasks.push(api<{assignments:Assignment[]}>("/api/assignments").then(v => setAssignments(v.assignments)));
+    }
+    if (["super_admin","admin","academic"].includes(profile.role)) {
+      tasks.push(api<{jobs:typeof mediaJobs}>("/api/media/voice-studio").then(v => setMediaJobs(v.jobs)));
     }
     if (profile.role === "super_admin" || profile.role === "admin") {
       tasks.push(api<{packages:Array<{package_version_id:string;version:string;package_type:string;publication_status:string;title:string}>}>("/api/packages").then(v => setPackageVersions(v.packages)));
@@ -477,6 +482,39 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
       setCompetencyForm({code:"",name:"",subjectId:"",academicLevelId:"",description:""});
       await refresh();
     } catch { setNotice("Kompetensi gagal dibuat. Periksa kode dan mata pelajaran."); }
+  }
+
+  async function generateMedia(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setNotice(""); setBusyId("media-generation");
+    try {
+      const result = await api<{job:{id:string;status:string;asset_url?:string}}>("/api/media/voice-studio", {
+        method:"POST",
+        body:JSON.stringify({
+          idempotencyKey:crypto.randomUUID(),
+          lessonCode:mediaForm.lessonCode,
+          videoCode:mediaForm.videoCode,
+          jobType:mediaForm.jobType,
+          sourceText:mediaForm.sourceText,
+          voice:mediaForm.voice,
+          model:mediaForm.model,
+          ...(mediaForm.credentialSlot ? {credentialSlot:Number(mediaForm.credentialSlot)} : {}),
+        }),
+      });
+      setNotice("Media berhasil dibuat dan disimpan. Job "+result.job.id+" · status "+result.job.status+".");
+      await refresh();
+    } catch (error) {
+      setNotice("Produksi media gagal: "+(error instanceof Error ? error.message : "periksa konfigurasi Voice Studio."));
+    } finally { setBusyId(""); }
+  }
+
+  async function decideMedia(jobId:string, decision:"approved"|"rejected") {
+    setBusyId(jobId); setNotice("");
+    try {
+      await api("/api/media/voice-studio",{method:"PATCH",body:JSON.stringify({jobId,decision})});
+      setNotice(decision==="approved" ? "Aset media disetujui." : "Aset media ditolak.");
+      await refresh();
+    } catch { setNotice("Keputusan review media gagal disimpan."); }
+    finally { setBusyId(""); }
   }
 
   async function createPackage(event: FormEvent<HTMLFormElement>) {
@@ -710,6 +748,36 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
               </div>
               <button className="submit-button">Simpan kompetensi</button>
             </form>
+          </section>
+        )}
+
+        {(profile.role === "super_admin" || profile.role === "admin" || profile.role === "academic") && (
+          <section className="dashboard-panel package-panel">
+            <h2>Produksi audio pembelajaran · Voice Studio</h2>
+            <p className="login-description">CADAS mengirim naskah/SRT dari server, menyimpan WAV ke Blob, dan mencatat versi serta checksum. Gunakan voice Charon. Periksa audio sebelum menyetujui aset.</p>
+            <form onSubmit={generateMedia}>
+              <div className="form-grid">
+                <div><label>Kode materi / lesson</label><input required value={mediaForm.lessonCode} onChange={e=>setMediaForm({...mediaForm,lessonCode:e.target.value})}/></div>
+                <div><label>Kode video</label><input required value={mediaForm.videoCode} onChange={e=>setMediaForm({...mediaForm,videoCode:e.target.value})}/></div>
+                <div><label>Jenis produksi</label><select value={mediaForm.jobType} onChange={e=>setMediaForm({...mediaForm,jobType:e.target.value})}><option value="voiceover">Voiceover dari SRT (timeline)</option><option value="tts">Narasi dari teks</option></select></div>
+                <div><label>Voice</label><select value={mediaForm.voice} onChange={e=>setMediaForm({...mediaForm,voice:e.target.value})}><option value="Charon">Charon · default CADAS</option><option value="Kore">Kore</option><option value="Aoede">Aoede</option><option value="Orus">Orus</option></select></div>
+                <div><label>Model</label><select value={mediaForm.model} onChange={e=>setMediaForm({...mediaForm,model:e.target.value})}><option value="gemini-3.8-flash-lite-tts">Gemini 3.8 Flash-Lite TTS</option><option value="gemini-3.8-flash-tts">Gemini 3.8 Flash TTS</option></select></div>
+                <div><label>Nomor project Google (opsional)</label><input type="number" min="1" max="152" value={mediaForm.credentialSlot} onChange={e=>setMediaForm({...mediaForm,credentialSlot:e.target.value})} placeholder="Default terkonfigurasi"/></div>
+              </div>
+              <label>{mediaForm.jobType==="voiceover" ? "Isi SRT lengkap" : "Naskah narasi"}</label>
+              <textarea required rows={10} maxLength={30000} value={mediaForm.sourceText} onChange={e=>setMediaForm({...mediaForm,sourceText:e.target.value})} placeholder={mediaForm.jobType==="voiceover" ? "1\\n00:00:00,000 --> 00:00:10,000\\nNarasi..." : "Tempel naskah narasi yang sudah disetujui..."}/>
+              <button className="submit-button" disabled={busyId==="media-generation" || !mediaForm.sourceText.trim()}>{busyId==="media-generation" ? "Memproduksi audio…" : "Generate audio ke CADAS"}</button>
+            </form>
+            <div className="package-review-list">
+              <h3>Riwayat produksi dan persetujuan</h3>
+              {mediaJobs.length ? mediaJobs.map(job=><article className="data-row" key={job.id}>
+                <div><strong>{job.lesson_code} · {job.video_code} · {job.job_type}</strong><small>{job.status} · {job.voice ?? "—"} · {job.model ?? "—"} · {new Date(job.created_at).toLocaleString("id-ID")}</small>
+                  {job.asset_url && <a href={job.asset_url} target="_blank" rel="noreferrer">Dengarkan / buka WAV</a>}
+                  {job.asset_sha256 && <small>SHA-256: {job.asset_sha256}</small>}
+                </div>
+                {job.status==="generated" && <div className="row-actions"><button className="small-button" disabled={busyId===job.id} onClick={()=>decideMedia(job.id,"approved")}>Setujui</button><button className="small-button secondary" disabled={busyId===job.id} onClick={()=>decideMedia(job.id,"rejected")}>Tolak</button></div>}
+              </article>) : <p className="empty-state">Belum ada hasil produksi Voice Studio.</p>}
+            </div>
           </section>
         )}
 
