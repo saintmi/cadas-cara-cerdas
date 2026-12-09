@@ -70,6 +70,34 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(409).json({ error: "session_not_accepting_events" });
     }
 
+    if (parsed.data.eventType === "session.completed") {
+      const completion = await client.query(
+        `WITH required_questions AS (
+           SELECT q->>'id' AS question_id
+             FROM jsonb_array_elements(COALESCE($2::jsonb->'questions','[]'::jsonb)) q
+            WHERE COALESCE(q->>'required','true') <> 'false'
+         ), latest_assessments AS (
+           SELECT DISTINCT ON (s.question_id) s.question_id, ar.outcome
+             FROM cadas.answer_submissions s
+             JOIN cadas.assessment_results ar ON ar.submission_id=s.id
+            WHERE s.session_id=$1
+            ORDER BY s.question_id,s.attempt_no DESC,ar.created_at DESC
+         )
+         SELECT rq.question_id
+           FROM required_questions rq
+           LEFT JOIN latest_assessments la ON la.question_id=rq.question_id
+          WHERE la.outcome IS DISTINCT FROM 'correct'
+          ORDER BY rq.question_id`,
+        [parsed.data.sessionId, JSON.stringify(session.rows[0].manifest)],
+      );
+      if (completion.rowCount) {
+        return res.status(409).json({
+          error: "required_items_not_corrected",
+          incompleteQuestionIds: completion.rows.map((row) => row.question_id),
+        });
+      }
+    }
+
     const inserted = await client.query(
       `INSERT INTO cadas.learning_events
          (event_id,session_id,student_user_id,package_version_id,event_type,occurred_at,payload)
