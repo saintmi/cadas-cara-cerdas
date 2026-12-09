@@ -223,13 +223,14 @@ function makePrompt(context: EssayEvaluationContext, deterministicChecks: EssayM
 let geminiKeyCursor = 0;
 
 function configuredGeminiKeys(): string[] {
-  const numberedKeys = Array.from({ length: 50 }, (_, index) =>
-    process.env[`GOOGLE_API_KEY_${index + 1}`]?.trim() ??
-    process.env[`GEMINI_API_KEY_${index + 1}`]?.trim()
-  ).filter((key): key is string => Boolean(key));
+  const numberedKeys = Array.from({ length: 50 }, (_, index) => {
+    const googleKey = process.env[`GOOGLE_API_KEY_${index + 1}`]?.trim();
+    const geminiKey = process.env[`GEMINI_API_KEY_${index + 1}`]?.trim();
+    return googleKey || geminiKey || undefined;
+  }).filter((key): key is string => Boolean(key));
   const pool = [...new Set(numberedKeys)];
   if (pool.length) return pool;
-  const legacyKey = process.env.GEMINI_API_KEY?.trim() ?? process.env.GOOGLE_API_KEY?.trim();
+  const legacyKey = process.env.GEMINI_API_KEY?.trim() || process.env.GOOGLE_API_KEY?.trim();
   return legacyKey ? [legacyKey] : [];
 }
 
