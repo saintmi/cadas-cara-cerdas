@@ -4714,23 +4714,23 @@ The static HTML validator now requires the CSP meta policy and independently rec
 
 CI #773 and #774 exposed a validator parsing defect: the CSP meta content was truncated at the single quotes used inside CSP directives. Commit 2ed1d717346625b4108f2c7ae228340abc524cba changed the parser to read the complete double-quoted attribute and validate directive tokens independently. CI #775 passed all four jobs on that exact SHA. The generated player browser smoke and separate MathLive integration smoke passed there; the full policy still requires deployed-origin header verification before release.
 
-Offline/reconnect remains a separate acceptance item. Current application code persists pending events, submissions, and checkpoints in session-scoped localStorage before attempting network delivery, then retries when the browser emits `online`. However, reload/resume while offline, storage quota failure, browser/device eviction, and durable server reconciliation after reconnect have not yet been proven by an end-to-end offline browser test. Do not describe the platform as fully offline-capable; current evidence supports a best-effort offline outbox while an already-open learning session remains loaded.
+Offline/reconnect has now been tested for an already-open, authorized session: CI #785 takes Chromium offline, queues a checkpoint from the learning iframe, restores connectivity, and verifies that the queue drains and the authoritative session API returns the persisted draft. This proves best-effort checkpoint replay for that path only. Offline reload/resume, storage quota failure, browser/device eviction, and multi-device conflict resolution remain unproven; do not describe the platform as fully offline-capable.
 
 
-### 44.9 Offline/reconnect browser acceptance — test added, validation in progress
+### 44.9 Offline/reconnect browser acceptance — PASS for loaded-session checkpoint replay
 
-A real application-level browser journey is being added to the existing authenticated P4 browser harness. It opens the assigned learning player, sends a checkpoint from the cross-origin learning iframe while Chromium is offline, verifies the session-scoped localStorage outbox, restores connectivity, waits for the queue to drain, and reads the authoritative session API to prove the draft was persisted. The test uses the existing disposable CI PostgreSQL fixtures and does not touch production data.
+A real application-level browser journey is now part of the authenticated P4 browser harness. It opens the assigned learning player, sends a checkpoint from the cross-origin learning iframe while Chromium is offline, verifies the session-scoped localStorage outbox, restores connectivity, waits for the queue to drain, and reads the authoritative session API to prove the draft was persisted. The test uses disposable CI PostgreSQL fixtures and does not touch production data. CI #785 passed all four jobs on SHA 21faa5c3310a530fe67f864ac000c07426f5e3e9.
 
 The first attempts found and corrected test-harness issues:
 - The Playwright test file is TypeScript-checked under the server tsconfig, so browser-side expressions are passed as Playwright string expressions and inferred callback parameters are explicitly typed.
 - The synthetic iframe now posts the actual CADAS_CHECKPOINT message to its parent; a previous fixture version listened for a parent message that the test never sent.
 - The offline API route abort is scoped to /api/learning/*; assignment creation and authentication remain online.
 
-Do not mark offline/reconnect PASS until the complete run passes on one SHA. This test currently covers an already-open, authorized session and a checkpoint replay. It does not prove offline reload/resume, browser storage eviction recovery, quota exhaustion recovery, or multi-device conflict resolution. Those remain distinct acceptance cases.
+The tested loaded-session checkpoint replay is PASS on the SHA above. This does not prove offline reload/resume, browser storage eviction recovery, quota exhaustion recovery, offline login, or multi-device conflict resolution. Those remain distinct acceptance cases.
 
-### 44.10 Vercel security configuration regression test — added, CI pending
+### 44.10 Vercel security configuration regression test — PASS in CI
 
-A repository test now checks the committed vercel.json security-header configuration for CSP restrictions, frame-ancestors none, MIME sniffing protection, referrer policy, clickjacking protection, camera/microphone/geolocation restrictions, MathLive static-asset cross-origin loading policy, and the authenticated API dispatcher rewrite. The test is wired into the validate CI job.
+A repository test now checks the committed vercel.json security-header configuration for CSP restrictions, frame-ancestors none, MIME sniffing protection, referrer policy, clickjacking protection, camera/microphone/geolocation restrictions, MathLive static-asset cross-origin loading policy, and the authenticated API dispatcher rewrite. It passed in the validate job of CI #785 on SHA 21faa5c3310a530fe67f864ac000c07426f5e3e9.
 
 This is a configuration regression test, not proof of headers on the live domain. The current Vercel production deployment inspected during this pass still points to an older commit (d13be5da192c5182cd86cb326ef9c89f21773800), while the current source candidate is newer. Do not claim the current security headers are live until an authorized deployment and deployed-response verification are completed.
 
@@ -4741,3 +4741,29 @@ The Library copy of CADAS_Kelas4_Semester1_Bab1_H01_Misi_Kurir_Angka.html was re
 The production handoff inventory identifies a Canva candidate containing a 5.074 practice slide while the supplied HTML/script/video materials use 5.608. This source-version/content discrepancy must be resolved before freezing canonical lesson data. The existing video master is silent; the muxed MP4 is only a candidate until full narration listening and academic/technical review are complete. No YouTube URL or release approval exists.
 
 Engineering may prepare the backend integration contract and test harness, but must not silently convert the prototype into an approved production package or invent the missing approval. Owner/academic acceptance after engineering handoff is not an engineering CI blocker.
+
+
+### 44.12 CADAS production database and migration ledger — read-only verification
+
+The CADAS production Neon project is cadas-matematika (project ID dark-silence-00178421), branch main (br-misty-snow-bicc290w). The project currently has exactly one branch. This is distinct from the FRTS Neon project super-dew-05104749; do not use the FRTS project when inspecting or changing CADAS.
+
+Read-only inspection of the CADAS production branch on 9 December 2026 confirmed:
+- Schema cadas exists with 31 base tables.
+- All 31 cadas tables have both ENABLE ROW LEVEL SECURITY and FORCE ROW LEVEL SECURITY.
+- The restricted cadas_app_runtime role exists and is NOSUPERUSER/NOBYPASSRLS with login enabled.
+- The CADAS migration ledger currently ends at 0018_monotonic_teacher_review_sequence.
+- Migrations 0019_free_essay_ai_evaluator and 0020_teacher_adjudicated_session_completion are present in the repository and pass clean-PostgreSQL CI migration tests, but are not yet applied to production.
+
+No production migration, role change, or data mutation was performed in this audit. Apply migrations 0019–0020 only after the release decision, backup/compatibility checks, and explicit production-migration approval. The repository branch audit also confirms GitHub has only main.
+
+### 44.13 Current CI candidate and deployment separation
+
+CI #785 completed SUCCESS with all four jobs PASS on SHA 21faa5c3310a530fe67f864ac000c07426f5e3e9:
+- validate
+- learning-intelligence
+- learning-http-api
+- learning-browser-e2e
+
+This run includes typecheck, clean-PostgreSQL migrations and RLS proofs, dependency audits, generator/static HTML/CSP validation, Vercel security-config regression checks, batch generator isolation, standard response-type matrix, generated player Chromium checks, MathLive integration smoke, HTTP assessment lifecycle, multi-role browser journeys, and loaded-session offline checkpoint replay.
+
+The Vercel production deployment still points to commit d13be5da192c5182cd86cb326ef9c89f21773800, not this CI candidate. The Vercel project has Git deployments disabled. Therefore a green CI run does not mean the new code or security headers are live. No production deployment was made.
