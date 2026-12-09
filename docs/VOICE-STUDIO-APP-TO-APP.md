@@ -78,9 +78,10 @@ Migration 0021_media_generation_jobs.sql menambahkan registry cadas.media_genera
 - CADAS main commit yang diuji: `71a41de28576731d7fe6068effd5495cb729c163`.
 - GitHub Actions CADAS CI run #824: **success**.
 - CADAS Voice Studio production deployment dari commit `44302675d7b6dbcd0dd6d8bfd0b83e44e1fd5a47`: **READY**, dengan alias production `cadas-voice-studio.vercel.app`.
-- Di Vercel Production CADAS, hanya `CADAS_VOICE_STUDIO_URL` yang sudah terdaftar. `CADAS_VOICE_STUDIO_TOKEN` dan `CADAS_VOICE_STUDIO_BYPASS` belum terdaftar; karena itu panggilan server-to-server belum dapat diuji.
-- Migration dan registry produksi sudah aktif, tetapi endpoint tidak boleh dinyatakan siap end-to-end sampai kedua secret tersedia dan smoke test autentikasi, TTS, Blob persistence, serta metadata Neon lulus.
+- Pemeriksaan konfigurasi Vercel Production terbaru menemukan `CADAS_VOICE_STUDIO_URL`, `CADAS_VOICE_STUDIO_TOKEN`, `CADAS_VOICE_STUDIO_BYPASS`, dan `BLOB_READ_WRITE_TOKEN` terdaftar pada proyek CADAS. Nilai secret tidak dibaca atau dicetak. Pada proyek Voice Studio, `CADAS_AUTOMATION_TOKEN` juga terdaftar.
+- Keberadaan nama variabel belum membuktikan nilainya cocok atau diterima oleh layanan. Smoke test tanpa sesi CADAS masih menghasilkan 401 (perilaku yang diharapkan); panggilan autentikasi server-to-server, TTS Charon, penyimpanan Blob, dan metadata Neon belum berhasil diverifikasi secara end-to-end.
 - Belum ada WAV Charon nyata yang dihasilkan dalam pipeline ini. Belum ada MP4 final.
+- Deck Canva Video 1 terverifikasi memiliki 9 halaman, 1920×1080. Integrasi Canva yang tersedia menolak pembuatan video karena membutuhkan paket Canva berbayar yang mendukung fitur video; belum ada ekspor slide final yang tersimpan di repo atau Blob.
 
 ## Video pipeline end-to-end
 
