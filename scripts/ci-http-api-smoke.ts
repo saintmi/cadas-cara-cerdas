@@ -205,8 +205,14 @@ async function runBrowserRoleJourneys() {
     await studentPage.context().setOffline(true);
     simulateOffline = true;
     await learningFrame!.evaluate("window.parent.postMessage({ type: 'CADAS_CHECKPOINT', drafts: { Q01: { selectedOption: 'A' } } }, '*')");
-    const storageKey = await studentPage.waitForFunction("() => Object.keys(localStorage).find(key => key.startsWith('cadas:learning-outbox:')) ?? ''").then((handle: any) => handle.jsonValue());
-    await studentPage.waitForFunction("key => { const raw = localStorage.getItem(key); return !!raw && JSON.parse(raw).some(item => item.path === '/api/learning/checkpoint'); }", storageKey);
+    const storageKey = await studentPage.waitForFunction((prefix: string) => {
+      const storage = (globalThis as any).localStorage;
+      return Object.keys(storage).find((key: string) => key.startsWith(prefix)) ?? false;
+    }, "cadas:learning-outbox:").then((handle: any) => handle.jsonValue());
+    await studentPage.waitForFunction((key: string) => {
+      const raw = (globalThis as any).localStorage.getItem(key);
+      return !!raw && JSON.parse(raw).some((item: any) => item.path === "/api/learning/checkpoint");
+    }, storageKey);
     assert(!!storageKey, "offline checkpoint is durably queued in the session-scoped browser outbox");
     await studentPage.context().setOffline(false);
     simulateOffline = false;
