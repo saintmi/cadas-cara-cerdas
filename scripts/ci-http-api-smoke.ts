@@ -216,9 +216,9 @@ async function runBrowserRoleJourneys() {
     assert(!!storageKey, "offline checkpoint is durably queued in the session-scoped browser outbox");
     await studentPage.context().setOffline(false);
     simulateOffline = false;
-    await studentPage.waitForFunction("key => !localStorage.getItem(key)", storageKey);
+    await studentPage.waitForFunction((key: string) => !(globalThis as any).localStorage.getItem(key), storageKey);
     const sessionId = storageKey.slice("cadas:learning-outbox:".length);
-    const reconciled = await studentPage.evaluate("async id => { const response = await fetch('/api/learning/session?sessionId=' + encodeURIComponent(id)); const body = await response.json(); return response.ok && body.session?.resume_state?.drafts?.Q01?.selectedOption === 'A'; }", sessionId);
+    const reconciled = await studentPage.evaluate(async (id: string) => { const response = await fetch("/api/learning/session?sessionId=" + encodeURIComponent(id)); const body = await response.json() as any; return response.ok && body.session?.resume_state?.drafts?.Q01?.selectedOption === "A"; }, sessionId);
     assert(reconciled, "offline checkpoint is replayed after reconnect and reconciled by the authoritative session API");
     await studentPage.getByRole("button", { name: /Kembali ke dashboard/ }).waitFor();
     await studentPage.getByRole("button", { name: /Kembali ke dashboard/ }).click();
