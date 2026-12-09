@@ -32,6 +32,8 @@ type JobRow = {
   provider: string | null;
   lesson_code: string;
   video_code: string;
+  source_sha256: string;
+  job_type: string;
 };
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -105,21 +107,21 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const jobId = randomUUID();
   const created = await withActor(actor, async (client) => {
     const existing = await client.query(
-      "SELECT id, status, asset_url, asset_sha256, asset_size_bytes, voice, model, provider, lesson_code, video_code, source_sha256 FROM cadas.media_generation_jobs WHERE idempotency_key=$1",
+      "SELECT id, status, asset_url, asset_sha256, asset_size_bytes, voice, model, provider, lesson_code, video_code, source_sha256, job_type FROM cadas.media_generation_jobs WHERE idempotency_key=$1",
       [input.idempotencyKey],
     );
     if (existing.rowCount) return { existing: existing.rows[0] as JobRow };
     const inserted = await client.query(
       `INSERT INTO cadas.media_generation_jobs
-        (id, idempotency_key, lesson_code, video_code, job_type, status, source_text, source_sha256, created_by)
-       VALUES ($1,$2,$3,$4,$5,'generating',$6,$7,$8)
+        (id, idempotency_key, lesson_code, video_code, job_type, status, source_text, source_sha256, model, voice, created_by)
+       VALUES ($1,$2,$3,$4,$5,'generating',$6,$7,$8,$9,$10)
        ON CONFLICT (idempotency_key) DO NOTHING
        RETURNING id`,
-      [jobId, input.idempotencyKey, input.lessonCode, input.videoCode, input.jobType, input.sourceText, sourceSha256, actor.appUserId],
+      [jobId, input.idempotencyKey, input.lessonCode, input.videoCode, input.jobType, input.sourceText, sourceSha256, input.model ?? null, input.voice, actor.appUserId],
     );
     if (!inserted.rowCount) {
       const retry = await client.query(
-        "SELECT id, status, asset_url, asset_sha256, asset_size_bytes, voice, model, provider, lesson_code, video_code, source_sha256 FROM cadas.media_generation_jobs WHERE idempotency_key=$1",
+        "SELECT id, status, asset_url, asset_sha256, asset_size_bytes, voice, model, provider, lesson_code, video_code, source_sha256, job_type FROM cadas.media_generation_jobs WHERE idempotency_key=$1",
         [input.idempotencyKey],
       );
       return { existing: retry.rows[0] as JobRow };
@@ -130,7 +132,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if ("existing" in created) {
     const existing = created.existing;
     if (existing.source_sha256 !== sourceSha256 || existing.lesson_code !== input.lessonCode ||
-        existing.video_code !== input.videoCode || existing.status === "failed") {
+        existing.video_code !== input.videoCode || existing.job_type !== input.jobType ||
+        (existing.model && existing.model !== (input.model ?? null)) ||
+        (existing.voice && existing.voice !== input.voice) || existing.status === "failed") {
       return res.status(409).json({ error: "idempotency_key_conflict", jobId: existing.id, status: existing.status });
     }
     if (existing.status === "generated" || existing.status === "approved") {
