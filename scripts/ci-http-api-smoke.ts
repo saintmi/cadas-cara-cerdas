@@ -148,6 +148,7 @@ async function runBrowserRoleJourneys() {
   const browser = await chromium.launch({ headless: true });
   const origin = "http://127.0.0.1:4173";
   const errors: string[] = [];
+  let simulateOffline = false;
   try {
     let ready = false;
     for (let i = 0; i < 80; i++) {
@@ -159,9 +160,13 @@ async function runBrowserRoleJourneys() {
       const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
       page.setDefaultTimeout(10000);
       page.on("pageerror", (error: Error) => errors.push(error.message));
+      await page.route("**/ci-material.html", async (route: any) => {
+        await route.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: "<!doctype html><html lang=\"id\"><head><meta charset=\"utf-8\"><title>CI Offline Fixture</title></head><body><script>window.addEventListener(\"message\",event=>{if(event.source!==parent||event.data?.type!==\"CI_TEST_CHECKPOINT\")return;parent.postMessage({type:\"CADAS_CHECKPOINT\",drafts:{Q01:{selectedOption:\"A\"}}},event.origin);});</script></body></html>" });
+      });
       await page.route("**/api/**", async (route: any) => {
         const request = route.request();
         const incoming = new URL(request.url());
+        if (simulateOffline && incoming.pathname.startsWith("/api/learning/")) { await route.abort("failed"); return; }
         const requestHeaders = request.headers();
         const upstream = await fetch(`${baseUrl}${incoming.pathname}${incoming.search}`, {
           method: request.method(),
@@ -194,6 +199,21 @@ async function runBrowserRoleJourneys() {
     assert((await studentPage.locator(".dashboard-title").innerText()).includes("CI."), "student dashboard is rendered from real session");
     await studentPage.getByRole("heading", { name: "Tugas belajar" }).waitFor();
     await studentPage.getByRole("button", { name: "Mulai / lanjutkan" }).click();
+    await studentPage.locator("iframe.learning-frame").waitFor();
+    const learningFrame = studentPage.frames().find(frame => frame.url().includes("/ci-material.html"));
+    assert(!!learningFrame, "learning resource iframe loaded from the canonical content URI");
+    await studentPage.context().setOffline(true);
+    simulateOffline = true;
+    await learningFrame!.evaluate(() => window.parent.postMessage({ type: "CI_TEST_CHECKPOINT" }, "*"));
+    const storageKey = await studentPage.evaluate(() => Object.keys(localStorage).find(key => key.startsWith("cadas:learning-outbox:")) ?? "");
+    await studentPage.waitForFunction(key => { const raw = localStorage.getItem(key); return !!raw && JSON.parse(raw).some((item: any) => item.path === "/api/learning/checkpoint"); }, storageKey);
+    assert(!!storageKey, "offline checkpoint is durably queued in the session-scoped browser outbox");
+    await studentPage.context().setOffline(false);
+    simulateOffline = false;
+    await studentPage.waitForFunction(key => !localStorage.getItem(key), storageKey);
+    const sessionId = storageKey.slice("cadas:learning-outbox:".length);
+    const reconciled = await studentPage.evaluate(async id => { const response = await fetch("/api/learning/session?sessionId=" + encodeURIComponent(id)); const body = await response.json(); return response.ok && body.session?.resume_state?.drafts?.Q01?.selectedOption === "A"; }, sessionId);
+    assert(reconciled, "offline checkpoint is replayed after reconnect and reconciled by the authoritative session API");
     await studentPage.getByRole("button", { name: /Kembali ke dashboard/ }).waitFor();
     await studentPage.getByRole("button", { name: /Kembali ke dashboard/ }).click();
     await studentPage.getByRole("heading", { name: "Learning Intelligence · 6 dimensi" }).waitFor();
