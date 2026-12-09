@@ -50,9 +50,9 @@ try {
     }, "*");
   });
 
-  const radio = first.locator('input[type="radio"]').first();
+  const radio = first.locator('input[type="radio"]');
   const checkbox = first.locator('input[type="checkbox"]').first();
-  if (await radio.count()) await radio.check();
+  if (await radio.count()) await radio.first().check();
   else if (await checkbox.count()) await checkbox.check();
   else await first.locator("input[type=number],textarea").first().fill("42");
   await first.locator(".save").click();
