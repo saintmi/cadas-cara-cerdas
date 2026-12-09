@@ -133,7 +133,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const existing = created.existing;
     if (existing.source_sha256 !== sourceSha256 || existing.lesson_code !== input.lessonCode ||
         existing.video_code !== input.videoCode || existing.job_type !== input.jobType ||
-        (existing.model && existing.model !== (input.model ?? null)) ||
+        (input.model && existing.model && existing.model !== input.model) ||
         (existing.voice && existing.voice !== input.voice) || existing.status === "failed") {
       return res.status(409).json({ error: "idempotency_key_conflict", jobId: existing.id, status: existing.status });
     }
