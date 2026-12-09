@@ -64,7 +64,7 @@
   ],
   "functions": {
     "api/dispatch.ts": {
-      "maxDuration": 60
+      "maxDuration": 300
     }
   }
 }
