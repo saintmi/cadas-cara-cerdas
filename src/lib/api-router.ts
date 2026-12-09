@@ -22,6 +22,7 @@ const routes:Record<string,Loader>={
 "/api/learning/sessions":()=>import("../../api-handlers/learning/sessions.js"),
 "/api/learning/submissions":()=>import("../../api-handlers/learning/submissions.js"),
 "/api/me":()=>import("../../api-handlers/me.js"),
+"/api/media/voice-studio":()=>import("../../api-handlers/media/voice-studio.js"),
 "/api/packages":()=>import("../../api-handlers/packages/index.js"),
 "/api/packages/publish":()=>import("../../api-handlers/packages/publish.js"),
 "/api/packages/review":()=>import("../../api-handlers/packages/review.js"),
