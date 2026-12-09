@@ -223,10 +223,13 @@ function makePrompt(context: EssayEvaluationContext, deterministicChecks: EssayM
 let geminiKeyCursor = 0;
 
 function configuredGeminiKeys(): string[] {
-  const pool = Array.from({ length: 50 }, (_, index) => process.env[`GOOGLE_API_KEY_${index + 1}`]?.trim())
-    .filter((key): key is string => Boolean(key));
+  const numberedKeys = Array.from({ length: 50 }, (_, index) =>
+    process.env[`GOOGLE_API_KEY_${index + 1}`]?.trim() ??
+    process.env[`GEMINI_API_KEY_${index + 1}`]?.trim()
+  ).filter((key): key is string => Boolean(key));
+  const pool = [...new Set(numberedKeys)];
   if (pool.length) return pool;
-  const legacyKey = process.env.GEMINI_API_KEY?.trim();
+  const legacyKey = process.env.GEMINI_API_KEY?.trim() ?? process.env.GOOGLE_API_KEY?.trim();
   return legacyKey ? [legacyKey] : [];
 }
 
@@ -236,12 +239,10 @@ async function callGemini(
   deterministicChecks: EssayMathCheck[],
 ): Promise<{ proposal: EssayModelProposal; latencyMs: number; thinkingLevel: "XHIGH" | "HIGH" }> {
   const apiKeys = configuredGeminiKeys();
-  const projectId = process.env.GOOGLE_CLOUD_PROJECT;
-  const location = process.env.GOOGLE_CLOUD_LOCATION ?? "global";
-  if (!apiKeys.length || !projectId || !["global", "us", "eu"].includes(location)) {
+  if (!apiKeys.length) {
     throw new EssayEvaluatorError(
       "provider_not_configured",
-      "Gemini 4 requires GOOGLE_API_KEY_1..GOOGLE_API_KEY_50 (or legacy GEMINI_API_KEY), GOOGLE_CLOUD_PROJECT, and a supported GOOGLE_CLOUD_LOCATION.",
+      "Gemini Developer API requires GOOGLE_API_KEY_1..GOOGLE_API_KEY_50 or GEMINI_API_KEY_1..GEMINI_API_KEY_50 (legacy: GEMINI_API_KEY).",
     );
   }
 
@@ -253,7 +254,7 @@ async function callGemini(
     const apiKey = apiKeys[(firstKey + attempt) % apiKeys.length];
     try {
       response = await fetch(
-        `https://aiplatform.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/locations/${encodeURIComponent(location)}/publishers/google/models/${modelId}:generateContent`,
+        `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent`,
         {
           method: "POST",
           headers: {
