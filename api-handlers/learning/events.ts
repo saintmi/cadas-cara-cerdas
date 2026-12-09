@@ -66,7 +66,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(200).json({ event: row, duplicate: true });
     }
 
-    if (session.rows[0].status !== "in_progress") {
+    if (session.rows[0].status !== "in_progress" &&
+        !(parsed.data.eventType === "session.completed" && session.rows[0].status === "assessed")) {
       return res.status(409).json({ error: "session_not_accepting_events" });
     }
 
@@ -77,16 +78,27 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
              FROM jsonb_array_elements(COALESCE($2::jsonb->'questions','[]'::jsonb)) q
             WHERE COALESCE(q->>'required','true') <> 'false'
          ), latest_assessments AS (
-           SELECT DISTINCT ON (s.question_id) s.question_id, ar.outcome
+           SELECT DISTINCT ON (s.question_id) s.question_id, ar.outcome, tr.decision
              FROM cadas.answer_submissions s
-             JOIN cadas.assessment_results ar ON ar.submission_id=s.id
+             JOIN LATERAL (
+               SELECT outcome FROM cadas.assessment_results
+                WHERE submission_id=s.id
+                ORDER BY created_at DESC LIMIT 1
+             ) ar ON true
+             LEFT JOIN LATERAL (
+               SELECT decision FROM cadas.teacher_reviews
+                WHERE submission_id=s.id
+                ORDER BY review_sequence DESC LIMIT 1
+             ) tr ON true
             WHERE s.session_id=$1
-            ORDER BY s.question_id,s.attempt_no DESC,ar.created_at DESC
+            ORDER BY s.question_id,s.attempt_no DESC
          )
          SELECT rq.question_id
            FROM required_questions rq
            LEFT JOIN latest_assessments la ON la.question_id=rq.question_id
           WHERE la.outcome IS DISTINCT FROM 'correct'
+            AND la.decision IS DISTINCT FROM 'confirmed'
+            AND la.decision IS DISTINCT FROM 'corrected'
           ORDER BY rq.question_id`,
         [parsed.data.sessionId, JSON.stringify(session.rows[0].manifest)],
       );
