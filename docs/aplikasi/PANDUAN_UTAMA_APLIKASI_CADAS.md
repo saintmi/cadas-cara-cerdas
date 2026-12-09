@@ -4705,3 +4705,13 @@ After run #761 passed, the browser acceptance suite was expanded to exercise eac
 The new matrix is synthetic and verifies renderer/control-to-bridge serialization, not academic correctness or AI scoring. The next CI run must pass on the exact resulting commit before this increment is accepted. Offline/reconnect, generated-HTML security scanning, batch release gating, and H01 pilot remain outstanding. No production deployment or production database change is authorized by this work.
 
 - Follow-up correction before acceptance: the ordering fixture's textarea input was changed to contain an actual newline, matching the generator's line-based ordering parser. The first matrix CI run is still in progress; its result must be checked separately from the corrected commit's run.
+
+### 44.8 Hash-based CSP for generated HTML — implementation added, CI pending
+
+The HTML5 generator now emits a restrictive Content Security Policy using SHA-256 hashes calculated from the exact trusted inline runtime and stylesheet bytes. The generated policy sets `default-src 'none'`, allows only the hashed inline runtime and stylesheet, restricts `frame-src` to the privacy-enhanced YouTube origin, and disables object sources, base URI changes, and form submissions. No unsafe-inline or unsafe-eval exception is introduced.
+
+The static HTML validator now requires the CSP meta policy and independently recomputes both hashes from the generated HTML. A mismatch fails validation. This is a meta-delivered policy for the generated document; it does not replace response-header controls such as `frame-ancestors`, nor does it prove hosting-origin isolation or production HTTP security headers.
+
+CI run #773 is the first full acceptance run for this change. Do not mark CSP accepted until all four jobs pass on the same candidate SHA and a real browser test confirms that the generated runtime, assessment bridge, MathLive integration, and allowed video embed continue to work under the policy.
+
+Offline/reconnect remains a separate acceptance item. Current application code persists pending events, submissions, and checkpoints in session-scoped localStorage before attempting network delivery, then retries when the browser emits `online`. However, reload/resume while offline, storage quota failure, browser/device eviction, and durable server reconciliation after reconnect have not yet been proven by an end-to-end offline browser test. Do not describe the platform as fully offline-capable; current evidence supports a best-effort offline outbox while an already-open learning session remains loaded.
