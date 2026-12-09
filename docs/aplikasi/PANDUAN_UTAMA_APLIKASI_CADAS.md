@@ -4767,3 +4767,19 @@ CI #785 completed SUCCESS with all four jobs PASS on SHA 21faa5c3310a530fe67f864
 This run includes typecheck, clean-PostgreSQL migrations and RLS proofs, dependency audits, generator/static HTML/CSP validation, Vercel security-config regression checks, batch generator isolation, standard response-type matrix, generated player Chromium checks, MathLive integration smoke, HTTP assessment lifecycle, multi-role browser journeys, and loaded-session offline checkpoint replay.
 
 The Vercel production deployment still points to commit d13be5da192c5182cd86cb326ef9c89f21773800, not this CI candidate. The Vercel project has Git deployments disabled. Therefore a green CI run does not mean the new code or security headers are live. No production deployment was made.
+
+
+### 44.14 Parallel production-readiness pass — 9 December 2026
+
+Read-only production verification and safe configuration cleanup completed:
+
+- GitHub repository `saintmi/cadas-cara-cerdas` has only the `main` branch. The current main head is `7614afbe8d0f4e5bf0545ce14de360896b72b67e`; CI #786 completed successfully with all four jobs (`validate`, `learning-intelligence`, `learning-http-api`, `learning-browser-e2e`) passing.
+- Production Neon project `dark-silence-00178421`, branch `br-misty-snow-bicc290w`, still has only `main`. All 31 `cadas` base tables have ENABLE and FORCE ROW LEVEL SECURITY. A direct read-only connection as `cadas_app_runtime` confirmed NOSUPERUSER/NOBYPASSRLS, zero visible `app_users` rows without actor context, no DELETE privilege, and no membership in the assessment-executor or RLS-guard roles.
+- Application API handlers were inspected for privileged database-pool use. Auth uses the owner pool only for Better Auth's `auth` schema; actor resolution and application data routes use the restricted runtime connection / `withActor`. Package upload performs role validation and Blob storage without writing `cadas.*` rows.
+- The production migration ledger remains at `0018_monotonic_teacher_review_sequence`. Migrations `0019_free_essay_ai_evaluator` and `0020_teacher_adjudicated_session_completion` exist in the repository and are included in clean-PostgreSQL CI tests, but are not applied to production.
+- Neon lists one manual snapshot, `pre-cadas-migrations-0013-0018-2026-12-08`, and no automatic snapshot schedule. Creating a current pre-migration snapshot was rejected with `snapshots limit exceeded`. The existing snapshot was not deleted; no production migration was run.
+- Vercel's latest production deployment is READY but still points to `d13be5da192c5182cd86cb326ef9c89f21773800`, not the current main/CI candidate. Git deployments are disabled. No production deployment was made; live-origin security-header verification remains outstanding because the domain response was not accessible to the audit client.
+- The production environment lacks `GOOGLE_CLOUD_PROJECT`, which the essay evaluator requires. The two essay-evaluation gates were explicitly set to `false` pending a locked held-out benchmark and academic approval. The one-time `CADAS_BOOTSTRAP_ADMIN_PASSWORD` value was blanked after verifying one active `super_admin` account. These environment changes take effect on the next deployment.
+- Offline browser acceptance proves checkpoint queue/replay for an already-open authorized session only. Offline reload/resume, storage quota/eviction recovery, and multi-device conflict resolution remain separate acceptance gaps.
+
+No production data was modified. The only production-side change in this pass was safe Vercel environment cleanup/feature-gate hardening. Next required owner action: resolve Neon snapshot capacity (or approve a separately verified backup mechanism) and provide the correct Google Cloud project ID before any evaluator activation.
