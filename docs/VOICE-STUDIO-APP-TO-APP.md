@@ -48,12 +48,12 @@ Job yang sudah dihasilkan dengan idempotency key yang sama dikembalikan tanpa me
 ## Environment CADAS yang harus tersedia
 
 Server-side Vercel Production variables (jangan gunakan prefix VITE_):
-- CADAS_VOICE_STUDIO_URL=https://cadas-voice-studio.vercel.app
+- CADAS_VOICE_STUDIO_URL=https://cadas-voice-studio.vercel.app — sudah terpasang di Production.
 - CADAS_VOICE_STUDIO_TOKEN — sama dengan token automation di Voice Studio.
 - CADAS_VOICE_STUDIO_BYPASS — automation bypass secret milik deployment Voice Studio.
-- BLOB_READ_WRITE_TOKEN sudah digunakan CADAS package upload; pastikan scope token mencakup storage CADAS.
+- BLOB_READ_WRITE_TOKEN — sudah digunakan CADAS package upload; pastikan scope token mencakup storage CADAS.
 
-Voice Studio tetap mempertahankan Deployment Protection. Jangan membuka endpoint generation untuk publik. Jika salah satu env tidak ada, API CADAS mengembalikan 503 tanpa mencoba mengirim kredensial ke browser. Fungsi dispatcher CADAS diberi maxDuration 300 detik agar sesuai dengan batas maksimum route voiceover Voice Studio (300 detik); bila provider lebih lama, job gagal dengan status tercatat dan tidak boleh dianggap selesai.
+Voice Studio tetap mempertahankan Deployment Protection. Jangan membuka endpoint generation untuk publik. Jika salah satu env integrasi tidak ada, API CADAS mengembalikan 503 tanpa mencoba mengirim kredensial ke browser. Fungsi dispatcher CADAS diberi maxDuration 300 detik agar sesuai dengan batas maksimum route voiceover Voice Studio (300 detik); bila provider lebih lama, job gagal dengan status tercatat dan tidak boleh dianggap selesai.
 
 ## Database dan RLS
 
@@ -65,11 +65,22 @@ Migration 0021_media_generation_jobs.sql menambahkan registry cadas.media_genera
 - RLS ENABLE + FORCE;
 - policy SELECT/INSERT/UPDATE untuk aktor privileged CADAS; tidak ada grant DELETE bagi runtime.
 
-Migration harus diuji pada clean PostgreSQL CI. Terapkan ke production hanya setelah backup baru tersedia. Neon saat ini menolak snapshot baru karena batas snapshot tercapai; snapshot lama berasal sebelum migrasi 0019–0020 sehingga tidak boleh dianggap sebagai backup terkini.
+**Status production (9 Desember 2026):**
+- Snapshot sebelum migrasi berhasil dibuat: `pre-cadas-0021-media-generation-2026-12-09`.
+- Migration `0021_media_generation_jobs` sudah diterapkan pada database produksi `neondb`, schema `cadas`, branch Neon `main`.
+- Verifikasi RLS ENABLE + FORCE dan tiga policy berhasil.
+- Runtime role memiliki SELECT, INSERT, UPDATE; hak DELETE dicabut dan diverifikasi tidak tersedia.
+- Jumlah tabel dasar pada schema `cadas`: 32.
+- Tidak dibuat branch atau database Neon baru.
 
 ## Status operasional
 
-Kode endpoint dan migration sudah ditambahkan ke main. Migration belum diterapkan ke production, dan env machine-to-machine CADAS belum diverifikasi. Karena itu endpoint belum boleh dianggap aktif sampai migration 0021 dan empat env di atas tersedia serta smoke test lulus.
+- CADAS main commit yang diuji: `71a41de28576731d7fe6068effd5495cb729c163`.
+- GitHub Actions CADAS CI run #824: **success**.
+- CADAS Voice Studio production deployment dari commit `44302675d7b6dbcd0dd6d8bfd0b83e44e1fd5a47`: **READY**, dengan alias production `cadas-voice-studio.vercel.app`.
+- Di Vercel Production CADAS, hanya `CADAS_VOICE_STUDIO_URL` yang sudah terdaftar. `CADAS_VOICE_STUDIO_TOKEN` dan `CADAS_VOICE_STUDIO_BYPASS` belum terdaftar; karena itu panggilan server-to-server belum dapat diuji.
+- Migration dan registry produksi sudah aktif, tetapi endpoint tidak boleh dinyatakan siap end-to-end sampai kedua secret tersedia dan smoke test autentikasi, TTS, Blob persistence, serta metadata Neon lulus.
+- Belum ada WAV Charon nyata yang dihasilkan dalam pipeline ini. Belum ada MP4 final.
 
 ## Video pipeline end-to-end
 
@@ -83,5 +94,7 @@ Voiceover WAV saja belum menjadi video. Setiap video harus memiliki:
 7. pemeriksaan manusia untuk pelafalan, matematika, visual, dan checkpoint;
 8. approval, versioning, dan penyimpanan Blob;
 9. integrasi URL final ke HTML package/version; jangan menulis placeholder sebagai URL final.
+
+Renderer MP4 belum diimplementasikan. Canva deck Video 1 sudah tersedia sebagai desain 16:9, 1920×1080, 9 halaman, tetapi ekspor visual halaman belum tersimpan di repo/storage. Karena itu tahap rendering harus menunggu aset visual yang benar-benar diekspor dan WAV yang sudah diverifikasi; jangan membuat video dari placeholder.
 
 Checkpoint yang memerlukan jawaban siswa harus tetap menjadi interaksi HTML. Video berhenti/menyisakan jeda sesuai SRT; HTML menampilkan soal, menerima jawaban, lalu melanjutkan video. Jangan memasukkan jawaban checkpoint ke dalam video.
