@@ -43,7 +43,7 @@ try {
     async card => card.locator('input[type="number"]').fill("125"),
     async card => card.locator('input[type="radio"][value="false"]').check(),
     async card => card.locator("textarea").fill("L1=R1"),
-    async card => card.locator("textarea").fill("B\\nA"),
+    async card => card.locator("textarea").fill("B\nA"),
   ];
   for (let i = 0; i < expected.length; i++) {
     const [questionId, response] = expected[i];
@@ -57,7 +57,7 @@ try {
       throw new Error(questionId + " payload mismatch: " + JSON.stringify(actual) + " expected " + JSON.stringify(response));
     }
   }
-  if (errors.length) throw new Error(errors.join("\\n"));
+  if (errors.length) throw new Error(errors.join("\n"));
   console.log(JSON.stringify({ status: "PASS", responseTypes: expected.map(([id]) => id), checks: expected.length }, null, 2));
 } catch (error) {
   console.error(error instanceof Error ? error.stack : String(error));
