@@ -1117,6 +1117,28 @@ For each item, the student-facing feedback should normally contain only:
 
 Do not expose answer keys, private rubrics, hidden reference solutions, model prompts, or internal evaluator reasoning. Never invent a definitive wrong/correct verdict when evidence is insufficient. In such cases, request a clearer response or record an exception for teacher review.
 
+
+### 42.2A — Dua kewajiban respons langsung setelah setiap jawaban
+
+Keputusan ini memiliki dua kewajiban yang terpisah dan sama-sama wajib:
+
+**A. Direct response untuk setiap jawaban.** Setiap kali siswa mengirim jawaban pada satu soal, sistem harus segera memberikan respons yang terlihat pada soal tersebut—baik jawaban benar, salah, tidak lengkap, maupun belum dapat dinilai. Respons tidak boleh ditunda sampai siswa menyelesaikan seluruh lembar latihan atau seluruh sesi. Untuk jawaban benar, berikan konfirmasi singkat dan penguatan yang relevan; untuk jawaban salah/tidak lengkap, tunjukkan bagian yang perlu diperbaiki; untuk jawaban yang belum dapat dinilai, jelaskan langkah berikutnya tanpa berpura-pura telah menilai.
+
+**B. Direct correction untuk jawaban yang perlu diperbaiki.** Jika jawaban salah atau belum memenuhi bukti yang diwajibkan, siswa langsung diarahkan memperbaikinya pada alur dan konteks soal yang sama. Siswa tidak diminta mengingat koreksi untuk dikerjakan nanti, tidak diarahkan menyelesaikan seluruh soal dahulu, dan tidak boleh kehilangan konteks kesalahannya karena berpindah halaman.
+
+Kedua kewajiban ini berangkat dari keputusan pedagogis bahwa perhatian siswa mudah teralihkan. Jeda antara kesalahan, feedback, dan perbaikan meningkatkan risiko siswa mengabaikan koreksi atau tidak kembali melakukan perbaikan. Karena itu, feedback dan tindakan berikutnya harus hadir saat soal dan proses berpikir siswa masih berada dalam fokusnya.
+
+### 42.2B — Standar pengalaman dan transisi antarkeadaan
+
+Pada setiap submit, HTML Learning Player harus mempertahankan jawaban siswa dan menampilkan status yang jelas: `checking`, `correct`, `needs_correction`, `clarification_required`, `teacher_review`, atau status teknis yang setara. Status menunggu harus terlihat dan tidak boleh tampak seperti aplikasi membeku. Setelah hasil evaluasi tersimpan di backend:
+
+- jika benar dan bukti item telah cukup, tampilkan konfirmasi lalu izinkan lanjut;
+- jika salah/tidak lengkap, tetap di item yang sama dan tampilkan feedback serta aksi perbaikan;
+- jika jawaban memerlukan langkah/alasan, minta bukti yang hilang pada item itu atau verifikasi terkait;
+- jika penilaian tidak pasti, minta klarifikasi atau arahkan ke review—jangan mengunci siswa tanpa penjelasan dan jangan mengarang hasil.
+
+Navigasi manual, tombol next, refresh, atau pesan dari iframe tidak boleh melewati status penilaian yang belum selesai. Backend adalah otoritas status item dan sesi. Untuk menghindari gangguan fokus, feedback harus ringkas, langsung dapat ditindaklanjuti, sesuai usia, dan tidak membuka jawaban lengkap sebelum siswa diberi kesempatan berpikir.
+
 ## 42.3 Guided correction and adaptive remediation
 
 An incorrect or incomplete response starts a correction loop on the same item. The progression should be adaptive rather than a rigid script:
@@ -1130,6 +1152,17 @@ An incorrect or incomplete response starts a correction loop on the same item. T
 The system should escalate based on repeated error patterns, not only a fixed attempt count. Any attempt thresholds, hint policy, session time safeguards, or special accommodations must be configurable and academically reviewed. A student must never be trapped in an endless retry loop. When repeated effort is not productive, the AI should change instructional strategy and record a teacher follow-up need.
 
 Do not reveal the complete answer immediately after the first mistake. The objective is to support student thinking, not train the student to wait for the answer.
+
+
+### 42.3A — Perbaikan harus terjadi saat itu juga dan pada soal yang sama
+
+Untuk jawaban yang salah/tidak lengkap, tindakan default adalah **perbaikan langsung sebelum siswa mengerjakan soal wajib berikutnya**. Siswa tetap berada pada soal yang sama; AI memberikan satu petunjuk atau pertanyaan per langkah, kemudian siswa mengirim percobaan berikutnya. Setiap percobaan menjadi evidence baru yang append-only. Siswa tidak boleh diminta menunggu sampai akhir sesi untuk mengulang atau mengandalkan ingatan terhadap feedback sebelumnya.
+
+Perbaikan langsung bukan berarti AI langsung memberikan kunci jawaban. AI harus mempertahankan usaha berpikir siswa melalui koreksi terarah, petunjuk bertahap, contoh mikro yang lebih sederhana, atau remediasi prasyarat sesuai pola kesalahan. Setelah jawaban awal diperbaiki, sistem meminta bukti tambahan hanya jika tujuan kompetensi memang membutuhkan langkah, alasan, pemilihan metode, atau transfer. Jangan menambah soal transfer secara mekanis pada setiap item yang hanya mengukur pengenalan/ingatan.
+
+Jika siswa mengulang kesalahan yang sama, AI harus mengubah pendekatan pengajaran, bukan mengulang pesan identik. Jika usaha berulang tidak produktif, sistem masuk ke status bantuan/remediasi atau tindak lanjut guru yang eksplisit; jangan membuat loop tanpa akhir. Status ini bukan kelulusan palsu dan bukan alasan untuk menghapus percobaan yang telah terjadi.
+
+**Aturan sesi:** semua item wajib harus mencapai status penyelesaian yang ditentukan sebelum sesi standar dinyatakan selesai. Untuk item berskor yang diwajibkan, targetnya 100% corrected completion. First-attempt score, jumlah percobaan, hint dependency, dan transfer evidence tetap disimpan terpisah. Pencapaian 100% corrected completion tidak boleh ditampilkan sebagai nilai kemampuan awal atau sertifikasi formal mastery.
 
 ## 42.4 Per-item completion and session completion
 
@@ -1484,6 +1517,8 @@ No temporary execution report, alternate blueprint, or strategy duplicate should
 | D-31 | Practice completion, transfer evidence, and teacher-confirmed formal mastery remain separate states. |
 | D-32 | CADAS Les remains active product priority; CADAS Free Resource is a later-phase strategy. |
 | D-33 | The main application guide is the single source of truth; the application docs folder is limited to the main guide and its README.
+| D-34 | Every submitted answer receives immediate, visible, item-level feedback; feedback is not deferred to the end of the worksheet/session. |
+| D-35 | An incorrect/incomplete answer is corrected immediately on the same item before the student proceeds to the next required item; retries remain append-only and use adaptive remediation. |
 
 ---
 
