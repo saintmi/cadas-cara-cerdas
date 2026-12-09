@@ -1,9 +1,9 @@
-import type { VercelRequest, VercelResponse } from "../../../src/lib/vercel-types.js";
+import type { VercelRequest, VercelResponse } from "../../src/lib/vercel-types.js";
 import { createHash, randomUUID } from "node:crypto";
 import { put } from "@vercel/blob";
 import { z } from "zod";
-import { withActor } from "../../../src/lib/app-db.js";
-import { getCadasActor, toRequestHeaders } from "../../../src/lib/server-auth.js";
+import { withActor } from "../../src/lib/app-db.js";
+import { getCadasActor, toRequestHeaders } from "../../src/lib/server-auth.js";
 
 const generateSchema = z.object({
   idempotencyKey: z.string().uuid(),
