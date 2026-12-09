@@ -119,7 +119,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     );
     if (!inserted.rowCount) {
       const retry = await client.query(
-        "SELECT id, status, asset_url, asset_sha256, asset_size_bytes, voice, model, provider, lesson_code, video_code FROM cadas.media_generation_jobs WHERE idempotency_key=$1",
+        "SELECT id, status, asset_url, asset_sha256, asset_size_bytes, voice, model, provider, lesson_code, video_code, source_sha256 FROM cadas.media_generation_jobs WHERE idempotency_key=$1",
         [input.idempotencyKey],
       );
       return { existing: retry.rows[0] as JobRow };
