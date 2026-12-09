@@ -124,6 +124,17 @@ jobs:
             exit 1
           fi
           node --input-type=module -e "import fs from 'node:fs'; const r=JSON.parse(fs.readFileSync('/tmp/cadas-batch/report-rerun.json','utf8')); if(r.totals.unchanged!==2 || r.totals.failed!==1) throw new Error('Idempotent rerun acceptance failed: '+JSON.stringify(r.totals)); console.log('HTML5 BATCH PASS: parallel generation, per-package failure isolation, report and unchanged-output skip');"
+      - name: Generate response-type matrix fixture
+        run: |
+          node --input-type=module -e "import fs from 'node:fs'; const p=JSON.parse(fs.readFileSync('docs/produksi/CANONICAL_LESSON_DATA.template.json','utf8')); p.questions=[{id:'MATRIX-SINGLE',responseType:'single_choice',prompt:'Pilih satu.',options:[{id:'A',text:'A'},{id:'B',text:'B'}]},{id:'MATRIX-MULTI',responseType:'multiple_choice',prompt:'Pilih beberapa.',options:[{id:'A',text:'A'},{id:'B',text:'B'}]},{id:'MATRIX-SHORT',responseType:'short_text',prompt:'Jawab singkat.'},{id:'MATRIX-NUMERIC',responseType:'numeric',prompt:'Masukkan angka.'},{id:'MATRIX-BOOLEAN',responseType:'boolean',prompt:'Benar atau salah?'},{id:'MATRIX-MATCH',responseType:'matching',prompt:'Pasangkan.',options:[{id:'L1',text:'Kiri'},{id:'R1',text:'Kanan'}]},{id:'MATRIX-ORDER',responseType:'ordering',prompt:'Urutkan.',options:[{id:'A',text:'Pertama'},{id:'B',text:'Kedua'}]}]; fs.writeFileSync('/tmp/cadas-response-matrix.json',JSON.stringify(p));"
+          npm run material:generate -- /tmp/cadas-response-matrix.json /tmp/cadas-response-matrix.html
+      - name: Exercise every standard response type in Chromium
+        env:
+          CADAS_RESPONSE_MATRIX_HTML: /tmp/cadas-response-matrix.html
+        run: |
+          PLAYWRIGHT_MODULE="$(find ~/.npm/_npx -path '*/node_modules/playwright/index.mjs' -print -quit)"
+          test -n "$PLAYWRIGHT_MODULE"
+          PLAYWRIGHT_MODULE="$PLAYWRIGHT_MODULE" node scripts/ci-player-response-matrix.mjs
       # Run inside a real iframe so parent.postMessage follows the production bridge.
       - name: Exercise generated HTML player in Chromium
         env:
