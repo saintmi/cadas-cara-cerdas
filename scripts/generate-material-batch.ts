@@ -2,7 +2,6 @@ import { createHash } from "node:crypto";
 import { access, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, basename, resolve, isAbsolute } from "node:path";
 import { spawn } from "node:child_process";
-import { fileURLToPath } from "node:url";
 import { validateCanonicalManifest } from "../src/lib/learning-contract.js";
 
 type BatchEntry = { input: string; output: string };
