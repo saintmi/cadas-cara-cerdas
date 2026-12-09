@@ -4783,3 +4783,48 @@ Read-only production verification and safe configuration cleanup completed:
 - Offline browser acceptance proves checkpoint queue/replay for an already-open authorized session only. Offline reload/resume, storage quota/eviction recovery, and multi-device conflict resolution remain separate acceptance gaps.
 
 No production data was modified. The only production-side change in this pass was safe Vercel environment cleanup/feature-gate hardening. Next required owner action: resolve Neon snapshot capacity (or approve a separately verified backup mechanism) and provide the correct Google Cloud project ID before any evaluator activation.
+
+---
+
+# 27. GEMINI PROVIDER CONFIGURATION — FREE ESSAY EVALUATOR
+
+## 27.1 Provider selection
+
+Free Essay Evaluator menggunakan **Gemini Developer API** melalui endpoint:
+
+`https://generativelanguage.googleapis.com/v1beta/models/{MODEL_ID}:generateContent`
+
+Provider ini dipilih agar setiap API key dapat membawa identitas project Google Cloud asalnya sendiri. Request tidak dipasangkan ke satu `GOOGLE_CLOUD_PROJECT` atau `GOOGLE_CLOUD_LOCATION` bersama seperti pola Vertex AI resource URL. Kuota, billing, akses model, dan pembatasan tetap mengikuti project serta jenis key yang digunakan.
+
+Jangan mencampur key Gemini Developer API dengan endpoint Vertex AI. Jika kelak CADAS menggunakan Vertex AI, implementasikan provider terpisah dengan konfigurasi project/location dan autentikasi Vertex AI yang eksplisit.
+
+## 27.2 Multi-project key pool
+
+Konfigurasi mendukung sampai 50 key bernomor:
+
+- `GOOGLE_API_KEY_1` sampai `GOOGLE_API_KEY_50`, atau
+- `GEMINI_API_KEY_1` sampai `GEMINI_API_KEY_50`.
+
+Untuk kompatibilitas, satu key tunggal juga dapat menggunakan `GEMINI_API_KEY` atau `GOOGLE_API_KEY`. Jika pool bernomor tersedia, pool tersebut diprioritaskan. Jangan menyimpan secret dalam repository, log, laporan benchmark, atau data jawaban siswa.
+
+Setiap key dapat berasal dari project berbeda. Key pool merotasi key saat menerima penolakan autentikasi/otorisasi atau rate limit (HTTP 401, 403, 429). Rotasi tidak menjamin kuota tak terbatas: setiap project tetap tunduk pada limit, billing, kebijakan, dan ketersediaan modelnya sendiri. Pastikan key dibuat untuk Gemini API dan restriction-nya mengizinkan Generative Language API.
+
+## 27.3 Model selection
+
+- Primary evaluator: `gemini-4-neon`.
+- Benchmark challenger: `gemini-4-carbon`, hanya melalui entry point benchmark eksplisit; tidak dipanggil otomatis untuk setiap siswa.
+- `gemini-4-hydrogen` dapat dievaluasi sebagai kandidat efisiensi melalui benchmark terpisah, bukan diganti otomatis tanpa hasil uji.
+
+Model dan ketersediaannya harus diverifikasi ulang terhadap dokumentasi Google sebelum perubahan konfigurasi produksi. Nama model yang tersedia tidak otomatis membuktikan kualitas akademik atau kelayakan penilaian CADAS.
+
+## 27.4 Production safety
+
+`CADAS_AI_ESSAY_EVALUATION_ENABLED` dan `CADAS_AI_ESSAY_BENCHMARK_APPROVED` harus tetap `false` sampai:
+1. Key pool diuji tanpa menampilkan atau mengekspor secret.
+2. Endpoint dan model berhasil dipanggil dari lingkungan server.
+3. Benchmark held-out memenuhi ambang penerimaan yang ditetapkan.
+4. False acceptance untuk jawaban kritis memenuhi batas nol.
+5. Tim akademik menyetujui hasil dan rubrik.
+6. Guru tetap menjadi pemutus akhir untuk kasus yang memerlukan review.
+
+Perubahan provider ini tidak mengaktifkan evaluator di produksi dan tidak mengubah keputusan akademik atau rubrik.
