@@ -4625,3 +4625,49 @@ Sesi engineering dianggap selesai untuk diserahkan jika:
 - Tidak ada branch tambahan, Neon branch tambahan, atau perubahan production DB untuk kebutuhan ini.
 - Satu dokumen ini tetap menjadi sumber kebenaran; README hanya indeks dan governance.
 
+
+
+## 44. EXECUTION LOG — HTML5 MASS PRODUCTION (9 DECEMBER 2026)
+
+### 44.1 Delivered in repository
+
+Implemented on `main`:
+- `scripts/generate-material-batch.ts`: concurrent batch runner with configurable concurrency 1–8, canonical validation before generation, per-package error isolation, SHA-256 input/output fingerprints, temporary output followed by atomic rename, report JSON, and unchanged-output skip on rerun.
+- `package.json`: `material:generate:batch` command.
+- `.github/workflows/ci.yml`: synthetic batch acceptance with two valid packages and one intentionally invalid package; verifies successful packages survive an invalid neighbor, failed package is not emitted, per-package report totals are correct, and rerun identifies unchanged outputs.
+
+### 44.2 CI evidence
+
+Workflow run **#748** completed with conclusion **SUCCESS** on commit `e5a317265e3db489e36207511949dd549a060a96`.
+All four jobs passed:
+- `validate` — PASS, including typecheck, security audit, single-package generation, batch generation acceptance, Chromium player smoke, and production build.
+- `learning-intelligence` — PASS.
+- `learning-http-api` — PASS.
+- `learning-browser-e2e` — PASS.
+
+Earlier runs #745–#747 also passed on their respective intermediate commits; release evidence for the batch CI addition is run #748 on the exact commit above.
+
+### 44.3 Remaining engineering gaps — do not mark complete
+
+The batch runner is implemented, but the full mass-production engine is **not yet complete**:
+1. The generator's current HTML runtime sends submissions to the parent but does not yet consume and render deterministic/AI assessment results as item-level feedback.
+2. The React Learning Player currently forwards `aiEvaluation` only; deterministic assessment results are not yet consistently forwarded to the iframe.
+3. The `session.completed` event handler currently changes session status to `submitted` without checking that every required question's latest assessment outcome is `correct`. The server-side completion gate is therefore not yet enforcing corrected completion.
+4. Browser acceptance currently proves bridge initialization, submission payload, checkpoint/resume, and completion messaging; it does not yet prove the full immediate-feedback and same-item correction loop.
+5. H01 preview QA still records the artifact as a standalone preview, not a connected production learning package. The canonical H01 academic source is a foundation/blueprint and explicitly requires final material, answer key/rubric in private storage, and academic review.
+6. H01's production origin/hosting decision and real-device acceptance remain separate from synthetic CI. Do not weaken origin validation to bypass this.
+
+### 44.4 Next execution sequence
+
+Continue in this order:
+- E4a: forward every persisted assessment result (deterministic and AI) from React parent to the trusted iframe origin.
+- E4b: render immediate item-level result in generated HTML; allow same-item correction/retry; preserve append-only attempts.
+- E4c: persist assessment state in session resume data and restore it on reload.
+- E4d: enforce required-item corrected completion on the server before accepting `session.completed`; add HTTP/API regression tests for incomplete, incorrect, needs-review, and all-correct cases.
+- E4e: browser-test the entire feedback/correction/next-item lifecycle for all supported response types.
+- E5–E8: expand batch fixtures, static/security validation, reports, and CI release gates.
+- E9: H01 academic pilot after approved content and private rubrics are supplied; verify real content origin and device behavior.
+- E10: benchmark throughput only after the above gates pass.
+
+The batch runner is a completed engineering increment, not permission to publish student content. Continue to use the latest main commit and do not create another branch.
+
