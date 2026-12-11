@@ -205,6 +205,9 @@ Sebuah bab baru boleh masuk produksi HTML jika:
 - [ ] Ada kriteria mastery yang dapat diamati, bukan hanya skor akhir.
 - [ ] Jalur Reguler dan TKA tidak tercampur.
 - [ ] Progress siswa dan analisis kesalahan dapat direkam sesuai spesifikasi aplikasi.
+- [ ] Identitas tematik bab, dunia cerita, dan tantangan sesi telah ditetapkan sesuai Bagian 14.
+- [ ] Tema cerita tetap menguatkan konsep, tidak mengaburkan data matematika.
+- [ ] Aset thumbnail menggunakan logo CADAS resmi dan teks terbaca di layar ponsel.
 
 ## 13. Batas dan tindak lanjut
 1. Estimasi siklus ini merupakan baseline desain, belum diuji melalui pilot pada siswa. Setelah implementasi, kalibrasi berdasarkan data waktu pengerjaan, tingkat kesalahan, dan mastery.
