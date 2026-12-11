@@ -216,3 +216,221 @@ Sebuah bab baru boleh masuk produksi HTML jika:
 - `docs/materi/KALENDER_AKADEMIK_CADAS_2026-2027_BASELINE.md`
 - `docs/materi/reguler/matematika/AUDIT-URUTAN-MATEMATIKA-KELAS-4-9.md`
 - Seluruh Material Mapping Matematika Reguler dan TKA kelas 4–9 pada direktori `docs/materi/`.
+
+
+## 14. Identitas tematik bab dan sistem cerita CADAS
+
+Bagian ini menambahkan **lapisan editorial/cerita** pada fokus akademik yang sudah ditetapkan. Judul tematik tidak menggantikan nama kompetensi, kode bab, urutan, siklus, jumlah sesi, atau fokus O1 pada tabel di atas. Angka, data, satuan, dan kunci jawaban dalam materi/soal tetap tunduk pada pemeriksaan matematika; tema hanya menjadi konteks pembelajaran.
+
+### 14.1 Prinsip kreatif dan akademik
+
+1. **Dua nama untuk dua fungsi.** Setiap bab memiliki (a) judul tematik yang menarik perhatian siswa dan (b) subjudul akademik yang menyatakan konsep secara eksplisit. Contoh: *Misi Kurir Angka — Penjumlahan dan Pengurangan sampai 1.000*.
+2. **Tema harus menggerakkan matematika.** Cerita menciptakan kebutuhan menghitung, mengukur, membandingkan, memodelkan, atau menalar. Hindari cerita tempelan yang tidak memengaruhi tugas.
+3. **Satu dunia cerita per bab.** Gunakan karakter, lokasi, tujuan misi, dan benda yang konsisten dari thumbnail hingga O1/O2/O3 dan Teacher Clinic.
+4. **Tantangan meningkat bertahap.** O1 memperkenalkan dunia dan teknik; O2 memberi misi terbimbing; O3 menjadi tantangan/level lanjutan; sesi manual menjadi klinik strategi dan pembahasan keputusan.
+5. **Cocok usia dan jenjang.** Kelas 4–6 memakai petualangan konkret, lingkungan, kurir, pasar, ekspedisi, bengkel, kebun, permainan papan. Kelas 7–9 memakai misteri, desain, simulasi, investigasi data, strategi, teknologi, dan proyek.
+6. **Tidak mengorbankan kejernihan.** Narasi singkat dan mendukung. Soal tetap menyebut informasi, pertanyaan, satuan dan kondisi secara eksplisit. Jangan menyembunyikan data penting dalam lore.
+7. **Tidak mengubah fakta matematika.** Setiap angka pada naskah, ilustrasi, papan soal, animasi, thumbnail, metadata, dan jawaban harus bersumber dari satu data soal tervalidasi. Dilarang mengarang angka yang terlihat meyakinkan. Verifikasi operasi, satuan, label, serta hasil akhir secara otomatis dan/atau oleh reviewer.
+8. **Aksesibel dan inklusif.** Hindari stereotip, kekerasan, bahaya, atau konteks yang menuntut pengalaman/biaya tertentu. Sediakan representasi visual dan teks; warna bukan satu-satunya pembeda.
+9. **Judul publik tidak boleh menyesatkan.** Thumbnail boleh memakai judul tematik besar, tetapi selalu menyertakan kelas dan subjudul konsep. Kode bab dapat ditempatkan kecil pada metadata/seri.
+
+### 14.2 Pola satu bab sebagai mini-franchise
+
+Setiap bab dikembangkan sebagai satu mini-franchise yang dapat dikenali:
+- **Nama dunia:** lokasi/setting cerita.
+- **Premis:** masalah sederhana yang harus diselesaikan dengan konsep matematika bab tersebut.
+- **Peran siswa:** kurir, arsitek, detektif data, kapten ekspedisi, perancang game, analis, dan sebagainya.
+- **Objek visual utama:** benda atau visual yang sekaligus menerangkan konsep.
+- **Misi O1:** belajar alat/strategi matematis.
+- **Misi O2:** latihan terbimbing dengan petunjuk bertahap.
+- **Misi O3:** tantangan transfer atau level akhir dengan konteks baru.
+- **Teacher Clinic:** guru meninjau strategi, miskonsepsi, dan bukti mastery, bukan hanya skor.
+- **Paket publikasi:** thumbnail 16:9, judul video, deskripsi, tag, playlist, serta chapter timestamps yang dibuat dari materi final.
+
+### 14.3 Daftar judul tematik bab — Reguler kelas 4 SD
+
+| Kode | Judul tematik | Konteks cerita / dunia | Tantangan matematika utama |
+|---|---|---|---|
+| G04-M01 | **Peta Harta Karun Angka** | Tim penjelajah membaca peta nilai tempat untuk menemukan peti bernomor. | Menyusun, mengurai, membandingkan, dan mengestimasi bilangan sampai 10.000. |
+| G04-M02 | **Misi Kurir Angka** | Kurir CADAS mengantar paket; jumlah kiriman bertambah dan berkurang di setiap pos. | Penjumlahan/pengurangan sampai 1.000, regrouping, strategi mental dan algoritma. |
+| G04-M03 | **Pasukan Robot Pengelompok** | Robot gudang membagi benda dalam kelompok sama banyak dan memeriksa sisa. | Perkalian/pembagian sampai 100, array, kelompok, hubungan kali-bagi dan sisa. |
+| G04-M04 | **Kode Rahasia Pola** | Siswa memecahkan pola lampu dan jadwal mesin untuk membuka pintu markas. | Faktor, kelipatan, pola dan nilai yang belum diketahui. |
+| G04-M05 | **Dapur Pecahan Pelangi** | Tim koki membagi resep dan minuman dengan ukuran yang setara. | Pecahan awal, pecahan senilai, desimal dan persen. |
+| G04-M06 | **Ekspedisi Pengukur Hebat** | Penjelajah mengukur jalur, muatan dan kapasitas perbekalan. | Satuan baku, estimasi, panjang, massa, luas dan volume. |
+| G04-M07 | **Kota Bangun Ajaib** | Arsitek cilik menyusun taman dan bangunan dari bentuk datar dan ruang. | Sifat bangun, komposisi dan dekomposisi bentuk. |
+| G04-M08 | **Detektif Data Cilik** | Tim menyelidiki hasil survei permainan dan membaca petunjuk dalam diagram. | Tabel, diagram, label, skala dan kesimpulan data. |
+| G04-M09 | **Olimpiade Misi Campuran** | Tim mengikuti pos tantangan yang menggabungkan beberapa keterampilan. | Memilih informasi, operasi, representasi dan alasan yang tepat. |
+
+### 14.4 Daftar judul tematik bab — Reguler kelas 5 SD
+
+| Kode | Judul tematik | Konteks cerita / dunia | Tantangan matematika utama |
+|---|---|---|---|
+| G05-M01 | **Pasar Kota Sejuta** | Tim pengelola pasar mencatat stok, harga dan transaksi bernilai besar. | Bilangan sampai 1.000.000, estimasi, operasi dan uang. |
+| G05-M02 | **Timbangan Misteri** | Insinyur mini memulihkan timbangan yang harus seimbang di kedua sisi. | Kalimat matematika terbuka, kesetaraan dan operasi invers. |
+| G05-M03 | **Jadwal Kereta Kembar** | Petugas stasiun menyinkronkan jadwal keberangkatan dan pembagian rombongan. | Faktor, kelipatan, KPK dan FPB. |
+| G05-M04 | **Misi Roti dan Pecahan** | Pembuat roti menggabungkan dan membagi resep untuk beberapa kelompok. | Pecahan senilai, pecahan campuran dan operasi pecahan. |
+| G05-M05 | **Laboratorium Seratus Bagian** | Ilmuwan muda mengubah hasil pengukuran menjadi pecahan, desimal dan persen. | Nilai tempat desimal dan konversi pecahan–desimal–persen. |
+| G05-M06 | **Bengkel Rasio** | Mekanik menyetel campuran dan ukuran komponen dengan perbandingan yang tepat. | Pola, rasio satuan, tabel rasio dan proporsi awal. |
+| G05-M07 | **Taman Rancang Bangun** | Perancang membuat petak, pagar dan sudut area bermain. | Keliling, luas, luas gabungan, pengukuran dan sudut. |
+| G05-M08 | **Kota Kubus dan Peta Rahasia** | Tim konstruksi membaca peta petak dan merancang bangunan dari kubus satuan. | Bangun ruang, tampak depan/atas/samping dan posisi pada petak. |
+| G05-M09 | **Bursa Data dan Peluang** | Penyelenggara festival membaca hasil permainan dan peluang hadiah. | Data, diagram, frekuensi dan peluang awal. |
+
+### 14.5 Daftar judul tematik bab — Reguler kelas 6 SD
+
+| Kode | Judul tematik | Konteks cerita / dunia | Tantangan matematika utama |
+|---|---|---|---|
+| G06R-M01 | **Pusat Komando Angka** | Tim operasi memeriksa perbekalan, transaksi dan ketepatan hitungan. | Bilangan, uang, operasi, estimasi dan kewajaran hasil. |
+| G06R-M02 | **Ekspedisi Pecahan Empat Arah** | Penjelajah membagi peta, bahan dan rute secara adil dalam beberapa tahap. | Operasi tambah/kurang/kali/bagi pecahan dengan model. |
+| G06R-M03 | **Misi Skala dan Persentase** | Tim merencanakan kebutuhan perjalanan dari tabel rasio dan diskon. | Rasio satuan, proporsi dan persen. |
+| G06R-M04 | **Pola Sandi Generasi Baru** | Siswa menemukan aturan yang mengendalikan mesin kode. | Pola, generalisasi dan nilai belum diketahui. |
+| G06R-M05 | **Arsitek Kota Presisi** | Tim merancang lantai, taman dan ruang dengan ukuran yang tepat. | Pengukuran, sudut, keliling dan luas gabungan. |
+| G06R-M06 | **Kota 3D dari Peta** | Perancang mengubah peta dan susunan kubus menjadi bangun ruang. | Visualisasi 3D, tampak bangun dan orientasi peta. |
+| G06R-M07 | **Ruang Kendali Data** | Analis memantau hasil simulasi dan memperkirakan kejadian. | Data dan peluang. |
+| G06R-M08 | **Liga Pemecah Masalah** | Tim menyelesaikan rangkaian tantangan lintas topik sebagai transisi ke SMP. | Integrasi strategi dan pemeriksaan hasil. |
+
+### 14.6 Daftar judul tematik bab — TKA kelas 6 SD
+
+| Kode | Judul tematik | Konteks latihan |
+|---|---|---|
+| T6M-01 | **Arena Pecahan dan Representasi** | Membandingkan berbagai tampilan nilai dan memilih representasi yang tepat. |
+| T6M-02 | **Operasi Kilat: Misi Multi-Langkah** | Menyelesaikan stimulus operasi, estimasi dan urutan hitung. |
+| T6M-03 | **Sandi Faktor dan Kelipatan** | Menguraikan faktor dan memilih KPK/FPB sesuai struktur masalah. |
+| T6M-04 | **Studio Bangun dan Jaring Rahasia** | Membaca sifat, jaring dan tampak bangun. |
+| T6M-05 | **Rute Pengukuran Presisi** | Menyelesaikan konversi, waktu/kecepatan, luas/volume dan estimasi. |
+| T6M-06 | **Investigasi Data TKA** | Membaca tabel/diagram, menguji pernyataan dan menarik kesimpulan. |
+
+### 14.7 Daftar judul tematik bab — Reguler kelas 7 SMP
+
+| Kode | Judul tematik | Konteks cerita / dunia | Tantangan matematika utama |
+|---|---|---|---|
+| G07-M01 | **Ekspedisi Bilangan Negatif** | Tim ekspedisi menjelajahi suhu, kedalaman dan posisi di bawah/atas titik acuan. | Bilangan bulat/rasional, garis bilangan, operasi tanda dan estimasi. |
+| G07-M02 | **Misi Komandan Rasio** | Siswa mengatur persediaan dan kecepatan tim dengan tabel perbandingan. | Rasio, persen, unit rate dan proporsi. |
+| G07-M03 | **Detektif Pola: Lahirnya Variabel** | Detektif menemukan aturan tersembunyi di balik pola dan simbol. | Pola, variabel, koefisien dan substitusi awal. |
+| G07-M04 | **Laboratorium Kode Aljabar** | Siswa menjadi analis kode yang menyederhanakan ekspresi dan menjaga persamaan tetap seimbang. | Suku sejenis, distributif, ekspresi ekuivalen dan PLSV. |
+| G07-M05 | **Zona Batas dan Relasi** | Tim memetakan batas aman dan menghubungkan masukan dengan keluaran. | Pertidaksamaan, himpunan solusi, relasi dan fungsi awal. |
+| G07-M06 | **Misi Arsitek Sudut** | Perancang jembatan membaca pertemuan garis dan membuktikan hubungan sudut. | Garis, sudut, segitiga dan relasi sudut. |
+| G07-M07 | **Kota Geometri: Rancang dan Ukur** | Tim mendesain area dengan bentuk, keliling dan luas tertentu. | Bangun datar, sifat, keliling dan luas. |
+| G07-M08 | **Detektif Statistik dan Peluang** | Tim investigasi menguji data dan memprediksi hasil permainan. | Mean, median, modus, range dan peluang. |
+| G07-M09 | **Grand Quest Matematika** | Misi final menggabungkan petunjuk bilangan, aljabar, geometri dan data. | Transfer strategi dan diagnosis lintas topik. |
+
+### 14.8 Daftar judul tematik bab — Reguler kelas 8 SMP
+
+| Kode | Judul tematik | Konteks cerita / dunia | Tantangan matematika utama |
+|---|---|---|---|
+| G08-M01 | **Laboratorium Pangkat dan Akar** | Peneliti mengukur skala mikroskopis dan membuka kode berbasis kuadrat. | Bilangan real, pangkat, akar dan notasi ilmiah. |
+| G08-M02 | **Bengkel Ekspresi Aljabar** | Teknisi memperbaiki rumus mesin dan menyederhanakan ekspresi. | Distributif, tanda negatif, ekuivalensi dan substitusi. |
+| G08-M03 | **Ruang Kendali Persamaan** | Operator menyeimbangkan dua ruas dan menentukan batas solusi. | Persamaan dan pertidaksamaan linear. |
+| G08-M04 | **Dua Petunjuk, Satu Jawaban** | Detektif menyatukan dua informasi untuk menemukan dua nilai yang konsisten. | SPLDV melalui grafik, substitusi dan eliminasi. |
+| G08-M05 | **Peta Fungsi Interaktif** | Siswa menelusuri perubahan input-output dari tabel menjadi grafik. | Relasi, fungsi, domain/range dan grafik. |
+| G08-M06 | **Simulator Laju dan Rasio** | Tim menguji kecepatan, konsumsi dan perubahan antar-keadaan. | Rasio, proporsi, unit rate dan laju perubahan. |
+| G08-M07 | **Misi Jembatan Pythagoras** | Insinyur merancang lintasan dan memeriksa jarak diagonal. | Pythagoras, segitiga siku-siku dan jarak. |
+| G08-M08 | **Studio Transformasi Cermin** | Desainer mengubah bentuk, ukuran dan posisi objek pada bidang koordinat. | Kongruensi, kesebangunan dan transformasi. |
+| G08-M09 | **Kota Ruang 3D** | Arsitek mengoptimalkan bahan dan kapasitas bangunan. | Jaring-jaring, luas permukaan, volume dan perubahan dimensi. |
+| G08-M10 | **Pusat Analisis Data** | Analis membandingkan kelompok data dan menguji peluang hasil simulasi. | Data, sampel dan peluang. |
+
+### 14.9 Daftar judul tematik bab — Reguler kelas 9 SMP
+
+| Kode | Judul tematik | Konteks cerita / dunia | Tantangan matematika utama |
+|---|---|---|---|
+| G09R-M01 | **Akademi Analis Finansial** | Siswa memeriksa transaksi, estimasi dan informasi numerik dalam keputusan keuangan. | Bilangan real, operasi, akar, notasi ilmiah dan literasi finansial. |
+| G09R-M02 | **Operasi Sistem: Kode Dua Variabel** | Tim memodelkan kondisi dan batas dari beberapa informasi yang saling terkait. | Aljabar, persamaan, pertidaksamaan dan SPLDV. |
+| G09R-M03 | **Mesin Pola dan Fungsi** | Peneliti memprediksi perubahan dan pola dari aturan yang ditemukan. | Relasi, fungsi, pola, barisan dan deret. |
+| G09R-M04 | **Misi Skala Raksasa** | Tim membuat model miniatur dan memperkirakan perubahan ukuran objek. | Rasio, proporsi dan skala panjang/luas/volume. |
+| G09R-M05 | **Investigasi Geometri dan Jarak** | Surveyor menelusuri sudut, jarak, dan kesebangunan untuk memetakan lokasi. | Geometri, sudut, Pythagoras, kongruen dan kesebangunan. |
+| G09R-M06 | **Studio Transformasi Koordinat** | Desainer memindahkan dan mengubah bentuk dengan aturan koordinat. | Refleksi, translasi, rotasi dan dilatasi. |
+| G09R-M07 | **Misteri Lingkaran** | Tim menyelidiki lintasan bundar, area dan bagian lingkaran. | Keliling/luas, busur, juring dan bangun gabungan. |
+| G09R-M08 | **Misi Desain Kota 3D** | Arsitek menghitung bahan dan kapasitas bangun gabungan. | Jaring-jaring, luas permukaan dan volume 3D. |
+| G09R-M09 | **Pusat Data dan Prediksi** | Analis menilai sampel, membandingkan kelompok dan memprediksi kejadian. | Statistik, peluang dan integrasi transisi SMA. |
+
+### 14.10 Daftar judul tematik bab — TKA kelas 9 SMP
+
+| Kode | Judul tematik | Konteks latihan |
+|---|---|---|
+| T9M-01 | **Arena Bilangan dan Rasio** | Strategi bilangan real, pangkat/akar, estimasi dan rasio. |
+| T9M-02 | **Ruang Kendali Sistem Linear** | Pemodelan PLSV, pertidaksamaan dan SPLDV. |
+| T9M-03 | **Bengkel Bentuk Aljabar** | Menguji sifat operasi dan ekspresi ekuivalen. |
+| T9M-04 | **Peta Fungsi dan Perubahan** | Membaca domain/range dan menghubungkan representasi fungsi. |
+| T9M-05 | **Pola Tak Terputus: Barisan dan Deret** | Mencari aturan suku dan jumlah suku berhingga. |
+| T9M-06 | **Studio Objek Geometri** | Menyelesaikan tantangan sudut, jarak, kongruen/sebangun dan jaring-jaring. |
+| T9M-07 | **Lab Transformasi Koordinat** | Menggunakan aturan transformasi tunggal. |
+| T9M-08 | **Misi Pengukuran Presisi** | Keliling/luas, lingkaran, volume dan bangun ruang. |
+| T9M-09 | **Investigasi Data** | Membandingkan pusat/penyebaran dan membaca grafik. |
+| T9M-10 | **Simulasi Peluang** | Menguji peluang dan frekuensi relatif. |
+
+### 14.11 Pola cerita dan game matematika pada level sesi
+
+Gunakan satu pola dasar berikut, lalu sesuaikan tingkat kompleksitas dengan kelas dan konsep:
+
+| Tahap | Peran cerita | Bentuk aktivitas belajar |
+|---|---|---|
+| Briefing | Siswa menerima tujuan misi dan konteks masalah. | Pengantar singkat; tujuan belajar dan pertanyaan pemantik. |
+| Tool station | Karakter memperoleh alat matematis. | O1 menjelaskan konsep, model visual, strategi dan contoh bertahap. |
+| Guided mission | Siswa mencoba bersama petunjuk. | O2 latihan terbimbing, hint bertahap, umpan balik yang menjelaskan. |
+| Challenge gate | Siswa melewati gerbang tantangan. | O3 soal konteks/transfer, level kesulitan meningkat dan alasan jawaban. |
+| Boss challenge | Tantangan akhir menguji penguasaan. | Soal integratif; tidak boleh menguji konsep yang belum diajarkan. |
+| Debrief | Tim membahas rute dan kesalahan. | Refleksi kesalahan, strategi alternatif dan klinik guru. |
+
+Elemen game yang diperbolehkan: peta level, lencana, koleksi petunjuk, inventory alat, checkpoint, skor mastery, karakter pendamping dan tantangan waktu opsional. Timer tidak boleh mengurangi nilai pemahaman atau menekan siswa; berikan mode tanpa timer. Hindari hadiah acak berbayar, loot-box, atau mekanisme yang mendorong pengeluaran.
+
+### 14.12 Sistem visual dan thumbnail
+
+Contoh “Misi Kurir Angka” menunjukkan arah visual yang layak dijadikan referensi: karakter utama yang ekspresif, latar dunia yang kaya tetapi tidak ramai, judul tematik besar, label kelas/mata pelajaran yang terbaca, objek matematika yang benar-benar terkait soal, warna cerah, dan identitas CADAS yang konsisten.
+
+Standar produksi thumbnail:
+- Kanvas 16:9; target YouTube 1280×720 PNG/JPEG.
+- Logo CADAS resmi memakai aset merek yang disediakan repo; tidak digambar ulang oleh generator gambar. Jaga rasio, warna dan ruang aman logo.
+- Hirarki: (1) judul tematik besar 2–5 kata, (2) kelas dan mata pelajaran, (3) subjudul konsep yang akurat, (4) penanda semester/bab/tujuan bila relevan.
+- Satu karakter/objek utama dan satu konteks lokasi; gunakan ekspresi, arah gerak atau tujuan misi untuk membangun rasa ingin tahu.
+- Masukkan objek matematika sebagai bagian cerita (papan hitung, peta, timbangan, potongan pecahan, grafik, model 3D). Pastikan nilai pada objek tersebut benar atau gunakan visual tanpa angka.
+- Jangan menjejalkan daftar kompetensi, rumus panjang, atau teks kecil yang tidak terbaca di ponsel.
+- Tema warna/komposisi boleh bervariasi menurut jenis materi, tetapi tipografi, kualitas ilustrasi, area logo, dan hirarki informasi tetap konsisten.
+
+| Keluarga materi | Arah visual | Objek/adegan utama | Contoh judul thumbnail |
+|---|---|---|---|
+| Bilangan & operasi SD | Petualangan cerah, kota/pasar/rute, karakter bergerak. | Paket, papan angka, koin, mesin hitung. | Misi Kurir Angka |
+| Pecahan, desimal, persen | Dapur/lab warna-warni dengan pembagian visual jelas. | Pizza/roti, gelas ukur, grid 10×10. | Dapur Pecahan Pelangi |
+| Faktor, KPK, FPB, pola | Ruang kode, jadwal, lampu dan pintu teka-teki. | Kalender, roda gigi, pola lampu. | Kode Rahasia Pola |
+| Rasio & proporsi | Bengkel, ekspedisi, simulasi resep/kecepatan. | Tabel rasio, peta rute, komponen. | Bengkel Rasio |
+| Aljabar & persamaan | Laboratorium teknologi, panel kontrol, timbangan seimbang. | Kartu variabel, timbangan, ubin aljabar. | Laboratorium Kode Aljabar |
+| Fungsi, grafik & data | Pusat kendali, detektif, monitor dan dashboard. | Grafik, tabel input-output, papan bukti. | Detektif Data |
+| Geometri & pengukuran | Studio arsitek, kota mini, jembatan, eksplorasi ruang. | Penggaris, denah, bangun 2D/3D. | Kota Geometri |
+| Pythagoras & koordinat | Misi surveyor/insinyur, jembatan dan peta. | Segitiga siku-siku, koordinat, lintasan diagonal. | Misi Jembatan Pythagoras |
+| Statistik & peluang | Ruang investigasi, arena simulasi, festival permainan. | Diagram, kartu data, spinner/dadu netral. | Pusat Data dan Prediksi |
+| TKA | Arena ujian yang optimistis dan fokus strategi, bukan menakutkan. | Kartu strategi, stimulus diagram, timer opsional. | Arena Strategi TKA |
+
+### 14.13 Template brief kreatif wajib per bab
+
+Isi brief ini sebelum naskah video, worksheet, atau prompt gambar dibuat:
+
+- Kode bab:
+- Judul tematik:
+- Subjudul akademik:
+- Jenjang dan jalur (Reguler/TKA):
+- Premis satu kalimat:
+- Peran siswa:
+- Karakter/pendamping:
+- Lokasi/dunia cerita:
+- Objek visual utama yang menjelaskan matematika:
+- Palet/keluarga visual:
+- Misi O1 (konsep dan alat matematika):
+- Misi O2 (latihan terbimbing):
+- Tantangan O3 (transfer/boss challenge):
+- Rangkaian Teacher Clinic:
+- Data/angka yang boleh tampil (referensi ke soal tervalidasi):
+- Risiko miskonsepsi dan pemeriksaan angka:
+- Thumbnail hook dan teks maksimal:
+- Metadata publikasi (judul, deskripsi, tag, playlist):
+
+### 14.14 Quality gate tematik dan visual sebelum produksi
+
+Tambahkan pemeriksaan berikut pada quality gate Bab 12:
+- [ ] Judul tematik menarik, singkat, sesuai usia, dan tidak mengaburkan fokus akademik.
+- [ ] Premis cerita secara alami membutuhkan konsep matematika bab itu.
+- [ ] Dunia/karakter/objek konsisten dari thumbnail ke materi, latihan dan video.
+- [ ] O1 tetap menjelaskan konsep secara eksplisit sebelum game/drill.
+- [ ] O2 memberi hint dan umpan balik yang mengajarkan strategi, bukan hanya benar/salah.
+- [ ] O3 menguji transfer dan tidak memperkenalkan prasyarat baru tanpa penjelasan.
+- [ ] Semua angka, operasi, label, gambar dan kunci jawaban telah divalidasi terhadap sumber soal yang sama.
+- [ ] Thumbnail terbaca pada tampilan ponsel dan memuat judul tematik serta subjudul akademik.
+- [ ] Logo CADAS resmi digunakan tanpa distorsi.
+- [ ] Tema sesuai usia dan tidak mengandalkan stereotip atau tekanan timer.
