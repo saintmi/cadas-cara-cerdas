@@ -7,9 +7,7 @@
 - [Audit dokumentasi dan rekomendasi penyederhanaan](https://github.com/saintmi/cadas-video-production/blob/main/production/migration/DOCUMENTATION-AUDIT-AND-SIMPLIFICATION.md)
 - [Register migrasi dokumen](https://github.com/saintmi/cadas-video-production/blob/main/production/migration/ACADEMIC-DOCUMENT-MIGRATION.md)
 
-Folder ini masih menyimpan dokumen historis selama audit, pemindahan, rekonsiliasi versi, pembaruan tautan, dan pemeriksaan CI berlangsung. **Jangan mengedit atau membuat dokumen materi/produksi baru di sini.** Jangan menghapus file lama sampai penggantinya di repo pusat diverifikasi dan seluruh referensi teknis telah diperbarui.
-
-Dokumentasi khusus kode aplikasi yang masih diperlukan sementara tetap dapat dibaca dari [Panduan Utama Aplikasi CADAS](aplikasi/PANDUAN_UTAMA_APLIKASI_CADAS.md), tetapi sumber kanonis dan pemeliharaan dokumentasinya akan dipindahkan ke repo pusat sesuai audit.
+Seluruh dokumen lama dari folder `docs/` telah dipindahkan ke repository pusat dan diverifikasi terhadap baseline Git sebelum folder sumber dibersihkan. Repository aplikasi kini hanya menyimpan pointer ini. Dokumentasi teknis aplikasi dipelihara di repository pusat, sedangkan repository ini berfokus pada kode aplikasi.
 
 ## Central technical and production documentation
 
@@ -22,4 +20,4 @@ Current central references:
 - [Production and Release Governance](https://github.com/saintmi/cadas-video-production/blob/main/docs/operations/PRODUCTION-AND-RELEASE-GOVERNANCE.md)
 - [Voice Studio integration](https://github.com/saintmi/cadas-video-production/blob/main/docs/integration/voice-studio/README.md)
 
-Existing documents in this repository are migration sources until each has been classified, copied or reconciled, and all references and CI dependencies are checked. Do not add new parallel documentation here. Do not delete legacy files until the migration register marks the exact file verified.
+The pre-consolidation documentation is preserved in the central repository's `docs/legacy-source/cadas-cara-cerdas/` archive and in the pre-migration Git baseline commit recorded in the migration register. This repository retains only this pointer. Do not create parallel CADAS documentation here.
