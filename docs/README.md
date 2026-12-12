@@ -1,15 +1,12 @@
-# Dokumentasi CADAS
+# CADAS Documentation — Legacy Pointer
 
-Folder `docs` hanya memiliki tiga bagian. Mulai dari panduan singkat di folder yang sesuai; jangan membuat folder dokumentasi baru tanpa persetujuan pemilik proyek.
+**Dokumen CADAS tidak lagi dikembangkan di repository aplikasi ini.** Pusat dokumentasi CADAS berada di:
 
-1. **aplikasi/** — satu dokumen utama tentang rancangan dan perilaku aplikasi CADAS.
-2. **materi/** — materi akademik berdasarkan jalur Reguler/TKA, lalu jenjang atau mata pelajaran.
-3. **produksi/** — satu panduan induk untuk SOP, prompt, template, media, QA, backtest, dan rilis materi.
+- [CADAS Video Production — pusat dokumentasi dan produksi](https://github.com/saintmi/cadas-video-production)
+- [Pusat acuan materi dan produksi](https://github.com/saintmi/cadas-video-production/blob/main/production/README.md)
+- [Audit dokumentasi dan rekomendasi penyederhanaan](https://github.com/saintmi/cadas-video-production/blob/main/production/migration/DOCUMENTATION-AUDIT-AND-SIMPLIFICATION.md)
+- [Register migrasi dokumen](https://github.com/saintmi/cadas-video-production/blob/main/production/migration/ACADEMIC-DOCUMENT-MIGRATION.md)
 
-## Dokumen utama
+Folder ini masih menyimpan dokumen historis selama audit, pemindahan, rekonsiliasi versi, pembaruan tautan, dan pemeriksaan CI berlangsung. **Jangan mengedit atau membuat dokumen materi/produksi baru di sini.** Jangan menghapus file lama sampai penggantinya di repo pusat diverifikasi dan seluruh referensi teknis telah diperbarui.
 
-- Aplikasi: [Panduan Utama Aplikasi CADAS](aplikasi/PANDUAN_UTAMA_APLIKASI_CADAS.md)
-- Produksi: [Panduan Produksi Materi CADAS](produksi/PANDUAN_PRODUKSI_MATERI_CADAS.md)
-- Materi reguler Matematika: [Panduan Pengembangan Materi Matematika](materi/reguler/matematika/PANDUAN_PENGEMBANGAN_MATERI_MATEMATIKA.md)
-
-**Aturan sederhana:** satu topik memiliki satu sumber resmi. Jangan menyalin dokumen yang sama ke beberapa folder. Catat keputusan baru pada dokumen induk yang tepat.
+Dokumentasi khusus kode aplikasi yang masih diperlukan sementara tetap dapat dibaca dari [Panduan Utama Aplikasi CADAS](aplikasi/PANDUAN_UTAMA_APLIKASI_CADAS.md), tetapi sumber kanonis dan pemeliharaan dokumentasinya akan dipindahkan ke repo pusat sesuai audit.
