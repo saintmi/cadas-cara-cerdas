@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0",
+  "packageCode": "CADAS-SYNTHETIC-DEMO",
+  "version": "1.0.0",
+  "packageType": "core_learning",
+  "title": "Contoh Paket Sintetis — Bukan Materi Akademik",
+  "competencies": [],
+  "questions": [
+    {
+      "id": "DEMO-Q01",
+      "responseType": "single_choice",
+      "prompt": "Berapakah 2 + 2? (Soal sintetis untuk uji teknis.)",
+      "options": [
+        {
+          "id": "A",
+          "text": "3"
+        },
+        {
+          "id": "B",
+          "text": "4"
+        }
+      ]
+    },
+    {
+      "id": "DEMO-Q02",
+      "responseType": "numeric",
+      "prompt": "Tuliskan hasil 5 × 3. (Soal sintetis untuk uji teknis.)"
+    }
+  ]
+}
