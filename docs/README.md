@@ -21,3 +21,7 @@ Current central references:
 - [Voice Studio integration](https://github.com/saintmi/cadas-video-production/blob/main/docs/integration/voice-studio/README.md)
 
 The pre-consolidation documentation is preserved in the central repository's `docs/legacy-source/cadas-cara-cerdas/` archive and in the pre-migration Git baseline commit recorded in the migration register. This repository retains only this pointer. Do not create parallel CADAS documentation here.
+
+## Runtime template retained outside documentation
+
+`templates/CANONICAL_LESSON_DATA.template.json` is a machine-readable generator input, not maintained documentation. It remains in the application repository because CI and the HTML generator consume it. Its source snapshot is preserved centrally under `docs/legacy-source/cadas-cara-cerdas/produksi/`.
