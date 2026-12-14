@@ -512,3 +512,42 @@ Observed evidence:
 - Application work this pass was audit-only: no application source or migration was changed because the inspected handlers did not establish a specific defect that could safely be patched without a full policy/role test. No live Neon access or mutation occurred.
 
 **Updated immediate state:** production builder and timing changes are implemented, but production CI is still pending because the first attempts exposed test logic issues. Application CI is green, but B1 is still an audit task until the complete RLS/grant/live-role proof is recorded. G04 stays HOLD.
+
+
+### 10.6 CI closure and focused security follow-up (2026-12-14)
+
+**Production CI closure — verified**
+- Production HEAD: `9c6875cbb9f29afee4a4c6944ad86fc631c02667`.
+- Workflow run [#1152 / 49278019963](https://github.com/saintmi/cadas-video-production/actions/runs/49278019963) completed with conclusion **SUCCESS** on that exact SHA.
+- All five jobs completed successfully: `verify`, `player-browser-smoke`, `renderer-container-smoke`, `api-container-smoke`, and `database-migration-smoke`.
+- The `verify` job passed the G04 session delivery-map backtest, HTML preview synchronization/privacy/release-hold backtest, unit/contract tests, typecheck, lint, production build, and student HTML package generation. The browser job exercised the integrated G04 student HTML in Chromium. The migration smoke job applied migrations to disposable PostgreSQL and exercised schema/replay safety plus API/RLS/outbox behavior.
+- This closes the CI regression loop from runs `49277567507` and `49277781441`; it supersedes the earlier statement in 10.5 that run `49278019963` was still in progress.
+- Acceptance boundary remains strict: this is a **technical CI PASS**, not academic approval, external audit PASS, real-media PASS, owner approval, learner pilot, or release authorization. Generated HTML remains draft/held where chapter metadata and audit gates do not approve release.
+
+**Application CI and package-upload security inspection**
+- Application HEAD remains `b3468c599a6f83073012830367f1af9890ba69cc`; push workflow run `49278126080` (run #846) completed **SUCCESS**.
+- Inspected `api-handlers/packages/upload.ts` and its `upload.test.ts`. The upload route obtains a server-authenticated actor, allows only `super_admin`/`admin`, validates the canonical manifest and package metadata, enforces a 4 MB cap, computes SHA-256, injects the essay composer only for long-text questions, and uploads with `allowOverwrite: false`. Existing tests cover long-text runtime injection, non-long-text behavior, rejection of a teacher before Blob write, and missing Composer origin.
+- This inspection did not establish an authorization bypass. The public Blob access is explicitly configured by the route and is consistent with a learner-delivery URL, but the end-to-end lifecycle still needs review: package publication state, assignment visibility, immutable version/path behavior, revocation/retirement, and whether draft/unpublished content can be reached directly by URL. Keep this as a focused B2/B5 security review item; do not silently treat the existence of admin-only upload as proof of safe learner access.
+- Reconfirmed `src/lib/app-db.ts` routes application data through the restricted `CADAS_RUNTIME_DATABASE_URL` pool and transaction-local actor context. Migration `0010_row_level_security.sql` explicitly creates/checks `cadas_app_runtime` as non-superuser/non-BYPASSRLS and strips inherited role memberships before explicit grants. This is source evidence only; it does not establish the live Neon role attributes, grants, policies, or migration version.
+- No app code/migration or live Neon state was changed in this pass. No concrete defect was established from the inspected upload route and existing tests; do not make speculative changes.
+
+**Updated status**
+| Work item | Status | Evidence / next gate |
+|---|---|---|
+| A2 — all-chapter student/teacher boundary implementation | TECHNICAL CI PASS | Production SHA `9c6875c...`, run `49278019963`; still needs adversarial/manual review and academic gate |
+| A4 — 12 manual clinic timing rows | TECHNICAL CI PASS | Canonical map + exact 5+10+30+10+5 validator passed |
+| A5/A6 — regression, HTML generation and browser smoke | TECHNICAL CI PASS | All five production CI jobs green; HTML is still draft/held |
+| A1/A3 — external findings and semantic overlap | IN PROGRESS / HOLD | Chapter-level item disposition and owner decisions remain open |
+| A7 — independent external re-audit | NOT STARTED | Requires corrected artifacts/hashes and auditor verdict |
+| A8–A10 — real media, QA, approval and release | NOT COMPLETE | No evidence of complete real media, publication, pilot or owner approval |
+| B1/B2 — app RLS and privileged path audit | IN PROGRESS | Representative handler and upload path reviewed; exhaustive call-site and policy/grant audit remains |
+| B3 — actor/object isolation | IN PROGRESS | Need complete negative role/object tests |
+| B4/B5 — runtime role and package access lifecycle | IN PROGRESS | Need live-role evidence and draft/public URL lifecycle review; no live Neon access made |
+| B6/B7 — table matrix and disposable DB rehearsal | IN PROGRESS | CI disposable DB smoke is useful evidence, not a substitute for table-by-table policy/grant matrix and repeatable role-specific tests |
+
+**Next execution loop**
+1. Production: tackle A3 using the actual external audit findings, starting with the documented M01/M03/M04/M05/M07 duplicate/overlap cases; add a deterministic design-overlap backtest only where it can be grounded in canonical IDs/prompts and does not replace academic judgment.
+2. Production: continue A1 with a chapter-by-chapter findings ledger and explicit unresolved owner decisions. Preserve M03 number-range, M01 rounding, M02/M04 technique status, M07 Q07 exclusion, and M09 rubric decisions as owner decisions; do not infer answers.
+3. Application: inspect package publish/review/assignment delivery handlers and tests together to determine whether draft package blobs can be fetched before publication or after revocation; add tests only for a demonstrated contract/security gap.
+4. Application: finish recursive database-access inventory and table-by-table RLS/grant matrix against migrations 0010–0021; live Neon verification remains a separately gated action.
+5. Keep G04 overall HOLD and app security IN PROGRESS until their own gates are satisfied. No live DB mutation, production publishing, or learner release was performed.
