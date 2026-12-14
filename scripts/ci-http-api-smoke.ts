@@ -20,7 +20,7 @@ const suffix = randomUUID().replaceAll("-", "").slice(0, 10);
 const ids = {
   admin: randomUUID(), teacher: randomUUID(), student: randomUUID(), guardian: randomUUID(), academic: randomUUID(),
   subject: randomUUID(), level: "", program: randomUUID(), classId: randomUUID(), competency: randomUUID(),
-  packageId: randomUUID(), versionId: randomUUID(), assignment: randomUUID(), assignmentConcurrent: randomUUID(),
+  packageId: randomUUID(), versionId: randomUUID(), draftVersionId: randomUUID(), assignment: randomUUID(), assignmentConcurrent: randomUUID(), assignmentDraft: randomUUID(),
 };
 const users = [
   { key: "admin", role: "super_admin", name: "CI Super Admin", email: `ci-admin-${suffix}@example.test` },
@@ -133,7 +133,17 @@ async function seedLearningFixture() {
       [ids.versionId, questionId, JSON.stringify(rubric), ids.teacher],
     );
   }
+  await owner.query(
+    `INSERT INTO cadas.package_versions(id,package_id,version,package_type,manifest,content_uri,content_sha256,publication_status)
+     VALUES($1,$2,'0.9.0','core_learning',$3::jsonb,'http://127.0.0.1:3000/ci-draft-material.html',repeat('b',64),'draft')`,
+    [ids.draftVersionId, ids.packageId, JSON.stringify(manifest)],
+  );
   await owner.query("INSERT INTO cadas.package_competencies(package_version_id,competency_id) VALUES($1,$2)", [ids.versionId, ids.competency]);
+  await owner.query(
+    `INSERT INTO cadas.assignments(id,class_id,package_version_id,title,status,created_by)
+     VALUES($1,$2,$3,'CI HTTP Draft Assignment','available',$4)`,
+    [ids.assignmentDraft, ids.classId, ids.draftVersionId, ids.teacher],
+  );
   await owner.query(
     `INSERT INTO cadas.assignments(id,class_id,package_version_id,title,status,created_by)
      VALUES($1,$2,$3,'CI HTTP Assignment','available',$4)`,
@@ -285,7 +295,8 @@ async function cleanup() {
     await client.query("DELETE FROM cadas.classes WHERE id=$1", [ids.classId]);
     await client.query("DELETE FROM cadas.assessment_rubrics WHERE package_version_id=$1", [ids.versionId]);
     await client.query("DELETE FROM cadas.package_competencies WHERE package_version_id=$1", [ids.versionId]);
-    await client.query("DELETE FROM cadas.package_versions WHERE id=$1", [ids.versionId]);
+    await client.query("DELETE FROM cadas.assignments WHERE id=ANY($1::uuid[])", [[ids.assignment,ids.assignmentConcurrent,ids.assignmentDraft]]);
+    await client.query("DELETE FROM cadas.package_versions WHERE id=ANY($1::uuid[])", [[ids.versionId,ids.draftVersionId]]);
     await client.query("DELETE FROM cadas.learning_packages WHERE id=$1", [ids.packageId]);
     await client.query("DELETE FROM cadas.competencies WHERE id=$1", [ids.competency]);
     await client.query("DELETE FROM cadas.subjects WHERE id=$1", [ids.subject]);
@@ -356,6 +367,10 @@ try {
   assert(guardianChildren.status === 200 && guardianChildren.data.children?.some((x: any) => x.id === ids.student), "guardian linked-student scope");
   const teacherClasses = await api("/api/classes", cookies.teacher);
   assert(teacherClasses.status === 200 && teacherClasses.data.classes?.some((x: any) => x.id === ids.classId), "teacher class scope");
+  const studentPackages = await api("/api/packages", cookies.student);
+  assert(studentPackages.status === 200 && studentPackages.data.packages?.length === 1 &&
+    studentPackages.data.packages.every((x: any) => x.publication_status === "published"),
+    "student package listing excludes assigned draft/unpublished package versions");
 
   await owner.query(
     `INSERT INTO cadas.assignments(id,class_id,package_version_id,title,status,created_by)
