@@ -646,3 +646,33 @@ Next: continue production A3 in bounded chapter slices (M03 reconciliation only 
 - App roadmap-only commit `040a858ec038057ac154b6c12f7e2f08aff52f85` had no push workflow run returned by the commit-workflow lookup; do not claim a CI run for that documentation-only commit.
 
 **Next:** continue with M01/M02/M04/M06/M08/M09 overlap/source synchronization; resolve only defects whose canonical authority is clear. Then run the full G04 source/HTML backtest and independent external audit. Continue app package Blob URL lifecycle and exhaustive RLS/grant inventory in parallel. No live Neon mutation, final media publication, or learner release occurred.
+
+
+### 10.13 Production CI closure and G04 source-sync audit M01/M02/M04/M06/M08 (2026-12-14)
+
+**CI verified at job level**
+- Production M03 corrected-ledger commit `c72862cb5921a8a143343c7d5fa7374fc83b9282`, run #1155 / `49295064375`: **SUCCESS**, all five jobs green (`verify`, `player-browser-smoke`, `renderer-container-smoke`, `api-container-smoke`, `database-migration-smoke`). The verify job included chapter dossier standards, G04 preflight, raw/theme synchronization, arithmetic/worked-example fixtures, M09 integration, delivery map, video segments, typecheck, tests, lint, build, HTML preview synchronization and publication-link checks.
+- Production M05/M07 ledger commit `1c1fc2fe76690223bf95e364754b3f5a4921b474`, run #1156 / `49295198186`: **SUCCESS**, all five jobs green with the same technical verification set.
+- Both CI runs include Chromium exercise of integrated G04 student HTML and synthetic M01 animated scene visual QA. These do not constitute academic approval or real final-media QA.
+
+**New source-sync findings**
+- Added section 9 to `production/chapters/mathematics/sd/g04-shared/qa/G04-CROSS-CHAPTER-COHERENCE.md` in production commit `a044a8cef67eabc60360773025f42c927e2af7f0`.
+- M01: O1/O2 worked examples align; O3 exact T01/T02 wording and unresolved rounding convention remain open.
+- M02: all six online session examples diverge between canonical delivery map and raw-materials handoff. O3 has a possible video→guided repeat: 900−498 is a canonical video example but raw/theme guided task. All values, answer keys and feedback need canonical reconciliation.
+- M04: all three online sessions have prompt drift (factor target, multiple sequence, pattern examples); no scope expansion inferred.
+- M06: all three online sessions differ in worked example or HTML task; conversion, comparison, and concrete area/volume evidence must be synchronized.
+- M08: O2 aligns; O1/O3 drift. Raw/theme guided table reuses the canonical map's video data, and bar/claim examples differ.
+- Thematic scripts have not yet had line-by-line scene/prompt comparison in this pass. M09 item/answer-key and assessment rubric checks remain open. No prompt content was silently rewritten.
+- The delivery map remains the student-safe delivery authority for package handoff; conflicting raw/theme sources must be reconciled before final video/HTML production. This is a source-governance choice, not proof of academic correctness.
+- The source-sync ledger now contains M03, M05, M07 and M01/M02/M04/M06/M08 findings. G04 remains HOLD / REVIEW REQUIRED. External audit, answer-key verification, real media QA, owner approval and learner pilot are still required.
+
+**New commit CI**
+- Production commit `a044a8cef67eabc60360773025f42c927e2af7f0` triggered a new CI run; result must be checked before treating this audit-document change as CI-verified.
+- No production content or student package was regenerated from conflicting prompts.
+- No live Neon DB changes, media publication, or learner rollout occurred.
+
+**Next loop**
+1. Audit thematic-concept scenes and M09 item/answer-key links against the canonical map; close source conflicts only where explicit authority exists.
+2. Build a controlled reconciliation table (source field, current canonical value, conflicting value, dependent answer key/feedback/media, owner decision, regression tests) before editing raw/theme.
+3. Run full G04 backtests after reconciliation, then external audit and media/owner/pilot gates.
+4. In parallel, continue application Blob URL lifecycle and exhaustive RLS/grant source inventory. No live DB mutation.
