@@ -814,3 +814,13 @@ Reviewed current main source files:
    - Keep `main` as the integration branch; no long-lived branches, duplicate roadmap, tangential OCR or unnecessary technical documentation.
 
 **Immediate next batch:** produce the M09 decision matrix and Q01–Q08 traceability; in parallel, inspect existing app tests and add only policy-safe regression tests. G04 remains HOLD; no release or live environment changes authorized.
+
+
+### 10.20 — M09 item decision matrix created; next marathon batch opened (2026-12-14)
+
+- Added section 12, “M09 execution decision matrix”, to `production/chapters/mathematics/sd/g04-shared/qa/G04-CROSS-CHAPTER-COHERENCE.md` in production commit `a939cae037b65ec6dadf374efd8e6f8bc0954f54`.
+- Matrix now gives an actionable disposition for O1 stock, O2 measurement, O3 fraction/data, O3 geometry, and Q01–Q08. It explicitly freezes regeneration where source authority is unresolved, marks Q05/Q06/Q08 unmapped, and excludes Q07 from student/scored content until a measurable diagram/direction is supplied.
+- Owner decisions remain pending for all four conflicting prompt groups, item-bank/session assignment for Q05/Q06/Q08, Q07 resolution/exclusion, and rubric policy. No prompt, answer key, raw/theme/map, HTML, media, database or deployment was changed.
+- The production ledger commit is documentation-only and returned no push workflow run; no new CI result is claimed. Production CI #1158 / `49298685612` remains SUCCESS for the prior source snapshot.
+- This roadmap update commit `31ae08665c61191dc33706b5900374d43dc90e8c` triggered Application CI #863 / run `49299612380`, which was **in progress** at the last check. Check all four jobs before closing this update.
+- **Next marathon batch:** while CI #863 runs, continue production audit M01–M08 thematic scene/prompt mapping using the same matrix; in parallel inspect existing application tests for assignment/package publication consistency and session access after expiry/cancellation. Add tests only where behavior is policy-safe; retain owner decisions for submitted-session access and public Blob lifecycle. G04 remains HOLD.
