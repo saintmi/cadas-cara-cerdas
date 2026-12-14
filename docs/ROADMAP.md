@@ -882,3 +882,26 @@ Reviewed current main source files:
 3. Audit M07–M08 in the next batch.
 4. Continue M09 only after recording the source-owner decisions; do not fabricate decisions or regenerate from competing prompts.
 5. Application session-detail lifecycle and public Blob policy remain owner-policy blockers; no live DB/storage/deployment changes.
+
+
+### 10.23 — G04 M04–M06 audit; CI browser-install infrastructure fix (2026-12-14)
+
+**Production batch 2**
+- Added section 14 to production cross-chapter ledger in commit `d8a7b525f4d9ab4042375a108cb18b710a2d69f7`.
+- M04: raw/theme examples agree, but canonical map differs on factor, multiples and pattern prompts.
+- M05: raw/theme examples agree, but all six sessions conflict with canonical map; C2-O3 repeats the 75/100–0.75–75% representation from video in guided HTML. Keep concrete-example scope restriction.
+- M06: raw/theme examples agree, but canonical map differs in all three objectives; mass comparison requested by map is absent from raw/theme guided work. Area and volume demonstrations need separate clarity while remaining within session contract.
+- All three chapters remain blocked from final generation until the canonical source sequence is resolved. No content edits made.
+
+**Application CI #867 investigation**
+- `learning-http-api` and `learning-intelligence` completed SUCCESS, including the new unpublished-assignment/session regression.
+- `learning-browser-e2e` failed at **Install Chromium for P4 browser journey**, before browser tests ran. Exact log shows `playwright install --with-deps chromium` attempted to install OS packages, then apt failed because the Microsoft Ubuntu repository returned HTTP 403; this is runner package-repository infrastructure, not a test assertion failure.
+- Updated both CI Chromium installation steps to use Playwright's browser download without invoking apt dependency installation (`playwright install chromium`), commit `1b0f022d0c23b0a69b86f0b9db6c681854509066`.
+- CI #870 / run `49301331910` is now running against this infrastructure fix. Confirm Chromium execution on runner before accepting the workaround.
+- CI #867 validate job was still running its production build at last check; no overall PASS claim for #867.
+
+**Immediate next work**
+1. Verify CI #870 browser and full validation jobs. If browser launch reveals missing shared libraries, use a deterministic runner-supported install path rather than restoring the failing Microsoft apt dependency path.
+2. Audit M07–M08 thematic choreography and update the same ledger.
+3. Consolidate all M01–M09 source conflicts into a single owner decision register; do not fabricate authoritative prompt choices.
+4. Continue policy-dependent session detail and Blob lifecycle review without live data/storage mutation.
