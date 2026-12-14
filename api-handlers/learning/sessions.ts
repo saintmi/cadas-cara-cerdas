@@ -33,9 +33,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const assignment = await client.query(
         `SELECT a.id, a.package_version_id
            FROM cadas.assignments a
+           JOIN cadas.package_versions pv ON pv.id=a.package_version_id
            JOIN cadas.class_members cm ON cm.class_id=a.class_id
           WHERE a.id=$1 AND cm.student_user_id=$2 AND cm.left_at IS NULL
             AND a.status='available'
+            AND pv.publication_status='published'
             AND (a.available_at IS NULL OR a.available_at <= now())
             AND (a.due_at IS NULL OR a.due_at >= now())
           LIMIT 1`,
