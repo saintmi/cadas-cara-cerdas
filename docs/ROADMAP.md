@@ -595,3 +595,13 @@ Observed evidence:
 - Production CI run #1153 / `49292796753` has been queued for the audit-prompt baseline refresh. It is documentation-only, but repository CI must still be checked before recording its result.
 - Application student package endpoint now has explicit published/available/current-window filters, with a real HTTP smoke fixture that creates an available assignment for a draft version and asserts that the student package listing only returns published versions. This closes the previously identified student-listing metadata leak path only if the HTTP regression passes; it does not change the public Blob URL design.
 - Continue with the overlap ledger before editing learning content. Do not replace repeated examples merely because numbers repeat: first classify as exact duplicate, same-context repeat, or valid retrieval with increased reasoning, then test whether the student must demonstrate new evidence.
+
+
+### 10.10 Regression cleanup defect found and corrected (2026-12-14)
+
+- The first HTTP API regression run for the student package visibility change exposed a **test-fixture cleanup ordering defect**, not a failure of the package visibility assertion: cleanup attempted to delete the seeded class while the newly added draft assignment still referenced it.
+- Exact evidence: run #850 / `49292635481`, job `learning-http-api`, failed at `scripts/ci-http-api-smoke.ts:295` with PostgreSQL FK `assignments_class_id_fkey`. The failure occurred during fixture cleanup after the HTTP API assertions, so it does not establish whether the new assertion passed or failed; the job was marked failed and cannot be counted as PASS.
+- Corrected cleanup to delete all three fixture assignments (published primary, concurrent, and draft) immediately before deleting class memberships/teachers and the class, then remove package versions. Removed the later duplicate assignment deletion.
+- Fix commit: `ab15f4fc84eaf21e3383546b9cdf4739fff6d9ce`; CI run #853 / `49292907191` was queued at this update. Verify its HTTP API job and all other jobs before accepting.
+- Runs #849–#852 may continue on earlier commits; they do not supersede #853. Do not report the regression as passing until #853 is fully green.
+- Production prompt baseline refresh commit `a0c4e9d...` has production CI run #1153 / `49292796753`; five jobs were still in progress at the latest check.
