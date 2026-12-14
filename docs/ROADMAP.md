@@ -951,3 +951,29 @@ Reviewed current main source files:
 - Added section 16 to the G04 cross-chapter ledger, commit `d16ab2e8b13b527761648b5967f14ee8f579666c`, consolidating the required owner/academic decisions for M01–M09 into one approval table and a blank approval record.
 - The register preserves the source evidence and lists the exact decision required per chapter; it intentionally contains no fabricated approval or selected prompt values. The next execution can proceed immediately after the owner records decisions.
 - The ledger-only commit produced no push workflow run; this was documentation-only, so no CI result is inferred.
+
+
+### 10.25 — Source-chain re-audit; correction of premature M01–M09 owner-decision register (2026-12-14)
+
+**Canonical sources re-opened**
+- Read `production/README.md`, the full Grade 4–9 Mathematics session-planning authority, `g04-shared/README.md`, `G04-SESSION-ARCHITECTURE.md`, and the current student-safe session map.
+- Re-read all nine chapter `references.md`, `raw-materials.md`, `thematic-concept.md` and chapter README status records.
+- Authority is explicit: session planning = sole cross-grade mapping/allocation; references = source/scope/decision anchors; raw materials = sole academic content; thematic concept = sole learning-experience contract; one student-safe delivery map = sole maintained session-level map.
+
+**Corrections to previous audit**
+- Sections 12–16 of the cross-chapter ledger were based on incomplete/old topic-cluster comparisons. Their alleged M01–M09 owner choices are superseded by ledger section 17. Do not ask the owner to re-decide source choices already stated in canonical documents.
+- M01–M08 canonical session addenda in raw/theme must be read as current contracts; older H01–H03 topic clusters are deprecated, not competing session maps. M07's four-sided guided item vs five-sided independent item is an intentional sequence; M08's data reuse/value progression is specified in its session contract; M06 mass comparison is explicitly present; M03 covers both partitive and quotitive meanings.
+- M09 Q01–Q08 are a draft item set with cross-domain mapping. The rubric is the actual unresolved policy item (`PENDING_ASSESSMENT_POLICY_REVIEW`), not a general request to select every prompt.
+- A separate teacher master delivery map referenced in the session architecture does not exist on current main (exact path returns 404), while shared README explicitly says one maintained map. Updated architecture to remove the broken link and align to the one-map rule.
+- Ledger correction: commit `1dd7a974f9d99639cd97501dfc6b5410e6a4017f`; architecture correction: commit `c6b527b0b1f5303dd25e04c7cbc117e0d5ca10e3`.
+- No academic prompts, keys, numerical values, HTML/video/audio assets or live services changed.
+
+**Actual remaining work**
+1. Execute item-level academic/source traceability backtests for all 36 online sessions and relevant manual clinics, including every example, guided task, independent item, transfer task, hint, feedback and answer key.
+2. Validate arithmetic/logic for all M01–M09 draft items and map each item to canonical session role or clearly mark supplemental/unassigned; do not assume all draft Q items belong in the 36-session map.
+3. Run the chapter QA pipeline per session: student/teacher leakage, student HTML generation, Chromium/accessibility/resume/evidence checks, video ID and transcript/caption checks, actual media QA, and fail-closed release manifest.
+4. Conduct independent external academic audit, human academic review, owner approval, measured workload/learner pilot; preserve separate gate states.
+5. Resolve M09 assessment rubric policy through the already designated approval process. Continue application session-access and Blob-lifecycle work only after their specific policy gates are established.
+6. Do not deploy, publish to students, mutate live Neon/Blob or claim final PASS until all applicable gates are evidenced.
+
+**Current status:** canonical decisions are substantially more complete than the prior register represented, but the actual end-to-end item/source audit, final media, academic approvals and learner pilot are not yet complete. G04 is not released.
