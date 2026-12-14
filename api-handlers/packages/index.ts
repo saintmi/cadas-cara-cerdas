@@ -33,6 +33,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
            JOIN cadas.package_versions pv ON pv.id=a.package_version_id
            JOIN cadas.learning_packages lp ON lp.id=pv.package_id
           WHERE cm.student_user_id=$1 AND cm.left_at IS NULL
+            AND a.status='available'
+            AND (a.available_at IS NULL OR a.available_at <= now())
+            AND (a.due_at IS NULL OR a.due_at >= now())
+            AND pv.publication_status='published'
           ORDER BY lp.title`,
         [actor.appUserId],
       ));
