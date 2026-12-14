@@ -585,3 +585,13 @@ Observed evidence:
 2. Build and backtest a G04 item/session overlap ledger across all 36 online sessions, beginning M03/M05/M07 known overlap cases. Distinguish exact duplicates, same-number/context repeats, and valid retrieval with increased reasoning.
 3. Reconcile any duplicate/overlap findings by editing canonical source files only; then regenerate student HTML and rerun all production CI gates.
 4. Continue table-by-table RLS/grant audit and package Blob URL lifecycle review. Live Neon role/grant verification remains blocked pending separately authorized access/rehearsal.
+
+
+### 10.9 External audit handoff refresh and application regression in progress (2026-12-14)
+
+- Refreshed the G04 independent external audit prompt's technical baseline from stale commit/run data to production SHA `9c6875cbb9f29afee4a4c6944ad86fc631c02667`, CI run #1152 / `49278019963` SUCCESS. Prompt commit: `saintmi/cadas-video-production@a0c4e9dc0e0e5c856168b363b858acd4ebcbf9a2`. This only updates the reference baseline; it does not perform the external audit or alter any audit verdict.
+- The prompt now points auditors to the verified technical baseline while still requiring them to verify current main SHA, inspect actual files and generated outputs, and return HOLD where evidence is insufficient.
+- Application CI run #850 / `49292635481` is still in progress at this update. Its `learning-intelligence` job has passed; `validate`, `learning-http-api`, and `learning-browser-e2e` are still running. Run #849 / `49292628647` (the route-only commit) is also in progress. Do not mark the package visibility fix accepted until #850 completes successfully.
+- Production CI run #1153 / `49292796753` has been queued for the audit-prompt baseline refresh. It is documentation-only, but repository CI must still be checked before recording its result.
+- Application student package endpoint now has explicit published/available/current-window filters, with a real HTTP smoke fixture that creates an available assignment for a draft version and asserts that the student package listing only returns published versions. This closes the previously identified student-listing metadata leak path only if the HTTP regression passes; it does not change the public Blob URL design.
+- Continue with the overlap ledger before editing learning content. Do not replace repeated examples merely because numbers repeat: first classify as exact duplicate, same-context repeat, or valid retrieval with increased reasoning, then test whether the student must demonstrate new evidence.
