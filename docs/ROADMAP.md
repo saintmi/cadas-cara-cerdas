@@ -977,3 +977,94 @@ Reviewed current main source files:
 6. Do not deploy, publish to students, mutate live Neon/Blob or claim final PASS until all applicable gates are evidenced.
 
 **Current status:** canonical decisions are substantially more complete than the prior register represented, but the actual end-to-end item/source audit, final media, academic approvals and learner pilot are not yet complete. G04 is not released.
+
+
+### 10.26 — Roadmap operating brief: source findings and anti-false-blocker rules (2026-12-14)
+
+**Purpose:** This is the durable operational handoff for future agents/operators. It records what the source-chain review established so nobody repeats document discovery, reopens settled decisions, or blocks independent work for an unrelated approval. It supplements canonical production documents and does not duplicate their academic content.
+
+#### A. Mandatory reading order
+
+Before any Regular Mathematics production/revision:
+1. `production/README.md` — single entry point and source authority.
+2. Read the entire `production/curriculum/mathematics/regular/grade-4-9-session-planning.md` — mandatory sole cross-grade mapping, prerequisite, sequence, calendar, cycle/session allocation and HTML-count authority.
+3. Read `production/standards/ACADEMIC-CONTENT-STANDARD.md`, `PRODUCTION-WORKFLOW.md`, and `VIDEO-FACTORY-QA.md` for academic, workflow, media and release requirements.
+4. Read `production/chapters/CHAPTER-REGISTRY.md` and `production/chapters/README.md` for chapter identity/status/dossier conventions.
+5. For G04, read `g04-shared/README.md`, `G04-SESSION-ARCHITECTURE.md`, `G04-SESSION-STUDENT-DELIVERY-MAP.md`, `G04-HTML-VIDEO-PLAYER.md`, and `G04-INTEGRATED-AUDIT.md`.
+6. For each M01–M09, read its `README.md`, `references.md`, `raw-materials.md`, and `thematic-concept.md` as one dossier.
+7. Read the latest cross-chapter ledger sections and check supersession notices before relying on historical findings. Ledger section 17 supersedes the premature conclusions in sections 12–16.
+
+#### B. Source-of-truth contract
+
+- `references.md`: official references, pinned versions/commits, curriculum mapping, competency, prerequisites, scope boundaries, source decisions and source crosswalk.
+- `raw-materials.md`: sole academic content source — concepts, explanations, methods, worked examples, questions, answer keys, validators, misconceptions and feedback.
+- `thematic-concept.md`: sole learning-experience source — engaging title/story, theme, visual language, video teaching sequence, practice choreography, checkpoints and integrated HTML experience.
+- `chapter.json` is machine metadata; chapter `README.md` is index/status only. Neither is an alternate academic source.
+- Session planning is the sole cross-grade mapping/allocation authority. Dossier documents and generated assets must follow it; they cannot silently redefine curriculum or session counts.
+- `G04-SESSION-STUDENT-DELIVERY-MAP.md` is the one maintained G04 session-level map and is read directly by student HTML generation. It must remain student-safe; do not put answer keys/reviewer-only solutions there. Teacher-only keys stay in chapter raw materials/restricted QA.
+- The old `G04-SESSION-DELIVERY-MAP.md` teacher-master link is stale/not present on current main. Do not recreate a second map or treat the broken historical link as a blocker. Session architecture has been aligned to the one-map contract.
+- Never duplicate raw/theme into another production folder, create competing maps, or treat output HTML/video as academic source of truth.
+
+#### C. G04 allocation and instructional decisions already established — do not ask again
+
+- G04 M01–M09: 12 cycles, 48 sessions = 36 online + 12 manual clinics.
+- Baseline integrated HTML count = 36 (cycles × 3 online sessions). Do not create 48 HTML files, one HTML per manual clinic, or arbitrary extras.
+- Each cycle: O1 Explain, O2 Guided Practice, O3 Apply & Reason, then one manual teacher clinic.
+- O1 explicitly teaches the concept and demonstrates a worked example; it is not a pre-test/drill.
+- O2 is guided practice with progressive hints and explanatory feedback.
+- O3 applies/transfers the taught concept to a new context without introducing an untaught concept.
+- Manual clinic uses learner evidence for diagnosis, intervention, practice, feedback and transfer recheck. Direct teacher explanation/demo is at most 15 minutes of the 60-minute clinic.
+- Workload values in maps are estimates, not measured timing. Pilot them, but do not use the absence of a pilot to stop independent content/HTML engineering.
+- Three online sessions per cycle means three session-specific integrated HTML experiences and corresponding video segments according to each role. Session count is not a proxy for unrelated video count.
+- Teacher/student separation is mandatory.
+
+#### D. Correct interpretation of M01–M09 source decisions
+
+Read the active raw/theme session addenda and student-safe map before making edits. These are not new owner questions:
+- **M01:** canonical session rows apply; old H01–H03 topic clusters are deprecated. Rounding examples are CADAS-authored applications when labelled so. Complete item-level source traceability and review the applicable rounding/tie convention; do not reopen video count/session allocation.
+- **M02:** canonical six online rows across two cycles apply; old H01–H03 examples are superseded. Compensation is `CANDIDATE_NOT_APPROVED`; do not ship as an approved shortcut before its specified efficiency tests/reviewer decision.
+- **M03:** both partitive and quotitive division meanings are explicitly taught in C2-O1, with remainder/context tasks across C2-O2/O3. The earlier claim that quotitive meaning is absent is withdrawn. Backtest task/key correctness and evidence separation.
+- **M04:** canonical raw/theme session addenda apply; old H-cluster examples are not competing session authority. Validate item-level traceability and validators; do not ask owner to choose between deprecated examples and current rows.
+- **M05:** follow the canonical six-session raw/theme sequence and concrete-model scope boundary. Verify actual item distinctness and source traceability; do not assume a duplicate or blanket conflict without comparing active rows.
+- **M06:** canonical sessions include mass comparison (1,250 g vs 1 kg 200 g); O3 distinguishes square-unit area from cube-unit volume. Do not report the comparison as missing or collapse area/volume into one concept.
+- **M07:** guided four-sided non-square quadrilateral, independent five-straight-sided shape, and rotated transfer are intentional progression. O2 rectangle-to-two-triangles is canonical video demonstration; guided/independent/transfer compositions differ by design. Solid shapes are Fase A visual retrieval only. M07 Q07 is explicitly excluded/HOLD; keep it out of student-facing outputs unless source scope and approved item change through documented process.
+- **M08:** book dataset in video and club dataset in independent/transfer are intentional progression. Pictogram icon scales differ by task (video 1 icon=2 students; book guided/independent 1 icon=3; transfer 1 icon=4). O3 values and population-bound claim are task-specific canonical rows; do not merge into one dataset or call them contradictions.
+- **M09:** use canonical O1/O2/O3 rows and Q01–Q08 draft items with their recorded cross-domain mapping, explanations and Q08 correction. Do not force every draft Q item into a canonical session unless assigned by source. Rubric is the actual open decision: `PENDING_ASSESSMENT_POLICY_REVIEW`. Do not invent approval or block unrelated chapter engineering on it.
+- Repeated dataset/related examples/increasing complexity are not automatically duplication. Verify learning role and evidence before logging a blocker.
+
+#### E. Anti-false-blocker rules and supersession
+
+- Ledger sections 12–16 are historical audit trail only. Their blanket claims of unresolved M01–M09 source conflicts and the owner decision register are superseded by ledger section 17. Do not copy those claims into new blockers or ask the owner to reselect canonical values.
+- For any new apparent conflict, record exact file, heading/session/item ID, source version/commit and whether text is canonical, deprecated, draft, supplemental or historical. Compare active raw/theme addenda and current student-safe map before deciding there is a conflict.
+- Distinguish: (a) decision already made, (b) candidate strategy requiring a test, (c) draft item needing QA, (d) policy approval pending, (e) production asset not generated, and (f) release gate. Do not call all six “owner blocker”.
+- A draft status is not a reason to halt unrelated work. Continue everything independent of the missing approval; gate only the dependent action.
+- Do not require every Q01–Q08 draft item to map to the 36 canonical sessions unless the dossier explicitly requires it.
+- Planned video IDs, an MP4 existing, CI PASS, or source completeness do not prove final media readiness. Conversely, missing final MP4 or learner pilot must not block source and HTML QA.
+- Never ask for a decision if the value, task role, scope boundary or workflow is already explicit in a canonical source. Cite its path/heading and proceed.
+
+#### F. Execution order
+
+1. **Inventory:** verify the 36 online IDs against session planning, architecture, student map, raw/theme addenda and chapter manifests. Produce a checklist/manifest derived from canonical data; do not hand-create a second source map.
+2. **Item/source traceability:** for each active session enumerate concept, worked example, guided prompt, independent prompt, transfer prompt, expected answer/key, hint and feedback. Attach exact source citation/page/section or label `CADAS-authored`. Verify numeric answers/explanations with fixtures and independent review. Keep supplemental draft Q items labelled supplemental/unassigned if not assigned by source.
+3. **Bounded chapter QA:** M01–M03, then M04–M06, then M07–M09. After each batch run chapter validators, teacher/student leakage checks, arithmetic/logic backtests, cross-chapter scope/overlap checks, and generated-package comparison against canonical session IDs. Fix actual failures before advancing; do not reopen settled decisions.
+4. **Integrated HTML:** build exactly one integrated student HTML per canonical online session (36 baseline), embed the correct session video segment, and implement/test fast feedback, hints, post-response explanations, local progress, required mastery/completion gate and parent messaging/player integration. Teacher reports/keys remain separate/protected. Do not claim browser/accessibility/resume/evidence PASS without test evidence.
+5. **Video/audio:** create session-specific storyboard, narration, visual/page mapping, checkpoints, transcript/captions, audio, video, thumbnail and metadata. Use existing CADAS Voice Studio/approved voice workflow; internal Voice Studio technical documentation is not a student deliverable. Run pre-render checks and post-render QA on actual outputs: duration, audio sync/clarity, page mapping, narration coverage, checkpoints, legibility, thumbnail, branding and required CADAS/website references. MP4 existence alone is insufficient.
+6. **External/human review:** only after internal backtests, prepare external LLM audit package with relevant raw/theme/map/HTML/video/transcript evidence and rubric. Resolve findings against source authority; then qualified academic review and owner approval. M09 rubric policy follows its designated assessment-policy review.
+7. **Pilot/release:** measure real learner workload/comprehension and manual clinic 60-minute/15-minute teacher cap. Release only after technical, academic, media, accessibility, external review, human approval, owner approval and learner-pilot gates are explicitly PASS.
+
+#### G. Separate application track
+
+- Application code/CI and disposable database/browser/container tests are separate from G04 academic/media acceptance.
+- Application CI #870 SUCCESS is technical evidence only; it does not approve curriculum, live Neon, public Blob lifecycle, deployment or learner release.
+- Session-detail access after assignment expiry/cancellation/unpublication and Voice Studio public Blob lifecycle are app policy issues. Continue unrelated app security/test work in parallel; do not block G04 content work on them.
+- No live Neon migration/data changes, Blob deletion/privacy mutation, production deployment or learner-data access without existing backup/rehearsal/explicit-approval safeguards.
+
+#### H. Roadmap hygiene and handoff
+
+- This is the consolidated operational brief. Update canonical source documents first when findings change; append a short roadmap delta with exact source/commit/test evidence. Do not copy academic content or create competing curriculum documents.
+- Before each batch, read current roadmap and relevant canonical files at main. After the batch, record status, exact commits, CI run IDs and PASS/FAIL/HOLD evidence.
+- Keep single-main-branch discipline and bounded commits. Parallelize only disjoint files/tasks.
+- Every genuine blocker must state exact source path/heading/session/item ID, reproducible evidence, impact, smallest safe fix, owner dependency (if any), and work that can continue meanwhile.
+- Track separate statuses for source/content, item QA, HTML, media, external audit, human/owner approval, pilot and release. Never collapse them into one generic PASS/HOLD.
+
+**Status at this update:** source authority, G04 allocation and intended chapter progressions are now consolidated so settled decisions are not repeatedly reopened. Item-level traceability, per-session final HTML/media, external/human approval, measured pilot and M09 rubric review remain real execution gates. Continue all independent work without asking the owner to repeat decisions already documented.
