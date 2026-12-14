@@ -89,7 +89,7 @@ jobs:
         run: npm audit --audit-level=high
       - name: Install Chromium and run responsive browser acceptance smoke
         run: |
-          npx --yes --package=playwright@1.58.2 playwright install --with-deps chromium
+          npx --yes --package=playwright@1.58.2 playwright install chromium
           PLAYWRIGHT_CLI="$(find ~/.npm/_npx -path '*/node_modules/playwright/cli.js' -print -quit)"
           test -n "$PLAYWRIGHT_CLI"
           PLAYWRIGHT_MODULE="$(dirname "$PLAYWRIGHT_CLI")/index.mjs" node scripts/ci-browser-smoke.mjs
@@ -263,7 +263,7 @@ jobs:
         run: |
           node --input-type=module -e "import {Pool} from 'pg'; const p=new Pool({connectionString:process.env.DATABASE_URL}); await p.query(\"ALTER ROLE cadas_app_runtime WITH PASSWORD 'ci-only-runtime-role-password'\"); await p.end();"
       - name: Install Chromium for P4 browser journey
-        run: npx --yes --package=playwright@1.58.2 playwright install --with-deps chromium
+        run: npx --yes --package=playwright@1.58.2 playwright install chromium
       - name: Backtest P4 real multi-role browser journeys
         env:
           DATABASE_URL: postgres://cadas:cadas_ci_password@localhost:5432/cadas
