@@ -288,14 +288,13 @@ async function cleanup() {
       [ids.student],
     );
     await client.query("DELETE FROM cadas.learning_sessions WHERE student_user_id=$1", [ids.student]);
-    await client.query("DELETE FROM cadas.assignments WHERE id=ANY($1::uuid[])", [[ids.assignment,ids.assignmentConcurrent]]);
+    await client.query("DELETE FROM cadas.assignments WHERE id=ANY($1::uuid[])", [[ids.assignment,ids.assignmentConcurrent,ids.assignmentDraft]]);
     await client.query("DELETE FROM cadas.class_members WHERE class_id=$1", [ids.classId]);
     await client.query("DELETE FROM cadas.class_teachers WHERE class_id=$1", [ids.classId]);
     await client.query("DELETE FROM cadas.guardian_students WHERE guardian_user_id=$1 OR student_user_id=$2", [ids.guardian, ids.student]);
     await client.query("DELETE FROM cadas.classes WHERE id=$1", [ids.classId]);
     await client.query("DELETE FROM cadas.assessment_rubrics WHERE package_version_id=$1", [ids.versionId]);
     await client.query("DELETE FROM cadas.package_competencies WHERE package_version_id=$1", [ids.versionId]);
-    await client.query("DELETE FROM cadas.assignments WHERE id=ANY($1::uuid[])", [[ids.assignment,ids.assignmentConcurrent,ids.assignmentDraft]]);
     await client.query("DELETE FROM cadas.package_versions WHERE id=ANY($1::uuid[])", [[ids.versionId,ids.draftVersionId]]);
     await client.query("DELETE FROM cadas.learning_packages WHERE id=$1", [ids.packageId]);
     await client.query("DELETE FROM cadas.competencies WHERE id=$1", [ids.competency]);
