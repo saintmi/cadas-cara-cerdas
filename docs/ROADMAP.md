@@ -164,7 +164,7 @@ The HTML must not own authoritative identity, grades, answer keys, or long-term 
 ### 2.2 Current CI and production evidence (2026-12-14)
 
 - Application main remains on the previously verified baseline; no application implementation or database changes were made in this continuation.
-- Production main: `ea9bfb43ddf7b543456e26c281c1b2bce209dc36`.
+- Production main: `aee4e8074f8b7fd5cba29d914f76b12de5045011` (adds the nine-chapter independent external-audit prompt).
 - Production CI run #1145: **SUCCESS**, all five jobs PASS (`verify`, `database-migration-smoke`, `api-container-smoke`, `renderer-container-smoke`, `player-browser-smoke`). [Exact run #1145](https://github.com/saintmi/cadas-video-production/actions/runs/49247985434).
 - Run #1145 retained artifacts: G04 pilot preflight, nine generated student HTML files, YouTube sample, and M01 animated visual QA.
 - The G04 preflight result is `PASS_WITH_RELEASE_GATES_OPEN`, not release PASS. Structural checks report 9 chapters / 48 sessions / 36 online / 12 manual. The preflight records academic review PENDING, external audit NOT_RUN, owner review INVALIDATED_BY_RAW_THEME_SESSION_REVISION, and zero verified YouTube publication records for all chapters.
@@ -175,6 +175,7 @@ References:
 - [Application CI](https://github.com/saintmi/cadas-cara-cerdas/actions)
 - [Production CI #1145](https://github.com/saintmi/cadas-video-production/actions/runs/49247985434)
 - [Production main](https://github.com/saintmi/cadas-video-production/commits/main)
+- [G04 external audit prompt for all nine chapters](https://github.com/saintmi/cadas-video-production/blob/main/production/chapters/mathematics/sd/G04-EXTERNAL-AUDIT-PROMPT.md)
 
 ### 2.3 Known current capabilities
 
