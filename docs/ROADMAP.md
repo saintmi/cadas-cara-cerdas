@@ -858,3 +858,27 @@ Reviewed current main source files:
 2. Complete M01–M03 thematic scene-to-task traceability, then M04–M06, then M07–M08; record exact conflicts without inventing source decisions.
 3. Close M09 owner-decision matrix and all item assignments before regenerating any M09 artifact.
 4. Complete application session lifecycle policy proposal and public Blob lifecycle decision record; do not implement policy-dependent behavior absent approval.
+
+
+### 10.22 — G04 M01–M03 thematic choreography audit and application regression CI (2026-12-14)
+
+**Application fixes**
+- Student assignment GET now filters `pv.publication_status='published'` (commit `4a3bbb087c88490a187ad4be4153c8d6df5c1a40`).
+- Student session creation now joins package_versions and requires published status (commit `5d818dedda7f06e00e950f1ca37383d9abc3134e`).
+- HTTP smoke tests now assert draft/unpublished assignments are absent from student assignment results and cannot start a student learning session (commit `5ae637bb1c47abd1366613a4f4b3619252e091cb`).
+- Latest CI #867 / run `49300983931` includes these changes and was **in progress** at last inspection. `learning-intelligence` passed; `validate`, `learning-http-api`, and `learning-browser-e2e` were still running. Typecheck passed; migrations/auth schema generation were in progress. No PASS claim until all jobs close.
+- CI #865/#866 were also triggered by the sequential main commits; #867 is the latest run to inspect for the combined code/test snapshot.
+
+**Production audit batch 1**
+- Added section 13 to `G04-CROSS-CHAPTER-COHERENCE.md`, production commit `e6e2d803154a30af094d3b2adf78ed0a965f8d49`.
+- M01: core examples mostly align, but thematic document's older H02/H03 “optional/no new video” statements contradict its later requirement for one session-specific video per O1/O2/O3; T01/T02 exact prompt wording and rounding rule remain unresolved.
+- M02: raw materials and thematic concept current six-session examples align with one another, but all six sessions still diverge from canonical delivery-map examples/roles. No source authority inferred.
+- M03: C2 division guided evidence does not independently test both partitive and quotitive meanings; raw T01/T02 both use 45 and capacity 6 with closely overlapping quotient/remainder structures, while canonical session roles also reuse the 45/6 structure. Needs distinct role assignment and evidence before final HTML.
+- No source prompts, keys, media or owner decisions were changed. Thematic storyboard/narration line-by-line QA and final media QA are still not complete. G04 remains HOLD.
+
+**Next marathon batch**
+1. Close latest application CI #867; inspect exact failed job logs if any.
+2. Audit M04–M06 thematic concept against canonical map and raw materials, including item uniqueness and scope/prerequisite checks.
+3. Audit M07–M08 in the next batch.
+4. Continue M09 only after recording the source-owner decisions; do not fabricate decisions or regenerate from competing prompts.
+5. Application session-detail lifecycle and public Blob policy remain owner-policy blockers; no live DB/storage/deployment changes.
