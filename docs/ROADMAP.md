@@ -437,3 +437,68 @@ Revisi ini mempertahankan seluruh keputusan R0 dan memperjelas bahwa:
 ---
 
 **Governing principle:** production independently completes academically valid, private-safe, media-complete learning packages; the application independently prepares secure roles, RLS, database, APIs, and runtime foundations. They meet only at explicit, evidence-backed contract and integration gates. The final learner product and unified system of record belong to `cadas-cara-cerdas`.
+
+---
+
+## 10. Execution log — R2 marathon start (2026-12-14)
+
+This section is append-only. R0 and R1 above remain unchanged.
+
+### 10.1 Production changes committed to `saintmi/cadas-video-production`
+
+The following targeted changes were committed directly to `main`:
+
+| Commit | Files | Change | Evidence/status |
+|---|---|---|---|
+| `34c652a87bbcb21c223ec35c640754510c12db61` | `scripts/build-g04-student-html.mjs` | Initial generalization of protected teacher boundary across chapters | CI exposed an over-broad M01 boundary assumption; superseded by correction below |
+| `894938846315c427d22414322868f4d5c1299046` | `G04-SESSION-STUDENT-DELIVERY-MAP.md` | Updated all 12 manual sessions to 5+10+30+10+5 = 60 minutes | Source map changed; validator updated separately |
+| `86ab46675897e8cc36b35ff2001bab8d278176db` | `scripts/backtest-g04-session-delivery-map.mjs` | Validator now enforces warm-up 5, teacher instruction 10, student practice 30, feedback 10, transfer 5 | CI validation pending on corrected HEAD |
+| `6b0d6e9eda80f37b82af2f8a2d1f1e318b704a19` | `scripts/backtest-g04-html-preview.mjs` | Extended teacher-only boundary/leak checks to all nine chapters | CI exposed M01-specific boundary handling; corrected below |
+| `2a8ce7c4ac1525f69aef4624c270fe1ad21b4018` | `scripts/build-g04-student-html.mjs` | Preserves M01's existing Teacher Test boundary while requiring the explicit teacher-security boundary for M02–M09; refuses missing/ambiguous boundaries | Corrective commit; CI must be rerun and pass before accepting this work |
+
+**Important CI finding:** run `49277567507` on commit `6b0d6e9...` failed in `verify` and `player-browser-smoke` because the first generalized builder used M01's later teacher-security marker instead of its earlier Teacher Test boundary. The failure was caught by the build's fail-closed check; it did not silently publish the teacher-only material. The builder was corrected in `2a8ce7c...`. The same run reported 86 unit tests passing, while the HTML build stopped before player browser validation. Do not mark this change PASS until a new run on the corrected HEAD completes all jobs successfully.
+
+### 10.2 Application audit evidence gathered
+
+Inspected `src/lib/app-db.ts` and representative handlers:
+- `api-handlers/learning/events.ts`
+- `api-handlers/learning/submissions.ts`
+- `api-handlers/learning/session.ts`
+- `api-handlers/assignments/index.ts`
+- `api-handlers/classes/index.ts`
+
+Observed evidence:
+- `withActor()` opens a transaction using the restricted runtime pool and sets actor id/role with transaction-local `set_config(..., true)`.
+- `src/lib/app-db.ts` requires `CADAS_RUNTIME_DATABASE_URL` and documents the restricted role as `cadas_app_runtime`, non-superuser and non-BYPASSRLS.
+- The inspected learning, assignment, and class handlers obtain an actor from server authentication and use `withActor()` for the reviewed data operations.
+- Submission assessment is routed through a narrowly privileged database function; handler comments state that the student runtime role does not receive rubric contents or answer keys.
+
+**Audit limitation / remaining B1 work:** this was a representative-path inspection, not yet a repository-wide exhaustive call-site audit. It does not prove every API handler, scheduled task, worker, migration, seed script, or production service path is free of privileged-pool access or actor bypass. Complete the exhaustive import/call-site inventory, verify migration `0010_row_level_security.sql` and all later migrations, and run the current CI/security matrix before changing B-07 from IN PROGRESS. No live Neon changes were made.
+
+### 10.3 Current execution status after this pass
+
+| Work item | Status | Next required evidence |
+|---|---|---|
+| A2 — student/teacher boundary | IN PROGRESS | Corrected HEAD CI + all-nine-chapter generated HTML leak backtest |
+| A4 — manual clinic timing | IN PROGRESS | Delivery-map backtest PASS and synchronized source review |
+| A5/A6 — regression and HTML build | IN PROGRESS | Corrected HEAD verify + player-browser-smoke PASS |
+| A1/A3 — external academic findings and overlap | NOT COMPLETE | Chapter-by-chapter disposition and semantic overlap evidence |
+| A7 — external re-audit | NOT STARTED | Exact final hashes and auditor PASS |
+| A8–A10 — media and release | NOT COMPLETE | Actual media, audio/caption evidence, media QA, approval and manifest |
+| B1/B2 — app RLS/privileged paths | IN PROGRESS | Exhaustive repo-wide inventory and negative authorization tests |
+| B3 — actor isolation | IN PROGRESS | Full role/object negative-test evidence |
+| B4/B5 — DB role, schema and production access inventory | NOT COMPLETE | Runtime role proof and complete migration/access-path inventory |
+| B6/B7 — role matrix and disposable DB rehearsal | NOT COMPLETE | Per-table policy matrix and repeatable disposable PostgreSQL test evidence |
+| Phase 2 — package/assessment contract | BLOCKED by actual final package | Freeze against approved package artifacts, not assumptions |
+| Phase 3 — live DB consolidation | DEFERRED | Contract, rehearsal, verified backup/restore and explicit owner approval |
+
+### 10.4 Next marathon loop
+
+1. Recheck corrected production HEAD and CI. If any job fails, inspect job logs, fix the specific cause, and rerun; do not downgrade acceptance.
+2. Run the production delivery-map and all-chapter HTML/privacy backtests on the same commit. Verify generated HTML for M01–M09.
+3. Continue A1/A3 chapter-by-chapter: resolve external HOLD findings, overlap, owner decisions, source traceability, and Q07 exclusion. No owner decision may be invented.
+4. Continue application B1 with a complete recursive inventory of all API handlers and direct database access sites. Add missing negative tests before declaring security PASS.
+5. Keep both workstreams active independently. No production task waits for app RLS/database; no app security preparation waits for G04.
+6. After each meaningful execution loop, append exact commit, CI run, test evidence, blockers, and next action here. Do not overwrite prior execution records.
+
+**R2 governing note:** the first marathon pass made real production code/source/validator changes and identified a CI-detected regression before acceptance. The corrective commit is not yet accepted until its own CI is green. The application review remains partial. G04 remains HOLD; application release readiness remains unproven. No production publication, live database migration, or release approval was performed.
