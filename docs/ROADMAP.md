@@ -905,3 +905,43 @@ Reviewed current main source files:
 2. Audit M07–M08 thematic choreography and update the same ledger.
 3. Consolidate all M01–M09 source conflicts into a single owner decision register; do not fabricate authoritative prompt choices.
 4. Continue policy-dependent session detail and Blob lifecycle review without live data/storage mutation.
+
+
+### 10.24 — G04 M07–M08 audit complete; application CI #870 closed (2026-12-14)
+
+**Application CI closure**
+- CI #870 / run `49301331910`: **SUCCESS**, all four jobs completed: `validate`, `learning-http-api`, `learning-browser-e2e`, and `learning-intelligence`.
+- The Chromium workaround in `.github/workflows/ci.yml` (use `playwright install chromium`, not `--with-deps`) passed the browser E2E job. This confirms the runner no longer fails at the Microsoft Ubuntu apt repository step.
+- CI #867 is superseded by #870 for the combined application snapshot; do not use its infrastructure failure as current status.
+- The successful CI validates disposable test infrastructure and code only; it does not prove live Neon, production deployment, live Blob privacy, or learner-data behavior.
+
+**Production audit batch 3**
+- Added section 15 to `production/chapters/mathematics/sd/g04-shared/qa/G04-CROSS-CHAPTER-COHERENCE.md`, commit `5860211f41231b1f737276f9a5556d24d76b0153`.
+- M07: scope boundary is appropriately constrained (plane-shape properties/composition; solid shapes are Fase A retrieval only). However O1 task role differs between raw/theme and canonical map; O2 video/decomposition handoff differs from the canonical video/independent task; the thematic document does not evidence three complete session-specific final storyboards/narrations. Q07 remains excluded/HOLD. Chapter remains HOLD.
+- M08: O1 reuses the club dataset across guided/independent/transfer; O2 guided task overlaps the independent dataset/value family; O3 has 8/5 versus 9/6 and 23 versus 25 respondent conflicts, plus a repeated video/guided dataset. Q01–Q08 lack a complete canonical session crosswalk. Chapter remains HOLD.
+- Sections 13–15 now record source-level thematic choreography audits for M01–M08. This is not final media QA, measured workload PASS, academic approval, external audit, or learner pilot.
+- No raw materials, thematic concepts, prompts, answer keys, package HTML, video, audio, publication or deployment were changed.
+
+**Application policy-dependent access review**
+- Re-read `api-handlers/learning/session.ts`: student detail currently permits own sessions in `in_progress` or `submitted`, and returns the stored learning-content URI. The read path does not re-check assignment cancellation/availability/due time or current package publication status. Do not change until the owner defines whether submitted work remains reviewable after expiry/cancellation/unpublication and whether in-progress work must be revoked.
+- Re-read `api-handlers/media/voice-studio.ts`: generated WAV is uploaded with `access: "public"`; a rejected job changes database status but does not revoke the public Blob. This is a verified lifecycle/privacy gap, not a CI failure. Owner must decide whether approved media is public, private/signed, or served through an authenticated proxy, and what rejection/replacement means for existing object revocation. No Blob object was changed.
+- These decisions are required before policy-dependent implementation. No live Neon migration, database write, Blob mutation, deployment or learner-data access was performed.
+
+**Consolidated G04 disposition**
+- M01: PARTIAL ALIGNMENT; session-video contract wording and exact T01/T02/rounding unresolved.
+- M02: raw/theme internally aligned, canonical delivery-map conflict across six sessions.
+- M03: guided evidence gap for partitive/quotitive meanings and item-role overlap.
+- M04: raw/theme aligned, canonical map conflicts across O1/O2/O3.
+- M05: raw/theme aligned, canonical map conflicts across six sessions; C2-O3 video/guided duplicate; preserve concrete-example boundary.
+- M06: raw/theme aligned, canonical map conflicts across O1/O2/O3; mass comparison missing in guided work.
+- M07: O1/O2 role and handoff mismatches; Q07 excluded; session-specific scripts not evidenced.
+- M08: dataset/role reuse, numeric/respondent conflicts, and Q01–Q08 mapping incomplete.
+- M09: section 12 decision matrix remains authoritative; O1/O2/O3, Q05/Q06/Q08, Q07 and rubric decisions are still pending.
+- **G04 remains HOLD.** Do not regenerate or publish final student assets while canonical source decisions and academic review remain unresolved.
+
+**Next execution in roadmap order**
+1. Consolidate owner decisions for M01–M09 into a single explicit approval record; preserve disputed source variants and do not choose values by inference.
+2. Once decisions are approved, synchronize canonical delivery map, raw materials, thematic concepts, item bank and answer keys in bounded batches; rerun chapter-specific and cross-chapter backtests after each batch.
+3. Complete per-session storyboard/narration/caption and measured workload QA; then generate/review integrated HTML and final media, external LLM audit, human academic review, owner approval and learner pilot.
+4. In parallel, obtain the two application policy decisions (session access after expiry/cancellation/unpublication; public/private media lifecycle). Only then implement policy-specific changes and regression tests.
+5. Continue to prohibit live Neon/Blob/deployment mutations until their explicit approval and rehearsed safety gates are recorded.
