@@ -633,3 +633,16 @@ Observed evidence:
 | G04 external audit, real media, owner approval, learner pilot | HOLD / NOT COMPLETE | Independent reviewer verdict, media QA, owner approval and learner evidence |
 
 Next: continue production A3 in bounded chapter slices (M03 reconciliation only where source authority is clear; otherwise preserve HOLD), then audit M05/M07 known cases and expand to all 36 online sessions. In parallel, continue app package URL lifecycle and table-by-table RLS/grant audit. No production release, live Neon mutation, or learner rollout occurred.
+
+
+### 10.12 G04 overlap/source-sync audit extended to M05 and M07 (2026-12-14)
+
+- Extended `G04-CROSS-CHAPTER-COHERENCE.md` in production commit `1c1fc2fe76690223bf95e364754b3f5a4921b474` with exact session-level comparison for M05 and M07, alongside the corrected M03 ledger.
+- **M05:** raw-materials/thematic session addenda diverge from the canonical student delivery map across all six online sessions. One confirmed source-level exact repeat exists in the raw/theme M05-C2-O3: video and guided task both use 75/100 = 0.75 = 75%. The student delivery map instead specifies a 60/100 video task and 50/100 transfer. This is a source synchronization defect; do not misreport it as an exact duplicate in the student map.
+- **M07:** O1 prompt sequence differs between student delivery map (five-sided shape, then rotated quadrilateral) and raw/theme (rotated triangle, then quadrilateral); O2 uses overlapping shape-piece families and raw/theme video/guided prompts repeat the two-triangle-plus-rectangle construction; O3 repeats familiar solid-object matching and needs a distinct evidence demand while remaining Fase A retrieval. Q07 remains excluded.
+- No source prompts were rewritten because the canonical IDs and intended progression require controlled reconciliation. The student-safe delivery map remains the current delivery authority for student HTML; raw/theme source addenda must be reconciled before final video/HTML production.
+- Coverage remaining: M01, M02, M04, M06, M08 and M09. M03/M05/M07 are findings recorded, not accepted. G04 remains HOLD; external audit and owner approval are still absent.
+- Production CI run #1155 / `49295064375` was triggered by the M03 ledger correction commit `c72862cb5921a8a143343c7d5fa7374fc83b9282`; it must be checked. The subsequent M05/M07 ledger commit `1c1fc2f...` also requires its own CI result.
+- App roadmap-only commit `040a858ec038057ac154b6c12f7e2f08aff52f85` had no push workflow run returned by the commit-workflow lookup; do not claim a CI run for that documentation-only commit.
+
+**Next:** continue with M01/M02/M04/M06/M08/M09 overlap/source synchronization; resolve only defects whose canonical authority is clear. Then run the full G04 source/HTML backtest and independent external audit. Continue app package Blob URL lifecycle and exhaustive RLS/grant inventory in parallel. No live Neon mutation, final media publication, or learner release occurred.
