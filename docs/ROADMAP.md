@@ -551,3 +551,12 @@ Observed evidence:
 3. Application: inspect package publish/review/assignment delivery handlers and tests together to determine whether draft package blobs can be fetched before publication or after revocation; add tests only for a demonstrated contract/security gap.
 4. Application: finish recursive database-access inventory and table-by-table RLS/grant matrix against migrations 0010–0021; live Neon verification remains a separately gated action.
 5. Keep G04 overall HOLD and app security IN PROGRESS until their own gates are satisfied. No live DB mutation, production publishing, or learner release was performed.
+
+
+### 10.7 Package publication lifecycle review (2026-12-14)
+
+- Inspected `api-handlers/packages/publish.ts`, `api-handlers/packages/review.ts`, `api-handlers/assignments/index.ts`, `api-handlers/packages/index.ts`, and migration `0012_actor_resolution_and_provisioning_rls.sql`.
+- Positive source evidence: package upload creates a draft; review flow moves draft → review → approved; only `super_admin` can approve; publish endpoint moves approved → published; assignment creation requires `publication_status='published'`. Migration 0012 further limits direct package-version UPDATE so only super_admin can promote to published, while admin is restricted to draft/review states.
+- Security question remains open: the upload route stores Blob with `access: 'public'` and returns its URL to an authenticated admin. This may be intentional for immutable learner delivery, but direct URL access is independent of the database publication state. The inspected assignment/API gates do not by themselves revoke or prevent a holder of a draft URL from fetching that Blob. No evidence yet shows that a non-admin/student can obtain a draft URL through an API, and no exploit has been demonstrated. Classify this as a **design/lifecycle verification item**, not a confirmed vulnerability.
+- Required next check: trace every API response and UI flow that can disclose `content_uri`/Blob URL before publication; verify package GET policies and teacher/admin visibility; determine whether draft blobs are intentionally public-but-unlinked or require private storage/signed delivery; test revoked/retired versions and cache behavior. Do not change storage access or package state semantics until the intended contract is confirmed.
+- No code, migration, Blob object, or live Neon data was modified. Application run #846 remains green; the source review is not a complete security PASS.
