@@ -945,3 +945,9 @@ Reviewed current main source files:
 3. Complete per-session storyboard/narration/caption and measured workload QA; then generate/review integrated HTML and final media, external LLM audit, human academic review, owner approval and learner pilot.
 4. In parallel, obtain the two application policy decisions (session access after expiry/cancellation/unpublication; public/private media lifecycle). Only then implement policy-specific changes and regression tests.
 5. Continue to prohibit live Neon/Blob/deployment mutations until their explicit approval and rehearsed safety gates are recorded.
+
+
+**Owner-decision register consolidated**
+- Added section 16 to the G04 cross-chapter ledger, commit `d16ab2e8b13b527761648b5967f14ee8f579666c`, consolidating the required owner/academic decisions for M01–M09 into one approval table and a blank approval record.
+- The register preserves the source evidence and lists the exact decision required per chapter; it intentionally contains no fabricated approval or selected prompt values. The next execution can proceed immediately after the owner records decisions.
+- The ledger-only commit produced no push workflow run; this was documentation-only, so no CI result is inferred.
