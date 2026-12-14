@@ -3,7 +3,8 @@
 **Document role:** Single authoritative roadmap for the integrated CADAS platform across `cadas-video-production` and `cadas-cara-cerdas`.  
 **Home repository:** `saintmi/cadas-cara-cerdas` (main application / Les CADAS product).  
 **Production repository:** `saintmi/cadas-video-production` (academic content, material generation, video/audio/HTML production and QA).  
-**Status:** BASELINE REVISION — planning authority established; implementation remains phase-gated.  
+**Status:** ACTIVE EXECUTION — Phase 0 complete; Phase 1 production CI green; G04 academic/external/media release gates remain open.
+**Last verified:** 2026-12-14 (UTC).  
 **Date:** 2026-12-14  
 **Application baseline:** `f47c4b9e9b9558cfc3b7505cd6818973fa0f3bb0`  
 **Production baseline:** `3683242033584fe5d0c6fd98b51fdf5589527b48`  
@@ -158,19 +159,22 @@ The HTML must not own authoritative identity, grades, answer keys, or long-term 
 | Repository | Baseline commit | Current role |
 |---|---|---|
 | `cadas-cara-cerdas` | `f47c4b9e9b9558cfc3b7505cd6818973fa0f3bb0` | Main application and final product |
-| `cadas-video-production` | `3683242033584fe5d0c6fd98b51fdf5589527b48` | Academic source and production system |
+| `cadas-video-production` | `ea9bfb43ddf7b543456e26c281c1b2bce209dc36` | Academic source and production system |
 
-### 2.2 CI evidence at roadmap revision
+### 2.2 Current CI and production evidence (2026-12-14)
 
-- Application CI run #837, commit `f47c4b9`: SUCCESS.
-- Production CI run #1140, commit `3683242`: FAILURE.
-- Production run #1139, commit `a45d4ba`: SUCCESS, but it is not the current main-head commit.
-- Therefore the production repository is not currently at a fully green main-head CI baseline. The #1140 failure must be inspected and resolved before any dependent production acceptance is marked PASS.
-- CI evidence is commit-specific. A successful run on an earlier commit does not make a later failed commit pass.
+- Application main remains on the previously verified baseline; no application implementation or database changes were made in this continuation.
+- Production main: `ea9bfb43ddf7b543456e26c281c1b2bce209dc36`.
+- Production CI run #1145: **SUCCESS**, all five jobs PASS (`verify`, `database-migration-smoke`, `api-container-smoke`, `renderer-container-smoke`, `player-browser-smoke`). [Exact run #1145](https://github.com/saintmi/cadas-video-production/actions/runs/49247985434).
+- Run #1145 retained artifacts: G04 pilot preflight, nine generated student HTML files, YouTube sample, and M01 animated visual QA.
+- The G04 preflight result is `PASS_WITH_RELEASE_GATES_OPEN`, not release PASS. Structural checks report 9 chapters / 48 sessions / 36 online / 12 manual. The preflight records academic review PENDING, external audit NOT_RUN, owner review INVALIDATED_BY_RAW_THEME_SESSION_REVISION, and zero verified YouTube publication records for all chapters.
+- The HTML artifact contains nine chapter previews and exactly 36 online session cards with guided, independent, and transfer response fields. All nine remain explicitly marked `DRAFT PREVIEW — NOT FOR STUDENT RELEASE`; no verified YouTube embeds/publication records are present.
+- CI success proves technical checks at this commit only. It does not prove final media, external academic approval, owner approval, measured learner timing, or release readiness.
 
 References:
 - [Application CI](https://github.com/saintmi/cadas-cara-cerdas/actions)
-- [Production CI](https://github.com/saintmi/cadas-video-production/actions)
+- [Production CI #1145](https://github.com/saintmi/cadas-video-production/actions/runs/49247985434)
+- [Production main](https://github.com/saintmi/cadas-video-production/commits/main)
 
 ### 2.3 Known current capabilities
 
@@ -191,15 +195,15 @@ The production repository already contains:
 
 These are existing foundations, not proof that the final end-to-end application flow is complete.
 
-### 2.4 Known integration gaps
+### 2.4 Current integration gaps
 
 1. The two repositories do not yet share one final, validated learning-package contract.
-2. Production manifest and application learning manifest serve different purposes and need an explicit, tested adapter.
-3. The final HTML/player contract has not yet been accepted as the stable application integration input.
-4. Production-side data structures and application-side academic/learning structures have not yet been mapped for consolidation.
-5. The application assessment implementation has not yet been proven against the final production HTML's actual question, method, rubric, and evaluator requirements.
-6. Production CI main-head run #1140 is failed and must be diagnosed before relying on it as a green baseline.
-7. Database consolidation and live migration have not been authorized and must remain deferred.
+2. Production manifest and application learning manifest still need an explicit adapter tested against the final package.
+3. The current G04 HTML is a validated draft preview, not a final approved package.
+4. External academic audit and refreshed owner review are pending for G04-M01–M09.
+5. Real video/audio assets, media QA, verified publication records, and exact final HTML bindings are absent from the current preflight evidence.
+6. The application assessment implementation has not yet been proven against the final production HTML's actual question, method, rubric, and evaluator requirements.
+7. Database consolidation and live migration remain deferred.
 
 ---
 
@@ -210,7 +214,7 @@ The phases below are sequential where a dependency is stated. Independent produc
 ### Phase 0 — Establish this roadmap as the sole authority
 
 **Owner:** `cadas-cara-cerdas`  
-**Status:** IN PROGRESS
+**Status:** PASS — roadmap and documentation pointers are established.
 
 Tasks:
 - P0.1 Create this master roadmap in the application repository.
@@ -226,13 +230,11 @@ Acceptance:
 ### Phase 1 — Finish and stabilize production HTML materials
 
 **Owner:** `cadas-video-production`  
-**Status:** ACTIVE — production CI main-head failure must be resolved  
+**Status:** ACTIVE — technical CI is green; G04 release/academic/media gates remain open  
 **Application changes:** no HTML/player/assessment integration implementation in this phase.
 
 Tasks:
-- P1.1 Inspect production CI #1140 and identify the exact failing job, step, and root cause.
-- P1.2 Fix the root cause without weakening an academic, privacy, integrity, or production gate.
-- P1.3 Re-run full CI on the exact updated main commit and require all jobs PASS.
+- P1.1–P1.3 RESOLVED: diagnose production CI regressions and reach full main-head CI PASS at run #1145 / commit `ea9bfb43ddf7b543456e26c281c1b2bce209dc36`. Fixes retained strict source-map, privacy, and workload validation; no release gate was weakened.
 - P1.4 Complete the approved HTML materials and media for the current pilot scope, starting with the already audited G04 scope.
 - P1.5 Preserve the chapter source dossiers and the audited curriculum/session allocation. Do not regenerate or rewrite already accepted material without a recorded reason.
 - P1.6 Validate HTML completeness, interaction behavior, question IDs, response types, checkpoints, media mapping, and alignment with the relevant raw materials and thematic concepts.
@@ -429,7 +431,7 @@ Package publication and asset registration must be recoverable and idempotent. U
 
 | ID | Blocker | Owner | Resolution gate |
 |---|---|---|---|
-| B-01 | Production main-head CI #1140 failed | Production | Phase 1 |
+| B-01 | Production main-head CI failure | Production | **RESOLVED** — run #1145 SUCCESS at current main commit |
 | B-02 | Final in-scope HTML package set is not yet evidenced as complete and valid | Production | Phase 1 |
 | B-03 | Final HTML-derived learning/assessment contract is not frozen | Joint | Phase 2 |
 | B-04 | Production-to-application schema/data mapping is not yet complete | Application | Phase 3 |
@@ -476,10 +478,10 @@ Do not infer PASS from a prior commit's CI result.
 
 Only these actions are authorized immediately after establishing this roadmap:
 
-1. **R-01 — Establish this roadmap and update the application documentation pointers.**
-2. **R-02 — Inspect production CI #1140 failure at the exact failing job/step and record the root cause.**
-3. **R-03 — Resume the existing production HTML completion/validation work within its current audited scope.**
-4. **R-04 — Keep application HTML/player/assessment changes and database consolidation deferred until Phase 1 and Phase 2 gates pass.**
+1. **R-01 — PASS:** roadmap authority and application documentation pointers established.
+2. **R-02 — PASS:** production CI regressions diagnosed and resolved; main-head run #1145 is green.
+3. **R-03 — ACTIVE:** complete G04 academic/external audit and owner reapproval on exact source hashes; then resolve findings before regenerating final HTML.
+4. **R-04 — ACTIVE / DEFERRED:** produce and validate real media, verify publication and bind assets to HTML; keep application player/assessment integration and database consolidation blocked until Phase 1 and Phase 2 exit gates pass.
 
 No live Neon migration, schema merge, assessment rewrite, or final player integration is authorized in this immediate step.
 
