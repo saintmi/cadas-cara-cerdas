@@ -824,3 +824,37 @@ Reviewed current main source files:
 - The production ledger commit is documentation-only and returned no push workflow run; no new CI result is claimed. Production CI #1158 / `49298685612` remains SUCCESS for the prior source snapshot.
 - This roadmap update commit `31ae08665c61191dc33706b5900374d43dc90e8c` triggered Application CI #863 / run `49299612380`, which was **in progress** at the last check. Check all four jobs before closing this update.
 - **Next marathon batch:** while CI #863 runs, continue production audit M01–M08 thematic scene/prompt mapping using the same matrix; in parallel inspect existing application tests for assignment/package publication consistency and session access after expiry/cancellation. Add tests only where behavior is policy-safe; retain owner decisions for submitted-session access and public Blob lifecycle. G04 remains HOLD.
+
+
+### 10.21 — Application CI #863 closed; unpublished-package access regression fixed (2026-12-14)
+
+**CI closure**
+- Application CI #863 / run `49299612380`: **SUCCESS**, all four jobs completed.
+- `validate`: typecheck, clean PostgreSQL migrations, end-to-end learning evidence, restricted-role RLS proof, Better Auth login flows, dependency audits, Chromium, HTML security/player checks, production build and iframe integration all passed.
+- `learning-http-api`: P2 HTTP API, concurrency and assessment lifecycle backtest passed.
+- `learning-browser-e2e`: P4 multi-role browser journeys passed.
+- `learning-intelligence`: evidence-rule backtest passed.
+- This is disposable-CI evidence, not proof of live Neon state or production deployment.
+
+**Verified application gap and fix**
+- Source review confirmed student assignment listing joined package versions but did not filter `pv.publication_status='published'`; session creation likewise validated assignment status/window without verifying the package version remained published.
+- Fixed student assignment listing in `api-handlers/assignments/index.ts` to require published package versions (commit `4a3bbb087c88490a187ad4be4153c8d6df5c1a40`).
+- Fixed student session creation in `api-handlers/learning/sessions.ts` to join package versions and reject unpublished versions (commit `5d818dedda7f06e00e950f1ca37383d9abc3134e`).
+- Added HTTP regression coverage in `scripts/ci-http-api-smoke.ts` for unpublished assignment visibility and inability to start a session from an unpublished assignment (commit `5ae637bb1c47abd1366613a4f4b3619252e091cb`).
+- These commits have not yet had their CI result checked at the time of this entry.
+
+**Still intentionally unresolved**
+- Existing session detail can still return a content URL for an in-progress/submitted session after assignment expiry/cancellation or package publication-state changes. Submitted-session teacher-review/read-only retention policy is not yet recorded; do not change this behavior without that policy.
+- Package and Voice Studio media currently use public Blob URLs; rejecting a media job does not revoke the already public object. Requires owner policy and a deliberate private/signed/proxy or public-retirement design. No Blob object was changed.
+- No live Neon, migration, Vercel Blob, deployment or learner data changed.
+
+**Production status**
+- M09 decision matrix is in production commit `a939cae037b65ec6dadf374efd8e6f8bc0954f54`; O1/O2/O3 and Q01–Q08 decisions remain pending. M09 remains HOLD.
+- M01–M08 still require full thematic scene/script mapping; existing cross-chapter ledger has prompt-sync findings but explicitly does not claim line-by-line thematic script audit completion.
+- Production CI #1158 / `49298685612` is SUCCESS for its committed snapshot. The new matrix commit was documentation-only and did not trigger a run.
+
+**Next execution**
+1. Check CI for the three application code/test commits above; inspect and fix any failed job.
+2. Complete M01–M03 thematic scene-to-task traceability, then M04–M06, then M07–M08; record exact conflicts without inventing source decisions.
+3. Close M09 owner-decision matrix and all item assignments before regenerating any M09 artifact.
+4. Complete application session lifecycle policy proposal and public Blob lifecycle decision record; do not implement policy-dependent behavior absent approval.
