@@ -709,3 +709,10 @@ Reviewed current main source files:
 
 **Production CI status**
 - Production source-sync ledger commit `a044a8cef67eabc60360773025f42c927e2af7f0`, run #1157 / `49295614835`: verify, renderer, API and disposable DB migration jobs succeeded; integrated G04 Chromium student HTML step was still running at the last check. Do not mark run fully PASS until player-browser-smoke completes.
+
+
+### 10.15 CI result closure for source-sync ledger (2026-12-14)
+
+- Production source-sync audit commit `a044a8cef67eabc60360773025f42c927e2af7f0`, run #1157 / `49295614835`: **SUCCESS**, all five jobs green. This includes the full `verify` sequence (G04 preflight, raw/theme sync, arithmetic fixtures, M09 integration, delivery map, video segments, typecheck, unit/contract tests, lint, build, student HTML generation and preview/publication checks), Chromium student HTML player smoke, renderer, API container and disposable database migration smoke.
+- Application roadmap commit `d5fd472ad27374b15655b0dd3b363cae596caf2b` triggered run #858 / `49295891222`; it was still in progress at the last check. Await all jobs before declaring the documentation update CI-verified.
+- CI green confirms technical validators pass on the source snapshot. It does not reconcile the M01/M02/M04/M06/M08 prompt drift, validate every thematic scene, prove the answer keys academically correct, or provide external reviewer/owner/pilot/media evidence.
