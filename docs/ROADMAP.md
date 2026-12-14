@@ -773,3 +773,44 @@ Reviewed current main source files:
 4. Keep private/signed media storage as a separate explicit product/security decision; do not mutate existing public Blob assets without approval.
 
 **Status:** App CI #858 PASS. Bounded package/session source review completed; lifecycle consistency gaps remain OPEN. G04 M09 prompt synchronization FAIL/HOLD. No live environment or user data mutated.
+
+
+### 10.19 — Production CI #1158 closure and marathon execution order (2026-12-14)
+
+**Production CI result verified**
+- Production ledger commit `68f366b32ae84489684767ed9121ae3124193c0d`, run #1158 / `49298685612`: **SUCCESS**, all five jobs completed successfully:
+  - `verify`: G04 preflight/source hash, raw-theme synchronization, arithmetic/worked-example fixtures, M09 integration, session delivery map, video-segment mapping, dependency audit, typecheck, tests, lint, build, YouTube package, student HTML build, preview/release-hold checks, verified YouTube links.
+  - `player-browser-smoke`: checkpoint player and integrated G04 student HTML exercised in Chromium; M01 animated-scene visual QA retained.
+  - `renderer-container-smoke`: isolated FFmpeg worker built and synthetic slide+narration rendered.
+  - `api-container-smoke`: standalone control-plane API image built.
+  - `database-migration-smoke`: migrations/replay safety, queue lifecycle, PostgreSQL RLS and transactional outbox exercised on disposable PostgreSQL.
+- This closes the previous in-progress status recorded in 10.18. It is technical CI evidence only; it does not resolve M09 prompt conflicts, prove academic correctness, validate real final media, or grant release approval.
+
+**Current production decision**
+- M09 remains **HOLD**: canonical delivery map, raw materials, and thematic concept contain conflicting values/prompts in O1/O2/O3. Q07 is not verifiable from the current diagram/direction description. Do not regenerate final student HTML/video from conflicting source prompts.
+- M01–M08 source-sync findings from 10.13 remain open; thematic scene-by-scene comparison is not yet complete.
+- App CI #858 remains **SUCCESS**. Application lifecycle and public Blob URL policy gaps from 10.14–10.18 remain open. No live Neon, Blob, deployment, or learner data was changed.
+
+**Marathon execution plan — priority and parallel lanes**
+1. **Production lane A — close G04 academic source conflicts first (highest priority).**
+   - Build one consolidated decision matrix for M01–M09: canonical session/task ID, delivery-map prompt, raw prompt, thematic scene/narration, independent/transfer prompt, answer key/feedback, source citation, conflict severity, required owner decision, dependent assets/tests.
+   - Reconcile M09 O1/O2/O3 and Q01–Q08 first; isolate Q07 until diagram/direction is made unambiguous. Do not invent replacement values or silently choose between conflicting prompts.
+   - Then process M01–M08 in chapter order using the same matrix; compare thematic scenes line-by-line against planned video examples and guided/independent/transfer tasks.
+   - Edit source documents only after a value/wording has an explicit authoritative source or recorded owner decision. Regenerate only affected artifacts after that chapter's source set is coherent.
+2. **Production lane B — QA automation, independent of owner decisions.**
+   - Strengthen/execute overlap and source-traceability backtests against the matrix; ensure checks catch semantic repeats, not just identical strings.
+   - Run student/teacher boundary checks for all nine chapters, answer-key exclusion checks, stable-ID and session completeness checks, then full G04 backtest.
+   - Keep final media QA marked NOT RUN until actual final video/audio assets exist; do not substitute synthetic renderer smoke for real media QA.
+3. **Application lane — close safe source-level regressions in parallel.**
+   - Add regression coverage for assignment listing vs published package state and session-detail behavior after cancellation/expiry/publication-state changes.
+   - Preserve submitted-session teacher review semantics; do not change read access until the owner policy for submitted, expired, and cancelled sessions is recorded.
+   - Complete repository-wide audit of content URL return paths, public Blob exposure/revocation, runtime DB roles/grants/RLS and actor context. No live Neon or Blob mutation.
+4. **Gate and release sequence.**
+   - Chapter source reconciliation PASS → full G04 internal academic/backtest PASS → student/teacher privacy PASS → HTML/browser PASS → external LLM audit PASS on exact hashes → real media QA PASS → owner approval → learner pilot → release decision.
+   - Application security/DB readiness proceeds independently; integration/cutover waits for its own contract, backup/restore rehearsal and explicit approval.
+5. **Working cadence and reporting.**
+   - Work in bounded batches: M09, M01–M03, M04–M06, M07–M08; parallelize only across non-overlapping files.
+   - After each batch, record changed paths/commit SHA, exact test commands and CI run/job results, unresolved owner decisions, and next batch here. Never mark a batch PASS from CI alone.
+   - Keep `main` as the integration branch; no long-lived branches, duplicate roadmap, tangential OCR or unnecessary technical documentation.
+
+**Immediate next batch:** produce the M09 decision matrix and Q01–Q08 traceability; in parallel, inspect existing app tests and add only policy-safe regression tests. G04 remains HOLD; no release or live environment changes authorized.
