@@ -676,3 +676,36 @@ Next: continue production A3 in bounded chapter slices (M03 reconciliation only 
 2. Build a controlled reconciliation table (source field, current canonical value, conflicting value, dependent answer key/feedback/media, owner decision, regression tests) before editing raw/theme.
 3. Run full G04 backtests after reconciliation, then external audit and media/owner/pilot gates.
 4. In parallel, continue application Blob URL lifecycle and exhaustive RLS/grant source inventory. No live DB mutation.
+
+
+### 10.14 Application package delivery lifecycle review — public Blob exposure boundary (2026-12-14)
+
+Reviewed current main source files:
+- `api-handlers/packages/upload.ts` (SHA `a59001c10c6fa3a6505449f912979e8289330f1b`)
+- `api-handlers/packages/index.ts` (SHA `29d2ee638260b028e81bafd49d4d8282d663d6a8`)
+- `api-handlers/packages/review.ts` (SHA `2738c92678844e7002f1656e2e87747bd8c68160`)
+- `api-handlers/packages/publish.ts` (SHA `f459e52fb92b2b6965dbe9a5dc53517e1f9c8ca5`)
+- `api-handlers/assignments/index.ts` (SHA `1589445b0e53e1e21a09f4787c0be0510a1927fb`)
+- `api-handlers/learning/sessions.ts` and `api-handlers/learning/session.ts`
+- `src/lib/learning-bridge.ts` (SHA `2b23d056607c4326f2d94053fd31917a5ddae16f`)
+
+**Confirmed controls**
+- Upload requires authenticated `super_admin` or `admin`, validates canonical HTML manifest/package metadata, injects composer runtime only for long-text packages, hashes uploaded bytes, and uses Blob `allowOverwrite:false`.
+- Storage upload explicitly uses `access: "public"`; `contentUri` is returned by the authenticated upload endpoint. The URL is therefore not protected by the application's assignment/session authorization once known.
+- Package DB lifecycle is draft → review → approved → published. Approval is restricted in application code to `super_admin`; publication requires approved status and valid content URI/hash.
+- Student package list now filters active assignment timing/status and `publication_status='published'`; student assignment list filters active assignment timing/status but does not itself return `content_uri`.
+- Student session creation checks active membership, assignment availability/status and due window. The session detail endpoint returns `content_uri` only to the owning student for an `in_progress` or `submitted` session, or to authorized staff roles, after checking allowed Vercel Blob origin.
+
+**Open security/product design risks — not yet a confirmed exploit**
+1. Public Blob URLs are independently retrievable and are not revoked by changing DB publication status. A draft URL is not returned by the student package/assignment list, but anyone who obtains the URL can access the HTML outside the app's role and assignment checks. The upload endpoint intentionally returns the URL to authorized staff; downstream sharing/logging paths still need exhaustive review.
+2. No unpublish/retire/revoke flow was identified in the reviewed package endpoints. A public immutable object may remain accessible after assignment cancellation, package retirement, or an accidental publication. Need decide private/signed delivery versus public-but-unlinked, plus revocation/cache semantics.
+3. `learning/session.ts` validates session ownership and session status, but the query does not re-check assignment status/availability/due window at read time. An already-open session may still return its public content URL after assignment status/date changes. Whether submitted learners should retain read-only access after due date is a product policy decision; do not close this by guessing.
+4. `assignments/index.ts` student listing does not explicitly filter `pv.publication_status='published'`, unlike `packages/index.ts`. Assignment creation requires published package and current lifecycle has no unpublish route, but a future retirement/unpublish path could make the lists inconsistent. Add regression tests if lifecycle controls are expanded.
+
+**Disposition**
+- No code or live storage/DB changes made. No external public URL was tested; source review alone cannot establish the actual deployed Blob access configuration, token policy, CDN caching or current object inventory.
+- Required decision before hardening: choose delivery model and learner access semantics after unpublish/expiry/cancel. Recommended security baseline for implementation review: private object with short-lived signed URLs or an authenticated content proxy; if retaining public Blob, explicitly accept permanent-link exposure and implement retirement/replacement policy. This recommendation is not implemented.
+- Continue exhaustive review of all contentUri/content_uri response paths and package/session role policies. No live Neon mutation or Blob object deletion attempted.
+
+**Production CI status**
+- Production source-sync ledger commit `a044a8cef67eabc60360773025f42c927e2af7f0`, run #1157 / `49295614835`: verify, renderer, API and disposable DB migration jobs succeeded; integrated G04 Chromium student HTML step was still running at the last check. Do not mark run fully PASS until player-browser-smoke completes.
