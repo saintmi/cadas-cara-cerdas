@@ -605,3 +605,31 @@ Observed evidence:
 - Fix commit: `ab15f4fc84eaf21e3383546b9cdf4739fff6d9ce`; CI run #853 / `49292907191` was queued at this update. Verify its HTTP API job and all other jobs before accepting.
 - Runs #849–#852 may continue on earlier commits; they do not supersede #853. Do not report the regression as passing until #853 is fully green.
 - Production prompt baseline refresh commit `a0c4e9d...` has production CI run #1153 / `49292796753`; five jobs were still in progress at the latest check.
+
+
+### 10.11 CI closure and G04 M03 overlap audit — corrected source mapping (2026-12-14)
+
+**CI outcomes verified at job level**
+- Application commit `ab15f4fc84eaf21e3383546b9cdf4739fff6d9ce`, run #853 / `49292907191`: **SUCCESS**, all four jobs green: `validate`, `learning-http-api`, `learning-browser-e2e`, `learning-intelligence`. The HTTP API job passed after the cleanup-order correction; validation also passed typecheck, clean disposable PostgreSQL migrations, real restricted-runtime RLS proof, synthetic player checks and build.
+- Application roadmap commit `ff0a934277c16ba4c393944d81c40d0e4003de54`, run #854 / `49292948757`: **SUCCESS**, all four jobs green.
+- Production audit-prompt baseline commit `a0c4e9dc0e0e5c856168b363b858acd4ebcbf9a2`, run #1153 / `49292796753`: **SUCCESS**, all five jobs green: `verify`, `player-browser-smoke`, `renderer-container-smoke`, `api-container-smoke`, `database-migration-smoke`.
+- These are technical CI results. The restricted-runtime RLS CI proof is not evidence of the actual live Neon role/grants/policies; no live DB query or mutation was performed.
+
+**Production M03 overlap audit — first pass recorded**
+- Added an item/session overlap ledger to `production/chapters/mathematics/sd/g04-shared/qa/G04-CROSS-CHAPTER-COHERENCE.md`, production commit `a914fbc7fdb4a98e99c8cf63d797a638903b06e0`; corrected the ledger against the canonical student delivery map in follow-up commit `c72862cb5921a8a143343c7d5fa7374fc83b9282`.
+- The correction matters: canonical student delivery map C2-O2 transfer is 50 cakes packed 8 per box, while the M03 raw-materials session addendum maps its T02 to 45 students/bus capacity 6. The latter overlaps the 45-person/capacity-6 example in C2-O3 video. Do not report this as a duplicate in the student map; it is a source synchronization defect that must be reconciled.
+- C1-O3 has another source divergence: student delivery map uses 9 tables × 4 chairs, while raw-materials addendum uses 6 trays × 7 markers. Both are equal-group multiplication, but the canonical map repeats the same broad seating/capacity structure as the video. C2-O1 guided task repeats partitive sharing and does not directly test the video’s partitive/quotitive distinction.
+- The ledger records exact prompt-level findings and dispositions, but covers M03 only. M01/M02/M04–M09 are not audited by this pass. No academic prompt was rewritten and no owner decision was invented.
+- **Important correction discipline:** where canonical student delivery map and raw-materials addendum conflict, the student-safe map remains the current delivery authority for student HTML, but the source dossier must be reconciled before final video/HTML production. This is not a chapter acceptance PASS.
+
+**Current status / next loop**
+| Work item | Status | Next evidence |
+|---|---|---|
+| App student package visibility guard | TECHNICAL CI PASS | Run #853 HTTP API regression green; separate public Blob URL lifecycle review remains open |
+| App migration/RLS CI checks | TECHNICAL CI PASS IN DISPOSABLE CI | Complete source-wide policy/grant matrix and actual live Neon role/state evidence under separate authorization; no live changes |
+| Production technical CI | TECHNICAL CI PASS | Run #1153 all five jobs green; no academic/media release inference |
+| G04 M03 overlap/source synchronization | FINDINGS RECORDED / NOT RESOLVED | Reconcile raw-materials session rows to student delivery map; preserve academic owner decisions |
+| G04 M01/M02/M04–M09 overlap | NOT YET AUDITED | Continue exact item/session comparison against raw/theme/video plan and canonical delivery map |
+| G04 external audit, real media, owner approval, learner pilot | HOLD / NOT COMPLETE | Independent reviewer verdict, media QA, owner approval and learner evidence |
+
+Next: continue production A3 in bounded chapter slices (M03 reconciliation only where source authority is clear; otherwise preserve HOLD), then audit M05/M07 known cases and expand to all 36 online sessions. In parallel, continue app package URL lifecycle and table-by-table RLS/grant audit. No production release, live Neon mutation, or learner rollout occurred.
