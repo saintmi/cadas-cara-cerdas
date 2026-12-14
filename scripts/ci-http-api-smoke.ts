@@ -371,6 +371,14 @@ try {
     studentPackages.data.packages.every((x: any) => x.publication_status === "published"),
     "student package listing excludes assigned draft/unpublished package versions");
 
+  const studentAssignments = await api("/api/assignments", cookies.student);
+  assert(studentAssignments.status === 200 &&
+    studentAssignments.data.assignments?.every((x: any) => x.package_version_id !== ids.draftVersionId),
+    "student assignment listing excludes unpublished package versions");
+  const draftSession = await api("/api/learning/sessions", cookies.student, { assignmentId: ids.assignmentDraft });
+  assert(draftSession.status === 404 && draftSession.data.error === "assignment_not_available",
+    "student cannot start a learning session from an unpublished package assignment");
+
   await owner.query(
     `INSERT INTO cadas.assignments(id,class_id,package_version_id,title,status,created_by)
      VALUES($1,$2,$3,'CI HTTP Concurrent Assignment','available',$4)`,
