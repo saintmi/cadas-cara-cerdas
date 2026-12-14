@@ -748,3 +748,28 @@ Reviewed current main source files:
 - No M09 content or media was changed. The production ledger commit returned no push workflow run, so no new CI result is claimed for that documentation-only change.
 
 **Status:** M09 thematic/video contract has confirmed source conflicts; M09 and overall G04 remain HOLD for final media/academic lock. App CI #858 remains SUCCESS. Voice Studio public-Blob and role-policy decisions remain OPEN as recorded in 10.16.
+
+### 10.18 — M09 canonical session crosswalk and app content-access review (2026-12-14)
+
+**G04-M09 source reconciliation**
+- Compared the canonical `G04-SESSION-STUDENT-DELIVERY-MAP.md` M09-C1-O1/O2/O3 rows with `g04-m09/raw-materials.md` and `g04-m09/thematic-concept.md`.
+- Found exact prompt/value conflicts across all three online sessions: O1 has three stock/target task sequences; O2 has three measurement/division sequences; O3 has three fraction/data sequences and three different area-tile comparisons. Raw Q01/Q02/Q03/Q04 duplicate raw video examples rather than matching the canonical session task/transfer sequence. Q07 geometry prompt cannot be verified without an unambiguous diagram and measurement direction.
+- Detailed comparison, arithmetic spot-checks, and HOLD action are recorded in production commit `68f366b32ae84489684767ed9121ae3124193c0d`, file `production/chapters/mathematics/sd/g04-shared/qa/G04-CROSS-CHAPTER-COHERENCE.md` section 11.
+- Q01–Q06 and Q08 arithmetic checks pass under their stated conditions; Q07 is not verified. This is not academic approval. No content was edited.
+
+**App package/session content access**
+- Reviewed `api-handlers/packages/index.ts`, `packages/review.ts`, `packages/publish.ts`, `assignments/index.ts`, `learning/sessions.ts`, `learning/session.ts`, `learning/submissions.ts`, `teacher/submissions.ts`, `teacher/reviews.ts`, and `src/lib/app-db.ts`.
+- All reviewed `cadas.*` application data paths use `withActor()`, which opens a transaction as `cadas_app_runtime` and sets transaction-local actor context. No direct privileged pool access was found in these reviewed handlers. This is a bounded source review, not a repository-wide proof.
+- Package upload verifies allowed content origin, fetches HTML, checks size, SHA-256 and canonical manifest before creating a draft version. Review submission is admin/super_admin; approval requires super_admin in the API; publication requires admin/super_admin and an approved version. Student package listing filters `publication_status='published'`.
+- Student assignment listing in `assignments/index.ts` filters assignment status and timing but does **not** explicitly require `pv.publication_status='published'`; package listing does. Current API has no unpublish/retire route identified, so this is a consistency gap for any future retirement or direct status change. Add a regression test and align the filter before implementing retirement.
+- `learning/session.ts` returns `pv.content_uri` to the owning student when the session is `in_progress` or `submitted`, but does not re-check assignment status, availability/due time, or package publication status at read time. `learning/sessions.ts` checks active assignment and time window only when creating/resuming a session. Existing sessions can therefore continue to obtain the content URL after assignment cancellation/expiry or later publication-state change, subject to session status. Product policy is required for submitted-session read-only retention; cancellation/expiry behavior should be made explicit and tested.
+- Package and Voice Studio uploads currently store public Vercel Blob URLs. App-level authorization on the endpoint returning a URL does not make the underlying public object private once the URL is known. Existing public-URL revocation/retirement remains an open storage-policy issue.
+- No application code, DB, Blob object, or deployment was changed in this review.
+
+**Next implementation-safe actions**
+1. Add tests for assignment listing vs published package state and session detail after cancellation/expiry/publication-state changes.
+2. Record owner policy for read-only submitted sessions after due date and for cancelled assignments.
+3. Only then implement consistent lifecycle checks; do not silently break legitimate submitted-session review.
+4. Keep private/signed media storage as a separate explicit product/security decision; do not mutate existing public Blob assets without approval.
+
+**Status:** App CI #858 PASS. Bounded package/session source review completed; lifecycle consistency gaps remain OPEN. G04 M09 prompt synchronization FAIL/HOLD. No live environment or user data mutated.
