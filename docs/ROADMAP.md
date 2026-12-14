@@ -738,3 +738,13 @@ Reviewed current main source files:
 3. Keep this separate from the already recorded package HTML public-Blob lifecycle finding; both require an explicit storage/access policy before learner rollout.
 
 **Status:** CI #858 PASS. Voice Studio route/RLS source review complete for this bounded path; media-publicity and approval-role policy remain OPEN. No production data or media mutated.
+
+### 10.17 — M09 video/session contract conflict recorded (2026-12-14)
+
+- Continued the G04 source audit in the production repository by comparing M09 raw materials, thematic concept, and the canonical student delivery map.
+- Confirmed two direct thematic-concept conflicts: canonical O2 requires `V-G04-M09-C1-O2`, while the thematic concept describes H02's micro-demo as optional; canonical O3 requires `V-G04-M09-C1-O3`, while the thematic concept says H03 has no new video. The thematic concept also retains H01/H02/H03 labels even though the canonical addendum supersedes those as final session labels.
+- Recorded the item-level findings and required reconciliation in `production/chapters/mathematics/sd/g04-shared/qa/G04-CROSS-CHAPTER-COHERENCE.md` section 10 (production commit `43ccda3f669a4c5eb24a35a6616843ed3505571f`).
+- Required next step is a traceability matrix for Q01–Q08 → prior-domain prerequisites → canonical O1/O2/O3 task IDs → video worked examples → hints/feedback → private answer-key/rubric references → teacher evidence. Verify arithmetic, units, answer keys, and prerequisites; do not rewrite prompts or rubric policy without evidence/owner approval.
+- No M09 content or media was changed. The production ledger commit returned no push workflow run, so no new CI result is claimed for that documentation-only change.
+
+**Status:** M09 thematic/video contract has confirmed source conflicts; M09 and overall G04 remain HOLD for final media/academic lock. App CI #858 remains SUCCESS. Voice Studio public-Blob and role-policy decisions remain OPEN as recorded in 10.16.
