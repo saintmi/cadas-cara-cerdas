@@ -716,3 +716,25 @@ Reviewed current main source files:
 - Production source-sync audit commit `a044a8cef67eabc60360773025f42c927e2af7f0`, run #1157 / `49295614835`: **SUCCESS**, all five jobs green. This includes the full `verify` sequence (G04 preflight, raw/theme sync, arithmetic fixtures, M09 integration, delivery map, video segments, typecheck, unit/contract tests, lint, build, student HTML generation and preview/publication checks), Chromium student HTML player smoke, renderer, API container and disposable database migration smoke.
 - Application roadmap commit `d5fd472ad27374b15655b0dd3b363cae596caf2b` triggered run #858 / `49295891222`; it was still in progress at the last check. Await all jobs before declaring the documentation update CI-verified.
 - CI green confirms technical validators pass on the source snapshot. It does not reconcile the M01/M02/M04/M06/M08 prompt drift, validate every thematic scene, prove the answer keys academically correct, or provide external reviewer/owner/pilot/media evidence.
+
+### 10.16 — CI #858 closure and Voice Studio media security review (2026-12-14)
+
+**Application CI**
+- Run #858 / `49295891222` is now **SUCCESS**; all four jobs completed successfully: `validate`, `learning-intelligence`, `learning-browser-e2e`, and `learning-http-api`.
+- The `validate` job explicitly completed typecheck, clean-PostgreSQL migration/smoke test, restricted-runtime RLS proof, Better Auth student/adult login flows, dependency security audits, responsive browser smoke, generated HTML player checks, and production build.
+- `learning-browser-e2e` completed P4 multi-role browser journeys; `learning-http-api` completed P2 real HTTP API/concurrency/assessment lifecycle backtest.
+- Scope remains CI/disposable database evidence; this does not certify the existing live Neon database, its grants/RLS state, production backup/restore, or deployed environment.
+
+**Voice Studio media path review**
+- Reviewed `api-handlers/media/voice-studio.ts` and migration `0021_media_generation_jobs.sql`.
+- Route uses `getCadasActor` and `withActor`; only `super_admin`, `admin`, and `academic` can create, list, or decide media jobs. Approval/rejection is limited to jobs in `generated`/`reviewing` with a non-null asset URL and valid SHA-256, and writes an audit event.
+- Generated WAV files are uploaded to Vercel Blob with `access: "public"`, deterministic pathname, `allowOverwrite: false`; the database stores the public URL, pathname, SHA-256, byte size, and duration. A rejected job changes DB status but the reviewed route contains no Blob deletion/revocation operation. Therefore rejection is a workflow decision, **not** revocation of a previously exposed media URL.
+- Migration 0021 enables and forces RLS, grants runtime SELECT/INSERT/UPDATE, and limits row policies to `is_privileged_actor()`; migration 0010 defines that helper as roles `admin`, `super_admin`, and `academic`. This matches the route's role allowlist. It does not implement a separate super-admin-only approval rule.
+- No live Blob object was fetched, deleted, or modified; no database or deployment changes were made.
+
+**Open owner/security decisions**
+1. Decide whether approved media is intentionally public and whether rejected/replaced media must be revoked. If revocation is required, add a controlled delete/retire workflow and test CDN/public URL behavior; DB status alone is insufficient.
+2. Confirm whether `admin` and `academic` are authorized to approve media, or whether approval should be restricted to a narrower role. Current route and RLS both allow all three privileged roles.
+3. Keep this separate from the already recorded package HTML public-Blob lifecycle finding; both require an explicit storage/access policy before learner rollout.
+
+**Status:** CI #858 PASS. Voice Studio route/RLS source review complete for this bounded path; media-publicity and approval-role policy remain OPEN. No production data or media mutated.
