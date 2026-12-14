@@ -560,3 +560,28 @@ Observed evidence:
 - Security question remains open: the upload route stores Blob with `access: 'public'` and returns its URL to an authenticated admin. This may be intentional for immutable learner delivery, but direct URL access is independent of the database publication state. The inspected assignment/API gates do not by themselves revoke or prevent a holder of a draft URL from fetching that Blob. No evidence yet shows that a non-admin/student can obtain a draft URL through an API, and no exploit has been demonstrated. Classify this as a **design/lifecycle verification item**, not a confirmed vulnerability.
 - Required next check: trace every API response and UI flow that can disclose `content_uri`/Blob URL before publication; verify package GET policies and teacher/admin visibility; determine whether draft blobs are intentionally public-but-unlinked or require private storage/signed delivery; test revoked/retired versions and cache behavior. Do not change storage access or package state semantics until the intended contract is confirmed.
 - No code, migration, Blob object, or live Neon data was modified. Application run #846 remains green; the source review is not a complete security PASS.
+
+
+### 10.8 Student package visibility guard and CI verification (2026-12-14)
+
+**Application finding and correction**
+- A focused trace of `api-handlers/packages/index.ts` found that the student GET query joined a student's active class membership to assignments and package versions, but did not filter assignment availability/status or package publication status. It did not return `content_uri`, so this was not a direct Blob URL disclosure; however, it could expose draft/unpublished package metadata in the student package list, and could list packages tied to cancelled, future, or expired assignments.
+- Corrected the student query to require `a.status='available'`, `available_at IS NULL OR available_at <= now()`, `due_at IS NULL OR due_at >= now()`, and `pv.publication_status='published'`.
+- Added a real HTTP API regression fixture in `scripts/ci-http-api-smoke.ts`: a draft package version is assigned to the same student alongside the published version. The student package endpoint must return only published package versions. The fixture cleanup also removes the added draft assignment/version.
+- Commits: route fix `696db87df5eccaa39aa9c1866d29df8beb0a2d6b`; regression fixture `0e939ca53c24ea5a029ea8afbc01caef4e68e5df`.
+- CI runs #849 / `49292628647` (route commit) and #850 / `49292635481` (regression fixture commit) were **in progress** at this roadmap update. Do not mark the fix PASS until run #850 is complete and the HTTP API job succeeds. If it fails, inspect the job log and correct the fixture or implementation before acceptance.
+- This narrows package metadata visibility; it does not make public Blob objects private or revoke direct URLs. The separate Blob delivery lifecycle question from 10.7 remains open and must not be conflated with this API query fix.
+
+**Production academic review progress**
+- Re-read the current integrated audit, cross-chapter coherence matrix, canonical student delivery map, and chapter source/reference dossiers for M01, M03, M04, M05, M07 and M09.
+- Confirmed the repository itself distinguishes internal technical/content checks from external academic approval. M03's CP/textbook boundary remains 100 pending resolution of the CP vs essential-material wording discrepancy; M02 compensation and M04 factor-pair scanning remain unapproved candidate strategies; M07 Q07 remains excluded; M09 rubric remains pending assessment-policy approval.
+- The coherence matrix explicitly says content-level cross-chapter verification is still open. Its M09 integration mapping is recorded, but that does not prove every underlying item and key is correct.
+- Confirmed M03's draft raw-material examples and its session plan share some underlying numerical contexts (e.g. the 45-person/6-capacity remainder appears in transfer work and planned demonstration). Whether this is acceptable deliberate retrieval or unwanted duplication requires item/session-level classification; no automatic rewrite was made. Repeated contexts must be labelled as deliberate retrieval with changed reasoning demand, or replaced with a genuinely new context.
+- No production content was changed in this loop because the authoritative owner decisions remain unresolved and the currently visible chapter tables are not sufficient to safely infer the intended final replacement prompts. Next work must produce an item/session overlap ledger with exact IDs and compare worked example → guided → independent → transfer → manual evidence per online session.
+- G04 remains HOLD; no external reviewer verdict, real-media QA, learner pilot, or owner release approval was created.
+
+**Immediate next steps**
+1. Verify both app CI runs and inspect any failure. If successful, record the exact run and keep the student package visibility correction.
+2. Build and backtest a G04 item/session overlap ledger across all 36 online sessions, beginning M03/M05/M07 known overlap cases. Distinguish exact duplicates, same-number/context repeats, and valid retrieval with increased reasoning.
+3. Reconcile any duplicate/overlap findings by editing canonical source files only; then regenerate student HTML and rerun all production CI gates.
+4. Continue table-by-table RLS/grant audit and package Blob URL lifecycle review. Live Neon role/grant verification remains blocked pending separately authorized access/rehearsal.
