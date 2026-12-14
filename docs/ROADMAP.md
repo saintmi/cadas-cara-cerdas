@@ -1,505 +1,434 @@
 # CADAS Unified Platform — Master Roadmap
 
-**Document role:** Single authoritative roadmap for the integrated CADAS platform across `cadas-video-production` and `cadas-cara-cerdas`.  
-**Home repository:** `saintmi/cadas-cara-cerdas` (main application / Les CADAS product).  
-**Production repository:** `saintmi/cadas-video-production` (academic content, material generation, video/audio/HTML production and QA).  
-**Status:** ACTIVE EXECUTION — Phase 0 complete; Phase 1 production CI green; G04 academic/external/media release gates remain open.
-**Last verified:** 2026-12-14 (UTC).  
-**Date:** 2026-12-14  
-**Application baseline:** `f47c4b9e9b9558cfc3b7505cd6818973fa0f3bb0`  
-**Production baseline:** `3683242033584fe5d0c6fd98b51fdf5589527b48`  
-**Branch policy:** `main` is the working integration branch in each repository. Do not create parallel long-lived branches or parallel roadmaps.  
-**Primary product outcome:** Les CADAS runs as one learning application in `cadas-cara-cerdas`, consuming validated learning materials produced by `cadas-video-production`.
+**Document role:** satu-satunya roadmap program lintas-repository CADAS.  
+**Home / implementation authority:** `saintmi/cadas-cara-cerdas`  
+**Production source authority:** `saintmi/cadas-video-production`  
+**Status:** ACTIVE — dua workstream berjalan paralel; G04 production masih HOLD pada audit akademik/privacy/design dan belum release-ready.  
+**Last reviewed:** 2026-12-14  
+**Branch policy:** gunakan `main` sebagai working integration branch di kedua repo; tidak membuat long-lived branch atau roadmap tandingan.  
+**Product outcome:** Les CADAS menjadi satu aplikasi pembelajaran di `cadas-cara-cerdas`, memakai materi tervalidasi dari `cadas-video-production`.
+
+> **Prinsip koreksi utama:** pekerjaan yang menjadi tanggung jawab `cadas-cara-cerdas` tidak boleh dijadikan prasyarat atau blocker bagi penyelesaian materi di `cadas-video-production`. Kedua repo menjalankan workstream mandiri sesuai kepemilikan. Hanya kontrak dan integrasi lintas-repo yang menunggu artefak produksi final serta gate yang memang memerlukannya.
 
 ---
 
-## 0. Authority, ownership, and interpretation
+## 0. Aturan otoritas dan cara membaca roadmap
 
-### 0.1 This is the only program-level roadmap
+### 0.1 Satu roadmap program
+Dokumen ini mengatur scope, ownership, urutan, dependency, blocker, keputusan, acceptance gate, dan status kedua repo. Tidak boleh ada roadmap program kedua di repo production. Repo production boleh memiliki workflow, standar akademik, source dossier bab, spesifikasi QA, dan referensi implementasi yang bersifat domain.
 
-This file is the single source of truth for the revision program that spans both repositories. It governs:
+Setiap pekerjaan lintas-repo yang muncul di dokumen lain harus direpresentasikan di sini. Detail teknis tetap berada di repo pemiliknya dan ditautkan dari sini.
 
-- scope, sequencing, dependencies, phase gates, blockers, and acceptance criteria;
-- which repository owns each capability;
-- when the production database may be consolidated into the application database;
-- the order in which HTML, assessment, player, and learning operations may be integrated;
-- current evidence, implementation status, and next authorized work.
+### 0.2 Kepemilikan repo — batas yang tidak boleh dilanggar
 
-No second master roadmap may be created in `cadas-video-production` or elsewhere. The production repository may retain production workflow documents, academic standards, per-chapter source dossiers, QA specifications, and implementation references. Those are domain references, not competing program roadmaps.
+**A. `cadas-video-production` — akademik dan produksi materi**
+- Kurikulum, pembagian sesi, raw materials, thematic concepts, references, dan keputusan akademik.
+- Desain pengalaman belajar, urutan pengajaran, contoh, latihan guided/independent/transfer, checkpoint, hint, feedback.
+- Produksi video, audio, HTML materi, thumbnail, metadata publikasi, dan aset pembelajaran.
+- Manifest produksi, source revision, asset/version/hash, QA produksi, hasil audit akademik, approval materi, dan release package.
+- Assessment/evaluator governance sebagai spesifikasi akademik: kompetensi yang diukur, accepted methods, rubric semantics, partial credit, dan kasus yang wajib direview.
+- Backtest akademik dan produksi termasuk pemeriksaan privasi student/teacher pada output materi.
 
-When a production document contains a task that affects the application, it must be represented in this roadmap before implementation. When a detailed technical contract is needed, this roadmap links to it and states which repository owns its implementation.
+**B. `cadas-cara-cerdas` — aplikasi, backend, keamanan, dan database final**
+- Auth, user, role, student/teacher/guardian/admin, class, schedule, assignment, catalog, dan pengalaman aplikasi.
+- Learning package runtime, HTML player/sandbox, message bridge, learner session, progress, resume, submission, teacher review, mastery.
+- API untuk aplikasi dan production service; service authentication dan authorization.
+- Database final CADAS di Neon, schema, migration history, grants, roles, RLS policies, runtime DB access, backup/recovery, observability.
+- Implementasi operational assessment/evaluator di server setelah kontrak akademik final disepakati.
+- Integrasi package dari production dan validasi end-to-end dalam aplikasi.
 
-### 0.2 Product and domain ownership
+**C. Batas interaksi**
+- Production mendefinisikan *apa* yang harus dipelajari dan bagaimana kualitas akademiknya dibuktikan; aplikasi mengimplementasikan runtime, keamanan, penyimpanan, dan operasionalnya.
+- Production tidak membangun auth, class, assignment, learner identity, RLS, atau koneksi langsung ke Neon.
+- Aplikasi tidak mengubah materi, contoh, metode, rubrik, atau standar akademik hanya agar sesuai dengan keterbatasan implementasi.
+- Setelah cutover, production service memakai API milik aplikasi dengan least privilege; tidak memakai kredensial Neon.
+- Kekurangan aplikasi tidak boleh menghentikan produksi dan validasi materi. Kekurangan materi tidak boleh ditutupi dengan mengubah aplikasi.
 
-The two repositories remain separate engineering workspaces, but they are parts of one product.
+### 0.3 Dependency rule: independent work vs integration gate
+Pekerjaan hanya boleh memblokir repo lain jika benar-benar membutuhkan artefak atau keputusan dari repo tersebut.
 
-**`cadas-video-production` owns the academic and production source:**
+| Pekerjaan | Pemilik | Boleh berjalan tanpa repo lain? | Yang ditunggu |
+|---|---|---:|---|
+| Perbaikan akademik, raw/theme, source, sesi G04 | Production | Ya | Keputusan akademik owner bila diperlukan |
+| Design-overlap check antar video plan/guided/independent/transfer | Production | Ya | Tidak menunggu video jadi |
+| Student/teacher content boundary di generator dan HTML | Production | Ya | Keputusan format sumber bila boundary tidak jelas |
+| Produksi video/audio/HTML, media QA, metadata publikasi | Production | Ya | Materi akademik yang sudah disetujui |
+| Audit RLS, grants, role, privileged DB paths di aplikasi | Application | Ya | Tidak menunggu G04 final |
+| Inventaris DB production dan jalur akses/credential | Application sebagai audit lintas-repo; production memberi fakta | Ya | Akses baca dan bukti dari production |
+| Final schema/RLS migration untuk unified package | Application | Sebagian persiapan sekarang; implementasi final menunggu kontrak | Phase 2 contract dan mapping |
+| Package adapter, player, event, assessment runtime | Application | Tidak untuk implementasi final | Final package + frozen contract |
+| End-to-end pilot dan cutover | Joint, runtime owner application | Tidak | Package final, contract, security, DB gate |
 
-- curriculum and session planning within the scope of the relevant canonical planning documents;
-- chapter-level raw materials, thematic concepts, source references, and academic decisions;
-- production specifications and the approved structure of learning materials;
-- generation of video, audio, HTML, questions, checkpoints, hints, examples, and supporting assets;
-- production manifests, source revisions, QA evidence, approval evidence, and release artifacts;
-- the academic assessment and evaluator governance that defines what the learning product must measure.
+**Penting:** blocker aplikasi (RLS, schema, player, assessment, API) dicatat dan diselesaikan di backlog aplikasi. Jangan menandai task produksi sebagai BLOCKED hanya karena pekerjaan aplikasi belum selesai. Status integrasi boleh BLOCKED, sementara produksi tetap ACTIVE.
 
-**`cadas-cara-cerdas` owns the final Les CADAS learning application:**
+### 0.4 Source-of-truth hierarchy
+1. Roadmap ini: ownership, sequence, dependency, gate, dan keputusan lintas repo.
+2. Dokumen kurikulum kanonis: scope dan alokasi sesi.
+3. Chapter `references.md`, `raw-materials.md`, `thematic-concept.md`: sumber dan desain belajar.
+4. `production/standards/PRODUCTION-WORKFLOW.md` dan `VIDEO-FACTORY-QA.md`: produksi dan QA media.
+5. Assessment/evaluator governance production: standar akademik pengukuran.
+6. Repo aplikasi: implementasi auth, API, authorization, database, runtime security.
+7. HTML final dan manifest tervalidasi: input nyata bagi kontrak aplikasi.
 
-- application identity and access, students, teachers, guardians, and administrators;
-- academic catalog, classes, schedules, assignments, and learner-facing product experience;
-- the eventual canonical learning-package runtime and HTML player;
-- the eventual operational assessment, submission, teacher-review, mastery, and progress services;
-- the final unified database after the consolidation gate;
-- production integration APIs and the security boundary between production services and learners.
+Jika bertentangan, hentikan hanya pekerjaan yang terdampak, catat konflik, dan selesaikan secara eksplisit. Jangan mengubah standar akademik diam-diam.
 
-The application must implement the academic and assessment requirements proven by production materials. The production repository must not weaken or redefine those requirements merely to fit an existing application limitation.
-
-### 0.3 Source-of-truth hierarchy
-
-1. This roadmap controls cross-repository sequencing, scope, gates, and decisions.
-2. The canonical academic source for a subject/program controls its curriculum, content, and session allocation.
-3. The chapter's `references.md`, `raw-materials.md`, and `thematic-concept.md` control its approved source and learning design.
-4. `production/standards/PRODUCTION-WORKFLOW.md` and `production/standards/VIDEO-FACTORY-QA.md` control production execution and production QA.
-5. Production assessment/evaluator governance controls academic measurement principles and rubric expectations.
-6. The application repository controls application implementation, authentication, API, authorization, and runtime security, provided these do not contradict the approved academic requirements.
-7. The final HTML package and its validated manifest are the concrete acceptance input for the later application/player/assessment integration.
-
-If a conflict appears, stop the dependent task, record the conflict here, and resolve it explicitly. Do not silently choose a third interpretation.
-
-### 0.4 Non-negotiable execution rules
-
-1. Read this roadmap and the linked domain references before starting a task.
-2. Verify current code, artifacts, data, CI, and deployed service before changing anything.
-3. Do not recreate an existing capability until its implementation and tests have been inspected.
-4. Do not begin deferred HTML/player/assessment/database-consolidation implementation ahead of its gate.
-5. Do not alter academic scope, session allocation, answer standards, accepted methods, or rubric semantics to make an application test pass.
-6. Never place answer keys, private rubrics, evaluator instructions, privileged tokens, or database credentials in student HTML or browser-accessible assets.
-7. Do not run migrations against a live database as part of CI.
-8. Do not create a new Neon project/database or replace the already identified CADAS application Neon project.
-9. Do not merge the production database into the application database until the final HTML package has passed the defined completion and validity gate in Phase 2.
-10. A green CI, successful HTML render, successful upload, or populated database is not by itself proof of academic validity or release readiness.
-11. Mark PASS only when all stated criteria and their evidence are present.
-12. Keep changes focused. No unrelated OCR, documentation expansion, voice-studio documentation, or speculative subsystem work unless required by an explicit acceptance criterion.
-
----
-
-## 1. Final target architecture
-
-### 1.1 Product outcome
-
-The final user-facing product is the Les CADAS application in `cadas-cara-cerdas`. A teacher or administrator assigns a validated package; a student opens it through the application, completes the intended learning flow, and the application records evidence and evaluates it according to the approved CADAS academic standard.
-
-`cadas-video-production` remains the upstream academic and material production system. It creates and validates the content that the application consumes. It is not a second learner-facing application.
-
-### 1.2 Database transition is deliberately delayed
-
-The production database and its current migration model must remain available for the production trial until the final HTML materials are complete and valid. The application database must not be reshaped prematurely around an unfinalized HTML contract.
-
-**Current trial state:**
-
-- Keep the existing production-side database/migration workflow intact for the production trial.
-- Do not apply the seven production migrations to the CADAS application Neon database.
-- Do not merge production tables, assessment tables, HTML tables, or data into the application database yet.
-- Do not delete or rewrite production-side migration history during the trial.
-- Continue to treat the production-side schema as provisional operational storage for production work, not yet as the final unified learning database.
-- Confirm the actual persistence target and migration state before any future export or migration. The current production migration policy states migrations 0001–0007 have been replayed in disposable CI PostgreSQL and not applied to a persistent database; do not assume a persistent production database exists solely because migration files exist.
-
-**Consolidation target after Phase 2 passes:**
-
-- One existing Neon project/database: `cadas-matematika / neondb / main`.
-- The application repository becomes the sole owner of the unified schema and migration history.
-- Production data and required production-control capabilities are mapped and migrated into the application database only after schema comparison, data mapping, backup, migration rehearsal, and explicit release approval.
-- Do not create a second Neon project, database, or branch for the unified platform.
-- After consolidation, `cadas-video-production` accesses application-owned production APIs; it must not connect directly to Neon using its own database credentials.
-
-The migration is a planned phase transition, not a current task.
-
-### 1.3 Academic and assessment authority
-
-The assessment and evaluator governance from `cadas-video-production` is the required academic baseline. The application must eventually support, where relevant:
-
-- final-answer correctness;
-- validity of working and intermediate steps;
-- conceptual reasoning;
-- method selection and method mastery;
-- efficiency/fluency where the learning objective requires it;
-- communication and explanation;
-- retention when measured over time;
-- approved partial credit;
-- accepted alternative methods;
-- confidence, unsupported-case detection, and `needs_review`;
-- teacher adjudication with attributable, versioned history.
-
-Do not reduce all performance to one opaque score. A correct final answer does not automatically prove a valid method; an incorrect final answer does not invalidate every preceding step. AI critique is not proof of mathematical correctness. The approved rubric and server-side evaluator determine scoring. Uncertainty must be routed to teacher review rather than guessed.
-
-**Timing rule:** the application assessment/player implementation is deferred until the final HTML and its assessment contract have been completed and validated in Phase 2. Existing application assessment code remains in place during the trial; it is not declared the final target merely because it currently exists.
-
-### 1.4 HTML and player authority
-
-The final HTML produced and validated in `cadas-video-production` is the reference implementation input for the application integration. Preserve its approved learning design, theme, instructional sequence, media, question types, checkpoints, hints, and feedback.
-
-The application must eventually provide the authenticated runtime around that content:
-
-- learner identity and assignment context;
-- immutable package/version identity;
-- isolated HTML execution;
-- validated message bridge;
-- server-confirmed progress and submission;
-- resume and duplicate-event handling;
-- private assessment access on the server only;
-- teacher review and mastery integration.
-
-The HTML must not own authoritative identity, grades, answer keys, or long-term learner records. Local draft support may be allowed by the final contract, but server-confirmed records remain authoritative.
+### 0.5 Non-negotiable rules
+1. Periksa roadmap, source, kode, artifacts, data, dan CI terkini sebelum perubahan.
+2. Jangan membangun ulang kemampuan yang sudah ada sebelum implementasi dan test diperiksa.
+3. Jangan menurunkan standar akademik demi meluluskan test teknis.
+4. Answer key, private rubric, evaluator prompt/instruction, credential, dan private learner data tidak boleh berada di student HTML/browser.
+5. CI tidak boleh menjalankan migration terhadap live DB.
+6. Jangan membuat Neon project/database/branch baru. Target unified DB tetap Neon yang sudah ada: `cadas-matematika / neondb / main`.
+7. Jangan menghapus atau menulis ulang sejarah migration/trial production.
+8. Jangan menjalankan live migration tanpa backup terverifikasi, rehearsal, approval eksplisit, dan recovery plan.
+9. CI PASS bukan bukti academic PASS atau release readiness.
+10. Jangan menandai PASS tanpa semua acceptance evidence.
+11. Tidak ada OCR, voice-studio documentation, atau perluasan dokumentasi/subsistem yang tidak dibutuhkan acceptance criteria.
+12. Tidak membuat roadmap tandingan; detail domain tetap di dokumen domain.
 
 ---
 
-## 2. Audited baseline and current status
+## 1. Target arsitektur dan data boundary
 
-### 2.1 Repository baselines
+### 1.1 Product flow
+Teacher/admin membuat class dan assignment di aplikasi. Aplikasi mengambil package final dari production melalui adapter/API, mengunci versi package pada assignment, membuka HTML di runtime terisolasi, menerima event melalui message bridge tervalidasi, menyimpan bukti belajar, menjalankan assessment server-side, dan menyediakan teacher review/mastery/progress.
 
-| Repository | Baseline commit | Current role |
+Production adalah upstream academic/content production system, bukan aplikasi learner kedua.
+
+### 1.2 Database ownership dan transisi
+**Sebelum Phase 2 selesai:**
+- Pertahankan workflow database/migration production untuk kebutuhan trial yang memang masih dipakai.
+- Jangan menerapkan tujuh migration production ke Neon aplikasi.
+- Jangan menggabungkan tabel/data production ke DB aplikasi.
+- Jangan menghapus atau merombak migration history production.
+- Verifikasi persistence target aktual; file migration tidak membuktikan adanya persistent production DB. Migration 0001–0007 sebelumnya dilaporkan diuji di disposable CI PostgreSQL, bukan otomatis di persistent DB.
+
+**Setelah contract gate Phase 2:**
+- Unified DB menggunakan Neon yang sudah ada: `cadas-matematika / neondb / main`.
+- `cadas-cara-cerdas` menjadi satu-satunya pemilik schema dan migration history unified.
+- Inventaris, mapping, backup, rehearsal, approval, dan cutover wajib selesai sebelum live change.
+- Production mengakses capability operasional melalui application-owned API; direct Neon credentials di production dihapus setelah cutover dan verifikasi.
+
+### 1.3 RLS, roles, grants, dan privileged paths
+RLS adalah tanggung jawab implementasi `cadas-cara-cerdas`, bukan production. RLS bukan sekadar menambahkan policy: audit wajib memeriksa table grants, role membership, BYPASSRLS/superuser, ownership/force-RLS behavior, connection pool role, transaction context, actor propagation, service credentials, dan semua jalur query yang dapat melewati authorization.
+
+**Persiapan aplikasi yang boleh dan harus berjalan sekarang (tidak mengubah live Neon):**
+- Audit seluruh migration/schema/policy/grants/roles saat ini.
+- Audit semua DB connection pools dan runtime roles.
+- Audit handler/service/repository yang memakai privileged pool atau melewati `withActor()`.
+- Uji isolation antar student, teacher, class, assignment, evaluator, admin, dan production service.
+- Inventaris production DB access paths, migration state, secrets ownership, dan data yang benar-benar persisten.
+- Buat gap register beserta file, handler, role, test, dan bukti reproduksi.
+
+**Implementasi final setelah package contract dan mapping:**
+- Definisikan role matrix untuk anonymous, student, teacher, guardian, admin, evaluator, application runtime, migration owner, dan production service.
+- Tetapkan grants minimum dan RLS policies per tabel/operasi.
+- Tentukan tabel yang wajib FORCE ROW LEVEL SECURITY dan pengecualian yang beralasan.
+- Pastikan runtime tidak memakai owner/superuser/BYPASSRLS role.
+- Pastikan production service hanya mengakses API yang diotorisasi, bukan DB.
+- Uji negative cases dan privilege escalation di disposable PostgreSQL sebelum migration live.
+
+**Larangan:** tidak mengubah live Neon, tidak mengganti role production secara mendadak, tidak menjalankan migration, dan tidak menghapus credential sebelum audit, backup, rehearsal, dan approval.
+
+### 1.4 Manifest dan private assessment
+Pisahkan tiga hal:
+- **Production manifest:** source, scenes, narration, render, media, QA, approval, production release.
+- **Learning package manifest:** materi yang dikirim ke learner: subject/grade/chapter/session, objectives, activities, questions, checkpoints, response types, assets, package version.
+- **Private assessment payload:** answer keys, accepted methods, rubric, scoring, evaluator constraints/version, review thresholds; server-only.
+
+Adapter menghubungkan ketiganya memakai stable IDs dan version references. Jangan memaksa semua data masuk satu manifest.
+
+### 1.5 Immutability dan failure handling
+- Published package version immutable; assignment menunjuk versi yang tepat.
+- Submission/evidence menyimpan package, rubric, evaluator version yang digunakan.
+- Release baru membuat package version baru; histori tidak ditafsir ulang diam-diam.
+- Upload/publish harus idempotent, checksum-verified, retryable, dan punya terminal failure state. Package parsial tidak boleh tampak published.
+- Browser tidak memiliki otoritas identitas, nilai, answer key, atau learner record permanen.
+
+---
+
+## 2. Baseline, evidence, dan status yang diketahui
+
+### 2.1 Repository baseline yang perlu diperbarui saat eksekusi
+| Repository | Peran | Catatan |
 |---|---|---|
-| `cadas-cara-cerdas` | `f47c4b9e9b9558cfc3b7505cd6818973fa0f3bb0` | Main application and final product |
-| `cadas-video-production` | `ea9bfb43ddf7b543456e26c281c1b2bce209dc36` | Academic source and production system |
+| `cadas-cara-cerdas` | Application, DB, RLS, API, runtime | Baseline lama pada roadmap tidak boleh dianggap sebagai HEAD terkini |
+| `cadas-video-production` | Academic source dan production | Baseline lama pada roadmap tidak boleh dianggap sebagai HEAD terkini |
 
-### 2.2 Current CI and production evidence (2026-12-14)
+Setiap status update wajib mencatat HEAD SHA aktual kedua repo. Jangan salin SHA lama sebagai current baseline.
 
-- Application main remains on the previously verified baseline; no application implementation or database changes were made in this continuation.
-- Production main: `aee4e8074f8b7fd5cba29d914f76b12de5045011` (adds the nine-chapter independent external-audit prompt).
-- Production CI run #1145: **SUCCESS**, all five jobs PASS (`verify`, `database-migration-smoke`, `api-container-smoke`, `renderer-container-smoke`, `player-browser-smoke`). [Exact run #1145](https://github.com/saintmi/cadas-video-production/actions/runs/49247985434).
-- Run #1145 retained artifacts: G04 pilot preflight, nine generated student HTML files, YouTube sample, and M01 animated visual QA.
-- The G04 preflight result is `PASS_WITH_RELEASE_GATES_OPEN`, not release PASS. Structural checks report 9 chapters / 48 sessions / 36 online / 12 manual. The preflight records academic review PENDING, external audit NOT_RUN, owner review INVALIDATED_BY_RAW_THEME_SESSION_REVISION, and zero verified YouTube publication records for all chapters.
-- The HTML artifact contains nine chapter previews and exactly 36 online session cards with guided, independent, and transfer response fields. All nine remain explicitly marked `DRAFT PREVIEW — NOT FOR STUDENT RELEASE`; no verified YouTube embeds/publication records are present.
-- CI success proves technical checks at this commit only. It does not prove final media, external academic approval, owner approval, measured learner timing, or release readiness.
+### 2.2 CI evidence terakhir yang tercatat
+- Production CI #1146, run ID `49248624350`, commit `aee4e8074f8b7fd5cba29d914f76b12de5045011`: lima job PASS (verify, database-migration-smoke, api-container-smoke, renderer-container-smoke, player-browser-smoke).
+- Application CI #842, run ID `49248669821`, commit `02787eab334aa4c58c9830e2b03c0ead79353b9d`: empat job PASS.
+- Ini adalah evidence historis yang diverifikasi pada pemeriksaan sebelumnya, bukan klaim HEAD terbaru. Periksa ulang CI setelah setiap commit.
+- Technical CI PASS tidak membuktikan materi akademik, media, security, atau end-to-end release PASS.
 
-References:
-- [Application CI](https://github.com/saintmi/cadas-cara-cerdas/actions)
-- [Production CI #1145](https://github.com/saintmi/cadas-video-production/actions/runs/49247985434)
-- [Production main](https://github.com/saintmi/cadas-video-production/commits/main)
-- [G04 external audit prompt for all nine chapters](https://github.com/saintmi/cadas-video-production/blob/main/production/chapters/mathematics/sd/G04-EXTERNAL-AUDIT-PROMPT.md)
+### 2.3 G04 external audit — status hasil yang harus ditindaklanjuti
+File verdict eksternal yang diterima berisi 3 batch dan mencakup 9 chapter; seluruh M01–M09 berstatus **HOLD**. Temuan utama:
+1. Student HTML boundary hanya diterapkan untuk M01; teacher-only material berpotensi ikut ke M02–M09.
+2. Session validator belum cukup memeriksa overlap antara planned video worked examples, guided tasks, independent prompts, dan transfer tasks.
+3. Source governance dan teacher-master/student-safe map perlu diperbaiki.
+4. Sejumlah klaim/source pointers belum terverifikasi.
+5. Video/audio final, publication records terverifikasi, pilot evidence, dan owner approval final belum ada.
+6. Answer-key exposure perlu pemeriksaan akses terpisah, tidak cukup hanya preflight.
 
-### 2.3 Known current capabilities
+Temuan design overlap spesifik:
+- M01: planned video/guided examples berulang.
+- M03: transfer mengulang guided array-answer pair.
+- M04: transfer duplikat; konteks hanya mengganti angka.
+- M05: guided mengulang planned video dan transfer duplikat.
+- M07: transfer duplikat; independent sudah dicontohkan di planned video; Q07 harus dikeluarkan dari student content.
+- M02/M05/M06: perbaikan dokumen/format minor.
+- Manual clinic: alokasi student practice + feedback + transfer hanya 40 menit di luar warm-up; target minimal 45 menit; direct teacher instruction maksimum 15 menit.
+- Keputusan owner yang belum boleh ditebak: M03 rentang angka 100 vs 1.000; konvensi pembulatan M01; status strategi/shortcut M02/M04; status dan pengecualian Q07 M07; kebijakan rubric M09.
 
-The application repository already contains:
-- Better Auth and application user/role flows;
-- class, assignment, package, learning session, event, submission, teacher review, and mastery API areas;
-- private assessment rubric and evaluator database foundations;
-- RLS and restricted runtime-role tests;
-- generated HTML validation and browser/player smoke tests.
+**Pembedaan wajib:**
+- `DESIGN_OVERLAP_CHECK` adalah pemeriksaan desain pre-production terhadap planned video example, guided, independent, transfer. Ini bisa dan harus dilakukan sekarang.
+- `MEDIA_DUPLICATION_QA` adalah pemeriksaan setelah video/audio aktual tersedia, membandingkan media, narasi, contoh, dan fungsi belajar.
+- Karena media final belum tersedia, actual video duplication berstatus `NOT_RUN / PENDING_PRODUCTION`; jangan menyebutnya duplikasi video aktual.
 
-The production repository already contains:
-- curriculum/chapter source and production workflow;
-- video/audio/HTML generation and validation;
-- production manifests and asset records;
-- validation, render job, approval, artifact, release, and outbox migration definitions;
-- HTML player and assessment/evaluator governance contracts;
-- G04-specific production and privacy backtests.
-
-These are existing foundations, not proof that the final end-to-end application flow is complete.
-
-### 2.4 Current integration gaps
-
-1. The two repositories do not yet share one final, validated learning-package contract.
-2. Production manifest and application learning manifest still need an explicit adapter tested against the final package.
-3. The current G04 HTML is a validated draft preview, not a final approved package.
-4. External academic audit and refreshed owner review are pending for G04-M01–M09.
-5. Real video/audio assets, media QA, verified publication records, and exact final HTML bindings are absent from the current preflight evidence.
-6. The application assessment implementation has not yet been proven against the final production HTML's actual question, method, rubric, and evaluator requirements.
-7. Database consolidation and live migration remain deferred.
+### 2.4 Status arsitektur aplikasi
+Roadmap sebelumnya mencatat Better Auth, role/user flows, class/assignment/package/session/event/submission/teacher-review/mastery API areas, private assessment/evaluator foundations, RLS/restricted runtime-role tests, serta HTML/player smoke tests. Semua itu adalah fondasi, bukan bukti final. Audit aktual wajib memastikan tidak ada privileged pool atau handler yang melewati actor authorization. Jangan menganggap isu privileged path sudah selesai hanya karena test RLS ada.
 
 ---
 
-## 3. Phase roadmap and hard gates
+## 3. Workstream paralel dan batas blocker
 
-The phases below are sequential where a dependency is stated. Independent production work may continue within its own approved scope, but no downstream integration may bypass a gate.
+### Workstream A — G04 academic/content/HTML/media
+**Owner: `cadas-video-production` — ACTIVE, tidak menunggu aplikasi.**
 
-### Phase 0 — Establish this roadmap as the sole authority
+A1. Koreksi source, raw materials, thematic concepts, dan keputusan akademik M01–M09 berdasarkan audit eksternal; setiap keputusan owner dicatat, bukan diasumsikan.  
+A2. Perbaiki teacher-master/student-safe source map dan student HTML builder untuk seluruh M01–M09. Fail closed jika boundary tidak ditemukan atau ambigu.  
+A3. Perbaiki `DESIGN_OVERLAP_CHECK` agar memeriksa fungsi belajar dan struktur prompt, bukan sekadar string equality. Cakup planned video example vs guided vs independent vs transfer.  
+A4. Revisi delivery map dan manual timing. Contoh alokasi 60 menit: warm-up/evidence 5 + teacher instruction/demo 10 + student practice 30 + feedback/discussion 10 + transfer recheck 5. Teacher direct instruction tetap <=15 menit; practice+feedback+transfer >=45 menit. Sinkronkan raw/theme/map/validator.  
+A5. Tambahkan regression tests untuk M01–M09, privacy boundary, question exclusions (termasuk Q07), stable IDs, source traceability, workload, dan cross-session completeness.  
+A6. Jalankan backtest penuh; regenerate HTML hanya setelah source/design lolos. Audit hasil HTML dan browser/player secara teknis.  
+A7. Minta external re-audit untuk seluruh temuan HOLD; owner review ulang pada hash yang sama setelah audit.  
+A8. Produksi video/audio final, thumbnail, title/description/publication metadata, dan bukti publikasi.  
+A9. Jalankan `MEDIA_DUPLICATION_QA` terhadap media aktual; cocokkan asset IDs, duration, narration/transcript, examples, checkpoints, dan mapping ke HTML.  
+A10. Finalisasi HTML dengan media binding, immutable manifest, hashes, source traceability, approval, dan release evidence.
 
-**Owner:** `cadas-cara-cerdas`  
-**Status:** PASS — roadmap and documentation pointers are established.
+**Production acceptance gate A:** semua 9 chapter lolos audit akademik dan privacy; seluruh overlap desain selesai; HTML final lolos validator/browser; media aktual lolos media QA; publication/asset mapping terverifikasi; external audit dan owner approval PASS pada exact hashes. Sampai gate ini terpenuhi, G04 tetap draft/HOLD dan tidak boleh dipakai untuk student release.
 
-Tasks:
-- P0.1 Create this master roadmap in the application repository.
-- P0.2 Update application README and documentation pointer to identify this repository as the program roadmap home.
-- P0.3 Ensure production repository references this roadmap rather than maintaining a competing cross-repository roadmap.
-- P0.4 Record the agreed database deferral and HTML-first sequencing rule.
+**Yang bukan blocker Workstream A:** RLS aplikasi, schema aplikasi, role/privilege aplikasi, API aplikasi, Neon migration, player integration aplikasi, dan assessment runtime aplikasi. Semua itu berada di Workstream B dan tidak boleh menahan A1–A10.
 
-Acceptance:
-- One canonical roadmap exists in the application repository.
-- Application and production documentation point to it for cross-repository work.
-- No implementation or migration is accidentally authorized by the documentation move itself.
+### Workstream B — Application security/database/API/runtime preparation
+**Owner: `cadas-cara-cerdas` — ACTIVE secara paralel; live DB tetap protected.**
 
-### Phase 1 — Finish and stabilize production HTML materials
+B1. Audit aktual auth/role matrix, API handlers, repositories, service layer, DB pools, migration history, grants, roles, RLS policies, FORCE RLS, ownership, BYPASSRLS, dan privileged paths.  
+B2. Telusuri setiap handler yang menggunakan privileged pool dan setiap jalur yang melewati `withActor()`; klasifikasikan alasan, exposure, dan perbaikannya.  
+B3. Uji tenant/object isolation: student tidak dapat membaca student lain; teacher dibatasi class/assignment; guardian dibatasi relasi; evaluator hanya private assessment yang ditugaskan; production service tidak memiliki akses learner DB langsung; admin actions diaudit.  
+B4. Audit credential/secrets ownership dan connection role yang benar-benar dipakai oleh runtime; pastikan bukan owner/superuser/BYPASSRLS.  
+B5. Audit schema dan migration registry aplikasi tanpa perubahan live; inventaris produksi (schema/migration/data/access paths/persistence) untuk rencana konsolidasi.  
+B6. Buat role/grant/RLS matrix dan daftar policy per tabel/operasi. Tandai mana yang sudah ada, tidak ada, salah konfigurasi, atau belum terbukti.  
+B7. Siapkan disposable PostgreSQL test harness untuk role/RLS/privilege escalation dan migration rehearsal. Jangan gunakan live Neon sebagai test target.  
+B8. Setelah Phase 2 contract dibekukan, selesaikan schema mapping dan final design untuk package, assessment, production service, learner runtime, teacher, evaluator, admin.  
+B9. Implementasikan migration additive/reversible di repo aplikasi, test di disposable DB, hitung data/checksum, rollback/recovery, idempotency.  
+B10. Siapkan backup/restore verification untuk Neon yang ada; live migration hanya dengan explicit owner authorization.  
+B11. Implementasi/validasi production service API, package adapter, player message bridge, event/submission, server-side assessment, teacher review, mastery/progress.  
+B12. Cutover production service dari direct DB (jika ada) ke application-owned API; revoke credential lama setelah verifikasi dan approval.
 
-**Owner:** `cadas-video-production`  
-**Status:** ACTIVE — technical CI is green; G04 release/academic/media gates remain open  
-**Application changes:** no HTML/player/assessment integration implementation in this phase.
+**Application acceptance gate B:** RLS dan grants terbukti pada role runtime yang benar; tidak ada bypass path tak terdokumentasi; cross-actor isolation dan negative tests PASS; migrations lulus rehearsal dan recovery; production service menggunakan API aplikasi; live DB hanya berubah setelah approval eksplisit.
 
-Tasks:
-- P1.1–P1.3 RESOLVED: diagnose production CI regressions and reach full main-head CI PASS at run #1145 / commit `ea9bfb43ddf7b543456e26c281c1b2bce209dc36`. Fixes retained strict source-map, privacy, and workload validation; no release gate was weakened.
-- P1.4 Complete the approved HTML materials and media for the current pilot scope, starting with the already audited G04 scope.
-- P1.5 Preserve the chapter source dossiers and the audited curriculum/session allocation. Do not regenerate or rewrite already accepted material without a recorded reason.
-- P1.6 Validate HTML completeness, interaction behavior, question IDs, response types, checkpoints, media mapping, and alignment with the relevant raw materials and thematic concepts.
-- P1.7 Validate the student/teacher boundary: student HTML and public assets contain no private answer keys, teacher-only rubric, or evaluator instructions.
-- P1.8 Bind all final outputs to immutable source, manifest, asset, and validation hashes.
-- P1.9 Record unresolved academic/production issues as explicit blockers. Do not label an incomplete package final.
-
-Required evidence:
-- exact main-head CI run with every required job PASS;
-- final HTML artifact for every in-scope session;
-- HTML validator and browser acceptance evidence;
-- question/checkpoint/response-type completeness report;
-- source-to-output traceability;
-- student/teacher privacy inspection;
-- final asset and media validation;
-- academic and owner approvals bound to exact hashes.
-
-**Phase 1 exit gate — HTML FINAL AND VALID:**
-All in-scope HTML packages are complete, render correctly, pass automated and browser validation, preserve the approved academic design, pass the student/private-data boundary, and have traceable source/asset/approval evidence. No material may be called final based on a successful file build alone.
-
-### Phase 2 — Freeze the learning-package and assessment contract from final HTML
-
-**Owner:** joint specification; production defines academic semantics, application defines runtime implementation  
-**Status:** BLOCKED until Phase 1 exit gate
-
-Tasks:
-- P2.1 Extract the actual package structure and metadata from final HTML and its production manifest.
-- P2.2 Define stable package, package-version, subject, grade, program, chapter, session, competency, objective, activity, question, checkpoint, and asset identifiers.
-- P2.3 Define the adapter from production manifest to the application learning-package contract. Keep production-render metadata distinct from learner-runtime metadata.
-- P2.4 Define all actual response types and payload schemas used by final HTML.
-- P2.5 Define the private assessment payload for each assessable question: correct answer or accepted answer set, approved methods, step rules, rubric dimensions, weights, partial-credit rules, tolerance, and evaluator version where applicable.
-- P2.6 Define the exact evidence emitted by HTML: start, checkpoint, draft, response, submit, completion, and other approved events.
-- P2.7 Define what is local draft state and what is server-confirmed state.
-- P2.8 Define the review/abstention path for ambiguous, unsupported, or low-confidence responses.
-- P2.9 Validate that every student-visible question maps to the correct private assessment definition without exposing that definition to the browser.
-- P2.10 Freeze versioned schemas and publish contract fixtures consumed by both repositories.
-
-Acceptance:
-- contract is derived from final validated HTML, not speculative placeholder fields;
-- every question and checkpoint has a stable ID and defined evidence contract;
-- student and private assessment data are demonstrably separated;
-- production-to-application adapter tests pass on the real final package;
-- both repositories use the same versioned contract fixtures;
-- changes after freeze require a version increment and recorded compatibility decision.
-
-**Phase 2 exit gate:** owner-approved final learning-package, HTML-player, and assessment contract with real package fixtures and passing cross-repository contract tests.
-
-### Phase 3 — Map and consolidate databases
-
-**Owner:** `cadas-cara-cerdas`  
-**Status:** BLOCKED until Phase 2 exit gate  
-**Target:** existing Neon `cadas-matematika / neondb / main`
-
-Tasks:
-- P3.1 Inventory the actual production-side database state, migrations, tables, constraints, indexes, functions, roles, RLS, and data. Distinguish disposable CI state from any persistent trial state.
-- P3.2 Inventory the application Neon schema and current migration registry without changing it.
-- P3.3 Map each production entity to an existing application entity or a genuinely new unified entity. Avoid duplicate package, asset, approval, audit, and assessment concepts.
-- P3.4 Decide which production-control records and history must be migrated, which can remain as repository artifacts, and which are disposable trial data. Record rationale for each.
-- P3.5 Design additive and reversible application-owned migrations. Preserve source IDs, version identity, hashes, approval provenance, and timestamps.
-- P3.6 Define final RLS and privileges for production services, application runtime, teachers, evaluators, and administrators.
-- P3.7 Rehearse schema and data migration on disposable PostgreSQL using a production-shaped snapshot; test counts, relationships, checksums, rollback/recovery, and idempotency.
-- P3.8 Back up and verify the existing Neon database before any live change.
-- P3.9 Apply the approved migration to the same existing Neon database only after explicit release authorization.
-- P3.10 Move production API access to application-owned service endpoints; remove direct production database credentials only after cutover and verification.
-
-Acceptance:
-- one final Neon database, not a new project/database/branch;
-- one migration owner and one authoritative migration history in the application repository;
-- all required production and learning data mapped without silent loss;
-- RLS and cross-role isolation tests pass;
-- rollback/recovery rehearsal passes;
-- application and production services verify the same unified system through approved APIs.
-
-**Phase 3 exit gate:** successful, verified consolidation into the existing application Neon database, with no parallel authoritative database remaining.
-
-### Phase 4 — Implement the application runtime from the frozen contract
-
-**Owner:** `cadas-cara-cerdas`  
-**Status:** BLOCKED until Phase 2; database-dependent tasks also require Phase 3
-
-Tasks:
-- P4.1 Implement or adapt package registration, immutable versioning, asset storage, and publication.
-- P4.2 Implement the production service authentication and least-privilege API.
-- P4.3 Implement isolated HTML player and validated message bridge.
-- P4.4 Bind player events to authenticated learner, assignment, package version, and session.
-- P4.5 Implement server-confirmed progress, resume, offline draft reconciliation, and idempotent event/submission handling.
-- P4.6 Implement the assessment engine to match the frozen academic rubric and method semantics.
-- P4.7 Implement confidence/unsupported-case handling and `needs_review`.
-- P4.8 Implement teacher review and versioned adjudication.
-- P4.9 Connect assessment evidence to competency mastery and progress.
-- P4.10 Preserve historical assignment evidence against the exact package, rubric, and evaluator versions used.
-
-Acceptance:
-- runtime behavior matches the final package contract;
-- no private assessment content is browser-accessible;
-- learner/session/assignment isolation passes;
-- supported response types and scoring behavior match approved test fixtures;
-- teacher review and mastery decisions are attributable and versioned.
-
-### Phase 5 — End-to-end G04 pilot in the main application
-
-**Owner:** joint; application owns runtime, production owns content provenance  
-**Status:** BLOCKED until Phases 1 and 2; full DB-backed trial requires Phase 3
-
-Tasks:
-- P5.1 Import the exact final G04 package through the production publisher/adapter.
-- P5.2 Verify package manifest, media, HTML, hashes, question IDs, private assessment, and approval versions.
-- P5.3 Create test teacher, class, student, and assignment through the real application flows.
-- P5.4 Complete the material as a student using the deployed player.
-- P5.5 Verify checkpoints, responses, save/resume, completion, and submission.
-- P5.6 Verify automatic evaluation, partial credit, method recognition, confidence, and teacher-review routing against approved gold cases.
-- P5.7 Verify teacher review, mastery, and student progress reporting.
-- P5.8 Test negative cases: wrong role, cross-student access, stale package version, duplicate submission, invalid event, missing asset, interrupted upload, and uncertain evaluator output.
-- P5.9 Record end-to-end evidence against the exact release hashes.
-
-Acceptance:
-- a real package produced by the production repository is usable in the main application without manual HTML rewriting;
-- teacher and student journeys work end-to-end;
-- assessment matches production academic standards;
-- security, persistence, and recovery tests pass;
-- owner and academic acceptance are recorded.
-
-### Phase 6 — Cross-repository release and operational readiness
-
-**Owner:** joint  
-**Status:** BLOCKED until Phase 5
-
-Tasks:
-- P6.1 Run application CI and production CI on the exact release commits.
-- P6.2 Run cross-repository contract, package import, and deployed browser tests.
-- P6.3 Verify production and Preview environment configuration without exposing credentials.
-- P6.4 Verify the application is connected to the agreed Neon project/database/branch.
-- P6.5 Verify logs and monitoring do not expose secrets, answer keys, or private learner data.
-- P6.6 Verify backup, recovery, and release rollback procedures.
-- P6.7 Obtain explicit product-owner release approval.
-- P6.8 Deploy the main application and publish only approved package versions.
-
-Acceptance:
-- all required CI and integration suites pass on exact commits;
-- Preview acceptance passes;
-- live database identity and role are verified safely;
-- rollback and recovery are ready;
-- owner explicitly authorizes production release.
+**Yang bukan blocker Workstream B:** koreksi akademik, overlap desain, generation/backtest HTML, produksi video/audio, thumbnail, dan media QA. Aplikasi boleh menyiapkan contract fixtures dan test harness, tetapi tidak menebak kontrak final sebelum package nyata tersedia.
 
 ---
 
-## 4. Required architecture and data rules
+## 4. Cross-repository phases dan integration gates
 
-### 4.1 Production manifest versus learning package
+### Phase 0 — Governance
+**Status: PASS. Owner: application.**  
+Roadmap tunggal, ownership, branch policy, database deferral, dan HTML-first sequencing ditetapkan. Perubahan roadmap ini memperjelas pembagian blocker dan dua workstream paralel.
 
-Do not collapse these into one overloaded manifest.
+### Phase 1 — Production package finalization
+**Owner: production. Status: ACTIVE / G04 HOLD.**  
+Mencakup Workstream A1–A10. Tidak membutuhkan RLS, schema consolidation, atau app runtime untuk menyelesaikan materi dan media. Exit: Production acceptance gate A.
 
-- **Production manifest** describes source revisions, scenes, narration, rendering, media assets, validation, and production release evidence.
-- **Learning package manifest** describes what the application delivers to a learner: subject/program/grade, chapter/session, objectives, competencies, content, activities, questions, checkpoints, response types, assets, and package version.
-- **Private assessment payload** describes correct answers, accepted methods, rubrics, scoring rules, evaluator constraints, and review thresholds.
+### Phase 2 — Freeze package and assessment contract
+**Owner: joint (production academic semantics; application runtime contract). Status: BLOCKED sampai package final Phase 1.**
+- P2.1 Extract struktur package, metadata, media, questions, checkpoints, response types dari HTML final dan manifest nyata.
+- P2.2 Tetapkan stable IDs untuk package/version/subject/grade/chapter/session/objective/activity/question/checkpoint/asset.
+- P2.3 Definisikan adapter production manifest → learning package manifest.
+- P2.4 Definisikan payload setiap response type dan event yang dihasilkan HTML.
+- P2.5 Definisikan private assessment payload: correct/accepted answers, methods, step rules, rubric, weights, partial credit, tolerance, evaluator version.
+- P2.6 Definisikan local draft vs server-confirmed state, resume, duplicate-event/idempotency, submit, completion.
+- P2.7 Pastikan setiap student-visible question terhubung ke private assessment tanpa membocorkannya ke browser.
+- P2.8 Bekukan versioned schemas dan contract fixtures yang dipakai dua repo.
 
-The adapter connects them with stable IDs and version references. The production manifest remains useful for traceability; the learning package is the application-facing contract; the private assessment payload is server-only.
+**Phase 2 exit:** contract disusun dari package final nyata, disetujui owner, fixtures lintas-repo lulus. Hanya integrasi yang menunggu gate ini; produksi konten lain tidak diblokir.
 
-### 4.2 Version and immutability
+### Phase 3 — Unified database and security cutover
+**Owner: application. Status: DEFERRED untuk live change sampai Phase 2. Persiapan B1–B7 ACTIVE sekarang.**
+- P3.1 Lengkapi inventory schema, migration, tables, constraints, indexes, functions, roles, grants, RLS, data, access paths kedua repo.
+- P3.2 Map production entities ke application entities; identifikasi data yang dipindah, dipertahankan sebagai repository artifact, atau dibuang sebagai trial data dengan alasan.
+- P3.3 Finalize role matrix, grants, RLS policies, service auth, and API boundary.
+- P3.4 Implement additive/reversible app-owned migrations; preserve source IDs, version, hashes, provenance, timestamps.
+- P3.5 Rehearse schema/data migration on disposable PostgreSQL; verify counts, relationships, checksums, idempotency, rollback/recovery.
+- P3.6 Backup and verify existing Neon.
+- P3.7 Live migration to existing Neon only after explicit approval.
+- P3.8 Verify app and production through application-owned APIs; remove direct production DB credentials only after cutover.
 
-- A published package version is immutable.
-- An assignment pins one exact package version.
-- Assessment evidence pins the exact rubric/evaluator version.
-- A new material release creates a new package version.
-- Historical submissions and mastery evidence must not be silently reinterpreted by a later rubric or evaluator.
-- Every release is traceable to source, manifest, HTML, media, validation, and approval hashes.
+**Phase 3 exit:** one unified DB and migration authority in application repo, RLS/role isolation proven, recovery verified, production API cutover complete.
 
-### 4.3 Student/private boundary
+### Phase 4 — Application runtime implementation
+**Owner: application. Status: BLOCKED for final contract-dependent implementation until Phase 2; independent B1–B7 preparation continues.**
+- P4.1 Package registry/versioning, asset storage and publication.
+- P4.2 Production service authentication and least-privilege API.
+- P4.3 Isolated HTML player and validated message bridge.
+- P4.4 Bind learner, assignment, package version, session, and events.
+- P4.5 Server-confirmed progress, resume, draft reconciliation, idempotent event/submission.
+- P4.6 Server-side assessment matching academic rubric/method semantics.
+- P4.7 Confidence/unsupported-case handling and `needs_review`.
+- P4.8 Teacher review and versioned adjudication.
+- P4.9 Competency mastery/progress integration.
+- P4.10 Preserve historical evidence against exact package/rubric/evaluator versions.
 
-Student HTML and browser-delivered assets may contain learning prompts, approved hints, examples, and feedback that are intentionally student-facing. They must not contain private answer keys, hidden answer maps, private rubric dimensions/weights, evaluator prompts, privileged API credentials, or database credentials.
+### Phase 5 — G04 end-to-end pilot
+**Owner: joint. Status: BLOCKED until package Phase 1 and contract Phase 2; DB-backed pilot also needs Phase 3.**
+- Import exact final G04 package through production publisher/adapter.
+- Create teacher/class/student/assignment via real application flows.
+- Complete package in deployed player.
+- Verify media, checkpoints, response, save/resume, completion, submission.
+- Verify evaluator gold cases, partial credit, accepted methods, uncertainty and teacher review.
+- Verify teacher review/mastery/progress and negative security cases.
+- Record evidence against exact release hashes.
 
-Private assessment data is stored and evaluated server-side. The evaluator returns only the permitted feedback/result for the authenticated learner and assignment.
-
-### 4.4 Database and API boundary after consolidation
-
-After Phase 3:
-- application repository owns every schema migration;
-- application backend is the only database access boundary for production and learner operations;
-- production workers use narrowly scoped service APIs;
-- browser code never connects directly to Neon;
-- runtime roles remain least-privilege and RLS-protected;
-- service authentication is distinct from human user authentication;
-- secrets are server-side and never logged.
-
-### 4.5 Failure handling
-
-Package publication and asset registration must be recoverable and idempotent. Use staging, checksum verification, durable job/outbox records where required, retryable operations, and explicit terminal failure states. A partially uploaded package must never appear as published. A retry must not create duplicate package versions, assets, submissions, or assessment results.
+### Phase 6 — Release and operations
+**Owner: joint. Status: BLOCKED until Phase 5.**
+- CI both repos on exact release commits; cross-repo contract/import/browser tests.
+- Verify environment, Neon identity/role, logs/privacy, backup/recovery/rollback.
+- Obtain explicit owner release approval; deploy application and publish approved package only.
 
 ---
 
-## 5. Current blockers and deferred work
+## 5. Active blockers and decision register
 
-### Active blockers
+### 5.1 Blockers — assigned to the repo that owns the fix
 
-| ID | Blocker | Owner | Resolution gate |
-|---|---|---|---|
-| B-01 | Production main-head CI failure | Production | **RESOLVED** — run #1145 SUCCESS at current main commit |
-| B-02 | Final in-scope HTML package set is not yet evidenced as complete and valid | Production | Phase 1 |
-| B-03 | Final HTML-derived learning/assessment contract is not frozen | Joint | Phase 2 |
-| B-04 | Production-to-application schema/data mapping is not yet complete | Application | Phase 3 |
-| B-05 | Application assessment/player fit against final HTML is not yet proven | Application | Phase 4/5 |
+| ID | Blocker | Owner | Impact | Resolution |
+|---|---|---|---|---|
+| B-01 | Production CI failure | Production | Production technical pipeline | RESOLVED historically at #1146; recheck HEAD CI |
+| B-02 | G04 HTML final package not approved | Production | G04 student release | Phase 1 / A10 |
+| B-03 | External audit M01–M09 HOLD | Production | G04 academic release | A1–A7 |
+| B-04 | Teacher/student source boundary not proven M01–M09 | Production | Student HTML privacy | A2/A5 |
+| B-05 | Planned activity overlap checks insufficient | Production | G04 learning design | A3/A5 |
+| B-06 | Actual video/audio/publication evidence absent | Production | Media release | A8–A10 |
+| B-07 | Application RLS/grants/privileged paths need current audit evidence | Application | App security; not production material generation | B1–B7 |
+| B-08 | Production DB persistence/access-path state needs verified inventory | Application (with production evidence) | Future consolidation only | B5/P3.1 |
+| B-09 | Package/assessment contract not frozen | Joint | Cross-repo integration only | Phase 2 |
+| B-10 | Application runtime/assessment fit not proven against final package | Application | App pilot/integration only | Phase 4/5 |
+| B-11 | Unified DB migration and cutover not rehearsed/approved | Application | DB-backed pilot/release only | Phase 3 |
 
-### Explicitly deferred — do not implement before the gate
+**Blocker routing rule:** B-07, B-08, B-10, B-11 tidak boleh dipakai untuk memberi status BLOCKED pada A1–A10. B-02 sampai B-06 tidak boleh dipakai untuk menghentikan audit RLS/security preparation B1–B7. Hanya Phase 2/5/6 integration yang memiliki dependency dua arah.
 
-- Do not rewrite application assessment schema or evaluator semantics before Phase 2.
-- Do not adapt final student HTML to a guessed application contract.
-- Do not merge production migrations or data into the application Neon database before Phase 2.
-- Do not delete the production database, production migration files, or production-side trial history.
-- Do not replace the production assessment governance with the current application implementation.
-- Do not build duplicate authentication, class, assignment, or learner identity systems in the production repository.
-- Do not claim full integration from a successful upload or HTML preview alone.
+### 5.2 Owner decisions — do not guess
+- M01: rounding convention.
+- M02/M04: strategy/shortcut status and acceptable teaching scope.
+- M03: number range 100 vs 1,000.
+- M07: Q07 held/excluded status in student content.
+- M09: rubric policy.
+- Any unresolved source claim or scope question from external audit.
+
+Setiap keputusan: tulis opsi, konsekuensi, rekomendasi bila diminta, keputusan owner, tanggal, dan affected source hashes. Tidak ada asumsi diam-diam.
+
+### 5.3 Deferred work
+- Final schema/RLS migrations and live DB consolidation until Phase 2 and Phase 3 approvals.
+- Final app player/assessment implementation until package/assessment contract is frozen.
+- Direct production DB credential revocation until API cutover verified.
+- Other grades/subjects until G04 pilot meets acceptance.
+- OCR, unrelated documentation, voice-studio documentation, speculative features.
 
 ---
 
-## 6. Change control and status vocabulary
+## 6. Acceptance and status vocabulary
 
-Every change that affects cross-repository architecture, academic requirements, database ownership, package compatibility, or phase sequencing must be recorded in this roadmap before implementation.
+Status:
+- **NOT STARTED:** no implementation evidence.
+- **IN PROGRESS:** work started; acceptance incomplete.
+- **BLOCKED:** named dependency/decision prevents that task specifically.
+- **PASS:** every criterion satisfied with exact evidence.
+- **HOLD:** reviewed and not approved; findings remain unresolved.
+- **DEFERRED:** intentionally postponed by this roadmap.
+- **NOT RUN:** check has not been performed.
+- **NOT APPLICABLE:** justified explicitly, never used to hide missing work.
 
-Each task must use one of these states:
-
-- **NOT STARTED** — no implementation evidence.
-- **IN PROGRESS** — work started; acceptance incomplete.
-- **BLOCKED** — a named dependency or decision prevents progress.
-- **PASS** — every acceptance criterion is satisfied with linked evidence.
-- **DEFERRED** — intentionally postponed by this roadmap.
-- **NOT APPLICABLE** — explicitly justified; never used to hide missing work.
-
-A status update must include:
-- task or blocker ID;
-- exact repository and commit;
-- exact CI run or test report;
-- artifacts or logs supporting the claim;
-- remaining gaps;
+Setiap status update mencantumkan:
+- task/blocker ID dan owner repo;
+- exact HEAD/commit;
+- CI run/test report;
+- artifacts/logs and hashes;
+- unresolved gaps and decision dependencies;
 - next authorized action.
 
-Do not infer PASS from a prior commit's CI result.
+Jangan mengklaim PASS berdasarkan CI commit lama. Jangan menyamakan technical PASS, academic PASS, privacy PASS, media PASS, security PASS, dan release PASS.
 
 ---
 
-## 7. Immediate next actions
+## 7. Immediate execution order
 
-Only these actions are authorized immediately after establishing this roadmap:
+Kedua jalur dimulai paralel. Urutan berikut tidak berarti satu repo harus menunggu repo lainnya.
 
-1. **R-01 — PASS:** roadmap authority and application documentation pointers established.
-2. **R-02 — PASS:** production CI regressions diagnosed and resolved; main-head run #1145 is green.
-3. **R-03 — ACTIVE:** complete G04 academic/external audit and owner reapproval on exact source hashes; then resolve findings before regenerating final HTML.
-4. **R-04 — ACTIVE / DEFERRED:** produce and validate real media, verify publication and bind assets to HTML; keep application player/assessment integration and database consolidation blocked until Phase 1 and Phase 2 exit gates pass.
+**Production — mulai/lanjut sekarang**
+1. A1: selesaikan disposition seluruh temuan external audit dan owner decisions.
+2. A2: audit semua M01–M09 source boundary dan perbaiki generator/student-safe map.
+3. A3: perbaiki overlap design validator dan seluruh temuan duplikasi desain.
+4. A4: revisi manual timing ke >=45 menit student practice/feedback/transfer, teacher instruction <=15 menit.
+5. A5–A6: regression/backtest penuh dan rebuild HTML.
+6. A7: external re-audit dan owner reapproval.
+7. A8–A10: produksi media, media duplication QA, final HTML/package release.
 
-No live Neon migration, schema merge, assessment rewrite, or final player integration is authorized in this immediate step.
+**Application — mulai/lanjut sekarang secara paralel**
+1. B1–B2: audit RLS, grants, roles, privileged pools, `withActor()` bypasses dan API authorization.
+2. B3–B4: isolation tests dan audit runtime connection/credential roles.
+3. B5: inventory schema/migrations serta production persistence/access paths.
+4. B6–B7: role matrix, gap register, disposable PostgreSQL test harness.
+5. Jangan sentuh live Neon; siapkan bukti dan rekomendasi untuk Phase 2/3.
+
+**Integration — tunggu gate yang benar**
+- Setelah Production gate A: Phase 2 contract freeze.
+- Setelah Phase 2: final schema/RLS/migration design dan runtime implementation.
+- Setelah rehearsal + backup + approval: live DB consolidation.
+- Setelah package, runtime, security, dan assessment siap: G04 end-to-end pilot.
 
 ---
 
-## 8. Canonical domain references
+## 8. Revision history — append-only, tidak menghapus jejak keputusan
 
-### Production repository
+### R0 — Initial unified roadmap (2026-12-14)
+Roadmap awal menetapkan satu program roadmap di repo aplikasi; production sebagai pemilik academic/material production; aplikasi sebagai pemilik learner application, runtime, final DB, dan API; database consolidation ditunda sampai final HTML/contract; tidak ada live migration atau Neon project baru; Phase 0–6 mengatur production, contract, database, runtime, pilot, release.
+
+### R1 — Ownership and blocker separation (2026-12-14)
+Revisi ini mempertahankan seluruh keputusan R0 dan memperjelas bahwa:
+- App-owned RLS/security/schema/API/runtime tasks tidak boleh memblokir production content/video/HTML work.
+- Production-owned academic, student/teacher boundary in generated materials, design overlap, media production, media QA, and publication tasks tidak menunggu RLS atau database aplikasi.
+- RLS audit and security preparation begin now in application repo, while final schema-dependent policies/migrations and live DB changes remain gated.
+- G04 external audit result is recorded as HOLD for all M01–M09, not NOT_RUN.
+- Design overlap check is distinguished from post-production actual media duplication QA.
+- Manual session allocation must provide at least 45 minutes of student practice/feedback/transfer, with teacher instruction no more than 15 minutes.
+- Historical CI references are not treated as current HEAD evidence.
+- Existing Neon target, main-branch policy, no parallel roadmap, no premature migration, and no expansion beyond G04 remain unchanged.
+
+### Superseded statements retained for traceability
+- R0's statement that Phase 1 production work is the only active immediate priority is superseded by the two parallel workstreams in R1; application security/database preparation now runs independently.
+- R0's current-status entry saying external audit was `NOT_RUN` is superseded by the uploaded external verdicts: all nine chapters are `HOLD`.
+- R0's blocker list B-01–B-05 is retained as historical context; the active blocker register in Section 5 is the current classification.
+- R0's CI #1145 reference is historical; later verified production run #1146 is recorded in Section 2.2.
+- Earlier repository SHA baselines are intentionally not repeated as current HEAD because they are stale; current commits must be fetched at execution time.
+
+---
+
+## 9. Canonical references
+
+### Production
 - [Production repository](https://github.com/saintmi/cadas-video-production)
 - [Production workflow](https://github.com/saintmi/cadas-video-production/blob/main/production/standards/PRODUCTION-WORKFLOW.md)
 - [Video Factory QA](https://github.com/saintmi/cadas-video-production/blob/main/production/standards/VIDEO-FACTORY-QA.md)
 - [Assessment and Evaluator Governance](https://github.com/saintmi/cadas-video-production/blob/main/docs/assessment/ASSESSMENT-AND-EVALUATOR-GOVERNANCE.md)
 - [HTML Learning Player Contract](https://github.com/saintmi/cadas-video-production/blob/main/docs/architecture/HTML-LEARNING-PLAYER-CONTRACT.md)
 - [Production Database Migration Policy](https://github.com/saintmi/cadas-video-production/blob/main/docs/operations/DATABASE-MIGRATIONS.md)
-- [Production curriculum and chapter source](https://github.com/saintmi/cadas-video-production/tree/main/production)
+- [G04 external audit prompt](https://github.com/saintmi/cadas-video-production/blob/main/production/chapters/mathematics/sd/G04-EXTERNAL-AUDIT-PROMPT.md)
 
-### Application repository
+### Application
 - [Application repository](https://github.com/saintmi/cadas-cara-cerdas)
 - [Application CI](https://github.com/saintmi/cadas-cara-cerdas/actions)
 - [Application migrations](https://github.com/saintmi/cadas-cara-cerdas/tree/main/database/migrations)
@@ -507,4 +436,4 @@ No live Neon migration, schema merge, assessment rewrite, or final player integr
 
 ---
 
-**Final governing principle:** produce and validate the academic HTML first in `cadas-video-production`; derive and freeze the real learning-package and assessment contract from that final HTML; only then adapt and consolidate the production database and application learning/assessment systems into the existing CADAS application database. The final product and unified system of record are owned by `cadas-cara-cerdas`.
+**Governing principle:** production independently completes academically valid, private-safe, media-complete learning packages; the application independently prepares secure roles, RLS, database, APIs, and runtime foundations. They meet only at explicit, evidence-backed contract and integration gates. The final learner product and unified system of record belong to `cadas-cara-cerdas`.
