@@ -4,7 +4,7 @@
 **Home / implementation authority:** `saintmi/cadas-cara-cerdas`  
 **Production source authority:** `saintmi/cadas-video-production`  
 **Status:** ACTIVE — dua workstream berjalan paralel; G04 production masih HOLD pada audit akademik/privacy/design dan belum release-ready.  
-**Last reviewed:** 2026-12-14  
+**Last reviewed:** 2026-12-16  
 **Branch policy:** gunakan `main` sebagai working integration branch di kedua repo; tidak membuat long-lived branch atau roadmap tandingan.  
 **Product outcome:** Les CADAS menjadi satu aplikasi pembelajaran di `cadas-cara-cerdas`, memakai materi tervalidasi dari `cadas-video-production`.
 
@@ -1068,3 +1068,107 @@ Read the active raw/theme session addenda and student-safe map before making edi
 - Track separate statuses for source/content, item QA, HTML, media, external audit, human/owner approval, pilot and release. Never collapse them into one generic PASS/HOLD.
 
 **Status at this update:** source authority, G04 allocation and intended chapter progressions are now consolidated so settled decisions are not repeatedly reopened. Item-level traceability, per-session final HTML/media, external/human approval, measured pilot and M09 rubric review remain real execution gates. Continue all independent work without asking the owner to repeat decisions already documented.
+
+
+### 10.27 — Mandatory AI-orchestrated, end-to-end content production automation (2026-12-16)
+
+**Purpose and priority**
+
+CADAS Video Production must operate as an AI-orchestrated learning-content factory, not a collection of manual tools that happen to use AI. Gemini integration is a mandatory product capability and production acceptance requirement. The system must reliably move approved learning content through narration/audio, visual production, video rendering, YouTube publication, and student HTML integration without routine manual handoffs between stages.
+
+This section defines the required target and execution sequence. It does not claim that the capability already exists, authorize rebuilding working components, change academic authority, bypass approval, or authorize production activation without existing safety gates.
+
+#### A. Target operating model
+
+- **Gemini = AI reasoning/orchestration layer:** plan bounded tasks, generate/refine content where authorized, interpret structured QA failures, recommend permitted recovery actions, and track completion against explicit acceptance criteria.
+- **CADAS = execution and evidence layer:** deterministic services/workers perform TTS requests, Canva operations, rendering, storage, YouTube API calls, HTML generation, validation, retries, and state transitions. AI must not be the sole authority for factual validation, security, publication state, or PASS status.
+- Reuse existing CADAS Voice Studio/approved Gemini TTS voice configuration, Canva adapter/workflow, FFmpeg renderer, YouTube publisher/API integration, queue/workers, storage, manifests, and student HTML builder/player. Inspect actual code, contracts, credentials, tests, and operational status before changing anything. Do not create duplicate pipelines.
+- Production implementation belongs to cadas-video-production. Application-owned identity, class/assignment authorization, learner runtime, and final database/security remain in cadas-cara-cerdas.
+
+#### B. Required unattended production flow
+
+For each approved session/package, the orchestrator must persist and execute this dependency graph:
+
+1. Read canonical approved raw materials, thematic concept, session map, and source/version manifest.
+2. Generate/update session storyboard, scene/page mapping, narration script, checkpoint placement, transcript/caption source, and asset list.
+3. Validate content, source traceability, and student/teacher boundaries before media generation. Stop only the affected package if required source approval, scope, privacy, or inputs are missing.
+4. Generate narration through the existing Gemini TTS/Charon workflow. Persist provider/model/voice/configuration, request correlation, output URI, checksum, measured duration, and QA result.
+5. Generate/retrieve visual assets through the existing Canva workflow. Persist page/scene mapping, dimensions, asset IDs, thumbnail evidence, and checksums.
+6. Render MP4 through the existing renderer using approved audio and visual assets. Persist render configuration, source hashes, output URI/hash, measured duration, and logs.
+7. Run actual-output media QA: audio exists and decodes; non-silent audio and duration are plausible; narration/transcript coverage and scene mapping agree; video decodes; dimensions, frame rate and duration are valid; sync, clipping, blank/black frames, legibility, checkpoints, captions, branding and required CADAS/website references pass explicit thresholds.
+8. Generate thumbnail, title, description, tags, and publication metadata from approved facts. Validate accuracy, policy, branding, and completeness.
+9. Upload through the existing YouTube publisher using the authorized channel connection. Persist video/channel IDs, requested privacy/status, source MP4 hash, request/result metadata, and timestamps. Verify processing completion and re-fetch the video to confirm channel, duration, privacy/status, and expected metadata. An accepted upload request alone is not publication success.
+10. Generate/update student HTML using the verified publication record and correct session/video segment. Never embed a guessed URL, provisional ID, or unverified upload response. Validate the intended student playback access mode.
+11. Run package and real-browser checks: correct session binding, video availability/playback, captions/transcript where required, checkpoint behavior, feedback/progress, responsive behavior, and no teacher-only/private assessment leakage.
+12. Produce an immutable release manifest linking source revision, AI model/provider/voice versions, scripts, visual assets, audio, MP4, thumbnail, YouTube publication record, HTML package, QA evidence, and approval state.
+
+#### C. Reliability, retries, recovery, and no silent stalls
+
+- Every stage is a persisted job/state with stable job/package/session/stage IDs, attempt count, timestamps, heartbeat/lease, input/output hashes, structured error code, retryability classification, and terminal outcome.
+- Use idempotency keys for external side effects, especially YouTube upload and asset creation. Retries must not create duplicate videos, duplicate package releases, or orphaned assets.
+- Retry transient failures with bounded exponential backoff and jitter; respect provider Retry-After, Gemini/YouTube quotas, concurrency limits, and daily budgets. Do not retry deterministic invalid input, permission denial, policy rejection, or exhausted quota indefinitely.
+- Add stage-specific timeouts, heartbeat expiry, lease recovery, dead-letter/terminal-failure handling, and operator-visible reason codes. A worker crash must not leave a job indefinitely marked running.
+- Audio failure must trigger actionable diagnostics and permitted recovery: retry transient/provider errors, validate request/voice/configuration, use an explicitly approved fallback model/voice when configured, or isolate the job for intervention. Never silently substitute a different voice/model when voice fidelity is an acceptance requirement.
+- If audio succeeds but rendering fails, resume at rendering. If rendering succeeds but upload fails, resume at upload. If upload succeeds but HTML fails, resume at HTML. Reuse verified outputs by hash; do not regenerate successful upstream artifacts unnecessarily.
+- Persist checkpoints after every successful stage and support safe resume after process/container restart.
+- Alert on stalled jobs, repeated failures, quota/budget thresholds, expired credentials, and terminal failures. Show the exact failed stage and safe next action.
+- Automatic does not mean infinite retries, uncontrolled spending, or bypassing approval. Define retry limits and escalation policies.
+
+#### D. Gemini model and tool governance
+
+- Maintain central, versioned model/task configuration for content drafting, review, orchestration/planning, structured extraction, and TTS. Do not scatter model names or voice settings across scripts.
+- Select models by task capability, quality, latency, quota, cost, and API availability. Pin production identifiers/configuration and record them in manifests; model changes require regression evaluation.
+- Use structured outputs/schema validation for orchestration decisions and tool arguments. Validate every proposed action against allowlisted tools, schemas, package state, permissions, and approval gates.
+- Gemini may recommend corrections/recovery, but deterministic validators and authorized workflow policy decide acceptance. Generated text must never alter source authority, privacy boundaries, private assessment data, credentials, RLS, or release state.
+- Keep API keys and OAuth refresh tokens in approved server-side secret storage. Never expose them in prompts, logs, browser bundles, HTML, manifests, or student artifacts.
+- Record provider/model/version, prompt/workflow version, usage/cost metadata where available, request IDs, and generation parameters without logging secrets or unnecessary personal data.
+- Implement quota-aware scheduling, per-package/global concurrency limits, spend ceilings, and circuit breakers. Fallback must be explicit, tested, and quality-compatible.
+
+#### E. Human approval boundaries
+
+The objective is zero routine manual production handoffs, not zero governance.
+
+- Once canonical source and academic approval are recorded, routine narration, visual generation, rendering, QA, upload, publication verification, and HTML binding should run automatically within configured policy.
+- Do not ask the owner to manually trigger each stage or repeatedly retry failed audio/video/upload tasks.
+- Do not bypass academic approval, student/teacher privacy boundaries, channel authorization, public/private publication policy, or release gates to achieve unattended execution.
+- Support dry-run/staging and a controlled real-channel pilot before general activation.
+
+#### F. Observability and operator controls
+
+Provide one job/package view in the existing operational interface showing package/session and source revision; current stage/state; completed stages and verified artifact links/hashes; attempt, heartbeat and elapsed time; error category/provider request ID/retry decision; quota/budget use and limits; exact human approval requirement; and safe retry/resume/cancel actions.
+
+Terminal states must distinguish at least SUCCEEDED, FAILED_RETRYABLE, FAILED_TERMINAL, WAITING_APPROVAL, WAITING_QUOTA, and CANCELLED. Partial output must never appear as a successful release.
+
+#### G. Acceptance gates and proof
+
+Gemini automation is not complete because an API call succeeds, a unit test passes, or a mock upload returns success. Retain separate simulated and real-provider evidence.
+
+1. **Audio integration:** real configured Gemini TTS/approved Charon voice produces decodable, audible audio with expected language, voice, duration, metadata, and checksum; transient failure/retry/recovery are tested.
+2. **Visual integration:** configured Canva workflow returns expected assets and scene/page mapping with verifiable files and metadata.
+3. **Renderer integration:** approved real audio + visuals produce a decodable MP4 whose measured media properties and QA pass.
+4. **YouTube integration:** authorized real channel upload completes; processing is verified; video/channel/privacy/status/duration are re-fetched and matched; duplicate retry behavior is tested.
+5. **HTML integration:** student HTML binds only the verified publication record (or explicitly approved alternative media URL), loads the intended video, and passes real browser playback/checkpoint tests.
+6. **Recovery:** inject failures at audio, visual, render, upload, and HTML stages; prove restart/resume from the last verified stage without duplicate side effects or loss of successful artifacts.
+7. **End-to-end pilot:** at least one academically approved G04 session completes the real-provider flow from canonical source to audio, visuals, MP4, verified YouTube publication, and playable student HTML. Retain exact source/artifact hashes, job history, provider evidence, QA report, and approval record.
+8. **Cost/quota/security:** verify quota handling, budget ceilings, secret isolation, least-privilege credentials, redacted logs, and expired-credential behavior.
+
+Mocks/fixtures remain useful for CI but are labelled simulated. Real-provider acceptance is recorded separately. Until the end-to-end pilot and applicable gates pass, status is IMPLEMENTED/UNVERIFIED or PARTIAL, never production-ready.
+
+#### H. Immediate execution sequence
+
+1. **Inventory before coding:** inspect current Gemini integration, model configuration, TTS/Charon adapter, Canva adapter, renderer, queue/worker, storage, YouTube publisher/OAuth, HTML generator/player, QA gates, deployment configuration, and CI tests in cadas-video-production. Produce a concise capability matrix: implemented + mock-tested; implemented + real-provider-tested; partial; missing; blocked by credential/policy; duplicate/obsolete.
+2. **Trace one session end-to-end:** select one G04 session only after checking its current source/approval state. Trace code entry points, data contracts, state transitions, credentials, artifacts, and failure handling for audio → visual → render → YouTube → HTML. Do not assume M01 is academically approved merely because it is a pilot candidate.
+3. **Close highest-impact gaps:** prioritize reliable audio generation/recovery, idempotent YouTube upload and processing verification, verified publication-to-HTML binding, persistent job recovery, and real-provider integration tests. Reuse existing components.
+4. **Fault injection/restart:** prove every stage recovers without manual re-triggering or duplicate external side effects.
+5. **Controlled real-provider pilot:** use only an approved source, authorized credentials, configured quota/budget, and explicit channel/privacy policy. Do not publish publicly by default.
+6. **Update evidence:** record commit SHAs, workflow run IDs, test commands/results, real-provider evidence, artifact hashes, unresolved gaps, and exact next actions in owning production docs; update this roadmap with a short delta only.
+7. **External audit:** ask Claude to audit this roadmap against current code and canonical production documents, testing feasibility, missing dependencies, contradictions, acceptance evidence, failure recovery, and whether the plan can deliver unattended audio → video → YouTube → HTML. Claude must provide findings and proposed edits only; do not modify the repository or invent implementation/status evidence. Apply accepted corrections to this single canonical roadmap.
+
+**Ownership and roadmap hygiene**
+
+- Production automation implementation/evidence: cadas-video-production.
+- Application-owned identity, class/assignment authorization, learner runtime, and final database/security: cadas-cara-cerdas.
+- Do not create a second roadmap, orchestrator, TTS/publisher pipeline, or parallel G04 source map.
+- Keep main as the working integration branch under the established single-main policy; use bounded commits and verify CI after code changes.
+
+**Status at this update:** mandatory target and execution contract; not a claim that automation already exists. Real-provider end-to-end automation remains unverified until section G evidence is retained. Immediate next action is inventory and one-session trace in H.1–H.2, not adding architecture before inspecting current implementation.
