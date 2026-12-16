@@ -1325,3 +1325,57 @@ Raw evaluator responses are retained for authorized audit visibility; normalized
 This work is not complete when only documentation, CI artifacts, or a mock dashboard exists. Completion requires: real authenticated ingestion from production; persisted evidence in the existing application database; admin/academic UI showing evaluator responses and findings; student access to the exact trial HTML through the main app; no held/draft leakage; hash-bound release enforcement; and verified post-trial feedback linked to the released package version.
 
 **Current status:** architecture decision and implementation contract. No claim that these endpoints, tables, dashboards, or cross-repository delivery already exist. Main app remains the sole learner-facing product and system of record.
+
+
+#### 10.29.1 — Dua dashboard dan gerbang PASS dari pengguna trial (keputusan owner 2026-12-17)
+
+**Keputusan produk yang mengikat**
+
+CADAS harus memiliki dua dashboard yang berbeda di dalam aplikasi utama `cadas-cara-cerdas`, bukan dua aplikasi atau dua database:
+
+1. **Dashboard Latihan Soal Trial** — menampung seluruh paket/versi yang belum memperoleh PASS untuk rilis final. Dashboard ini adalah ruang uji terbatas bagi akun dengan role khusus trial (guru trial dan/atau siswa trial yang ditetapkan). Paket yang belum PASS tetap terlihat di dashboard ini beserta status, hasil audit otomatis, temuan, versi, dan riwayat perbaikannya.
+2. **Dashboard Full Release / Rilis Final** — hanya menampilkan paket/versi yang sudah melewati seluruh gate dan dipromosikan ke rilis final. Siswa reguler hanya mengakses materi dari dashboard/rute rilis final sesuai assignment dan authorization aplikasi.
+
+Dashboard trial bukan dashboard admin tersembunyi: guru/siswa yang diberi role trial benar-benar dapat membuka dan mengerjakan latihan yang ditugaskan untuk diuji. Sebaliknya, siswa reguler tidak boleh melihat paket trial yang belum lulus.
+
+**Alur status dan promosi**
+
+`draft → automated_audit_running → audit_hold | audit_failed | audit_passed → trial_available → trial_in_progress → trial_passed | trial_revision_required → final_release_ready → published`
+
+- Semua paket yang belum berstatus `published`/final PASS tercatat dan dapat dipantau pada Dashboard Trial, termasuk yang sedang menunggu audit, HOLD, FAIL, atau membutuhkan revisi. Status harus terlihat jelas; jangan menyamakan HOLD dengan FAIL atau PASS.
+- Hanya paket yang memenuhi batas keamanan minimum untuk dieksekusi (misalnya tidak membocorkan answer key/private payload, tidak menjalankan script berbahaya, dan lolos validasi integritas/runtime kritis) yang boleh dibuka untuk akun trial. Paket yang belum memenuhi batas keamanan tetap muncul di Dashboard Trial untuk diagnosis, tetapi tombol/akses pengerjaan trial dinonaktifkan sampai aman. Ini bukan human-check prerequisite; ini automatic safety gate.
+- Setelah audit otomatis memenuhi syarat untuk trial, aplikasi menempatkan versi immutable tersebut sebagai `trial_available` dan menugaskannya kepada role trial yang berwenang.
+- Guru trial/siswa trial mencoba langsung HTML melalui aplikasi utama. Aplikasi mencatat siapa yang menguji, role, package/version/hash, waktu, completion, hasil/telemetry, temuan, dan keputusan.
+- Penguji dengan role trial khusus dapat menyatakan **PASS** atau **NEEDS REVISION** untuk versi yang benar-benar telah dicoba. Keputusan harus terikat pada package version/hash dan identitas penguji; tidak boleh berupa tombol tanpa bukti versi atau bisa diberikan oleh siswa reguler.
+- Hanya setelah keputusan PASS yang diwajibkan dari role trial yang berwenang terpenuhi, aplikasi mengubah status menjadi `final_release_ready` lalu mempromosikan versi yang sama ke Dashboard Full Release sebagai `published`. Jumlah/jenis persetujuan yang diwajibkan harus menjadi konfigurasi kebijakan yang eksplisit; jangan mengarang quorum atau menganggap satu PASS cukup sebelum kebijakan owner ditetapkan.
+- NEEDS REVISION mengembalikan paket ke antrean revisi Dashboard Trial. Perubahan source/HTML/manifest/answer/rubric/asset menghasilkan versi/hash baru dan membatalkan keputusan PASS lama untuk versi terdampak.
+- Setelah final release, siswa reguler memperoleh akses sesuai class/assignment dan role. Trialer tetap dapat melihat histori trial sesuai hak akses, tetapi tidak dapat mengubah keputusan untuk versi lain.
+
+**Pembagian dashboard dan izin**
+
+| Kapabilitas | Admin/akademik | Guru trial | Siswa trial | Guru reguler | Siswa reguler |
+|---|---:|---:|---:|---:|---:|
+| Melihat seluruh antrean/status trial | Ya | Sesuai penugasan | Sesuai penugasan | Tidak | Tidak |
+| Melihat raw evaluator response/private audit detail | Ya, scope terbatas | Ringkasan yang diperlukan | Tidak | Tidak | Tidak |
+| Mengerjakan HTML trial | Opsional | Ya, jika ditugaskan | Ya, jika ditugaskan | Tidak | Tidak |
+| Memberi keputusan trial PASS/NEEDS REVISION | Kebijakan admin terpisah | Ya, jika reviewer trial | Ya, jika reviewer trial | Tidak | Tidak |
+| Melihat Full Release | Ya | Ya sesuai scope | Ya sesuai scope | Ya sesuai class | Ya sesuai assignment |
+| Mempromosikan ke Full Release | Sistem setelah gate; admin override harus diaudit | Tidak | Tidak | Tidak | Tidak |
+
+**Aturan penting**
+- Automated audit PASS adalah syarat untuk masuk tahap trial, bukan otomatis full release.
+- PASS dari role trial adalah gerbang penerimaan setelah penggunaan nyata; hanya keputusan yang memenuhi policy terkonfigurasi yang dapat memicu promosi final.
+- Tidak ada kewajiban menunggu uji coba siswa sebelum HTML trial pertama tersedia. Urutannya tetap: automated audit/safety gate → trial dashboard → guru/siswa trial mencoba → keputusan PASS/NEEDS REVISION → final release.
+- Tidak ada pemeriksaan manual di luar alur aplikasi yang menjadi prasyarat tersembunyi. Keputusan reviewer trial dilakukan langsung pada dashboard, tercatat, dan dapat diaudit.
+- Dashboard Full Release tidak boleh menampilkan versi HOLD/FAIL/NEEDS REVISION. Dashboard Trial tetap menjadi tempat seluruh versi yang belum final, termasuk status yang belum aman untuk dieksekusi.
+- Status, izin, dan query harus ditegakkan di server/API dan database/RLS, bukan hanya disembunyikan lewat UI.
+
+**Implementasi dan test tambahan**
+- Tambahkan dua route/dashboard pada navigasi aplikasi yang sudah ada, dengan satu model package/version dan satu sumber data.
+- Tambahkan role/capability eksplisit untuk `trial_reviewer` (dapat diberikan kepada guru atau siswa tertentu) tanpa mengasumsikan semua guru/siswa otomatis menjadi reviewer.
+- Tambahkan entitas keputusan trial yang immutable: reviewer actor, reviewer role, package/version/hash, PASS atau NEEDS REVISION, alasan/catatan, evidence/telemetry reference, timestamp, policy version, serta relasi ke revision berikutnya.
+- Definisikan policy konfigurabel untuk reviewer yang diwajibkan dan kondisi promosi; sampai policy disahkan, jangan auto-promote hanya berdasarkan satu respons PASS.
+- Uji role matrix, trial assignment, pembatasan siswa reguler, akses versi lama, konflik keputusan, duplikasi/idempotency, perubahan hash setelah PASS, NEEDS REVISION, dan promosi final.
+- E2E wajib membuktikan paket non-PASS terlihat pada Dashboard Trial; trial reviewer dapat membuka dan memberi keputusan; paket hanya masuk Dashboard Full Release setelah gate PASS terpenuhi; siswa reguler tidak dapat membuka URL/API versi trial secara langsung.
+
+**Status:** keputusan produk ini memperjelas dan menggantikan interpretasi lifecycle pada bagian 10.29 yang menyamakan `trial_released` dengan pelepasan ke seluruh siswa. `trial_available` berarti tersedia hanya bagi role trial; `published` berarti rilis final untuk siswa reguler. Implementasi dua dashboard dan promosi berbasis keputusan trial belum diklaim selesai.
