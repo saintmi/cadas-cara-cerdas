@@ -2,11 +2,11 @@
 
 **Document role:** satu-satunya roadmap program lintas-repository CADAS.  
 **Home / implementation authority:** `saintmi/cadas-cara-cerdas`  
-**Production source authority:** `saintmi/cadas-video-production`  
+**Production supplier:** `saintmi/cadas-video-production` (owns material production roadmap and qualification evidence; application acceptance remains here)  
 **Status:** ACTIVE — dua workstream berjalan paralel; G04 production masih HOLD pada audit akademik/privacy/design dan belum release-ready.  
 **Last reviewed:** 2026-12-16  
 **Branch policy:** `main` adalah satu-satunya long-lived integration branch. Karena proteksi `main` aktif, perubahan rutin wajib melalui short-lived branch dan Pull Request; jangan commit langsung ke `main`.  
-**Product outcome:** Les CADAS menjadi satu aplikasi pembelajaran di `cadas-cara-cerdas`, memakai materi tervalidasi dari `cadas-video-production`.
+**Final product outcome:** Les CADAS is one learning application in `cadas-cara-cerdas`, supplied by `cadas-video-production` as a Qualified CADAS Material Supplier. The application roadmap is the final authority for cross-repository decisions, supplier contract, application acceptance and CADAS release.
 
 > **Prinsip koreksi utama:** pekerjaan yang menjadi tanggung jawab `cadas-cara-cerdas` tidak boleh dijadikan prasyarat atau blocker bagi penyelesaian materi di `cadas-video-production`. Kedua repo menjalankan workstream mandiri sesuai kepemilikan. Hanya kontrak dan integrasi lintas-repo yang menunggu artefak produksi final serta gate yang memang memerlukannya.
 
@@ -15,19 +15,20 @@
 ## 0. Aturan otoritas dan cara membaca roadmap
 
 ### 0.1 Satu roadmap program
-Dokumen ini mengatur scope, ownership, urutan, dependency, blocker, keputusan, acceptance gate, dan status kedua repo. Tidak boleh ada roadmap program kedua di repo production. `cadas-video-production/roadmap.md` tetap dipertahankan sebagai **production-domain execution ledger** untuk task, checklist, dan bukti rinci di domain generator/produksi; dokumen itu bukan otoritas program, tidak boleh menetapkan keputusan lintas-repo atau gate yang bertentangan, dan setiap perubahan lintas-repo/keputusan/gate wajib direfleksikan lebih dahulu di roadmap kanonis ini. Detail teknis domain tetap berada di repo pemiliknya dan ditautkan dari sini.
+Dokumen ini adalah **rujukan akhir CADAS** untuk product scope, repository ownership, cross-repository dependencies, supplier-to-application contract, application behavior, integration decisions, final acceptance gates, and overall CADAS release. `cadas-video-production/roadmap.md` bukan roadmap produk tandingan: ia adalah roadmap domain produksi yang mengatur bagaimana repo produksi membangun, mengoperasikan, dan mengualifikasi dirinya sebagai **Qualified CADAS Material Supplier**. Production roadmap owns its internal production strategy, phases, tasks, and supplier evidence; this roadmap remains final whenever a decision crosses repositories or affects application acceptance, integration, security, or the final CADAS product. Both roadmaps must cross-reference each other and must not contradict.
 
-Urutan otoritas: roadmap ini mengendalikan keputusan program dan integrasi; production `roadmap.md` mengelola rincian eksekusi domain produksi di bawah otoritas roadmap ini. Jika ada konflik, hentikan hanya pekerjaan terdampak dan selesaikan di roadmap kanonis.
+Urutan otoritas: roadmap aplikasi ini adalah keputusan akhir untuk CADAS lintas-repo, integrasi, aplikasi dan release; roadmap production mengatur strategi dan eksekusi supplier di domain produksi. Dokumen kurikulum/akademik yang disetujui tetap mengendalikan kebenaran materi. Jika ada konflik lintas-repo atau dampak ke aplikasi, roadmap ini menang; jika ada konflik isi akademik, hentikan hanya materi terdampak dan selesaikan melalui otoritas akademik.
 
 ### 0.2 Kepemilikan repo — batas yang tidak boleh dilanggar
 
-**A. `cadas-video-production` — akademik dan produksi materi**
+**A. `cadas-video-production` — material production and supplier qualification**
 - Kurikulum, pembagian sesi, raw materials, thematic concepts, references, dan keputusan akademik.
 - Desain pengalaman belajar, urutan pengajaran, contoh, latihan guided/independent/transfer, checkpoint, hint, feedback.
 - Produksi video, audio, HTML materi, thumbnail, metadata publikasi, dan aset pembelajaran.
 - Manifest produksi, source revision, asset/version/hash, QA produksi, hasil audit akademik, approval materi, dan release package.
 - Assessment/evaluator governance sebagai spesifikasi akademik: kompetensi yang diukur, accepted methods, rubric semantics, partial credit, dan kasus yang wajib direview.
 - Backtest akademik dan produksi termasuk pemeriksaan privasi student/teacher pada output materi.
+- Roadmap produksi, supplier capability, qualification evidence, immutable material releases and handoff package.
 
 **B. `cadas-cara-cerdas` — aplikasi, backend, keamanan, dan database final**
 - Auth, user, role, student/teacher/guardian/admin, class, schedule, assignment, catalog, dan pengalaman aplikasi.
@@ -36,9 +37,11 @@ Urutan otoritas: roadmap ini mengendalikan keputusan program dan integrasi; prod
 - Database final CADAS di Neon, schema, migration history, grants, roles, RLS policies, runtime DB access, backup/recovery, observability.
 - Implementasi operational assessment/evaluator di server setelah kontrak akademik final disepakati.
 - Integrasi package dari production dan validasi end-to-end dalam aplikasi.
+- Final decision whether a production package is `APPLICATION_ACCEPTED` and eligible for CADAS learning delivery.
 
 **C. Batas interaksi**
-- Production mendefinisikan *apa* yang harus dipelajari dan bagaimana kualitas akademiknya dibuktikan; aplikasi mengimplementasikan runtime, keamanan, penyimpanan, dan operasionalnya.
+- Production defines *what* is taught, how learning is designed, and how academic/production quality is evidenced; application implements runtime, security, storage, and learner operations.
+- Production may declare a package `SUPPLIER_QUALIFIED` only against its documented supplier criteria. Only the application may declare `APPLICATION_ACCEPTED` against the final application contract.
 - Production tidak membangun auth, class, assignment, learner identity, RLS, atau koneksi langsung ke Neon.
 - Aplikasi tidak mengubah materi, contoh, metode, rubrik, atau standar akademik hanya agar sesuai dengan keterbatasan implementasi.
 - Setelah cutover, production service memakai API milik aplikasi dengan least privilege; tidak memakai kredensial Neon.
@@ -62,15 +65,18 @@ Pekerjaan hanya boleh memblokir repo lain jika benar-benar membutuhkan artefak a
 **Penting:** blocker aplikasi (RLS, schema, player, assessment, API) dicatat dan diselesaikan di backlog aplikasi. Jangan menandai task produksi sebagai BLOCKED hanya karena pekerjaan aplikasi belum selesai. Status integrasi boleh BLOCKED, sementara produksi tetap ACTIVE.
 
 ### 0.4 Source-of-truth hierarchy
-1. Roadmap ini: ownership, sequence, dependency, gate, dan keputusan lintas repo.
-2. Dokumen kurikulum kanonis: scope dan alokasi sesi.
-3. Chapter `references.md`, `raw-materials.md`, `thematic-concept.md`: sumber dan desain belajar.
-4. `production/standards/PRODUCTION-WORKFLOW.md` dan `VIDEO-FACTORY-QA.md`: produksi dan QA media.
-5. Assessment/evaluator governance production: standar akademik pengukuran.
-6. Repo aplikasi: implementasi auth, API, authorization, database, runtime security.
-7. HTML final dan manifest tervalidasi: input nyata bagi kontrak aplikasi.
 
-Jika bertentangan, hentikan hanya pekerjaan yang terdampak, catat konflik, dan selesaikan secara eksplisit. Jangan mengubah standar akademik diam-diam.
+**Supplier lifecycle:** `DRAFT_SOURCE` → `SOURCE_TRACEABLE` → `ACADEMICALLY_APPROVED` → `INSTRUCTIONALLY_VALIDATED` → `PRODUCTION_QA_PASSED` → `SUPPLIER_QUALIFIED` → `APPLICATION_ACCEPTED`. Production owns the stages through `SUPPLIER_QUALIFIED`; this roadmap owns `APPLICATION_ACCEPTED` and final CADAS release. A source change invalidates affected downstream evidence and requires revalidation.
+1. This roadmap: final CADAS product decisions, repository ownership, supplier/application contract, integration, final acceptance and release.
+2. `cadas-video-production/roadmap.md`: production supplier strategy, phases, execution and qualification evidence (within production scope).
+3. Dokumen kurikulum kanonis: scope dan alokasi sesi.
+4. Chapter `references.md`, `raw-materials.md`, `thematic-concept.md`: sumber dan desain belajar.
+5. `production/standards/PRODUCTION-WORKFLOW.md` dan `VIDEO-FACTORY-QA.md`: produksi dan QA media.
+6. Assessment/evaluator governance production: standar akademik pengukuran.
+7. Repo aplikasi: implementasi auth, API, authorization, database, runtime security.
+8. HTML final dan manifest tervalidasi: input nyata bagi kontrak aplikasi.
+
+Jika bertentangan, roadmap aplikasi menentukan keputusan lintas-repo/final product; otoritas akademik menentukan isi; production roadmap menentukan eksekusi supplier. Hentikan hanya bagian yang terdampak dan catat penyelesaiannya. Jangan mengubah standar akademik diam-diam.
 
 ### 0.5 Non-negotiable rules
 1. Periksa roadmap, source, kode, artifacts, data, dan CI terkini sebelum perubahan.
