@@ -1250,3 +1250,78 @@ LCD must preserve academic meaning and learner outcomes. It cannot invent curric
 - Update this single canonical roadmap with concise evidence-based deltas. No parallel roadmap or duplicate manifest/orchestrator.
 
 **Status at this update:** target architecture refinement only. Multi-model routing and Learning Creative Director implementation are not claimed to exist or be verified. Section 10.27 inventory, one-session trace, and real-provider G04 pilot remain the controlling execution sequence.
+
+
+
+### 10.29 — Automated content audit, trial release, and application-visible evidence (2026-12-17)
+
+**Decision / correction**
+
+The learner-facing application is `saintmi/cadas-cara-cerdas`. `cadas-video-production` is the upstream content-authoring, generation, and automated-QA system. Audit reports, evaluator responses, findings, gate outcomes, release versions, and post-release trial feedback must be persisted and displayed in the main CADAS application. A CI log, workflow artifact, GitHub issue, or production-repository report alone is not the product interface.
+
+**Required end-to-end flow**
+
+`cadas-video-production` produces immutable, versioned content and audit evidence, then submits a signed service-to-service package/evidence payload to application-owned APIs. The application verifies caller identity, schema, package/source/artifact hashes, evaluator identity/configuration, timestamps, and idempotency before persisting the records in the existing CADAS Neon database. The application UI reads these records through authenticated, role-scoped APIs.
+
+- Production owns source/curriculum provenance, raw materials, instructional design, narration/storyboard/media/HTML generation, deterministic backtests, AI audit execution, evidence bundles, and proposed release disposition.
+- Application owns API authentication/authorization, persistence, audit history, dashboards, package version lifecycle, assignments, learner access, trial telemetry, and post-trial feedback views.
+- Production must not connect directly to the application Neon database or receive database credentials. Use a narrow application API and a dedicated least-privilege service identity/secret stored only server-side.
+- Never put private answer keys, hidden rubrics, evaluator system prompts, provider secrets, or private student data in student HTML or client-visible audit payloads.
+
+**Application surfaces (not a separate audit application)**
+
+Add the audit and production evidence to the existing CADAS application navigation and role model:
+1. **Admin/academic — Material & Audit workspace:** package/chapter/version list; current gate status; source traceability; deterministic check results; AI evaluator runs and raw structured responses; normalized findings with severity, evidence, confidence/uncertainty, affected artifact, and suggested correction; retry history; source and artifact hashes; complete immutable event history.
+2. **Teacher — Published/trial material view:** only released versions assigned or made available to the teacher's class; known limitations and trial version; report learner-facing defects without access to private evaluator instructions or other classes' student data.
+3. **Student — Learning package runtime:** only `trial_released` or `published` versions assigned/available to that student. No draft, held, failed, or internal audit content.
+4. **Admin/academic — Trial feedback:** aggregated and privacy-safe learner telemetry, reported defects, session completion, response capture, browser/device errors, timing distributions, and version-linked feedback. Individual response access follows existing student/teacher authorization rules.
+
+**Release lifecycle correction**
+
+The previous manual academic/production sign-off requirement must not block the first HTML trial release. The intended lifecycle is:
+
+`draft → automated_audit_running → audit_hold | audit_failed | audit_passed → trial_released → trial_feedback → revision_required | trial_accepted → published`
+
+- `audit_passed` is granted only when all configured mandatory deterministic checks and required AI audit cycles complete against the exact same immutable source/package hashes, with no unresolved blocking findings.
+- `audit_hold` applies when evidence is missing, an evaluator/provider is unavailable, quotas/timeouts prevent required coverage, model outputs fail schema validation, or source traceability is incomplete. Missing evidence is never interpreted as a pass.
+- `audit_failed` applies to confirmed critical defects such as wrong answer keys, unsafe/private answer leakage, invalid student package schema, broken core interactions, or severe content contradiction.
+- `trial_released` is an application-owned publication state after automated audit PASS and package integrity verification. It is a limited learner-accessible trial, not a claim of proven learning efficacy or final publication approval.
+- Student trial happens **after** HTML trial release. Student usage/feedback is an improvement input for the next version, never a prerequisite for the initial trial release.
+- `published` is a later lifecycle decision based on trial evidence and configured product criteria. Do not conflate trial release with unrestricted final publication.
+- Any source, manifest, HTML, answer, rubric, or asset change invalidates the affected downstream audit results and requires a new hash-bound run.
+
+**Automated audit result contract**
+
+Use one versioned, schema-validated evidence envelope, with stable IDs and idempotency keys. At minimum:
+- package code, package version, subject/grade, source commit, manifest revision/hash, HTML artifact URI/hash, and generated-at timestamp;
+- audit run ID, pipeline/ruleset version, deterministic validator IDs/versions/results, AI evaluator provider/model/configuration/version, prompt-template hash, cycle number, structured evaluator response, and token/latency/usage metadata where available;
+- normalized finding ID, severity, category, exact claim/element, evidence locator, source citation, affected artifact/session, reproducibility, status, and correction linkage;
+- overall disposition, blocking reason codes, gate summary, retry/partial-run status, and immutable event sequence.
+Raw evaluator responses are retained for authorized audit visibility; normalized findings drive filters, triage, and release gates. Redact secrets and prohibit student-private data in production-wide audit records.
+
+**Security and reliability requirements**
+
+- Service-to-service ingestion must use a dedicated secret or signed request, timestamp tolerance, request-body hash, replay protection/idempotency, strict Zod schema validation, payload size limits, rate limits, and secret rotation.
+- Use the existing `withActor`/actor-aware database boundary and RLS conventions. Never use an unscoped privileged pool from request handlers.
+- Admin/academic/teacher/student read scopes must be explicit and tested; service identity can append production evidence but cannot impersonate users or read learner records.
+- Audit events and submitted evidence are append-only; corrections are new linked events, not destructive rewrites.
+- A failed or partial evaluator run cannot overwrite a prior complete PASS. Latest status must be derived from complete hash-matched runs.
+- Package publication must be impossible unless an application-side verifier confirms the matching audit PASS and immutable artifact hash. Do not trust a production-supplied `PASS` flag alone.
+- Add negative tests for forged service identity, replay, wrong hash, stale source, incomplete cycles, missing evaluator, malformed findings, role escalation, cross-class data access, student access to held/draft packages, and publication without matching audit PASS.
+
+**Implementation sequence**
+
+1. Inspect and reuse the current package APIs, package version lifecycle, auth/role model, audit log, and existing teacher/academic screens. Do not create a second package system, second database, or separate audit product.
+2. Define the production-to-application evidence API contract and schema version in both repositories; application API is the persistence authority.
+3. Add application-owned persistence/migrations and authenticated service ingestion with append-only audit runs/findings/events.
+4. Add application UI surfaces to existing admin/academic and teacher navigation; student UI must expose only eligible released package versions.
+5. Implement application-side release gate enforcement and the distinct `trial_released` state. Preserve current package lifecycle compatibility and migrate existing statuses safely.
+6. Connect production audit orchestrator to the application API. Keep retry/resume/idempotency and model/provider failures explicit.
+7. Add contract tests across both repositories, API authorization/RLS tests, browser E2E for dashboard and learner visibility, and exact-hash end-to-end trial package verification.
+8. Release one G04-M01 trial package through the application. Verify the audit response appears in CADAS, student can open only the trial version, submissions/telemetry return to CADAS, and a subsequent revision invalidates prior evidence.
+
+**Acceptance evidence**
+
+This work is not complete when only documentation, CI artifacts, or a mock dashboard exists. Completion requires: real authenticated ingestion from production; persisted evidence in the existing application database; admin/academic UI showing evaluator responses and findings; student access to the exact trial HTML through the main app; no held/draft leakage; hash-bound release enforcement; and verified post-trial feedback linked to the released package version.
+
+**Current status:** architecture decision and implementation contract. No claim that these endpoints, tables, dashboards, or cross-repository delivery already exist. Main app remains the sole learner-facing product and system of record.
