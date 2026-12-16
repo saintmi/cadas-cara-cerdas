@@ -2,11 +2,11 @@
 
 **Document role:** satu-satunya roadmap program lintas-repository CADAS.  
 **Home / implementation authority:** `saintmi/cadas-cara-cerdas`  
-**Production source authority:** `saintmi/cadas-video-production`  
+**Production supplier:** `saintmi/cadas-video-production` (owns material production roadmap and qualification evidence; application acceptance remains here)  
 **Status:** ACTIVE — dua workstream berjalan paralel; G04 production masih HOLD pada audit akademik/privacy/design dan belum release-ready.  
 **Last reviewed:** 2026-12-16  
-**Branch policy:** gunakan `main` sebagai working integration branch di kedua repo; tidak membuat long-lived branch atau roadmap tandingan.  
-**Product outcome:** Les CADAS menjadi satu aplikasi pembelajaran di `cadas-cara-cerdas`, memakai materi tervalidasi dari `cadas-video-production`.
+**Branch policy:** `main` adalah satu-satunya long-lived integration branch. Karena proteksi `main` aktif, perubahan rutin wajib melalui short-lived branch dan Pull Request; jangan commit langsung ke `main`.  
+**Final product outcome:** Les CADAS is one learning application in `cadas-cara-cerdas`, supplied by `cadas-video-production` as a Qualified CADAS Material Supplier. The application roadmap is the final authority for cross-repository decisions, supplier contract, application acceptance and CADAS release.
 
 > **Prinsip koreksi utama:** pekerjaan yang menjadi tanggung jawab `cadas-cara-cerdas` tidak boleh dijadikan prasyarat atau blocker bagi penyelesaian materi di `cadas-video-production`. Kedua repo menjalankan workstream mandiri sesuai kepemilikan. Hanya kontrak dan integrasi lintas-repo yang menunggu artefak produksi final serta gate yang memang memerlukannya.
 
@@ -15,19 +15,20 @@
 ## 0. Aturan otoritas dan cara membaca roadmap
 
 ### 0.1 Satu roadmap program
-Dokumen ini mengatur scope, ownership, urutan, dependency, blocker, keputusan, acceptance gate, dan status kedua repo. Tidak boleh ada roadmap program kedua di repo production. Repo production boleh memiliki workflow, standar akademik, source dossier bab, spesifikasi QA, dan referensi implementasi yang bersifat domain.
+Dokumen ini adalah **rujukan akhir CADAS** untuk product scope, repository ownership, cross-repository dependencies, supplier-to-application contract, application behavior, integration decisions, final acceptance gates, and overall CADAS release. `cadas-video-production/roadmap.md` bukan roadmap produk tandingan: ia adalah roadmap domain produksi yang mengatur bagaimana repo produksi membangun, mengoperasikan, dan mengualifikasi dirinya sebagai **Qualified CADAS Material Supplier**. Production roadmap owns its internal production strategy, phases, tasks, and supplier evidence; this roadmap remains final whenever a decision crosses repositories or affects application acceptance, integration, security, or the final CADAS product. Both roadmaps must cross-reference each other and must not contradict.
 
-Setiap pekerjaan lintas-repo yang muncul di dokumen lain harus direpresentasikan di sini. Detail teknis tetap berada di repo pemiliknya dan ditautkan dari sini.
+Urutan otoritas: roadmap aplikasi ini adalah keputusan akhir untuk CADAS lintas-repo, integrasi, aplikasi dan release; roadmap production mengatur strategi dan eksekusi supplier di domain produksi. Dokumen kurikulum/akademik yang disetujui tetap mengendalikan kebenaran materi. Jika ada konflik lintas-repo atau dampak ke aplikasi, roadmap ini menang; jika ada konflik isi akademik, hentikan hanya materi terdampak dan selesaikan melalui otoritas akademik.
 
 ### 0.2 Kepemilikan repo — batas yang tidak boleh dilanggar
 
-**A. `cadas-video-production` — akademik dan produksi materi**
+**A. `cadas-video-production` — material production and supplier qualification**
 - Kurikulum, pembagian sesi, raw materials, thematic concepts, references, dan keputusan akademik.
 - Desain pengalaman belajar, urutan pengajaran, contoh, latihan guided/independent/transfer, checkpoint, hint, feedback.
 - Produksi video, audio, HTML materi, thumbnail, metadata publikasi, dan aset pembelajaran.
 - Manifest produksi, source revision, asset/version/hash, QA produksi, hasil audit akademik, approval materi, dan release package.
 - Assessment/evaluator governance sebagai spesifikasi akademik: kompetensi yang diukur, accepted methods, rubric semantics, partial credit, dan kasus yang wajib direview.
 - Backtest akademik dan produksi termasuk pemeriksaan privasi student/teacher pada output materi.
+- Roadmap produksi, supplier capability, qualification evidence, immutable material releases and handoff package.
 
 **B. `cadas-cara-cerdas` — aplikasi, backend, keamanan, dan database final**
 - Auth, user, role, student/teacher/guardian/admin, class, schedule, assignment, catalog, dan pengalaman aplikasi.
@@ -36,9 +37,11 @@ Setiap pekerjaan lintas-repo yang muncul di dokumen lain harus direpresentasikan
 - Database final CADAS di Neon, schema, migration history, grants, roles, RLS policies, runtime DB access, backup/recovery, observability.
 - Implementasi operational assessment/evaluator di server setelah kontrak akademik final disepakati.
 - Integrasi package dari production dan validasi end-to-end dalam aplikasi.
+- Final decision whether a production package is `APPLICATION_ACCEPTED` and eligible for CADAS learning delivery.
 
 **C. Batas interaksi**
-- Production mendefinisikan *apa* yang harus dipelajari dan bagaimana kualitas akademiknya dibuktikan; aplikasi mengimplementasikan runtime, keamanan, penyimpanan, dan operasionalnya.
+- Production defines *what* is taught, how learning is designed, and how academic/production quality is evidenced; application implements runtime, security, storage, and learner operations.
+- Production may declare a package `SUPPLIER_QUALIFIED` only against its documented supplier criteria. Only the application may declare `APPLICATION_ACCEPTED` against the final application contract.
 - Production tidak membangun auth, class, assignment, learner identity, RLS, atau koneksi langsung ke Neon.
 - Aplikasi tidak mengubah materi, contoh, metode, rubrik, atau standar akademik hanya agar sesuai dengan keterbatasan implementasi.
 - Setelah cutover, production service memakai API milik aplikasi dengan least privilege; tidak memakai kredensial Neon.
@@ -62,15 +65,18 @@ Pekerjaan hanya boleh memblokir repo lain jika benar-benar membutuhkan artefak a
 **Penting:** blocker aplikasi (RLS, schema, player, assessment, API) dicatat dan diselesaikan di backlog aplikasi. Jangan menandai task produksi sebagai BLOCKED hanya karena pekerjaan aplikasi belum selesai. Status integrasi boleh BLOCKED, sementara produksi tetap ACTIVE.
 
 ### 0.4 Source-of-truth hierarchy
-1. Roadmap ini: ownership, sequence, dependency, gate, dan keputusan lintas repo.
-2. Dokumen kurikulum kanonis: scope dan alokasi sesi.
-3. Chapter `references.md`, `raw-materials.md`, `thematic-concept.md`: sumber dan desain belajar.
-4. `production/standards/PRODUCTION-WORKFLOW.md` dan `VIDEO-FACTORY-QA.md`: produksi dan QA media.
-5. Assessment/evaluator governance production: standar akademik pengukuran.
-6. Repo aplikasi: implementasi auth, API, authorization, database, runtime security.
-7. HTML final dan manifest tervalidasi: input nyata bagi kontrak aplikasi.
 
-Jika bertentangan, hentikan hanya pekerjaan yang terdampak, catat konflik, dan selesaikan secara eksplisit. Jangan mengubah standar akademik diam-diam.
+**Supplier lifecycle:** `DRAFT_SOURCE` → `SOURCE_TRACEABLE` → `ACADEMICALLY_APPROVED` → `INSTRUCTIONALLY_VALIDATED` → `PRODUCTION_QA_PASSED` → `SUPPLIER_QUALIFIED` → `APPLICATION_ACCEPTED`. Production owns the stages through `SUPPLIER_QUALIFIED`; this roadmap owns `APPLICATION_ACCEPTED` and final CADAS release. A source change invalidates affected downstream evidence and requires revalidation.
+1. This roadmap: final CADAS product decisions, repository ownership, supplier/application contract, integration, final acceptance and release.
+2. `cadas-video-production/roadmap.md`: production supplier strategy, phases, execution and qualification evidence (within production scope).
+3. Dokumen kurikulum kanonis: scope dan alokasi sesi.
+4. Chapter `references.md`, `raw-materials.md`, `thematic-concept.md`: sumber dan desain belajar.
+5. `production/standards/PRODUCTION-WORKFLOW.md` dan `VIDEO-FACTORY-QA.md`: produksi dan QA media.
+6. Assessment/evaluator governance production: standar akademik pengukuran.
+7. Repo aplikasi: implementasi auth, API, authorization, database, runtime security.
+8. HTML final dan manifest tervalidasi: input nyata bagi kontrak aplikasi.
+
+Jika bertentangan, roadmap aplikasi menentukan keputusan lintas-repo/final product; otoritas akademik menentukan isi; production roadmap menentukan eksekusi supplier. Hentikan hanya bagian yang terdampak dan catat penyelesaiannya. Jangan mengubah standar akademik diam-diam.
 
 ### 0.5 Non-negotiable rules
 1. Periksa roadmap, source, kode, artifacts, data, dan CI terkini sebelum perubahan.
@@ -421,6 +427,7 @@ Revisi ini mempertahankan seluruh keputusan R0 dan memperjelas bahwa:
 
 ### Production
 - [Production repository](https://github.com/saintmi/cadas-video-production)
+- [Production supplier roadmap (domain strategy and qualification evidence)](https://github.com/saintmi/cadas-video-production/blob/main/roadmap.md)
 - [Production workflow](https://github.com/saintmi/cadas-video-production/blob/main/production/standards/PRODUCTION-WORKFLOW.md)
 - [Video Factory QA](https://github.com/saintmi/cadas-video-production/blob/main/production/standards/VIDEO-FACTORY-QA.md)
 - [Assessment and Evaluator Governance](https://github.com/saintmi/cadas-video-production/blob/main/docs/assessment/ASSESSMENT-AND-EVALUATOR-GOVERNANCE.md)
@@ -811,7 +818,7 @@ Reviewed current main source files:
 5. **Working cadence and reporting.**
    - Work in bounded batches: M09, M01–M03, M04–M06, M07–M08; parallelize only across non-overlapping files.
    - After each batch, record changed paths/commit SHA, exact test commands and CI run/job results, unresolved owner decisions, and next batch here. Never mark a batch PASS from CI alone.
-   - Keep `main` as the integration branch; no long-lived branches, duplicate roadmap, tangential OCR or unnecessary technical documentation.
+   - Keep `main` as the sole long-lived integration branch; use short-lived task branches and PRs under active protection. Do not create a duplicate roadmap, tangential OCR work, or unnecessary technical documentation.
 
 **Immediate next batch:** produce the M09 decision matrix and Q01–Q08 traceability; in parallel, inspect existing app tests and add only policy-safe regression tests. G04 remains HOLD; no release or live environment changes authorized.
 
@@ -1169,7 +1176,7 @@ Mocks/fixtures remain useful for CI but are labelled simulated. Real-provider ac
 - Production automation implementation/evidence: cadas-video-production.
 - Application-owned identity, class/assignment authorization, learner runtime, and final database/security: cadas-cara-cerdas.
 - Do not create a second roadmap, orchestrator, TTS/publisher pipeline, or parallel G04 source map.
-- Keep main as the working integration branch under the established single-main policy; use bounded commits and verify CI after code changes.
+- Keep `main` as the sole long-lived integration branch. Because branch protection is active, use short-lived working branches and PRs; never push routine changes directly to `main`. Verify CI for each proposed commit.
 
 **Status at this update:** mandatory target and execution contract; not a claim that automation already exists. Real-provider end-to-end automation remains unverified until section G evidence is retained. Immediate next action is inventory and one-session trace in H.1–H.2, not adding architecture before inspecting current implementation.
 
@@ -1250,3 +1257,71 @@ LCD must preserve academic meaning and learner outcomes. It cannot invent curric
 - Update this single canonical roadmap with concise evidence-based deltas. No parallel roadmap or duplicate manifest/orchestrator.
 
 **Status at this update:** target architecture refinement only. Multi-model routing and Learning Creative Director implementation are not claimed to exist or be verified. Section 10.27 inventory, one-session trace, and real-provider G04 pilot remain the controlling execution sequence.
+
+
+### 10.29 — Independent audit reconciliation and controlled execution sequence (2026-12-16)
+
+**Authority and audit disposition**
+
+This section reconciles the independent audit report against current repository evidence and official provider documentation. The audit is useful input, not an authority that overrides live repository state or official model lifecycle records. This roadmap is the final CADAS cross-repository/product authority; `cadas-video-production/roadmap.md` is the production supplier roadmap for its domain strategy and qualification evidence; `docs/architecture/AI-PLATFORM-RESEARCH-AND-DECISIONS.md` is supporting AI research/decision detail.
+
+**Corrections to the independent audit**
+
+- **F-01 / F-18 — roadmap governance:** confirmed at the 2026-12-14 audit snapshot. The production roadmap's former claim to be the CADAS-wide master was incorrect and has been corrected. It now governs production strategy, execution and supplier qualification; this application roadmap remains the final authority for cross-repository/product decisions, supplier contract, application acceptance and CADAS release. Do not merge its production plan into a third document.
+- **F-02 / F-07 / F-13 — pipeline orchestration and reliability:** confirmed as real implementation gaps. Direct inspection of `worker/queue-consumer.ts` confirms `QueueJob.job_type` is limited to `scene_preview`, `sequence_preview`, `full_render`, and `post_render_audit`; migration 0003 uses a fixed 30-second retry delay. Extend the existing queue/worker and persisted state model across production stages. Do not create a second orchestrator or a parallel queue framework. Add bounded exponential backoff/jitter, Retry-After handling, quota/budget controls, provider circuit-breaker behavior, and package/session-level status only where the inventory proves the existing API cannot support it.
+- **F-03 / F-04 — YouTube:** confirmed as a live blocker. PR #3 is still draft; its YouTube path must not become the production publisher until migrations 0012/0013 and the API authentication adapter are redesigned to use the existing Better Auth identity, not a second OIDC login. Direct inspection confirms the PR currently uses `createOidcAuthenticator`, `cadas_video.users`, issuer/subject identity mapping, `cadas_video.current_app_user_id()` / identity-context functions, and role `cadas_video_runtime`. **Do not solve this by giving the production service direct access to the application's Neon database:** the canonical ownership boundary says application identity and final database remain application-owned, while production integrates through an application-owned API with least privilege. Define a short-lived, audience-bound service assertion issued only after the application validates the Better Auth session and resolves `cadas.app_users.id`; production verifies that assertion and uses the stable app actor UUID as an opaque owner ID in its own control-plane store. Bind OAuth state to that actor, re-check active authorization through the application-owned service contract at callback time, and enforce owner-scoped RLS in the production control-plane database. If a shared-database design is proposed instead, stop and obtain explicit owner approval before changing the ownership boundary. Add runtime-role tests, negative authorization tests, expiry/revocation tests, and replay-safe migrations. Do not apply 0012/0013 as-is, create a second login system, or merge on CI status alone.
+- **F-06 — G04 approval:** confirmed. Direct inspection of all nine `chapter.json` files on current production `main` confirms the gate: M01–M09 each record `ownerReview.status=INVALIDATED_BY_RAW_THEME_SESSION_REVISION`, `academicReview.status=PENDING`, and `externalAudit.status=NOT_RUN`. Production preparation and deterministic backtests may continue, but no real TTS/render/upload/release is authorized until the exact source hashes have the required academic and owner approvals.
+- **F-08 / F-16 — Charon TTS:** real-provider evidence is still missing. Before the pilot, verify Voice Studio's actual API version and request contract against the official [Gemini speech-generation documentation](https://ai.google.dev/gemini-api/docs/speech-generation); the documented REST example uses `v1beta/interactions`. Pin the actual API version in Voice Studio and test a real Charon WAV, checksum, measured duration, and audible quality. Do not infer a successful TTS integration from model availability alone.
+- **F-09 — visual assets:** keep deterministic slide-plan-to-SVG/PNG compilation as the first G04 path. Canva export ingestion remains optional unless a concrete approved requirement proves it is needed.
+- **F-10 — CI evidence:** corrected. Production CI run [#1256](https://github.com/saintmi/cadas-video-production/actions/runs/49438686593) is SUCCESS on the audited main baseline `a1ac37b6e8ea533c31cc36d11a5b359c085edefb`; all five jobs (verify, API container, renderer container, database migration smoke, and player browser smoke) passed. Do not retain “no CI on HEAD” as an open blocker for that SHA.
+- **F-11 / F-12 — manifest and scoped revision:** keep the existing Production Manifest as control-plane authority. PR #4's `production/chapters/mathematics/sd/g04-m01/outputs/sessions/M01-C1-O1/session-production-manifest.json` is evidence derived from the Production Manifest, not a competing source of truth. The inspected file contains no `productionManifestVersionId`; add that exact crosswalk (or an equivalent stable control-plane reference) and reject the session evidence if the link is absent. Scene-scoped regeneration remains a later acceptance test; do not implement a second manifest/version engine.
+- **F-14 — branch protection:** current GitHub branch metadata reports `main` as protected. This closes the factual claim that protection is absent, but the connected integration could not read all active rule details. Keep a verification task for required review/check settings; do not claim those exact settings are verified until the ruleset is readable.
+- **F-05 / F-17 — model lifecycle correction:** the audit's assertion that `gemini-4-argon` is deprecated and `gemini-3.5-flash-lite` is unverified is **not supported by Google's current official lifecycle page**. Google lists `gemini-4-argon` (released 13 October 2026; retirement 13 October 2027 or later) and `gemini-3.5-flash-lite` (released 21 July 2026; retirement 21 July 2027 or later) among available Gemini models. See [Google model versions and lifecycle](https://docs.cloud.google.com/gemini/platform/models/model-versions) and [supported models](https://firebase.google.com/docs/ai-logic/models). Keep Argon as a conditional independent-evaluator candidate pending confirmation of the actual Agent Platform API surface, project access, billing, credentials, and benchmark; do not label it deprecated. Keep 3.5 Flash-Lite as a valid optional candidate, not an approved default until benchmarked. This audit correction does not authorize either model for production.
+- **Manifest crosswalk and document authority:** 10.28 remains the architecture target; the AI research document is detailed design/reference material subject to owner approval; the production roadmap owns production supplier strategy/execution and qualification evidence; this application roadmap owns the final supplier/application contract and acceptance. No third specification or gateway/LCD authority is created.
+
+**Execution order — G04 remains the only production pilot**
+
+1. **Governance first:** land the roadmap hierarchy, PR-only branch policy, manifest crosswalk requirement, model-lifecycle correction, and CI/blocker evidence correction. Keep one canonical program roadmap.
+2. **YouTube identity compatibility:** adapt PR #3 migrations and auth integration to the existing Better Auth/Neon identity. Verify RLS, runtime grants, student/guardian denial, revoked/expired sessions, replay safety, and backup/recovery plan in disposable CI. No live migration.
+3. **YouTube owner setup:** only after code/security review, the owner configures OAuth client/callback and the private-test environment. A single private dummy upload requires explicit owner authorization; no public upload.
+4. **Audio proof:** owner supplies authorized CADAS Audio credentials through approved secret storage. Verify Charon real-provider synthesis on one approved script, with checksum, ffprobe duration, request/model/API metadata, and listening QA. Keep concurrency conservative until real-provider behavior is measured.
+5. **Visual/render proof:** compile one approved session's slide plan into deterministic hash-pinned assets; render through the existing FFmpeg worker; run actual-media QA. No Canva adapter expansion without evidence.
+6. **Pipeline reliability:** extend the existing durable queue to stage dependencies and resumable execution for audio, visual, render, YouTube, and HTML. Add idempotency, bounded retries, Retry-After, quota/budget state, recovery and fault-injection tests.
+7. **Single-session pilot:** only after academic/owner approval on exact hashes and all prerequisite credentials, run one G04 session end-to-end. Verify YouTube processing and privacy, publication-record-to-HTML binding, Chromium/player behavior, and release manifest. Keep real-provider evidence separate from fixtures.
+8. **Gateway/LCD follow-up:** after the single-session pilot is proven, add only the minimal versioned model registry, LCD input/output schema, and scoped revision proof needed by 10.28. No broad generative video/image or 3D expansion before then.
+
+**Explicit non-actions**
+
+- Do not merge PR #3 or PR #4 automatically; review each against current main, migration/security contracts, academic approval boundaries, and required CI.
+- Do not apply migrations 0012/0013 as-is or create a second auth system/database.
+- Do not run real G04 media production while source approval is pending/invalidated.
+- Do not replace Argon based on the incorrect deprecation claim in the audit report.
+- Do not add Canva export, Veo, Nano Banana, or a second orchestrator unless a measured G04 requirement demonstrates the need.
+
+**Status:** audit reconciliation and execution order documented. This does not claim YouTube, audio, pipeline orchestration, model gateway, LCD, or G04 media production are implemented or production-ready.
+
+
+
+### 10.30 — Repository/document authority and Qualified CADAS Material Supplier (2026-12-16)
+
+**Owner-confirmed operating model**
+
+- `cadas-cara-cerdas/docs/ROADMAP.md` is the final CADAS reference. It controls the overall product, repository boundaries, cross-repository decisions, supplier-to-application contract, application acceptance, and final CADAS release.
+- `cadas-video-production/roadmap.md` is the roadmap for the production supplier itself. It controls how the production repository develops its generator, curriculum/material workflows, media pipeline, QA, release evidence, and supplier qualification. It is not a competing application/product roadmap.
+- The target is to make `cadas-video-production` a **Qualified CADAS Material Supplier**. Production may qualify a package against explicit academic, instructional, provenance, technical, privacy, QA, approval and immutable-release criteria. Only `cadas-cara-cerdas` may mark that package `APPLICATION_ACCEPTED` after checking the application contract.
+- Qualification is not inferred from code completion, successful rendering, CI, or a package existing. Supplier qualification and application acceptance are separate states; source changes invalidate affected downstream evidence.
+
+**Current material-document navigation (verified against production main on 2026-12-16)**
+
+1. `production/README.md` is the production material-document entry point.
+2. For Mathematics Regular Grades 4–9 and TKA Grades 6/9, the complete `production/curriculum/mathematics/regular/grade-4-9-session-planning.md` is the current consolidated working mapping/session baseline. Its own header still says owner/academic approval pending; it is not an approved final curriculum merely because it is canonical for production planning.
+3. Each chapter's current dossier consists of `references.md`, `raw-materials.md`, and `thematic-concept.md`. `chapter.json` is machine metadata; `README.md` is navigation/status. Outputs are derived artifacts, never academic source authority.
+4. For G04, use the shared `G04-SESSION-ARCHITECTURE.md` and student-safe `G04-SESSION-STUDENT-DELIVERY-MAP.md` for cross-chapter/session alignment; keep teacher-master/answer-key material separate. The student map is explicitly `DRAFT FOR INTERNAL BACKTEST`, not approved for learner release.
+5. The latest G04-M01 material candidate is production PR [#4](https://github.com/saintmi/cadas-video-production/pull/4), head `344b4edcfb6e5da3f722ddecd98df8621f5bf6fe` (unmerged). It updates `references.md`, `raw-materials.md`, `thematic-concept.md`, the G04 student delivery map and Batch 1 production evidence. CI #1524 / [run 49724743162](https://github.com/saintmi/cadas-video-production/actions/runs/49724743162) passed 5/5 on that exact head; this is technical evidence only. The latest M01 `references.md` records the official 2025 Fase B curriculum and 2022 textbook crosswalk, retaining the old CADAS mapping commit only as provenance; `raw-materials.md` remains a structured academic draft, not academic lock; `thematic-concept.md` records Numeria and session/video packaging. `chapter.json` still records invalidated owner review, academic review pending and formal external audit not run. The scoped AI audit #5 returned HOLD and is not a formal independent academic review. M01 remains HOLD.
+6. The 12 December single-repository centralization report and migration register's former central-home statement are historical migration records, now explicitly superseded by the repository ownership split. Keep migration inventory for provenance; do not use archived source paths as active authoring authorities.
+
+The source review also found an unresolved O3 estimation issue in the latest G04 student delivery map: 4.860 rounded to the nearest hundred is compared against 4.900 and 5.000, rather than the adjacent hundreds 4.800 and 4.900. Correct this in the authoritative material source and rerun dependent backtests before supplier qualification. The inclusive 10.000 boundary must be consistent across the student-safe map, hints, HTML, visuals and assessment.
+
+**Documentation-only scope for this phase**
+
+Reconcile titles, authority language, navigation links, historical/superseded statements, and status references across the two roadmaps and the production document index. Do not change academic content, session allocation, approval states, production code, media, credentials, database, or YouTube configuration in this documentation pass. Do not merge these PRs until document-link, contradiction and CI checks pass.
