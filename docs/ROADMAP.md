@@ -812,7 +812,7 @@ Reviewed current main source files:
 5. **Working cadence and reporting.**
    - Work in bounded batches: M09, M01–M03, M04–M06, M07–M08; parallelize only across non-overlapping files.
    - After each batch, record changed paths/commit SHA, exact test commands and CI run/job results, unresolved owner decisions, and next batch here. Never mark a batch PASS from CI alone.
-   - Keep `main` as the integration branch; no long-lived branches, duplicate roadmap, tangential OCR or unnecessary technical documentation.
+   - Keep `main` as the sole long-lived integration branch; use short-lived task branches and PRs under active protection. Do not create a duplicate roadmap, tangential OCR work, or unnecessary technical documentation.
 
 **Immediate next batch:** produce the M09 decision matrix and Q01–Q08 traceability; in parallel, inspect existing app tests and add only policy-safe regression tests. G04 remains HOLD; no release or live environment changes authorized.
 
