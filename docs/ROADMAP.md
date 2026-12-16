@@ -1379,3 +1379,50 @@ Dashboard trial bukan dashboard admin tersembunyi: guru/siswa yang diberi role t
 - E2E wajib membuktikan paket non-PASS terlihat pada Dashboard Trial; trial reviewer dapat membuka dan memberi keputusan; paket hanya masuk Dashboard Full Release setelah gate PASS terpenuhi; siswa reguler tidak dapat membuka URL/API versi trial secara langsung.
 
 **Status:** keputusan produk ini memperjelas dan menggantikan interpretasi lifecycle pada bagian 10.29 yang menyamakan `trial_released` dengan pelepasan ke seluruh siswa. `trial_available` berarti tersedia hanya bagi role trial; `published` berarti rilis final untuk siswa reguler. Implementasi dua dashboard dan promosi berbasis keputusan trial belum diklaim selesai.
+
+
+#### 10.29.2 — Finalisasi otoritas PASS: production sepenuhnya otomatis; keputusan manusia hanya di aplikasi (owner decision 2026-12-17)
+
+**Keputusan final — mengikat kedua repository dan mengesampingkan ketentuan yang bertentangan di bagian roadmap sebelumnya**
+
+1. cadas-video-production adalah sistem produksi dan audit otomatis. Tidak ada human approval, owner sign-off, academic reviewer sign-off, manual PASS, atau keputusan manusia lain yang menjadi prasyarat untuk menyelesaikan HTML, menjalankan audit, atau mengirim versi ke Dashboard Trial.
+2. Developer yang memiliki akses ke repository production bukan pihak yang berwenang menyatakan materi layak secara akademik. Hak akses repository/developer tidak boleh diterjemahkan menjadi kewenangan approve, reject, atau release materi.
+3. Semua keputusan untuk revisi, menerima PASS dari trial, dan mempromosikan ke rilis final dilakukan di cadas-cara-cerdas, melalui dashboard dan role aplikasi yang ditetapkan. Tidak ada approval workflow paralel di GitHub, file roadmap, CI, atau dashboard production.
+4. Pipeline production wajib tetap menghasilkan HTML dan evidence bundle meskipun temuan audit berstatus HOLD/FAIL. HOLD/FAIL harus dicatat dan ditampilkan, bukan menghentikan proses pembuatan artefak. Aplikasi menerima HTML sebagai kandidat trial, tetapi hanya mengizinkan eksekusi trial jika automatic safety/integrity gate lulus. Dengan demikian, kekurangan kualitas yang perlu diuji/diperbaiki tidak membuat developer menjadi gatekeeper, sementara risiko eksekusi berbahaya tetap diblokir otomatis.
+5. Temuan audit otomatis menjadi informasi dan sinyal untuk revisi, bukan keputusan final manusia dari repo production. Kegagalan teknis yang membuat HTML tidak dapat dibangun harus dilaporkan sebagai build failure yang dapat diperbaiki; jangan menyamarkannya sebagai human approval gate.
+
+**Minimum trial acceptance quorum**
+
+Untuk setiap versi HTML yang akan dipromosikan ke Full Release, aplikasi wajib merekam sekurang-kurangnya:
+- **2 keputusan PASS dari guru trial yang berbeda**, dan
+- **2 keputusan PASS dari siswa trial yang berbeda**.
+
+Keempat keputusan tersebut harus berasal dari akun berbeda yang memiliki role/capability trial sah, benar-benar mengakses/menjalankan versi yang diuji, dan masing-masing memberikan keputusan pada package ID, version, serta artifact hash yang sama. Satu orang tidak boleh memenuhi lebih dari satu slot/quorum dengan akun atau role ganda. Keputusan NEEDS REVISION dari penguji mana pun mengembalikan versi ke revisi; keputusan PASS lama tidak boleh dipakai untuk meloloskan hash versi baru.
+
+Quorum adalah minimum, bukan target maksimum. Policy dapat meminta lebih banyak penguji, tetapi tidak boleh menurunkan minimum 2 guru + 2 siswa tanpa keputusan owner baru yang eksplisit.
+
+**Lifecycle final**
+
+production_build → automated_audit_evidence (PASS | HOLD | FAIL) → application_trial_candidate → automatic_safety_gate → trial_available → trial_testing → (2× teacher PASS + 2× student PASS) → final_release_ready → published
+
+Jalur revisi:
+
+trial_testing → needs_revision → production_revision/build → new immutable version/hash → automated_audit_evidence → application_trial_candidate → trial_available → trial_testing
+
+- Audit PASS otomatis tidak menggantikan quorum trial.
+- Audit HOLD/FAIL tidak menghapus atau menyembunyikan kandidat HTML dari dashboard trial; status dan temuan harus terlihat. Namun automatic safety/integrity failure tetap melarang eksekusi HTML sampai diperbaiki.
+- Hanya versi/hash yang memperoleh quorum lengkap dan lolos seluruh automatic release/security checks dapat dipromosikan ke Full Release.
+- Perubahan artefak sekecil apa pun yang mengubah hash membuat quorum versi sebelumnya tidak berlaku.
+- Aplikasi mencatat identitas penguji, role, bukti bahwa versi dibuka/dicoba, timestamp, keputusan, alasan/catatan, telemetry terkait, policy version, serta audit trail append-only.
+- Admin aplikasi dapat mengelola penugasan dan kebijakan sesuai authorization, tetapi tidak boleh memalsukan keputusan guru/siswa trial atau melewati quorum tanpa mekanisme override yang ditetapkan owner dan tercatat secara eksplisit. Tidak ada developer approval dari production.
+
+**Konsekuensi implementasi lintas-repo**
+
+- cadas-video-production: build/generate HTML, jalankan deterministic checks dan AI audits, simpan raw responses/findings/evidence, buat immutable candidate package, kirim candidate/evidence ke API aplikasi. Jangan menunggu persetujuan manusia. Jangan membuat atau menggunakan status human_approved, owner_signed_off, atau manual_release_approved sebagai build/release prerequisite.
+- cadas-cara-cerdas: menerima candidate/evidence; tampilkan semua kandidat belum final di Dashboard Trial; enforce automatic safety gate untuk eksekusi; kelola trial assignments dan role; kumpulkan minimal 2 guru PASS + 2 siswa PASS; sediakan NEEDS REVISION; promosikan hanya versi/hash yang memenuhi quorum dan automatic final checks ke Dashboard Full Release.
+- Seluruh review/keputusan penguji dilakukan langsung pada UI aplikasi utama. Dashboard production/GitHub hanya boleh menjadi alat developer untuk melihat pipeline dan memperbaiki kode, bukan tempat persetujuan materi.
+- Tambahkan test yang membuktikan production build dan pengiriman kandidat tetap berjalan tanpa human approval; kandidat HOLD/FAIL tetap muncul di trial dashboard; HTML tidak aman tidak dapat dieksekusi; dua guru saja atau dua siswa saja tidak cukup; empat keputusan dari akun yang sama tidak cukup; quorum dari versi/hash lama tidak berlaku untuk versi baru; NEEDS REVISION mengembalikan ke antrean; dan hanya quorum lengkap yang mempromosikan ke Full Release.
+
+**Koreksi terhadap teks roadmap terdahulu:** setiap frasa seperti external re-audit, owner approval, qualified human review, manual sign-off, atau human/owner approval gate pada sisi production bukan lagi acceptance prerequisite untuk HTML trial atau production completion. Audit otomatis wajib tetap dijalankan dan hasilnya wajib disimpan. Keputusan manusia yang diminta owner hanya quorum trial di cadas-cara-cerdas sebagaimana aturan di atas.
+
+**Status:** keputusan kebijakan final sudah ditetapkan; implementasi kode, schema, role, dashboard, ingestion, quorum enforcement, dan E2E masih harus dikerjakan serta dibuktikan. Jangan menyatakan fitur tersedia sebelum exact-head tests dan alur lintas-repo berhasil.
