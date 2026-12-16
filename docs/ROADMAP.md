@@ -5,7 +5,7 @@
 **Production source authority:** `saintmi/cadas-video-production`  
 **Status:** ACTIVE — dua workstream berjalan paralel; G04 production masih HOLD pada audit akademik/privacy/design dan belum release-ready.  
 **Last reviewed:** 2026-12-16  
-**Branch policy:** gunakan `main` sebagai working integration branch di kedua repo; tidak membuat long-lived branch atau roadmap tandingan.  
+**Branch policy:** `main` adalah satu-satunya long-lived integration branch. Karena proteksi `main` aktif, perubahan rutin wajib melalui short-lived branch dan Pull Request; jangan commit langsung ke `main`.  
 **Product outcome:** Les CADAS menjadi satu aplikasi pembelajaran di `cadas-cara-cerdas`, memakai materi tervalidasi dari `cadas-video-production`.
 
 > **Prinsip koreksi utama:** pekerjaan yang menjadi tanggung jawab `cadas-cara-cerdas` tidak boleh dijadikan prasyarat atau blocker bagi penyelesaian materi di `cadas-video-production`. Kedua repo menjalankan workstream mandiri sesuai kepemilikan. Hanya kontrak dan integrasi lintas-repo yang menunggu artefak produksi final serta gate yang memang memerlukannya.
@@ -15,9 +15,9 @@
 ## 0. Aturan otoritas dan cara membaca roadmap
 
 ### 0.1 Satu roadmap program
-Dokumen ini mengatur scope, ownership, urutan, dependency, blocker, keputusan, acceptance gate, dan status kedua repo. Tidak boleh ada roadmap program kedua di repo production. Repo production boleh memiliki workflow, standar akademik, source dossier bab, spesifikasi QA, dan referensi implementasi yang bersifat domain.
+Dokumen ini mengatur scope, ownership, urutan, dependency, blocker, keputusan, acceptance gate, dan status kedua repo. Tidak boleh ada roadmap program kedua di repo production. `cadas-video-production/roadmap.md` tetap dipertahankan sebagai **production-domain execution ledger** untuk task, checklist, dan bukti rinci di domain generator/produksi; dokumen itu bukan otoritas program, tidak boleh menetapkan keputusan lintas-repo atau gate yang bertentangan, dan setiap perubahan lintas-repo/keputusan/gate wajib direfleksikan lebih dahulu di roadmap kanonis ini. Detail teknis domain tetap berada di repo pemiliknya dan ditautkan dari sini.
 
-Setiap pekerjaan lintas-repo yang muncul di dokumen lain harus direpresentasikan di sini. Detail teknis tetap berada di repo pemiliknya dan ditautkan dari sini.
+Urutan otoritas: roadmap ini mengendalikan keputusan program dan integrasi; production `roadmap.md` mengelola rincian eksekusi domain produksi di bawah otoritas roadmap ini. Jika ada konflik, hentikan hanya pekerjaan terdampak dan selesaikan di roadmap kanonis.
 
 ### 0.2 Kepemilikan repo — batas yang tidak boleh dilanggar
 
@@ -421,6 +421,7 @@ Revisi ini mempertahankan seluruh keputusan R0 dan memperjelas bahwa:
 
 ### Production
 - [Production repository](https://github.com/saintmi/cadas-video-production)
+- [Production execution ledger (subordinate to this roadmap)](https://github.com/saintmi/cadas-video-production/blob/main/roadmap.md)
 - [Production workflow](https://github.com/saintmi/cadas-video-production/blob/main/production/standards/PRODUCTION-WORKFLOW.md)
 - [Video Factory QA](https://github.com/saintmi/cadas-video-production/blob/main/production/standards/VIDEO-FACTORY-QA.md)
 - [Assessment and Evaluator Governance](https://github.com/saintmi/cadas-video-production/blob/main/docs/assessment/ASSESSMENT-AND-EVALUATOR-GOVERNANCE.md)
@@ -1169,7 +1170,7 @@ Mocks/fixtures remain useful for CI but are labelled simulated. Real-provider ac
 - Production automation implementation/evidence: cadas-video-production.
 - Application-owned identity, class/assignment authorization, learner runtime, and final database/security: cadas-cara-cerdas.
 - Do not create a second roadmap, orchestrator, TTS/publisher pipeline, or parallel G04 source map.
-- Keep main as the working integration branch under the established single-main policy; use bounded commits and verify CI after code changes.
+- Keep `main` as the sole long-lived integration branch. Because branch protection is active, use short-lived working branches and PRs; never push routine changes directly to `main`. Verify CI for each proposed commit.
 
 **Status at this update:** mandatory target and execution contract; not a claim that automation already exists. Real-provider end-to-end automation remains unverified until section G evidence is retained. Immediate next action is inventory and one-session trace in H.1–H.2, not adding architecture before inspecting current implementation.
 
@@ -1250,3 +1251,46 @@ LCD must preserve academic meaning and learner outcomes. It cannot invent curric
 - Update this single canonical roadmap with concise evidence-based deltas. No parallel roadmap or duplicate manifest/orchestrator.
 
 **Status at this update:** target architecture refinement only. Multi-model routing and Learning Creative Director implementation are not claimed to exist or be verified. Section 10.27 inventory, one-session trace, and real-provider G04 pilot remain the controlling execution sequence.
+
+
+### 10.29 — Independent audit reconciliation and controlled execution sequence (2026-12-16)
+
+**Authority and audit disposition**
+
+This section reconciles the independent audit report against the current repository evidence and official provider documentation. The audit is useful input, not an authority that overrides live repository state or official model lifecycle records. The canonical program decisions remain in this roadmap; `cadas-video-production/roadmap.md` is only the subordinate production execution ledger; `docs/architecture/AI-PLATFORM-RESEARCH-AND-DECISIONS.md` is the detailed AI research/decision record.
+
+**Corrections to the independent audit**
+
+- **F-01 / F-18 — roadmap governance:** confirmed. The production roadmap currently calls itself the program-level master execution contract. Correct it to a production-domain execution ledger subordinate to this roadmap. Do not merge its 3,000-line contents into a third document.
+- **F-02 / F-07 / F-13 — pipeline orchestration and reliability:** confirmed as real implementation gaps. The existing durable queue is render-oriented; extend the existing queue/worker and persisted state model across stages. Do not create a second orchestrator or a parallel queue framework. Add bounded exponential backoff/jitter, Retry-After handling, quota/budget controls, provider circuit-breaker behavior, and package/session-level status only where the inventory proves the existing API cannot support it.
+- **F-03 / F-04 — YouTube:** confirmed as a live blocker. PR #3 is still draft; its YouTube path must not become the production publisher until migrations 0012/0013 have been adapted to the existing Better Auth identity and `cadas.app_users` contract, with owner-scoped RLS, runtime-role tests, negative authorization tests, and replay-safe migrations. Do not apply 0012/0013 as-is, create a second login system, or merge on CI status alone.
+- **F-06 — G04 approval:** confirmed. Audit reports no currently valid chapter approval for production media. Production preparation and deterministic backtests may continue, but no real TTS/render/upload/release is authorized until the exact source hashes have the required academic and owner approvals.
+- **F-08 / F-16 — Charon TTS:** real-provider evidence is still missing. Before the pilot, verify Voice Studio's actual API version and request contract against the official [Gemini speech-generation documentation](https://ai.google.dev/gemini-api/docs/speech-generation); the documented REST example uses `v1beta/interactions`. Pin the actual API version in Voice Studio and test a real Charon WAV, checksum, measured duration, and audible quality. Do not infer a successful TTS integration from model availability alone.
+- **F-09 — visual assets:** keep deterministic slide-plan-to-SVG/PNG compilation as the first G04 path. Canva export ingestion remains optional unless a concrete approved requirement proves it is needed.
+- **F-10 — CI evidence:** corrected. Production CI run [#1256](https://github.com/saintmi/cadas-video-production/actions/runs/49438686593) is SUCCESS on the audited main baseline `a1ac37b6e8ea533c31cc36d11a5b359c085edefb`; all five jobs (verify, API container, renderer container, database migration smoke, and player browser smoke) passed. Do not retain “no CI on HEAD” as an open blocker for that SHA.
+- **F-11 / F-12 — manifest and scoped revision:** keep the existing Production Manifest as control-plane authority. A per-session manifest is evidence derived from it, not a competing source of truth; it must carry the exact `productionManifestVersionId` (or equivalent stable reference) and be rejected if the crosswalk is absent. Scene-scoped regeneration remains a later acceptance test; do not implement a second manifest/version engine.
+- **F-14 — branch protection:** current GitHub branch metadata reports `main` as protected. This closes the factual claim that protection is absent, but the connected integration could not read all active rule details. Keep a verification task for required review/check settings; do not claim those exact settings are verified until the ruleset is readable.
+- **F-05 / F-17 — model lifecycle correction:** the audit's assertion that `gemini-4-argon` is deprecated and `gemini-3.5-flash-lite` is unverified is **not supported by Google's current official lifecycle page**. Google lists `gemini-4-argon` (released 13 October 2026; retirement 13 October 2027 or later) and `gemini-3.5-flash-lite` (released 21 July 2026; retirement 21 July 2027 or later) among available Gemini models. See [Google model versions and lifecycle](https://docs.cloud.google.com/gemini/platform/models/model-versions) and [supported models](https://firebase.google.com/docs/ai-logic/models). Keep Argon as a conditional independent-evaluator candidate pending confirmation of the actual Agent Platform API surface, project access, billing, credentials, and benchmark; do not label it deprecated. Keep 3.5 Flash-Lite as a valid optional candidate, not an approved default until benchmarked. This audit correction does not authorize either model for production.
+- **Manifest crosswalk and document authority:** 10.28 remains the architecture target; the AI research document is detailed design/reference material subject to owner approval; the production roadmap is execution status only. No third specification or gateway/LCD authority is created.
+
+**Execution order — G04 remains the only production pilot**
+
+1. **Governance first:** land the roadmap hierarchy, PR-only branch policy, manifest crosswalk requirement, model-lifecycle correction, and CI/blocker evidence correction. Keep one canonical program roadmap.
+2. **YouTube identity compatibility:** adapt PR #3 migrations and auth integration to the existing Better Auth/Neon identity. Verify RLS, runtime grants, student/guardian denial, revoked/expired sessions, replay safety, and backup/recovery plan in disposable CI. No live migration.
+3. **YouTube owner setup:** only after code/security review, the owner configures OAuth client/callback and the private-test environment. A single private dummy upload requires explicit owner authorization; no public upload.
+4. **Audio proof:** owner supplies authorized CADAS Audio credentials through approved secret storage. Verify Charon real-provider synthesis on one approved script, with checksum, ffprobe duration, request/model/API metadata, and listening QA. Keep concurrency conservative until real-provider behavior is measured.
+5. **Visual/render proof:** compile one approved session's slide plan into deterministic hash-pinned assets; render through the existing FFmpeg worker; run actual-media QA. No Canva adapter expansion without evidence.
+6. **Pipeline reliability:** extend the existing durable queue to stage dependencies and resumable execution for audio, visual, render, YouTube, and HTML. Add idempotency, bounded retries, Retry-After, quota/budget state, recovery and fault-injection tests.
+7. **Single-session pilot:** only after academic/owner approval on exact hashes and all prerequisite credentials, run one G04 session end-to-end. Verify YouTube processing and privacy, publication-record-to-HTML binding, Chromium/player behavior, and release manifest. Keep real-provider evidence separate from fixtures.
+8. **Gateway/LCD follow-up:** after the single-session pilot is proven, add only the minimal versioned model registry, LCD input/output schema, and scoped revision proof needed by 10.28. No broad generative video/image or 3D expansion before then.
+
+**Explicit non-actions**
+
+- Do not merge PR #3 or PR #4 automatically; review each against current main, migration/security contracts, academic approval boundaries, and required CI.
+- Do not apply migrations 0012/0013 as-is or create a second auth system/database.
+- Do not run real G04 media production while source approval is pending/invalidated.
+- Do not replace Argon based on the incorrect deprecation claim in the audit report.
+- Do not add Canva export, Veo, Nano Banana, or a second orchestrator unless a measured G04 requirement demonstrates the need.
+
+**Status:** audit reconciliation and execution order documented. This does not claim YouTube, audio, pipeline orchestration, model gateway, LCD, or G04 media production are implemented or production-ready.
+
