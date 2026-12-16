@@ -1250,3 +1250,179 @@ LCD must preserve academic meaning and learner outcomes. It cannot invent curric
 - Update this single canonical roadmap with concise evidence-based deltas. No parallel roadmap or duplicate manifest/orchestrator.
 
 **Status at this update:** target architecture refinement only. Multi-model routing and Learning Creative Director implementation are not claimed to exist or be verified. Section 10.27 inventory, one-session trace, and real-provider G04 pilot remain the controlling execution sequence.
+
+
+
+### 10.29 — Automated content audit, trial release, and application-visible evidence (2026-12-17)
+
+**Decision / correction**
+
+The learner-facing application is `saintmi/cadas-cara-cerdas`. `cadas-video-production` is the upstream content-authoring, generation, and automated-QA system. Audit reports, evaluator responses, findings, gate outcomes, release versions, and post-release trial feedback must be persisted and displayed in the main CADAS application. A CI log, workflow artifact, GitHub issue, or production-repository report alone is not the product interface.
+
+**Required end-to-end flow**
+
+`cadas-video-production` produces immutable, versioned content and audit evidence, then submits a signed service-to-service package/evidence payload to application-owned APIs. The application verifies caller identity, schema, package/source/artifact hashes, evaluator identity/configuration, timestamps, and idempotency before persisting the records in the existing CADAS Neon database. The application UI reads these records through authenticated, role-scoped APIs.
+
+- Production owns source/curriculum provenance, raw materials, instructional design, narration/storyboard/media/HTML generation, deterministic backtests, AI audit execution, evidence bundles, and proposed release disposition.
+- Application owns API authentication/authorization, persistence, audit history, dashboards, package version lifecycle, assignments, learner access, trial telemetry, and post-trial feedback views.
+- Production must not connect directly to the application Neon database or receive database credentials. Use a narrow application API and a dedicated least-privilege service identity/secret stored only server-side.
+- Never put private answer keys, hidden rubrics, evaluator system prompts, provider secrets, or private student data in student HTML or client-visible audit payloads.
+
+**Application surfaces (not a separate audit application)**
+
+Add the audit and production evidence to the existing CADAS application navigation and role model:
+1. **Admin/academic — Material & Audit workspace:** package/chapter/version list; current gate status; source traceability; deterministic check results; AI evaluator runs and raw structured responses; normalized findings with severity, evidence, confidence/uncertainty, affected artifact, and suggested correction; retry history; source and artifact hashes; complete immutable event history.
+2. **Teacher — Published/trial material view:** only released versions assigned or made available to the teacher's class; known limitations and trial version; report learner-facing defects without access to private evaluator instructions or other classes' student data.
+3. **Student — Learning package runtime:** only `trial_released` or `published` versions assigned/available to that student. No draft, held, failed, or internal audit content.
+4. **Admin/academic — Trial feedback:** aggregated and privacy-safe learner telemetry, reported defects, session completion, response capture, browser/device errors, timing distributions, and version-linked feedback. Individual response access follows existing student/teacher authorization rules.
+
+**Release lifecycle correction**
+
+The previous manual academic/production sign-off requirement must not block the first HTML trial release. The intended lifecycle is:
+
+`draft → automated_audit_running → audit_hold | audit_failed | audit_passed → trial_released → trial_feedback → revision_required | trial_accepted → published`
+
+- `audit_passed` is granted only when all configured mandatory deterministic checks and required AI audit cycles complete against the exact same immutable source/package hashes, with no unresolved blocking findings.
+- `audit_hold` applies when evidence is missing, an evaluator/provider is unavailable, quotas/timeouts prevent required coverage, model outputs fail schema validation, or source traceability is incomplete. Missing evidence is never interpreted as a pass.
+- `audit_failed` applies to confirmed critical defects such as wrong answer keys, unsafe/private answer leakage, invalid student package schema, broken core interactions, or severe content contradiction.
+- `trial_released` is an application-owned publication state after automated audit PASS and package integrity verification. It is a limited learner-accessible trial, not a claim of proven learning efficacy or final publication approval.
+- Student trial happens **after** HTML trial release. Student usage/feedback is an improvement input for the next version, never a prerequisite for the initial trial release.
+- `published` is a later lifecycle decision based on trial evidence and configured product criteria. Do not conflate trial release with unrestricted final publication.
+- Any source, manifest, HTML, answer, rubric, or asset change invalidates the affected downstream audit results and requires a new hash-bound run.
+
+**Automated audit result contract**
+
+Use one versioned, schema-validated evidence envelope, with stable IDs and idempotency keys. At minimum:
+- package code, package version, subject/grade, source commit, manifest revision/hash, HTML artifact URI/hash, and generated-at timestamp;
+- audit run ID, pipeline/ruleset version, deterministic validator IDs/versions/results, AI evaluator provider/model/configuration/version, prompt-template hash, cycle number, structured evaluator response, and token/latency/usage metadata where available;
+- normalized finding ID, severity, category, exact claim/element, evidence locator, source citation, affected artifact/session, reproducibility, status, and correction linkage;
+- overall disposition, blocking reason codes, gate summary, retry/partial-run status, and immutable event sequence.
+Raw evaluator responses are retained for authorized audit visibility; normalized findings drive filters, triage, and release gates. Redact secrets and prohibit student-private data in production-wide audit records.
+
+**Security and reliability requirements**
+
+- Service-to-service ingestion must use a dedicated secret or signed request, timestamp tolerance, request-body hash, replay protection/idempotency, strict Zod schema validation, payload size limits, rate limits, and secret rotation.
+- Use the existing `withActor`/actor-aware database boundary and RLS conventions. Never use an unscoped privileged pool from request handlers.
+- Admin/academic/teacher/student read scopes must be explicit and tested; service identity can append production evidence but cannot impersonate users or read learner records.
+- Audit events and submitted evidence are append-only; corrections are new linked events, not destructive rewrites.
+- A failed or partial evaluator run cannot overwrite a prior complete PASS. Latest status must be derived from complete hash-matched runs.
+- Package publication must be impossible unless an application-side verifier confirms the matching audit PASS and immutable artifact hash. Do not trust a production-supplied `PASS` flag alone.
+- Add negative tests for forged service identity, replay, wrong hash, stale source, incomplete cycles, missing evaluator, malformed findings, role escalation, cross-class data access, student access to held/draft packages, and publication without matching audit PASS.
+
+**Implementation sequence**
+
+1. Inspect and reuse the current package APIs, package version lifecycle, auth/role model, audit log, and existing teacher/academic screens. Do not create a second package system, second database, or separate audit product.
+2. Define the production-to-application evidence API contract and schema version in both repositories; application API is the persistence authority.
+3. Add application-owned persistence/migrations and authenticated service ingestion with append-only audit runs/findings/events.
+4. Add application UI surfaces to existing admin/academic and teacher navigation; student UI must expose only eligible released package versions.
+5. Implement application-side release gate enforcement and the distinct `trial_released` state. Preserve current package lifecycle compatibility and migrate existing statuses safely.
+6. Connect production audit orchestrator to the application API. Keep retry/resume/idempotency and model/provider failures explicit.
+7. Add contract tests across both repositories, API authorization/RLS tests, browser E2E for dashboard and learner visibility, and exact-hash end-to-end trial package verification.
+8. Release one G04-M01 trial package through the application. Verify the audit response appears in CADAS, student can open only the trial version, submissions/telemetry return to CADAS, and a subsequent revision invalidates prior evidence.
+
+**Acceptance evidence**
+
+This work is not complete when only documentation, CI artifacts, or a mock dashboard exists. Completion requires: real authenticated ingestion from production; persisted evidence in the existing application database; admin/academic UI showing evaluator responses and findings; student access to the exact trial HTML through the main app; no held/draft leakage; hash-bound release enforcement; and verified post-trial feedback linked to the released package version.
+
+**Current status:** architecture decision and implementation contract. No claim that these endpoints, tables, dashboards, or cross-repository delivery already exist. Main app remains the sole learner-facing product and system of record.
+
+
+#### 10.29.1 — Dua dashboard dan gerbang PASS dari pengguna trial (keputusan owner 2026-12-17)
+
+**Keputusan produk yang mengikat**
+
+CADAS harus memiliki dua dashboard yang berbeda di dalam aplikasi utama `cadas-cara-cerdas`, bukan dua aplikasi atau dua database:
+
+1. **Dashboard Latihan Soal Trial** — menampung seluruh paket/versi yang belum memperoleh PASS untuk rilis final. Dashboard ini adalah ruang uji terbatas bagi akun dengan role khusus trial (guru trial dan/atau siswa trial yang ditetapkan). Paket yang belum PASS tetap terlihat di dashboard ini beserta status, hasil audit otomatis, temuan, versi, dan riwayat perbaikannya.
+2. **Dashboard Full Release / Rilis Final** — hanya menampilkan paket/versi yang sudah melewati seluruh gate dan dipromosikan ke rilis final. Siswa reguler hanya mengakses materi dari dashboard/rute rilis final sesuai assignment dan authorization aplikasi.
+
+Dashboard trial bukan dashboard admin tersembunyi: guru/siswa yang diberi role trial benar-benar dapat membuka dan mengerjakan latihan yang ditugaskan untuk diuji. Sebaliknya, siswa reguler tidak boleh melihat paket trial yang belum lulus.
+
+**Alur status dan promosi**
+
+`draft → automated_audit_running → audit_hold | audit_failed | audit_passed → trial_available → trial_in_progress → trial_passed | trial_revision_required → final_release_ready → published`
+
+- Semua paket yang belum berstatus `published`/final PASS tercatat dan dapat dipantau pada Dashboard Trial, termasuk yang sedang menunggu audit, HOLD, FAIL, atau membutuhkan revisi. Status harus terlihat jelas; jangan menyamakan HOLD dengan FAIL atau PASS.
+- Hanya paket yang memenuhi batas keamanan minimum untuk dieksekusi (misalnya tidak membocorkan answer key/private payload, tidak menjalankan script berbahaya, dan lolos validasi integritas/runtime kritis) yang boleh dibuka untuk akun trial. Paket yang belum memenuhi batas keamanan tetap muncul di Dashboard Trial untuk diagnosis, tetapi tombol/akses pengerjaan trial dinonaktifkan sampai aman. Ini bukan human-check prerequisite; ini automatic safety gate.
+- Setelah audit otomatis memenuhi syarat untuk trial, aplikasi menempatkan versi immutable tersebut sebagai `trial_available` dan menugaskannya kepada role trial yang berwenang.
+- Guru trial/siswa trial mencoba langsung HTML melalui aplikasi utama. Aplikasi mencatat siapa yang menguji, role, package/version/hash, waktu, completion, hasil/telemetry, temuan, dan keputusan.
+- Penguji dengan role trial khusus dapat menyatakan **PASS** atau **NEEDS REVISION** untuk versi yang benar-benar telah dicoba. Keputusan harus terikat pada package version/hash dan identitas penguji; tidak boleh berupa tombol tanpa bukti versi atau bisa diberikan oleh siswa reguler.
+- Hanya setelah keputusan PASS yang diwajibkan dari role trial yang berwenang terpenuhi, aplikasi mengubah status menjadi `final_release_ready` lalu mempromosikan versi yang sama ke Dashboard Full Release sebagai `published`. Jumlah/jenis persetujuan yang diwajibkan harus menjadi konfigurasi kebijakan yang eksplisit; jangan mengarang quorum atau menganggap satu PASS cukup sebelum kebijakan owner ditetapkan.
+- NEEDS REVISION mengembalikan paket ke antrean revisi Dashboard Trial. Perubahan source/HTML/manifest/answer/rubric/asset menghasilkan versi/hash baru dan membatalkan keputusan PASS lama untuk versi terdampak.
+- Setelah final release, siswa reguler memperoleh akses sesuai class/assignment dan role. Trialer tetap dapat melihat histori trial sesuai hak akses, tetapi tidak dapat mengubah keputusan untuk versi lain.
+
+**Pembagian dashboard dan izin**
+
+| Kapabilitas | Admin/akademik | Guru trial | Siswa trial | Guru reguler | Siswa reguler |
+|---|---:|---:|---:|---:|---:|
+| Melihat seluruh antrean/status trial | Ya | Sesuai penugasan | Sesuai penugasan | Tidak | Tidak |
+| Melihat raw evaluator response/private audit detail | Ya, scope terbatas | Ringkasan yang diperlukan | Tidak | Tidak | Tidak |
+| Mengerjakan HTML trial | Opsional | Ya, jika ditugaskan | Ya, jika ditugaskan | Tidak | Tidak |
+| Memberi keputusan trial PASS/NEEDS REVISION | Kebijakan admin terpisah | Ya, jika reviewer trial | Ya, jika reviewer trial | Tidak | Tidak |
+| Melihat Full Release | Ya | Ya sesuai scope | Ya sesuai scope | Ya sesuai class | Ya sesuai assignment |
+| Mempromosikan ke Full Release | Sistem setelah gate; admin override harus diaudit | Tidak | Tidak | Tidak | Tidak |
+
+**Aturan penting**
+- Automated audit PASS adalah syarat untuk masuk tahap trial, bukan otomatis full release.
+- PASS dari role trial adalah gerbang penerimaan setelah penggunaan nyata; hanya keputusan yang memenuhi policy terkonfigurasi yang dapat memicu promosi final.
+- Tidak ada kewajiban menunggu uji coba siswa sebelum HTML trial pertama tersedia. Urutannya tetap: automated audit/safety gate → trial dashboard → guru/siswa trial mencoba → keputusan PASS/NEEDS REVISION → final release.
+- Tidak ada pemeriksaan manual di luar alur aplikasi yang menjadi prasyarat tersembunyi. Keputusan reviewer trial dilakukan langsung pada dashboard, tercatat, dan dapat diaudit.
+- Dashboard Full Release tidak boleh menampilkan versi HOLD/FAIL/NEEDS REVISION. Dashboard Trial tetap menjadi tempat seluruh versi yang belum final, termasuk status yang belum aman untuk dieksekusi.
+- Status, izin, dan query harus ditegakkan di server/API dan database/RLS, bukan hanya disembunyikan lewat UI.
+
+**Implementasi dan test tambahan**
+- Tambahkan dua route/dashboard pada navigasi aplikasi yang sudah ada, dengan satu model package/version dan satu sumber data.
+- Tambahkan role/capability eksplisit untuk `trial_reviewer` (dapat diberikan kepada guru atau siswa tertentu) tanpa mengasumsikan semua guru/siswa otomatis menjadi reviewer.
+- Tambahkan entitas keputusan trial yang immutable: reviewer actor, reviewer role, package/version/hash, PASS atau NEEDS REVISION, alasan/catatan, evidence/telemetry reference, timestamp, policy version, serta relasi ke revision berikutnya.
+- Definisikan policy konfigurabel untuk reviewer yang diwajibkan dan kondisi promosi; sampai policy disahkan, jangan auto-promote hanya berdasarkan satu respons PASS.
+- Uji role matrix, trial assignment, pembatasan siswa reguler, akses versi lama, konflik keputusan, duplikasi/idempotency, perubahan hash setelah PASS, NEEDS REVISION, dan promosi final.
+- E2E wajib membuktikan paket non-PASS terlihat pada Dashboard Trial; trial reviewer dapat membuka dan memberi keputusan; paket hanya masuk Dashboard Full Release setelah gate PASS terpenuhi; siswa reguler tidak dapat membuka URL/API versi trial secara langsung.
+
+**Status:** keputusan produk ini memperjelas dan menggantikan interpretasi lifecycle pada bagian 10.29 yang menyamakan `trial_released` dengan pelepasan ke seluruh siswa. `trial_available` berarti tersedia hanya bagi role trial; `published` berarti rilis final untuk siswa reguler. Implementasi dua dashboard dan promosi berbasis keputusan trial belum diklaim selesai.
+
+
+#### 10.29.2 — Finalisasi otoritas PASS: production sepenuhnya otomatis; keputusan manusia hanya di aplikasi (owner decision 2026-12-17)
+
+**Keputusan final — mengikat kedua repository dan mengesampingkan ketentuan yang bertentangan di bagian roadmap sebelumnya**
+
+1. cadas-video-production adalah sistem produksi dan audit otomatis. Tidak ada human approval, owner sign-off, academic reviewer sign-off, manual PASS, atau keputusan manusia lain yang menjadi prasyarat untuk menyelesaikan HTML, menjalankan audit, atau mengirim versi ke Dashboard Trial.
+2. Developer yang memiliki akses ke repository production bukan pihak yang berwenang menyatakan materi layak secara akademik. Hak akses repository/developer tidak boleh diterjemahkan menjadi kewenangan approve, reject, atau release materi.
+3. Semua keputusan untuk revisi, menerima PASS dari trial, dan mempromosikan ke rilis final dilakukan di cadas-cara-cerdas, melalui dashboard dan role aplikasi yang ditetapkan. Tidak ada approval workflow paralel di GitHub, file roadmap, CI, atau dashboard production.
+4. Pipeline production wajib tetap menghasilkan HTML dan evidence bundle meskipun temuan audit berstatus HOLD/FAIL. HOLD/FAIL harus dicatat dan ditampilkan, bukan menghentikan proses pembuatan artefak. Aplikasi menerima HTML sebagai kandidat trial, tetapi hanya mengizinkan eksekusi trial jika automatic safety/integrity gate lulus. Dengan demikian, kekurangan kualitas yang perlu diuji/diperbaiki tidak membuat developer menjadi gatekeeper, sementara risiko eksekusi berbahaya tetap diblokir otomatis.
+5. Temuan audit otomatis menjadi informasi dan sinyal untuk revisi, bukan keputusan final manusia dari repo production. Kegagalan teknis yang membuat HTML tidak dapat dibangun harus dilaporkan sebagai build failure yang dapat diperbaiki; jangan menyamarkannya sebagai human approval gate.
+
+**Minimum trial acceptance quorum**
+
+Untuk setiap versi HTML yang akan dipromosikan ke Full Release, aplikasi wajib merekam sekurang-kurangnya:
+- **2 keputusan PASS dari guru trial yang berbeda**, dan
+- **2 keputusan PASS dari siswa trial yang berbeda**.
+
+Keempat keputusan tersebut harus berasal dari akun berbeda yang memiliki role/capability trial sah, benar-benar mengakses/menjalankan versi yang diuji, dan masing-masing memberikan keputusan pada package ID, version, serta artifact hash yang sama. Satu orang tidak boleh memenuhi lebih dari satu slot/quorum dengan akun atau role ganda. Keputusan NEEDS REVISION dari penguji mana pun mengembalikan versi ke revisi; keputusan PASS lama tidak boleh dipakai untuk meloloskan hash versi baru.
+
+Quorum adalah minimum, bukan target maksimum. Policy dapat meminta lebih banyak penguji, tetapi tidak boleh menurunkan minimum 2 guru + 2 siswa tanpa keputusan owner baru yang eksplisit.
+
+**Lifecycle final**
+
+production_build → automated_audit_evidence (PASS | HOLD | FAIL) → application_trial_candidate → automatic_safety_gate → trial_available → trial_testing → (2× teacher PASS + 2× student PASS) → final_release_ready → published
+
+Jalur revisi:
+
+trial_testing → needs_revision → production_revision/build → new immutable version/hash → automated_audit_evidence → application_trial_candidate → trial_available → trial_testing
+
+- Audit PASS otomatis tidak menggantikan quorum trial.
+- Audit HOLD/FAIL tidak menghapus atau menyembunyikan kandidat HTML dari dashboard trial; status dan temuan harus terlihat. Namun automatic safety/integrity failure tetap melarang eksekusi HTML sampai diperbaiki.
+- Hanya versi/hash yang memperoleh quorum lengkap dan lolos seluruh automatic release/security checks dapat dipromosikan ke Full Release.
+- Perubahan artefak sekecil apa pun yang mengubah hash membuat quorum versi sebelumnya tidak berlaku.
+- Aplikasi mencatat identitas penguji, role, bukti bahwa versi dibuka/dicoba, timestamp, keputusan, alasan/catatan, telemetry terkait, policy version, serta audit trail append-only.
+- Admin aplikasi dapat mengelola penugasan dan kebijakan sesuai authorization, tetapi tidak boleh memalsukan keputusan guru/siswa trial atau melewati quorum tanpa mekanisme override yang ditetapkan owner dan tercatat secara eksplisit. Tidak ada developer approval dari production.
+
+**Konsekuensi implementasi lintas-repo**
+
+- cadas-video-production: build/generate HTML, jalankan deterministic checks dan AI audits, simpan raw responses/findings/evidence, buat immutable candidate package, kirim candidate/evidence ke API aplikasi. Jangan menunggu persetujuan manusia. Jangan membuat atau menggunakan status human_approved, owner_signed_off, atau manual_release_approved sebagai build/release prerequisite.
+- cadas-cara-cerdas: menerima candidate/evidence; tampilkan semua kandidat belum final di Dashboard Trial; enforce automatic safety gate untuk eksekusi; kelola trial assignments dan role; kumpulkan minimal 2 guru PASS + 2 siswa PASS; sediakan NEEDS REVISION; promosikan hanya versi/hash yang memenuhi quorum dan automatic final checks ke Dashboard Full Release.
+- Seluruh review/keputusan penguji dilakukan langsung pada UI aplikasi utama. Dashboard production/GitHub hanya boleh menjadi alat developer untuk melihat pipeline dan memperbaiki kode, bukan tempat persetujuan materi.
+- Tambahkan test yang membuktikan production build dan pengiriman kandidat tetap berjalan tanpa human approval; kandidat HOLD/FAIL tetap muncul di trial dashboard; HTML tidak aman tidak dapat dieksekusi; dua guru saja atau dua siswa saja tidak cukup; empat keputusan dari akun yang sama tidak cukup; quorum dari versi/hash lama tidak berlaku untuk versi baru; NEEDS REVISION mengembalikan ke antrean; dan hanya quorum lengkap yang mempromosikan ke Full Release.
+
+**Koreksi terhadap teks roadmap terdahulu:** setiap frasa seperti external re-audit, owner approval, qualified human review, manual sign-off, atau human/owner approval gate pada sisi production bukan lagi acceptance prerequisite untuk HTML trial atau production completion. Audit otomatis wajib tetap dijalankan dan hasilnya wajib disimpan. Keputusan manusia yang diminta owner hanya quorum trial di cadas-cara-cerdas sebagaimana aturan di atas.
+
+**Status:** keputusan kebijakan final sudah ditetapkan; implementasi kode, schema, role, dashboard, ingestion, quorum enforcement, dan E2E masih harus dikerjakan serta dibuktikan. Jangan menyatakan fitur tersedia sebelum exact-head tests dan alur lintas-repo berhasil.
