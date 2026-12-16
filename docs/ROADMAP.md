@@ -1172,3 +1172,81 @@ Mocks/fixtures remain useful for CI but are labelled simulated. Real-provider ac
 - Keep main as the working integration branch under the established single-main policy; use bounded commits and verify CI after code changes.
 
 **Status at this update:** mandatory target and execution contract; not a claim that automation already exists. Real-provider end-to-end automation remains unverified until section G evidence is retained. Immediate next action is inventory and one-session trace in H.1–H.2, not adding architecture before inspecting current implementation.
+
+
+### 10.28 — Multi-model AI Gateway and Learning Creative Director (2026-12-16)
+
+**Purpose**
+
+Extend Section 10.27 from reliable AI-orchestrated execution into coordinated multi-model learning-content direction. This is a refinement of the existing target architecture, not a second orchestrator, production engine, roadmap, or manifest system. The immediate objective remains completing and proving G04; do not expand scope to a general-purpose creative studio before the G04 acceptance gates pass.
+
+#### A. Unified multi-model operating model
+
+- **AI Work Orchestrator:** the single workflow authority for dispatch, dependencies, queues, persisted state, model routing, retries, resume, budgets, and terminal outcomes. It remains governed by Section 10.27.
+- **Learning Creative Director (LCD):** the creative and pedagogical direction capability within the orchestrated workflow. It converts an approved learning brief into a coherent teaching/storytelling and visual plan; it is not a second orchestrator and cannot independently publish, approve academic content, or override deterministic gates.
+- **Gemini Model Gateway:** one centralized, server-side capability for selecting and invoking approved models/adapters by task. It owns model registry/configuration, provider-specific adapters, capability checks, structured input/output validation, usage/cost telemetry, quotas, and approved fallback policy.
+- **CADAS Production Engine:** remains the deterministic execution layer. Reuse existing TTS/Charon, Canva, FFmpeg, storage, queue/workers, YouTube publisher, HTML generator/player, and QA services. Add or change adapters only after inspecting actual implementation and proving a concrete gap.
+- **Gemini models are task specialists, not separate authorities:** reasoning/planning, image generation/editing, video generation, and multimodal/visual QA may use different model families/providers where verified capability and quality justify it. The model gateway selects them; business logic must not scatter model IDs or call provider APIs directly throughout the codebase.
+
+#### B. Learning Creative Director responsibilities
+
+For an academically approved session, LCD should coordinate and maintain:
+1. Learning brief: grade, learner assumptions, objectives, prerequisite knowledge, misconception risks, learning evidence, duration, and delivery constraints, all traceable to canonical curriculum/source documents.
+2. Teaching design: explanation sequence, worked examples, guided practice, independent practice, transfer, checkpoints, hints, feedback, and assessment boundaries.
+3. Creative direction: storytelling approach, visual identity, palette, typography, character/diagram rules, scene composition, motion, narration tone, and accessibility/legibility requirements where relevant.
+4. Storyboard: stable scene IDs, purpose per scene, narration, visual description, source/concept reference, asset requirements, timing, checkpoint, and mapping to the corresponding HTML activity/session.
+5. Model-specific task briefs: validated prompts/structured requests for image, video, narration, and visual-review tasks; prompts must be generated from approved project/session state, not become a new source of truth.
+6. Review and revision proposals: evaluate outputs against explicit pedagogical, factual, visual, brand, and technical criteria; identify the smallest affected scope for correction and request bounded regeneration.
+7. Final recommendation: present a coherent package-level quality report and unresolved exceptions for the applicable human/owner approval gate.
+
+LCD must preserve academic meaning and learner outcomes. It cannot invent curriculum scope, alter approved answers/methods/rubrics, remove required practice, expose teacher-only material, or treat its own review as academic approval.
+
+#### C. Project state, manifest, and revision integrity
+
+- Use the existing Production Manifest, Learning Package Manifest, and Private Assessment Payload boundaries defined in Section 1.4. Do not collapse them into one file or introduce a competing manifest.
+- Extend the appropriate existing production/project manifest with stable project/session/scene/asset IDs, source and approval revisions, creative brief version, storyboard version, model/provider/configuration references, prompt/workflow versions, artifact hashes, QA results, and dependency links.
+- A revision to one scene or asset must identify downstream dependencies and invalidate/regenerate only affected artifacts. Unchanged approved scenes and verified outputs remain immutable and reusable by hash.
+- User-directed changes such as “revise scene 4” or “make the visuals more cinematic” must be represented as scoped change requests. The system must preserve approved unrelated scenes, learning content, asset identities, and mappings unless a dependency requires a documented change.
+- Every revision must be auditable: who/what requested it, scope, before/after versions, affected dependencies, model/configuration used, QA outcome, and approval state.
+- Never let a creative revision silently change canonical source content or the student/teacher data boundary.
+
+#### D. Model registry, routing, and provider verification
+
+- Maintain a versioned registry of approved task-to-model routes. Each entry records provider, exact model identifier, API surface/adapter, lifecycle/availability status, supported modalities, input/output constraints, region/project access where applicable, quota/rate limits, pricing/billing assumptions, and evaluation evidence.
+- Candidate model names in external reference material are leads for verification, not approved production identifiers. Verify exact model IDs, lifecycle status, API route, account/project access, and billing before enabling them. Do not copy speculative or preview model names into production configuration.
+- One Gemini Developer API key may serve multiple models only where the relevant project has access and the API surface supports them. Vertex AI may require a different authentication/configuration path. Keep provider authentication abstracted behind the gateway; never assume one key or adapter works for every provider/model.
+- Keep all keys, OAuth credentials, and provider secrets server-side. Separate development/staging/production credentials and least-privilege scopes. Never expose secrets in browser code, prompts, logs, HTML, or manifests.
+- Route by task quality, capability, latency, cost, quota, reliability, and policy. Use a cheaper/faster model only when its task-specific evaluation meets the acceptance threshold.
+- Fallback routes must be explicitly approved and tested for semantic, pedagogical, voice, visual, and output compatibility. A fallback is not permitted merely because a provider call failed.
+- Record model/provider/configuration and usage metadata for every generated artifact. Model upgrades or route changes require regression evaluation against representative CADAS tasks before production activation.
+
+#### E. Visual and pedagogical QA
+
+- Use multimodal/vision models as assistants for reviewing actual images, scenes, frames, and rendered outputs; retain deterministic checks for dimensions, duration, decode, text/layout constraints, source mapping, IDs, and required metadata.
+- Evaluate visual consistency across scenes (character identity, proportions, palette, typography, diagrams, composition, and continuity) against the approved brief and references.
+- Evaluate learning effectiveness: each scene must serve a stated objective; mathematical notation/diagrams must be correct; narration must agree with the visual; examples and exercises must preserve their distinct teaching functions; checkpoints must test the intended concept.
+- Model-generated QA is advisory evidence. Acceptance requires explicit rubric thresholds, deterministic checks where possible, and qualified human/owner review at the existing approval gates.
+- Do not use image/video generation merely because a model is available. Prefer deterministic CADAS rendering for precise mathematical notation, charts, equations, diagrams, and repeatable instructional animations when it produces more accurate and accessible results.
+
+#### F. Incremental implementation and acceptance
+
+1. Inventory existing orchestration, provider adapters, Gemini configuration, TTS/Charon, Canva, renderer, visual QA, manifests, HTML and YouTube flow. Map each requirement to existing code and evidence; identify duplication and real gaps.
+2. Define the smallest gateway contract and task registry needed by the existing pipeline. Do not create a new orchestration framework if current workers/queue can be extended safely.
+3. Define LCD input/output schemas and a single-session G04 storyboard/creative brief contract tied to canonical academic source and stable scene IDs.
+4. Extend existing manifests and dependency tracking only as needed to preserve scoped revisions and artifact reuse.
+5. Test model routing, schema rejection, unavailable model, quota exhaustion, timeout, invalid output, approved fallback, secret redaction, cost ceilings, and worker restart.
+6. Run one approved G04 session through the existing Section 10.27 end-to-end pilot, including real-provider evidence for any enabled model capability. Verify the final HTML and publication binding, not only intermediate generated assets.
+7. Demonstrate a scoped revision (one scene/asset) without unintended regeneration or modification of unrelated approved content.
+8. Record exact repository commit, model/provider identifiers, configuration version, artifact hashes, tests, real-provider evidence, QA and approval results. Keep simulated and real-provider evidence separate.
+
+**Acceptance gate:** Multi-model/LCD capability is not production-ready until the G04 pilot proves correct task routing, traceable learning/creative direction, consistent scoped revisions, compatible approved fallback behavior, actual artifact QA, secure provider access, cost/quota controls, and the Section 10.27 end-to-end release evidence. A model API call, generated image/video, or mock test alone is insufficient.
+
+**Immediate priority and scope guard**
+
+- First complete the inventory and single-session trace already required by Section 10.27. Add only the smallest missing gateway/LCD capabilities that close verified gaps.
+- Do not begin broad Nano Banana/Veo/3D studio expansion, new product UI, new database architecture, or general-purpose creative tooling before the G04 pilot passes.
+- Do not assume candidate model names or capabilities supplied in an external proposal are current or accessible; verify against current official provider documentation and the actual CADAS project.
+- Keep production implementation and evidence in `saintmi/cadas-video-production`; keep application identity, authorization, learner runtime, and final database/security in `saintmi/cadas-cara-cerdas`.
+- Update this single canonical roadmap with concise evidence-based deltas. No parallel roadmap or duplicate manifest/orchestrator.
+
+**Status at this update:** target architecture refinement only. Multi-model routing and Learning Creative Director implementation are not claimed to exist or be verified. Section 10.27 inventory, one-session trace, and real-provider G04 pilot remain the controlling execution sequence.
