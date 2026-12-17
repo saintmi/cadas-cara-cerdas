@@ -1689,8 +1689,8 @@ The production repository was inspected after the allocation merge. The followin
 **Verification**
 
 - Exact-head PR CI run `50021048080` passed all five jobs: `verify`, `api-container-smoke`, `database-migration-smoke`, `renderer-container-smoke`, and `player-browser-smoke`.
-- Post-merge main CI run `50021305723` is running; verify its final result before marking main green.
-- Application roadmap PR #11 is merged as `a6ebf28a8397683268ae0cb4fc8c59df83fe06a8`; its exact-head CI run `50020416178` passed all four jobs. Post-merge app CI run `50021112845` is still running.
+- Post-merge main CI run `50021305723` passed all five jobs: verify, API container, database migration, renderer container, and player browser.
+- Application roadmap PR #11 is merged as `a6ebf28a8397683268ae0cb4fc8c59df83fe06a8`; its exact-head CI run `50020416178` passed all four jobs. Post-merge app CI run `50021112845` passed all four jobs: learning HTTP API, learning browser E2E, learning intelligence, and validate.
 
 **Remaining storage limitation**
 
