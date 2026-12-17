@@ -309,6 +309,151 @@ function LearningPlayer({ sessionId, onExit }: { sessionId: string; onExit: () =
   );
 }
 
+
+type TrialCandidate = {
+  package_code:string; title:string; package_version_id:string; version:string;
+  package_type:string; publication_status:string; content_sha256:string;
+  automated_audit_status:string|null; automated_audit_evidence:Record<string,unknown>;
+  trial_safety_status:"not_checked"|"safe"|"blocked";
+  teacher_pass_count:number; student_pass_count:number; opened_by_me:boolean; decided_by_me:boolean;
+};
+function TrialDashboard() {
+  const [candidates,setCandidates]=useState<TrialCandidate[]>([]);
+  const [trialRole,setTrialRole]=useState<"trial_teacher"|"trial_student"|null>(null);
+  const [active,setActive]=useState<{id:string;uri:string;hash:string}|null>(null);
+  const trialFrameRef=useRef<HTMLIFrameElement>(null);
+  const [comment,setComment]=useState("");
+  const [notice,setNotice]=useState("");
+  const [busy,setBusy]=useState("");
+  const [available,setAvailable]=useState(false);
+  async function refresh() {
+    try {
+      const result=await api<{trialRole:"trial_teacher"|"trial_student";candidates:TrialCandidate[]}>("/api/packages/trial");
+      setTrialRole(result.trialRole);setCandidates(result.candidates);setAvailable(true);
+    } catch { setAvailable(false); }
+  }
+  useEffect(()=>{void refresh();},[]);
+  useEffect(()=>{
+    const current=active;
+    if(!current)return;
+    const currentUri=current.uri;
+    const currentId=current.id;
+    async function receive(event:MessageEvent) {
+      if(event.source!==trialFrameRef.current?.contentWindow)return;
+      if(!isTrustedLearningOrigin(event.origin,currentUri,window.location.origin))return;
+      if(!event.data||typeof event.data!=="object")return;
+      const message=event.data as Record<string,unknown>;
+      const eventType=message.type==="CADAS_EVENT"&&message.eventType==="question.viewed"?"question.viewed":
+        message.type==="CADAS_SUBMISSION"?"answer.submitted":null;
+      if(!eventType)return;
+      try {
+        await api("/api/packages/trial",{method:"POST",body:JSON.stringify({action:"activity",packageVersionId:currentId,eventType})});
+        setNotice(eventType==="question.viewed"?"Aktivitas membuka soal tercatat. Kirim setidaknya satu jawaban sebelum memberi keputusan.":"Percobaan menjawab tercatat. Anda dapat melanjutkan pengujian sebelum memberi keputusan.");
+      } catch { setNotice("Aktivitas trial belum tercatat. Pastikan HTML mengirim event CADAS yang valid."); }
+    }
+    window.addEventListener("message",receive);
+    return ()=>window.removeEventListener("message",receive);
+  },[active?.id,active?.uri]);
+  async function openCandidate(id:string) {
+    setBusy(id);setNotice("");
+    try {
+      const result=await api<{contentUri:string;artifactSha256:string}>("/api/packages/trial",{method:"POST",body:JSON.stringify({action:"open",packageVersionId:id})});
+      setActive({id,uri:result.contentUri,hash:result.artifactSha256});
+      setNotice("Akses trial tercatat. Silakan uji HTML sampai selesai sebelum memberi keputusan.");
+    } catch(e) {setNotice(e instanceof Error?e.message:"HTML trial tidak dapat dibuka.");}
+    finally {setBusy("");}
+  }
+  async function decide(decision:"pass"|"needs_revision") {
+    if(!active)return;
+    setBusy(active.id);setNotice("");
+    try {
+      const result=await api<{status:string;teacherPassCount:number;studentPassCount:number}>("/api/packages/trial",{
+        method:"POST",body:JSON.stringify({action:"decide",packageVersionId:active.id,decision,comment,findings:[]})
+      });
+      setNotice(decision==="needs_revision"?"Kandidat dikembalikan ke antrean revisi.":"Keputusan PASS tersimpan. Kuorum guru: "+result.teacherPassCount+"/2 · siswa: "+result.studentPassCount+"/2 · status: "+result.status+".");
+      setActive(null);setComment("");await refresh();
+    } catch(e) {setNotice(e instanceof Error?e.message:"Keputusan trial gagal disimpan.");}
+    finally {setBusy("");}
+  }
+  if(!available||!trialRole)return null;
+  return <section className="dashboard-panel package-panel">
+    <h2>Dashboard Latihan Soal Trial</h2>
+    <p className="login-description">Peran trial: {trialRole==="trial_teacher"?"Guru trial":"Siswa trial"}. Buka dan uji HTML sebelum memberi keputusan. Kandidat HOLD/FAIL tetap ditampilkan; eksekusi hanya tersedia jika pemeriksaan keselamatan aplikasi berstatus SAFE.</p>
+    {notice&&<p className="form-message success" role="status">{notice}</p>}
+    {active&&<div className="trial-player">
+      <h3>Uji materi · {active.hash.slice(0,12)}</h3>
+      <iframe ref={trialFrameRef} className="learning-frame" src={active.uri} title="HTML latihan trial" sandbox="allow-scripts allow-forms allow-same-origin allow-presentation" referrerPolicy="no-referrer"/>
+      <label htmlFor="trial-comment">Catatan pengujian</label>
+      <textarea id="trial-comment" value={comment} onChange={e=>setComment(e.target.value)} rows={3} maxLength={4000}/>
+      <div className="button-row">
+        <button className="submit-button" disabled={!!busy} onClick={()=>void decide("pass")}>PASS</button>
+        <button className="secondary-button" disabled={!!busy||!comment.trim()} onClick={()=>void decide("needs_revision")}>NEEDS REVISION</button>
+        <button className="text-button" onClick={()=>setActive(null)}>Tutup</button>
+      </div>
+    </div>}
+    {candidates.length===0?<p className="empty-state">Belum ada kandidat trial.</p>:candidates.map(item=><article className="data-row trial-candidate" key={item.package_version_id}>
+      <div><strong>{item.title}</strong><small>{item.package_code} · v{item.version} · {item.package_type}</small>
+      <small>Audit otomatis: {(item.automated_audit_status??"not_run").toUpperCase()} · Safety gate: {item.trial_safety_status.toUpperCase()}</small>
+      <small>Kuorum PASS: guru {item.teacher_pass_count}/2 · siswa {item.student_pass_count}/2</small><details className="trial-evidence"><summary>Lihat respons evaluator dan evidence audit</summary><pre>{JSON.stringify(item.automated_audit_evidence,null,2)}</pre></details></div>
+      <button className="submit-button" disabled={!!busy||item.trial_safety_status!=="safe"||item.decided_by_me} onClick={()=>void openCandidate(item.package_version_id)}>
+        {item.decided_by_me?"Sudah memberi keputusan":item.trial_safety_status!=="safe"?"Menunggu safety check":busy===item.package_version_id?"Memuat…":"Buka & uji HTML"}
+      </button>
+    </article>)}
+  </section>;
+}
+
+
+function TrialReviewerAdmin() {
+  const [staff,setStaff]=useState<Array<{id:string;display_name:string;role:string}>>([]);
+  const [students,setStudents]=useState<Array<{id:string;display_name:string}>>([]);
+  const [reviewers,setReviewers]=useState<Array<{user_id:string;display_name:string;trial_role:string;enabled:boolean}>>([]);
+  const [userId,setUserId]=useState("");
+  const [trialRole,setTrialRole]=useState<"trial_teacher"|"trial_student">("trial_teacher");
+  const [notice,setNotice]=useState("");
+  const [busy,setBusy]=useState(false);
+  async function refresh() {
+    const [staffResult,studentResult,reviewerResult]=await Promise.all([
+      api<{accounts:Array<{id:string;display_name:string;role:string}>}>("/api/staff"),
+      api<{students:Array<{id:string;display_name:string}>}>("/api/students"),
+      api<{reviewers:typeof reviewers}>("/api/packages/trial-reviewers")
+    ]);
+    setStaff(staffResult.accounts.filter(x=>x.role==="teacher"));
+    setStudents(studentResult.students);
+    setReviewers(reviewerResult.reviewers);
+  }
+  useEffect(()=>{void refresh().catch(()=>setNotice("Daftar reviewer trial belum dapat dimuat."));},[]);
+  const options=trialRole==="trial_teacher"?staff:students;
+  async function assign(event:FormEvent<HTMLFormElement>) {
+    event.preventDefault();setBusy(true);setNotice("");
+    try {
+      await api("/api/packages/trial-reviewers",{method:"POST",body:JSON.stringify({action:"assign",userId,trialRole})});
+      setNotice("Reviewer trial berhasil ditetapkan.");setUserId("");await refresh();
+    } catch(e) {setNotice(e instanceof Error?e.message:"Penetapan reviewer gagal.");}
+    finally {setBusy(false);}
+  }
+  async function disable(id:string) {
+    setBusy(true);setNotice("");
+    try {await api("/api/packages/trial-reviewers",{method:"POST",body:JSON.stringify({action:"disable",userId:id})});await refresh();setNotice("Akses reviewer dinonaktifkan.");}
+    catch {setNotice("Akses reviewer tidak dapat dinonaktifkan.");}
+    finally {setBusy(false);}
+  }
+  return <section className="dashboard-panel">
+    <h2>Penugasan reviewer Trial</h2>
+    <p className="login-description">Tetapkan akun guru dan siswa yang berbeda sebagai reviewer. Satu akun hanya dapat memegang satu peran trial.</p>
+    {notice&&<p className="form-message success" role="status">{notice}</p>}
+    <form onSubmit={assign}>
+      <div className="form-grid">
+        <div><label>Peran trial</label><select value={trialRole} onChange={e=>{setTrialRole(e.target.value as "trial_teacher"|"trial_student");setUserId("");}}><option value="trial_teacher">Guru trial</option><option value="trial_student">Siswa trial</option></select></div>
+        <div><label>Akun</label><select required value={userId} onChange={e=>setUserId(e.target.value)}><option value="">Pilih akun</option>{options.map(x=><option key={x.id} value={x.id}>{x.display_name}</option>)}</select></div>
+      </div>
+      <button className="submit-button" disabled={busy||!userId}>Tetapkan reviewer</button>
+    </form>
+    <div className="package-review-list"><h3>Reviewer terdaftar</h3>
+      {reviewers.length?reviewers.map(x=><article className="data-row" key={x.user_id}><div><strong>{x.display_name}</strong><small>{x.trial_role.replaceAll("_"," ")} · {x.enabled?"aktif":"nonaktif"}</small></div>{x.enabled&&<button className="small-button secondary" disabled={busy} onClick={()=>void disable(x.user_id)}>Nonaktifkan</button>}</article>):<p className="empty-state">Belum ada reviewer trial.</p>}
+    </div>
+  </section>;
+}
+
 function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => void }) {
   const [classes, setClasses] = useState<ClassItem[]>([]);
   const [assignments, setAssignments] = useState<Assignment[]>([]);
@@ -627,6 +772,7 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
            "Kelola pengguna, kelas, paket materi, dan kegiatan belajar."}
         </p>
         {notice && <p className="form-message success">{notice}</p>}
+        {(profile.role === "teacher" || profile.role === "student") && <TrialDashboard />}
         {profile.role === "super_admin" && (
           <section className="dashboard-panel account-settings-panel">
             <h2>Pengaturan akun Super Admin</h2>
@@ -734,6 +880,8 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
             </section>
           </div>
         )}
+
+        {(profile.role === "super_admin" || profile.role === "admin") && <TrialReviewerAdmin />}
 
         {(profile.role === "super_admin" || profile.role === "admin") && (
           <section className="dashboard-panel">

@@ -127,3 +127,24 @@ footer { padding: 22px clamp(24px, 7vw, 104px); border-top: 1px solid #e6ecef; b
 .review-score-input { width: 116px; min-width: 96px; padding: 8px 9px; border: 1px solid #dce5e9; border-radius: 8px; color: #17364a; background: #fff; font: inherit; font-size: 12px; }
 .review-row .row-actions { align-items: center; }
 @media (max-width: 560px) { .review-score-input { width: 100%; } }
+
+
+/* App-owned HTML trial reviewer surface */
+.trial-player { margin: 18px 0; padding: 16px; border: 1px solid #dce6ea; border-radius: 12px; background: #fbfcfd; }
+.trial-player h3 { margin: 0 0 12px; color: #17364a; }
+.trial-player .learning-frame { width: 100%; min-height: 620px; border: 1px solid #dce5e9; border-radius: 8px; background: #fff; }
+.trial-player textarea { display: block; width: 100%; margin: 8px 0 12px; padding: 10px; border: 1px solid #dce5e9; border-radius: 8px; font: inherit; }
+.trial-candidate { gap: 16px; align-items: center; }
+.trial-candidate > div:first-child { min-width: 0; }
+.trial-candidate small { display: block; margin-top: 4px; color: #6d7e87; }
+.button-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.secondary-button { padding: 10px 14px; border: 1px solid #b9c8cf; border-radius: 8px; color: #294556; background: #fff; font: inherit; cursor: pointer; }
+.secondary-button:disabled { opacity: .55; cursor: not-allowed; }
+@media (max-width: 680px) {
+  .trial-candidate { align-items: stretch; flex-direction: column; }
+  .trial-player .learning-frame { min-height: 70vh; }
+}
+
+.trial-evidence { margin-top: 8px; font-size: 12px; }
+.trial-evidence summary { color: #315a70; cursor: pointer; font-weight: 600; }
+.trial-evidence pre { max-height: 280px; overflow: auto; padding: 10px; border-radius: 8px; background: #f1f5f7; color: #334b59; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 11px; }
