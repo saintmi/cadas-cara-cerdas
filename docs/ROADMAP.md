@@ -4,7 +4,7 @@
 **Home / implementation authority:** `saintmi/cadas-cara-cerdas`  
 **Production source authority:** `saintmi/cadas-video-production`  
 **Status:** ACTIVE — dua workstream berjalan paralel; G04 production masih HOLD pada audit akademik/privacy/design dan belum release-ready.  
-**Last reviewed:** 2026-12-16  
+**Last reviewed:** 2026-12-17  
 **Branch policy:** gunakan `main` sebagai working integration branch di kedua repo; tidak membuat long-lived branch atau roadmap tandingan.  
 **Product outcome:** Les CADAS menjadi satu aplikasi pembelajaran di `cadas-cara-cerdas`, memakai materi tervalidasi dari `cadas-video-production`.
 
