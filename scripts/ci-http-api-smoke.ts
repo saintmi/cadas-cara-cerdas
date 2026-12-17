@@ -297,6 +297,14 @@ async function cleanup() {
     await client.query("DELETE FROM cadas.package_competencies WHERE package_version_id=$1", [ids.versionId]);
     await client.query("DELETE FROM cadas.package_versions WHERE id=ANY($1::uuid[])", [[ids.versionId,ids.draftVersionId]]);
     await client.query("DELETE FROM cadas.learning_packages WHERE id=$1", [ids.packageId]);
+    // The fixture competency is unique to this run. Remove every mastery decision
+    // that references it, not only rows keyed by the expected student, so a
+    // stale/trigger-created decision cannot leave the competency FK behind.
+    await client.query("DELETE FROM cadas.mastery_decisions WHERE competency_id=$1 OR student_user_id=$2", [ids.competency, ids.student]);
+    const remainingMasteryReferences = await client.query("SELECT count(*)::int AS count FROM cadas.mastery_decisions WHERE competency_id=$1", [ids.competency]);
+    if (remainingMasteryReferences.rows[0]?.count !== 0) {
+      throw new Error("CI fixture cleanup left mastery_decisions referencing its unique competency.");
+    }
     await client.query("DELETE FROM cadas.competencies WHERE id=$1", [ids.competency]);
     await client.query("DELETE FROM cadas.subjects WHERE id=$1", [ids.subject]);
     await client.query("DELETE FROM cadas.programs WHERE id=$1", [ids.program]);
