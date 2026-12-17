@@ -1546,7 +1546,7 @@ The totals are planning requirements, not completed production counts. TKA is ex
 - G04 has 9 chapters, 12 cycles, 48 total sessions, 36 online sessions, and 12 manual sessions. Existing deterministic backtests reconcile all 36 online IDs and all 12 manual rows across the nine chapters.
 - The existing builder previously emitted a chapter-level \`index.html\` containing multiple online sessions. This is retained as a review preview, but it is not sufficient as the delivery unit.
 - PR #19 in \`cadas-video-production\` adds a separate HTML file for every canonical online session under \`outputs/student-html/sessions/\`, plus \`session-index.json\`, and a deterministic 36-file inventory backtest.
-- The initial PR #19 verify job passed the 36-file backtest. The expanded Chromium test is now checking every standalone session page, including the guided-attempt feedback gate. Do not mark this work complete until the latest exact-head CI run passes all five jobs and the PR is merged.
+- The initial PR #21 verify job passed the 36-file backtest. The expanded Chromium test is now checking every standalone session page, including the guided-attempt feedback gate. Do not mark this work complete until the latest exact-head CI run passes all five jobs and the PR is merged.
 - The 36-file CI output remains a candidate build artifact. It is not yet proof of application ingestion, trial approval, or Full Release.
 
 **Application trial workflow and integration boundary**
@@ -1554,7 +1554,7 @@ The totals are planning requirements, not completed production counts. TKA is ex
 - The app-owned trial-review workflow PR #5 has been merged to \`main\` as commit \`6e51e06e456c7fdd60237eba89218da11160f79b\`. It provides hash-bound reviewer access/decisions, teacher/student quorum, revision handling, and an app-side trial safety gate.
 - Migration \`0022_app_trial_review_workflow.sql\` is code only at this stage. It has not been applied to the live Neon database, and no production deployment is authorized by this roadmap update.
 - The first app trial-workflow slice explicitly does not include the production-service candidate/evidence ingestion endpoint or reviewer-assignment UI. Therefore, production-to-app candidate delivery is not yet end-to-end.
-- The production candidate-generation PR #15 remains open. Its exact-head CI passed after preserving P0/P1 academic severity and allowing hash-bound PASS/REVIEW/FAIL candidate evidence in the render worker. It must not be merged as proof of end-to-end delivery until the app ingestion contract and app-side execution safety boundary are verified together.
+- The production candidate-generation change PR #22 has been merged to production `main` as commit `a0781d981a6c0a50964c9814f14b9b13e156ecbf` after exact-head CI passed all five required checks. It preserves academic P0/P1 severity and allows hash-bound PASS/REVIEW/FAIL pre-render evidence for candidate rendering. This removes human approval from production candidate generation only; it does not make candidates executable or release them to students. End-to-end delivery still requires the app ingestion contract and verified app-side execution safety boundary.
 - Candidate generation and student execution are separate permissions. A candidate with academic P0/P1 or integrity/security findings may be archived for authorized review, but must not become executable by students. The app remains the sole authority for trial decisions and Full Release.
 
 **Completed and pending engineering evidence**
@@ -1562,7 +1562,7 @@ The totals are planning requirements, not completed production counts. TKA is ex
 - Merged in production repo: PR #13 (G04-M01 item-level traceability ledger) and PR #17 (guided feedback requires a non-empty attempt).
 - Merged in application repo: PR #5 (app-owned HTML trial review workflow).
 - Merged in production repo: PR #20 (canonical Mathematics G04–G09 reconciliation audit).
-- Pending exact-head verification: PR #19 (one standalone HTML per G04 online session).
+- Pending exact-head verification: PR #21 (one standalone HTML per G04 online session, including Chromium checks of all 36 session pages).
 - Pending integration: production candidate/evidence ingestion contract, app-side deterministic safety assessment, artifact hash verification, and package registration into the trial workflow.
 - Not yet implemented/proven: one durable content-generation orchestrator that can produce all 240 online HTML units across G04–G09 with independent job state, bounded parallelism, idempotency, resume/retry, per-stage cost telemetry, and isolated failure recovery. The existing render queue is not by itself proof of a content-generation orchestrator.
 - G04-M01 remains academic HOLD. Technical builder/browser success does not close independent academic review, real Charon audio, final media QA, owner approval, or workload validation.
