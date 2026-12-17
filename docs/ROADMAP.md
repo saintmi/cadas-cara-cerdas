@@ -1650,7 +1650,7 @@ The production repository was inspected after the allocation merge. The followin
 - Added a versioned authoring prompt (`prompts/ai/session-draft-g04-v1.md`), strict JSON contract (`scripts/lib/session-draft-contract.mjs`), CLI generator (`scripts/generate-g04-session-draft.mjs`), and contract/CLI tests.
 - Input is bound to the chapter metadata, references, raw-materials, thematic-concept, exact canonical curriculum row, exact delivery-map row, and academic content standard. Source and prompt hashes are retained in the generation manifest.
 - The model receives a student-only raw-materials excerpt; Teacher Test and QA-only raw-material blocks are excluded. Deprecated historical session-map material is excluded from the thematic prompt context.
-- Student lesson JSON and teacher-private assessment JSON are written as separate files under a content-addressed draft directory. The strict contract rejects unknown fields, private answer-key/rubric fields in the student payload, missing O1 teaching stages, unsupported source files, source sections not present in pinned input, incomplete assessment coverage, invalid item IDs, executable markup, and lessons above 60 minutes.
+- Student lesson JSON is written under a content-addressed runtime draft directory (ignored by Git); teacher-private assessment JSON is stored outside the repository in a separately configured protected directory. The strict contract rejects unknown fields, private answer-key/rubric fields in the student payload, missing O1 teaching stages, unsupported source files, source sections not present in pinned input, incomplete assessment coverage, invalid item IDs, executable markup, and lessons above 60 minutes.
 - Draft manifests retain model/request metadata, source/output hashes, token usage, attempts, validation summary, and explicit academic/owner/external-audit holds. Existing content-addressed outputs are not overwritten.
 - The CLI fails closed when no Gemini credential is configured or provider usage metadata is absent. CI tests this no-credential boundary.
 
@@ -1675,4 +1675,28 @@ The production repository was inspected after the allocation merge. The followin
 8. Demonstrate one complete session from source-bound AI draft through HTML candidate and application ingestion/trial before expanding to the 36 G04 online sessions. Expand to G05–G09 only after the G04 batch is measured and repeatable.
 
 **Status:** first G04-M01 O1 AI draft-generation code and mocked/fail-closed CI tests are merged. Real-provider generation, cost governance, durable AI content queue, deterministic HTML compilation of the draft, app ingestion, academic approval, and student trial remain open. Do not call the AI content factory complete.
+
+### 10.32 — Teacher-private assessment storage hardening (2026-12-17)
+
+**Security correction merged**
+
+- Production PR #28 is merged to `saintmi/cadas-video-production/main` as `cc9906973b0854f8b6d612fcec6894dafbe8d9da`.
+- This is a required correction to the first G04 AI draft slice: teacher-private assessment JSON must never be written into the public repository working tree.
+- The generator now requires `CADAS_PRIVATE_ASSESSMENT_DIR` before any Gemini request, resolves the real path (including symlinks), rejects paths inside the repository, and requires the target directory to deny group/other access (mode 0700). Private files are created with mode 0600.
+- Only the opaque private filename and SHA-256 are recorded in the repository-side generation manifest. The private JSON is stored outside the repository. Generated student draft runtime files are ignored by Git until reviewed and intentionally promoted.
+- The environment template documents the required setting. CI tests cover missing private storage and repository-internal paths; no real provider call is made by these tests.
+
+**Verification**
+
+- Exact-head PR CI run `50021048080` passed all five jobs: `verify`, `api-container-smoke`, `database-migration-smoke`, `renderer-container-smoke`, and `player-browser-smoke`.
+- Post-merge main CI run `50021305723` passed all five jobs: verify, API container, database migration, renderer container, and player browser.
+- Application roadmap PR #11 is merged as `a6ebf28a8397683268ae0cb4fc8c59df83fe06a8`; its exact-head CI run `50020416178` passed all four jobs. Post-merge app CI run `50021112845` passed all four jobs: learning HTTP API, learning browser E2E, learning intelligence, and validate.
+
+**Remaining storage limitation**
+
+- This is a protected external local directory boundary, not yet encrypted object storage, a durable multi-host private artifact service, or a production secret-management design. Do not use a shared/public filesystem or a directory with permissive permissions.
+- Real Gemini generation remains unrun. The owner must provision and verify an authorized API credential, quota/budget, and a protected private assessment path before the first real pilot.
+- No academic approval, app ingestion, student release, production deployment, or live database migration is implied.
+
+**Status:** private answer-key storage is now separated from the public repository and CI-tested. Real-provider generation, monetary cost governance, durable multi-host content queue, deterministic HTML compilation, application ingestion/trial, and academic approval remain open.
 
