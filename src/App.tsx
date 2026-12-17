@@ -372,7 +372,7 @@ function TrialDashboard() {
     {candidates.length===0?<p className="empty-state">Belum ada kandidat trial.</p>:candidates.map(item=><article className="data-row trial-candidate" key={item.package_version_id}>
       <div><strong>{item.title}</strong><small>{item.package_code} · v{item.version} · {item.package_type}</small>
       <small>Audit otomatis: {(item.automated_audit_status??"not_run").toUpperCase()} · Safety gate: {item.trial_safety_status.toUpperCase()}</small>
-      <small>Kuorum PASS: guru {item.teacher_pass_count}/2 · siswa {item.student_pass_count}/2</small></div>
+      <small>Kuorum PASS: guru {item.teacher_pass_count}/2 · siswa {item.student_pass_count}/2</small><details className="trial-evidence"><summary>Lihat respons evaluator dan evidence audit</summary><pre>{JSON.stringify(item.automated_audit_evidence,null,2)}</pre></details></div>
       <button className="submit-button" disabled={!!busy||item.trial_safety_status!=="safe"||item.decided_by_me} onClick={()=>void openCandidate(item.package_version_id)}>
         {item.decided_by_me?"Sudah memberi keputusan":item.trial_safety_status!=="safe"?"Menunggu safety check":busy===item.package_version_id?"Memuat…":"Buka & uji HTML"}
       </button>
