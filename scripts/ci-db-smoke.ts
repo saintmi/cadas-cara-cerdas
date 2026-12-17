@@ -98,11 +98,18 @@ try {
       row.can_select !== true || row.can_insert !== true || row.can_delete !== false)) {
     throw new Error("Trial review tables must enforce FORCE RLS, allow scoped select/insert, and deny delete.");
   }
-  const quorumFunction = await client.query(
-    "SELECT to_regprocedure('cadas.package_trial_quorum(uuid,text)') IS NOT NULL AS exists",
+  const trialDecisionColumns = await client.query(
+    `SELECT
+       has_column_privilege('cadas_app_runtime','cadas.package_trial_decisions','reviewer_user_id','SELECT') AS can_count_distinct,
+       has_column_privilege('cadas_app_runtime','cadas.package_trial_decisions','decision','SELECT') AS can_read_decision,
+       has_column_privilege('cadas_app_runtime','cadas.package_trial_decisions','findings','SELECT') AS can_read_findings,
+       has_column_privilege('cadas_app_runtime','cadas.package_trial_decisions','comment','SELECT') AS can_read_comments`,
   );
-  if (quorumFunction.rows[0].exists !== true) {
-    throw new Error("Hash-bound trial quorum aggregate is missing.");
+  if (trialDecisionColumns.rows[0].can_count_distinct !== true ||
+      trialDecisionColumns.rows[0].can_read_decision !== true ||
+      trialDecisionColumns.rows[0].can_read_findings !== false ||
+      trialDecisionColumns.rows[0].can_read_comments !== false) {
+    throw new Error("Trial decision visibility must expose quorum columns only, not peer findings or comments.");
   }
 
   const unprotected = await client.query(
