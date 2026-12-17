@@ -1554,13 +1554,14 @@ The totals are planning requirements, not completed production counts. TKA is ex
 - The app-owned trial-review workflow PR #5 has been merged to \`main\` as commit \`6e51e06e456c7fdd60237eba89218da11160f79b\`. It provides hash-bound reviewer access/decisions, teacher/student quorum, revision handling, and an app-side trial safety gate.
 - Migration \`0022_app_trial_review_workflow.sql\` is code only at this stage. It has not been applied to the live Neon database, and no production deployment is authorized by this roadmap update.
 - The first app trial-workflow slice explicitly does not include the production-service candidate/evidence ingestion endpoint or reviewer-assignment UI. Therefore, production-to-app candidate delivery is not yet end-to-end.
+- The existing app upload endpoint requires a canonical `cadas-manifest` (schema 1.0) embedded in the HTML and rejects private answer-key fields in that manifest. The current G04 standalone HTML builder does not yet emit this app contract, and upload currently returns a blob URI/hash rather than registering a `trial_available` package version. A production-to-app adapter must map each session into the canonical manifest, preserve the student/teacher assessment boundary, verify the artifact hash, and register candidate evidence; simply POSTing the current HTML is not a valid integration.
 - The production candidate-generation change PR #22 has been merged to production `main` as commit `a0781d981a6c0a50964c9814f14b9b13e156ecbf` after exact-head CI passed all five required checks. It preserves academic P0/P1 severity and allows hash-bound PASS/REVIEW/FAIL pre-render evidence for candidate rendering. This removes human approval from production candidate generation only; it does not make candidates executable or release them to students. End-to-end delivery still requires the app ingestion contract and verified app-side execution safety boundary.
 - Candidate generation and student execution are separate permissions. A candidate with academic P0/P1 or integrity/security findings may be archived for authorized review, but must not become executable by students. The app remains the sole authority for trial decisions and Full Release.
 
 **Completed and pending engineering evidence**
 
 - Merged in production repo: PR #13 (G04-M01 item-level traceability ledger) and PR #17 (guided feedback requires a non-empty attempt).
-- Merged in application repo: PR #5 (app-owned HTML trial review workflow).
+- Merged in application repo: PR #5 (app-owned HTML trial review workflow) and PR #7 (CI fixture cleanup for mastery-decision references); main CI passed after PR #7.
 - Merged in production repo: PR #20 (canonical Mathematics G04–G09 reconciliation audit).
 - Pending exact-head verification: PR #23 (one standalone HTML per G04 online session, including Chromium checks of all 36 session pages).
 - Pending integration: production candidate/evidence ingestion contract, app-side deterministic safety assessment, artifact hash verification, and package registration into the trial workflow.
