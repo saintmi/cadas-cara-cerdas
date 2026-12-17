@@ -1739,3 +1739,40 @@ The production repository was inspected after the allocation merge. The followin
 
 **Status:** source-bound AI JSON draft generator and private answer-key boundary are merged; deterministic student-only HTML candidate compiler is now merged and CI-tested. The end-to-end AI content factory is not complete. Real-provider generation, cost governance, durable queue, app ingestion/trial, academic approval, and release remain open.
 
+
+
+### 10.34 — Video engine adoption: HyperFrames primary + Chalkboard mathematics specialist (2026-12-17)
+
+**Owner decision accepted:** adopt an existing production-oriented video engine rather than building another general-purpose renderer. Canva remains the editable visual-authoring layer; CADAS owns immutable exports, scene manifests, narration, render orchestration, QA, and final artifacts.
+
+**Locked architecture**
+- **HyperFrames** is the primary final composition/render engine (HTML/CSS/JS/media to deterministic MP4; Apache-2.0). It assembles Canva exports, animated scene elements, Charon narration, captions, transitions, branding, and final timeline. Pin a tested release; do not float production to latest.
+- **Chalkboard** is an optional mathematics-scene specialist (MIT; Manim-based). It is not the master compositor and is not enabled as a required runtime until provider/narrator/timing constraints are resolved.
+- **CADAS Voice Studio / Charon** remains the authoritative narration source. Never silently replace it with Chalkboard's native narrator.
+- Existing CADAS FFmpeg render worker, durable queue, storage, checksums, pre-render validation and post-render audit remain in place. Add engine adapters behind this infrastructure; do not create a second queue or bypass manifest/lease/audit.
+- Canva remains the design source for character sheets, reusable characters, backgrounds, props, diagrams, title cards, and thumbnails. Its transient thumbnails are not production media.
+
+**Important compatibility finding**
+- HyperFrames documents a local CLI/Studio, reusable component catalog, composition runtime and Apache-2.0 license; it is the best primary composition candidate.
+- Chalkboard documents a self-hosted Manim pipeline with design tokens/templates, script/fact-check/layout checks, visual QA and checkpointed runs. Its documented pipeline is coupled to Anthropic Claude and its own supported narrator backends. It is therefore not yet a plug-and-play Gemini + Charon replacement. Use only in a controlled pilot until external Charon audio/timing and approved provider routing are proven.
+- Canva adapter currently normalizes design metadata and page thumbnails; this is not equivalent to production export/download. A real export adapter, immutable object-storage copy, page mapping and SHA-256 verification are required.
+
+**Execution sequence**
+1. Extend Canva integration from metadata/thumbnail evidence to immutable export acquisition and checksum registration; never render expiring thumbnails.
+2. Add engine-neutral scene manifest fields and deterministic routing. HyperFrames is default for character/story/diagram/mixed scenes and final assembly; Chalkboard/Manim is eligible only for mathematical scenes after preflight.
+3. Build a dedicated HyperFrames renderer container/adapter and synthetic integration tests. Pin Node/CLI/FFmpeg versions and enforce work-root isolation, no shell interpolation, timeout/cancellation, bounded concurrency and immutable artifacts.
+4. Build a Chalkboard adapter as an optional isolated service. Do not let its Anthropic dependency bypass CADAS model/provider governance, usage accounting, budgets or key restrictions.
+5. Keep Charon audio authoritative. Add phrase/word alignment sidecar and verify cue-to-audio drift; until then, Chalkboard native narration sync is comparison-only.
+6. Produce a G04-M01 controlled vertical slice and at least 10 representative scenes. Compare legacy FFmpeg, HyperFrames and Chalkboard/Manim where compatible using identical frozen source, Canva asset exports and Charon audio.
+7. Enable batch use only after reproducibility, media QA, visual review, timing, cost, throughput and retry evidence pass. No renderer PASS implies academic approval, application trial PASS or Full Release.
+
+**Acceptance targets**
+- At least 80% of recurring scene patterns can be generated from versioned templates and approved asset packs without bespoke scene coding.
+- 100% exact math/text/answer correctness under deterministic checks.
+- 100% asset provenance: Canva export/design/page IDs, export format/dimensions, SHA-256, and source version are recorded.
+- Audio/video duration and subtitle/cue alignment pass configured tolerances; no silent truncation or time stretching.
+- Re-render from the same immutable manifest and pinned engine version is deterministic within the documented codec tolerance.
+- Queue failure isolation, retry/resume, cancellation and dead-letter behavior are covered by tests.
+- Production activation remains HOLD until the pilot and operational security checks pass.
+
+**Scope boundary:** this decision improves the video-production subsystem only. It does not change curriculum scope, academic source authority, the candidate-first HTML handoff sequence, application trial/quorum, or Full Release authority. The current G04-M01 academic and provider execution holds remain in force.
