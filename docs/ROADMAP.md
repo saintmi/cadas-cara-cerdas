@@ -1565,7 +1565,8 @@ The totals are planning requirements, not completed production counts. TKA is ex
 - Merged in production repo: PR #20 (canonical Mathematics G04–G09 reconciliation audit) and PR #23 (one standalone HTML per G04 online session with all-36-page Chromium evidence).
 - Pending integration: convert the verified 36-file G04 candidate artifact into the app's canonical package/assessment contract and register hash-bound candidates for trial.
 - Pending integration: production candidate/evidence ingestion contract, app-side deterministic safety assessment, artifact hash verification, and package registration into the trial workflow.
-- Not yet implemented/proven: one durable content-generation orchestrator that can produce all 240 online HTML units across G04–G09 with independent job state, bounded parallelism, idempotency, resume/retry, per-stage cost telemetry, and isolated failure recovery. The existing render queue is not by itself proof of a content-generation orchestrator.
+- PR #24 in `cadas-video-production` adds the first G04 HTML build-stage orchestrator: bounded parallel chapter jobs, source fingerprints, output hashes, persistent-workspace state, retry, resume, failure isolation, idempotent skip, and a deterministic HTML-stage cost record. Its exact-head CI is still pending. This is a filesystem-backed single-workspace runner, not a distributed PostgreSQL content queue.
+- Not yet implemented/proven: the distributed content-generation orchestrator across all 240 online HTML units, AI raw-material authoring, model/key routing, token/cost accounting, and durable multi-host scheduling. The existing video render queue is not by itself proof of this content-generation pipeline.
 - G04-M01 remains academic HOLD. Technical builder/browser success does not close independent academic review, real Charon audio, final media QA, owner approval, or workload validation.
 
 **Immediate execution order**
