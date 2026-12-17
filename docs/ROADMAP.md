@@ -1641,3 +1641,38 @@ The production repository was inspected after the allocation merge. The followin
 
 **Status:** Allocation reconciliation is merged and both repository CI runs are green. The AI authoring queue and content-generation workflow remain unimplemented/unverified. This is the next P0 engineering task; no production deployment or live database migration is authorized.
 
+### 10.31 — G04 AI session-draft vertical slice merged (2026-12-17)
+
+**Implementation merged**
+
+- Production PR #27 is merged to `saintmi/cadas-video-production/main` as `d91bbddaadca30f16f6115ef21bbb986e3d25be1`.
+- The first AI authoring vertical slice is deliberately restricted to `G04-M01 / M01-C1-O1`; it is not yet a general G04–G09 generator.
+- Added a versioned authoring prompt (`prompts/ai/session-draft-g04-v1.md`), strict JSON contract (`scripts/lib/session-draft-contract.mjs`), CLI generator (`scripts/generate-g04-session-draft.mjs`), and contract/CLI tests.
+- Input is bound to the chapter metadata, references, raw-materials, thematic-concept, exact canonical curriculum row, exact delivery-map row, and academic content standard. Source and prompt hashes are retained in the generation manifest.
+- The model receives a student-only raw-materials excerpt; Teacher Test and QA-only raw-material blocks are excluded. Deprecated historical session-map material is excluded from the thematic prompt context.
+- Student lesson JSON and teacher-private assessment JSON are written as separate files under a content-addressed draft directory. The strict contract rejects unknown fields, private answer-key/rubric fields in the student payload, missing O1 teaching stages, unsupported source files, source sections not present in pinned input, incomplete assessment coverage, invalid item IDs, executable markup, and lessons above 60 minutes.
+- Draft manifests retain model/request metadata, source/output hashes, token usage, attempts, validation summary, and explicit academic/owner/external-audit holds. Existing content-addressed outputs are not overwritten.
+- The CLI fails closed when no Gemini credential is configured or provider usage metadata is absent. CI tests this no-credential boundary.
+
+**CI evidence and limits**
+
+- Exact-head PR CI run `50020012672` passed all five jobs: `verify`, `api-container-smoke`, `database-migration-smoke`, `renderer-container-smoke`, and `player-browser-smoke`.
+- The production main-branch post-merge CI run is `50020277987`; verify its final conclusion before treating the merged main head as CI-green.
+- No real Gemini generation was executed. The implementation has not yet demonstrated live-provider authentication, actual output quality, quota behavior, cost per accepted session, or measured throughput.
+- Monetary cost estimation is not configured; the manifest explicitly records `estimatedCostUsd: null` and `costPolicy: NOT_CONFIGURED_FOR_PRODUCTION`. Token ceilings are only an initial guard, not a complete budget system.
+- This vertical slice emits structured draft JSON only. It does not yet compile the draft into the integrated student HTML, use a durable multi-host AI content queue, register artifacts in the production DB, ingest into the learning app, or initiate teacher/student trial.
+- No chapter is academically approved by this change. G04-M01 remains on its existing academic/source hold. No production deployment or live database migration was performed.
+
+**Next P0 work**
+
+1. Verify post-merge production CI run `50020277987`.
+2. Add deterministic fixture tests for source-section alignment and ensure all private-source exclusions remain enforced as the authoring prompt evolves.
+3. Add a reviewed, reproducible cost model and per-run budget ceiling using provider usage/pricing data; retain hard stop behavior for quota exhaustion and do not rotate credentials to bypass quota.
+4. Configure one owner-authorized Gemini credential for the production project, verify API restriction/project ownership/quota and run one controlled G04-M01 O1 generation. Keep output in draft status and inspect exact source/output hashes.
+5. Add an independent academic evaluation step and qualified human review; model self-critique is not independent academic approval.
+6. Compile the accepted lesson JSON through a deterministic allowlisted template, keeping private assessment payload separate. Run HTML privacy, functional and Chromium checks.
+7. Define the durable AI content-job lifecycle separately from `render_jobs`: idempotency key, source fingerprint, bounded concurrency, lease/heartbeat, retries, restart recovery, dead-letter, usage/cost telemetry, and per-session artifact registry.
+8. Demonstrate one complete session from source-bound AI draft through HTML candidate and application ingestion/trial before expanding to the 36 G04 online sessions. Expand to G05–G09 only after the G04 batch is measured and repeatable.
+
+**Status:** first G04-M01 O1 AI draft-generation code and mocked/fail-closed CI tests are merged. Real-provider generation, cost governance, durable AI content queue, deterministic HTML compilation of the draft, app ingestion, academic approval, and student trial remain open. Do not call the AI content factory complete.
+
