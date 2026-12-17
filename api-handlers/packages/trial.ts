@@ -109,11 +109,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (row.trial_safety_status !== "safe") {
       return res.status(423).json({ error: "trial_execution_blocked_by_safety_gate" });
     }
-    const access = await client.query(
-      `SELECT 1 FROM cadas.package_trial_access
-        WHERE package_version_id=$1 AND reviewer_user_id=$2 AND artifact_sha256=$3`,
-      [row.id, actor.appUserId, hash],
-    );
     const activity = await client.query(
       `SELECT question_viewed_count,answer_submission_count
          FROM cadas.package_trial_access
