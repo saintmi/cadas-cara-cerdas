@@ -31,6 +31,9 @@ CREATE TABLE IF NOT EXISTS cadas.package_trial_access (
   opened_at timestamptz NOT NULL DEFAULT now(),
   last_seen_at timestamptz NOT NULL DEFAULT now(),
   open_count integer NOT NULL DEFAULT 1 CHECK (open_count > 0),
+  question_viewed_count integer NOT NULL DEFAULT 0 CHECK (question_viewed_count >= 0),
+  answer_submission_count integer NOT NULL DEFAULT 0 CHECK (answer_submission_count >= 0),
+  tried_at timestamptz,
   UNIQUE (package_version_id, reviewer_user_id, artifact_sha256)
 );
 
