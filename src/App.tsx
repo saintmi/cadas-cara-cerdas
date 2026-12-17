@@ -380,6 +380,58 @@ function TrialDashboard() {
   </section>;
 }
 
+
+function TrialReviewerAdmin() {
+  const [staff,setStaff]=useState<Array<{id:string;display_name:string;role:string}>>([]);
+  const [students,setStudents]=useState<Array<{id:string;display_name:string}>>([]);
+  const [reviewers,setReviewers]=useState<Array<{user_id:string;display_name:string;trial_role:string;enabled:boolean}>>([]);
+  const [userId,setUserId]=useState("");
+  const [trialRole,setTrialRole]=useState<"trial_teacher"|"trial_student">("trial_teacher");
+  const [notice,setNotice]=useState("");
+  const [busy,setBusy]=useState(false);
+  async function refresh() {
+    const [staffResult,studentResult,reviewerResult]=await Promise.all([
+      api<{accounts:Array<{id:string;display_name:string;role:string}>}>("/api/staff"),
+      api<{students:Array<{id:string;display_name:string}>}>("/api/students"),
+      api<{reviewers:typeof reviewers}>("/api/packages/trial-reviewers")
+    ]);
+    setStaff(staffResult.accounts.filter(x=>x.role==="teacher"));
+    setStudents(studentResult.students);
+    setReviewers(reviewerResult.reviewers);
+  }
+  useEffect(()=>{void refresh().catch(()=>setNotice("Daftar reviewer trial belum dapat dimuat."));},[]);
+  const options=trialRole==="trial_teacher"?staff:students;
+  async function assign(event:FormEvent<HTMLFormElement>) {
+    event.preventDefault();setBusy(true);setNotice("");
+    try {
+      await api("/api/packages/trial-reviewers",{method:"POST",body:JSON.stringify({action:"assign",userId,trialRole})});
+      setNotice("Reviewer trial berhasil ditetapkan.");setUserId("");await refresh();
+    } catch(e) {setNotice(e instanceof Error?e.message:"Penetapan reviewer gagal.");}
+    finally {setBusy(false);}
+  }
+  async function disable(id:string) {
+    setBusy(true);setNotice("");
+    try {await api("/api/packages/trial-reviewers",{method:"POST",body:JSON.stringify({action:"disable",userId:id})});await refresh();setNotice("Akses reviewer dinonaktifkan.");}
+    catch {setNotice("Akses reviewer tidak dapat dinonaktifkan.");}
+    finally {setBusy(false);}
+  }
+  return <section className="dashboard-panel">
+    <h2>Penugasan reviewer Trial</h2>
+    <p className="login-description">Tetapkan akun guru dan siswa yang berbeda sebagai reviewer. Satu akun hanya dapat memegang satu peran trial.</p>
+    {notice&&<p className="form-message success" role="status">{notice}</p>}
+    <form onSubmit={assign}>
+      <div className="form-grid">
+        <div><label>Peran trial</label><select value={trialRole} onChange={e=>{setTrialRole(e.target.value as "trial_teacher"|"trial_student");setUserId("");}}><option value="trial_teacher">Guru trial</option><option value="trial_student">Siswa trial</option></select></div>
+        <div><label>Akun</label><select required value={userId} onChange={e=>setUserId(e.target.value)}><option value="">Pilih akun</option>{options.map(x=><option key={x.id} value={x.id}>{x.display_name}</option>)}</select></div>
+      </div>
+      <button className="submit-button" disabled={busy||!userId}>Tetapkan reviewer</button>
+    </form>
+    <div className="package-review-list"><h3>Reviewer terdaftar</h3>
+      {reviewers.length?reviewers.map(x=><article className="data-row" key={x.user_id}><div><strong>{x.display_name}</strong><small>{x.trial_role.replaceAll("_"," ")} · {x.enabled?"aktif":"nonaktif"}</small></div>{x.enabled&&<button className="small-button secondary" disabled={busy} onClick={()=>void disable(x.user_id)}>Nonaktifkan</button>}</article>):<p className="empty-state">Belum ada reviewer trial.</p>}
+    </div>
+  </section>;
+}
+
 function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => void }) {
   const [classes, setClasses] = useState<ClassItem[]>([]);
   const [assignments, setAssignments] = useState<Assignment[]>([]);
@@ -806,6 +858,8 @@ function Dashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => 
             </section>
           </div>
         )}
+
+        {(profile.role === "super_admin" || profile.role === "admin") && <TrialReviewerAdmin />}
 
         {(profile.role === "super_admin" || profile.role === "admin") && (
           <section className="dashboard-panel">
