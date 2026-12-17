@@ -43,8 +43,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
                 pv.content_uri, pv.content_sha256, pv.automated_audit_status,
                 pv.automated_audit_evidence, pv.trial_safety_status,
                 pv.trial_available_at,
-                (SELECT q.teacher_pass_count FROM cadas.package_trial_quorum(pv.id,pv.content_sha256) q) AS teacher_pass_count,
-                (SELECT q.student_pass_count FROM cadas.package_trial_quorum(pv.id,pv.content_sha256) q) AS student_pass_count,
+                (SELECT count(DISTINCT d.reviewer_user_id)::int FROM cadas.package_trial_decisions d WHERE d.package_version_id=pv.id AND lower(d.artifact_sha256)=lower(pv.content_sha256) AND d.decision='pass' AND d.trial_role='trial_teacher') AS teacher_pass_count,
+                (SELECT count(DISTINCT d.reviewer_user_id)::int FROM cadas.package_trial_decisions d WHERE d.package_version_id=pv.id AND lower(d.artifact_sha256)=lower(pv.content_sha256) AND d.decision='pass' AND d.trial_role='trial_student') AS student_pass_count,
                 EXISTS (SELECT 1 FROM cadas.package_trial_access a
                          WHERE a.package_version_id=pv.id
                            AND a.reviewer_user_id=$1
@@ -126,7 +126,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     const quorum = await client.query(
-      `SELECT * FROM cadas.package_trial_quorum($1,$2)`,
+      `SELECT count(DISTINCT reviewer_user_id) FILTER (WHERE trial_role='trial_teacher' AND decision='pass')::int AS teacher_pass_count,
+              count(DISTINCT reviewer_user_id) FILTER (WHERE trial_role='trial_student' AND decision='pass')::int AS student_pass_count,
+              count(*) FILTER (WHERE decision='needs_revision')::int AS revision_count
+         FROM cadas.package_trial_decisions WHERE package_version_id=$1 AND lower(artifact_sha256)=lower($2)`,
       [row.id, hash],
     );
     const counts = quorum.rows[0];
