@@ -118,7 +118,7 @@ Pekerjaan hanya boleh memblokir repo lain jika benar-benar membutuhkan artefak a
 4. **P3 Scale:** bounded parallel processing within provider quotas; measure throughput/cost; prove idempotency, resume and failure recovery.
 5. **P4 Continuous production:** enqueue remaining mapped chapters in batches; reconcile expected/generated/QA/handoff counts and keep revision queues moving.
 
-Acceptance: one command/workflow enqueues a complete mapped batch; no manual per-session copy/paste; duplicate runs do not duplicate artifacts; partial failures resume; QA HOLD/FAIL still produce safe candidate packages; every HTML has hash-bound manifest/evidence; batch report reconciles expected vs generated vs handed-off sessions. Do not call automation production-scalable until all 36 G04 online sessions pass this workflow.
+Acceptance: one command/workflow enqueues a complete mapped batch; no manual per-session copy/paste; duplicate runs do not duplicate artifacts; partial failures resume; QA HOLD/FAIL still produce safe candidate packages; every HTML has hash-bound manifest/evidence; batch report reconciles expected vs generated vs handed-off sessions. Do not call automation production-scalable until all 36 G04 online sessions pass this workflow; do not call Mathematics grades 4–9 scalable until every mapped grade has reconciled batch evidence.
 
 #### Status faktual
 - Existing repo has G04-specific build/backtest scripts and a durable video render worker. This does **not** prove a generic chapter-session queue/orchestrator or multi-subject material automation is complete.
@@ -126,9 +126,26 @@ Acceptance: one command/workflow enqueues a complete mapped batch; no manual per
 - Canonical Mathematics planning gives G04 9 chapters, 12 cycles, 48 total sessions and 36 online HTML sessions. Other subject totals remain unverified until their own mappings are pinned.
 - Do not let app trial or Full Release delay P0–P4.
 
+### 0.3.2.1 — Keputusan prioritas cakupan awal: Matematika kelas 4–9
+
+**KEPUTUSAN OWNER — menjadi prioritas implementasi dan verifikasi pertama.**
+
+Untuk tahap otomatisasi awal, fokus hanya pada **Matematika kelas 4, 5, 6, 7, 8, dan 9**. Empat kelas alasan operasional: ritme verifikasi akademik, struktur jawaban, pemeriksaan perhitungan, dan pola validasi Matematika relatif lebih seragam sehingga pipeline dapat distandardisasi dan dibuktikan terlebih dahulu.
+
+Konsekuensi pelaksanaan:
+
+1. P0–P4 otomatisasi pada Section 0.3.2 dikerjakan untuk Matematika kelas 4–9 terlebih dahulu. P1 dimulai dari G04 sebagai vertical slice, lalu diperluas bertahap ke G05–G09 setelah pola verifikasi dan produksi terbukti.
+2. Jangan menambahkan Bahasa Indonesia, IPA, atau Bahasa Inggris ke antrean produksi awal, batch automation, atau target acceptance awal. Ketiganya tetap berada dalam visi jangka panjang, tetapi ditunda sampai fondasi Matematika kelas 4–9 stabil dan terukur.
+3. Jangan menganggap validator Matematika dapat langsung dipakai untuk mapel lain. Setelah fase Matematika, setiap mapel memerlukan mapping, validator akademik, dan acceptance criteria sendiri.
+4. Unit kerja dan bukti tetap per chapter-session. Keberhasilan satu kelas atau satu bab tidak otomatis membuktikan skala kelas 4–9; laporan harus menunjukkan coverage dan hasil tiap kelas.
+5. Target cakupan awal adalah seluruh mapping Matematika kelas 4–9 yang telah dikonfirmasi dari dokumen kanonis. Jangan mengarang jumlah bab/sesi kelas 5–9 sebelum mapping masing-masing diperiksa dan dipin.
+6. Perubahan prioritas ini mengubah urutan eksekusi, bukan menghapus sasaran multi-mapel dari visi produk.
+
+**Urutan perluasan:** G04 vertical slice → Matematika G04 lengkap → G05 → G06 → G07 → G08 → G09 (dapat diparalelkan setelah bukti keseragaman validator dan kapasitas batch tersedia) → baru evaluasi onboarding mapel berikutnya.
+
 ### 0.3.3 — Rancangan utama arsitektur aplikasi: CADAS Automated Learning Content Factory
 
-Bagian ini adalah **arah pembangunan utama aplikasi CADAS**, bukan eksperimen tambahan. Aplikasi harus berkembang dari sekadar tempat menampilkan materi menjadi sistem produksi, validasi, distribusi, dan pengelolaan pembelajaran yang dapat menghasilkan materi secara terus-menerus. Sasaran cakupan: **4 mata pelajaran × kelas 4–9** (Matematika, Bahasa Indonesia, IPA, Bahasa Inggris). Sistem tidak boleh membutuhkan pengawalan manual owner untuk setiap bab/sesi.
+Bagian ini adalah **arah pembangunan utama aplikasi CADAS**, bukan eksperimen tambahan. Aplikasi harus berkembang dari sekadar tempat menampilkan materi menjadi sistem produksi, validasi, distribusi, dan pengelolaan pembelajaran yang dapat menghasilkan materi secara terus-menerus. Sasaran produk jangka panjang tetap 4 mata pelajaran × kelas 4–9. **Prioritas implementasi awal dikunci hanya Matematika kelas 4–9** sesuai Section 0.3.2.1; Bahasa Indonesia, IPA, dan Bahasa Inggris ditunda sampai fondasi Matematika terbukti. Sistem tidak boleh membutuhkan pengawalan manual owner untuk setiap bab/sesi.
 
 #### A. Prinsip desain yang tidak boleh dilanggar
 
