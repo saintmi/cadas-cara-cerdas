@@ -144,3 +144,7 @@ footer { padding: 22px clamp(24px, 7vw, 104px); border-top: 1px solid #e6ecef; b
   .trial-candidate { align-items: stretch; flex-direction: column; }
   .trial-player .learning-frame { min-height: 70vh; }
 }
+
+.trial-evidence { margin-top: 8px; font-size: 12px; }
+.trial-evidence summary { color: #315a70; cursor: pointer; font-weight: 600; }
+.trial-evidence pre { max-height: 280px; overflow: auto; padding: 10px; border-radius: 8px; background: #f1f5f7; color: #334b59; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 11px; }
