@@ -99,23 +99,23 @@ CREATE POLICY trial_access_update ON cadas.package_trial_access FOR UPDATE
   WITH CHECK (reviewer_user_id = cadas.current_actor_id());
 
 
--- Narrow aggregate: reviewers can see quorum counts without seeing peers' findings/comments.
-CREATE OR REPLACE FUNCTION cadas.package_trial_quorum(target_version uuid, target_hash text)
-RETURNS TABLE(teacher_pass_count integer, student_pass_count integer, revision_count integer)
-LANGUAGE sql STABLE SECURITY DEFINER
-SET search_path = pg_catalog, cadas
-AS $function$
-  SELECT count(DISTINCT reviewer_user_id) FILTER (WHERE trial_role='trial_teacher' AND decision='pass')::integer,
-         count(DISTINCT reviewer_user_id) FILTER (WHERE trial_role='trial_student' AND decision='pass')::integer,
-         count(*) FILTER (WHERE decision='needs_revision')::integer
-    FROM cadas.package_trial_decisions
-   WHERE package_version_id=target_version AND lower(artifact_sha256)=lower(target_hash)
-$function$;
-GRANT EXECUTE ON FUNCTION cadas.package_trial_quorum(uuid,text) TO cadas_app_runtime;
+-- Trial reviewers may read only quorum-relevant columns; peer comments/findings stay private.
+REVOKE SELECT ON cadas.package_trial_decisions FROM cadas_app_runtime;
+GRANT SELECT (package_version_id, reviewer_user_id, trial_role, artifact_sha256, decision)
+  ON cadas.package_trial_decisions TO cadas_app_runtime;
 
 DROP POLICY IF EXISTS trial_decisions_select ON cadas.package_trial_decisions;
 CREATE POLICY trial_decisions_select ON cadas.package_trial_decisions FOR SELECT
-  USING (reviewer_user_id = cadas.current_actor_id() OR cadas.is_privileged_actor());
+  USING (
+    cadas.is_privileged_actor()
+    OR (
+      EXISTS (SELECT 1 FROM cadas.package_trial_reviewers r
+               WHERE r.user_id=cadas.current_actor_id() AND r.enabled)
+      AND EXISTS (SELECT 1 FROM cadas.package_versions pv
+                   WHERE pv.id=package_trial_decisions.package_version_id
+                     AND lower(pv.content_sha256)=lower(package_trial_decisions.artifact_sha256))
+    )
+  );
 DROP POLICY IF EXISTS trial_decisions_insert ON cadas.package_trial_decisions;
 CREATE POLICY trial_decisions_insert ON cadas.package_trial_decisions FOR INSERT
   WITH CHECK (
@@ -171,9 +171,9 @@ CREATE POLICY p0_update_package_versions ON cadas.package_versions FOR UPDATE
     cadas.current_actor_role() IN ('super_admin','admin')
     OR (
       publication_status = 'published'
-      AND (SELECT q.teacher_pass_count FROM cadas.package_trial_quorum(package_versions.id,package_versions.content_sha256) q) >= 2
-      AND (SELECT q.student_pass_count FROM cadas.package_trial_quorum(package_versions.id,package_versions.content_sha256) q) >= 2
-      AND (SELECT q.revision_count FROM cadas.package_trial_quorum(package_versions.id,package_versions.content_sha256) q) = 0
+      AND (SELECT count(DISTINCT d.reviewer_user_id) FROM cadas.package_trial_decisions d WHERE d.package_version_id=package_versions.id AND lower(d.artifact_sha256)=lower(package_versions.content_sha256) AND d.trial_role='trial_teacher' AND d.decision='pass') >= 2
+      AND (SELECT count(DISTINCT d.reviewer_user_id) FROM cadas.package_trial_decisions d WHERE d.package_version_id=package_versions.id AND lower(d.artifact_sha256)=lower(package_versions.content_sha256) AND d.trial_role='trial_student' AND d.decision='pass') >= 2
+      AND NOT EXISTS (SELECT 1 FROM cadas.package_trial_decisions d WHERE d.package_version_id=package_versions.id AND lower(d.artifact_sha256)=lower(package_versions.content_sha256) AND d.decision='needs_revision')
     )
     OR (
       publication_status = 'draft'
