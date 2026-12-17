@@ -126,6 +126,183 @@ Acceptance: one command/workflow enqueues a complete mapped batch; no manual per
 - Canonical Mathematics planning gives G04 9 chapters, 12 cycles, 48 total sessions and 36 online HTML sessions. Other subject totals remain unverified until their own mappings are pinned.
 - Do not let app trial or Full Release delay P0–P4.
 
+### 0.3.3 — Rancangan utama arsitektur aplikasi: CADAS Automated Learning Content Factory
+
+Bagian ini adalah **arah pembangunan utama aplikasi CADAS**, bukan eksperimen tambahan. Aplikasi harus berkembang dari sekadar tempat menampilkan materi menjadi sistem produksi, validasi, distribusi, dan pengelolaan pembelajaran yang dapat menghasilkan materi secara terus-menerus. Sasaran cakupan: **4 mata pelajaran × kelas 4–9** (Matematika, Bahasa Indonesia, IPA, Bahasa Inggris). Sistem tidak boleh membutuhkan pengawalan manual owner untuk setiap bab/sesi.
+
+#### A. Prinsip desain yang tidak boleh dilanggar
+
+1. **Curriculum-driven, not prompt-driven:** jumlah bab, kompetensi, urutan, prasyarat, dan alokasi sesi berasal dari mapping kurikulum berversi. LLM tidak boleh menciptakan struktur kurikulum.
+2. **Batch-first:** unit antrean adalah chapter-session; satu batch dapat berisi seluruh sesi suatu bab, beberapa bab, satu kelas, atau satu mata pelajaran.
+3. **One canonical source:** setiap bab memiliki references, raw materials, thematic concept, dan machine metadata. Tidak membuat salinan sumber paralel.
+4. **Generate once, reuse downstream:** raw materials menjadi sumber bagi learning design, HTML, video, audio, bank soal, dan teacher pack. Perubahan sumber hanya meregenerasi artefak yang terdampak.
+5. **Evidence-bound artifacts:** setiap output memiliki source revision, generator/template version, model/provider, run ID, hash, QA status, findings dan evidence.
+6. **Candidate-first:** produksi dan handoff kandidat tidak menunggu persetujuan manusia, trial, quorum, atau kesiapan aplikasi. Safety/integrity otomatis boleh mengarantina artefak yang benar-benar tidak aman/rusak.
+7. **Human effort by exception:** manusia menangani konflik akademik, ambiguitas sumber, atau keputusan pedagogis yang tidak dapat diselesaikan validator; bukan copy/paste, pemeriksaan mekanis berulang, atau menjalankan setiap sesi.
+8. **No false completion:** status selesai harus didukung artefak dan evidence; placeholder, draft, HTML kosong, atau file MP4 tanpa validasi tidak dihitung sebagai output selesai.
+9. **Provider-independent:** adapter model dapat diganti melalui konfigurasi; pipeline tidak boleh terkunci ke satu vendor/API.
+10. **Application boundary:** repository produksi membuat kandidat; aplikasi utama meng-ingest, menjalankan player yang aman, mengelola trial, revisi, dan release.
+
+#### B. Peta sistem dan tanggung jawab
+
+| Lapisan | Tanggung jawab | Komponen utama |
+|---|---|---|
+| Curriculum Registry | Pemetaan mapel/kelas/program/bab/kompetensi/prasyarat/alokasi | subject, grade, program, chapter, learning outcome, session map |
+| Source & Knowledge | Referensi resmi dan sumber akademik kanonis | source pin, references, raw materials, thematic concept |
+| AI Orchestration | Membagi dan menjalankan pekerjaan secara terukur | job queue, stage runner, provider adapters, structured output |
+| Content Factory | Menghasilkan aset pembelajaran | student HTML, teacher guide, question bank, script, audio, video, images |
+| Quality System | Memeriksa kualitas dan keterlacakan | academic validators, answer checks, HTML/browser tests, media QA |
+| Artifact Registry | Menyimpan versi kandidat dan evidence | package manifest, hash, source lineage, QA report |
+| Application Runtime | Menyediakan pengalaman belajar yang aman | ingestion, player/sandbox, storage, progress, assignment |
+| Trial & Release | Mengumpulkan bukti penggunaan nyata dan keputusan | trial dashboard, teacher/student evidence, revision, release |
+| Operations & Analytics | Menjaga kapasitas dan transparansi produksi | queue monitor, throughput, failure, cost, token, latency |
+
+Repository produksi `saintmi/cadas-video-production` memiliki Curriculum Registry (konten/mapping), Content Factory, AI orchestration produksi, QA, dan Artifact Registry. Repository aplikasi `saintmi/cadas-cara-cerdas` memiliki ingestion, runtime, trial/release, identitas, serta operational dashboard. Kontrak lintas-repo harus versioned dan backward-compatible; jangan menduplikasi business logic.
+
+#### C. Model data kanonis minimum
+
+- `Subject`: subject_id, name, curriculum_version, locale.
+- `Grade`: grade_id, grade_level (4–9), applicable_subjects.
+- `Program`: regular/TKA/other, scope and applicable grades.
+- `Chapter`: chapter_id, subject_id, grade_id, program_id, sequence, prerequisites, source_refs, status.
+- `LearningOutcome`: outcome_id, chapter_id, competency, measurable_criteria.
+- `SessionPlan`: session_id, chapter_id, sequence, duration, online/manual, objectives, required_artifacts.
+- `ProductionJob`: deterministic job_id, session_id, requested_artifacts, priority, stage, attempt, idempotency_key, dependency_ids, timestamps.
+- `StageRun`: stage_run_id, job_id, stage, input_hash, output_hash, model/provider, prompt/schema version, status, logs, duration, token/cost.
+- `Artifact`: artifact_id, job_id, type, version, URI/path, SHA-256, MIME, source lineage, package status.
+- `QAResult`: artifact_id/hash, validator/version, PASS/HOLD/FAIL, severity, findings, evidence URI, execution metadata.
+- `RevisionTask`: finding IDs, affected source/artifact, proposed action, owner queue, resolution and revalidation state.
+- `TrialRecord`: application-owned user/role, artifact hash, session/access context, event evidence and decision.
+- `ReleaseRecord`: application-owned release decision, quorum evidence, policy version and released hash.
+
+Data model tidak mengharuskan satu tabel fisik per entitas; implementasi dapat memakai struktur yang sesuai repo. Yang wajib adalah identitas, relasi, versioning, dan invariants di atas.
+
+#### D. End-to-end workflow
+
+1. **Curriculum ingest & mapping lock:** registrasi mata pelajaran, kelas, program, bab, kompetensi, prasyarat, dan alokasi sesi. Validasi duplikasi, gap urutan, dan referensi.
+2. **Source pinning:** sumber resmi dicatat dengan URL/identitas, versi/tanggal/commit, kutipan atau lokasi pendukung, serta status akses. Sumber tidak tersedia menghasilkan SOURCE_PENDING; jangan halusinasi.
+3. **Raw-material authoring:** hasilkan konsep, definisi, metode, contoh bertahap, soal, kunci, rubrik, miskonsepsi, feedback, dan batas cakupan dalam schema terstruktur.
+4. **Academic verification:** jalankan pemeriksaan deterministik dan subject-specific validators. Matematika memeriksa hitungan, ekuivalensi, jawaban dan batasan; Bahasa memeriksa pemahaman teks, kaidah dan kualitas distraktor; IPA memeriksa konsep, sebab-akibat, satuan dan interpretasi data. Bahasa Inggris memeriksa grammar, vocabulary, reading/listening dan level bahasa. Validator harus ditetapkan per mapel, bukan satu validator generik.
+5. **Learning design:** pecah menjadi sesi sesuai session plan; tetapkan tujuan, teknik singkat guru, guided practice, independent practice, transfer, checkpoint, feedback dan teacher-only resources.
+6. **Asset generation:** hasilkan student HTML dan aset wajib per sesi; video/audio/thumbnail/metadata YouTube merupakan output turunan sesuai kebutuhan sesi dan tidak boleh memblokir HTML bila media belum siap.
+7. **HTML build:** gunakan template/player contract yang terversi. Validasi interaksi, progress persistence, feedback, responsivitas, accessibility, offline/online behavior yang disyaratkan, dan pemisahan student/teacher data.
+8. **Automated QA:** validasi isi, struktur, jawaban, referensi, link/aset, HTML, browser, keamanan, manifest dan hash. Simpan hasil walau HOLD/FAIL.
+9. **Candidate packaging:** paketkan HTML, manifest, aset, metadata, QA report, logs, source lineage, dan hash. Handoff ke aplikasi melalui kontrak yang terdefinisi.
+10. **Application ingestion:** validasi manifest/hash, simpan kandidat, deduplikasi versi, tampilkan status dan evidence pada dashboard. HOLD/FAIL tetap terlihat; unsafe artifact tidak dapat dieksekusi.
+11. **Trial:** setelah player dan dashboard siap, guru/siswa mencoba kandidat dan event dicatat pada artifact hash tertentu.
+12. **Revision/release:** NEEDS REVISION membuat tugas revisi dan versi/hash baru. Full Release hanya oleh aplikasi berdasarkan policy/quorum yang sudah ditetapkan.
+
+#### E. Orchestrator, queue, dan concurrency
+
+Orchestrator harus memiliki state machine per job:
+`QUEUED → SOURCE_CHECK → AUTHORING → ACADEMIC_QA → DESIGN → ASSET_BUILD → HTML_BUILD → TECHNICAL_QA → PACKAGE → HANDOFF`.
+Status tambahan: `WAITING_DEPENDENCY`, `RETRY_WAIT`, `NEEDS_REVISION`, `QUARANTINED`, `FAILED_TERMINAL`, `CANCELLED`.
+
+- Deterministic job ID berdasarkan subject/grade/program/chapter/session/artifact type dan input revision.
+- Idempotency key mencegah artefak duplikat saat retry atau workflow dipicu ulang.
+- Bounded concurrency per provider/model dan per tahap; jangan menjalankan semua job tanpa batas.
+- Retry hanya untuk kegagalan transient (429, timeout, 5xx, jaringan); schema/academic failure masuk repair/revision, bukan retry buta.
+- Exponential backoff + jitter, capped attempts, dead-letter queue, dan alasan kegagalan yang dapat ditindaklanjuti.
+- Resume dari stage terakhir yang output hash-nya valid; perubahan input hanya menginvalidasi downstream dependency yang relevan.
+- Priority queue: P0 repair/integrity, P1 batch aktif, P2 backlog kurikulum; prioritas tidak boleh membuat job lain hilang.
+- Provider adapter mendukung routing model berdasarkan tugas, fallback yang terkontrol, key-pool preflight, quota/rate-limit, dan pencatatan model sebenarnya.
+- Prompt, schema, template, model config, dan validator version harus tercatat. Secret tidak pernah masuk log/manifest.
+- Manual intervention hanya melalui RevisionTask dengan finding/evidence; tidak ada chat owner sebagai satu-satunya mekanisme antrean.
+
+#### F. Kontrak paket HTML lintas-repo
+
+Setiap sesi online menghasilkan satu paket teridentifikasi yang minimal memuat:
+- `manifest.json`: package_id, subject, grade, program, chapter_id, session_id, package_version, created_at, source_revision, generator_version, template_version, artifact_hash, QA status, required runtime capabilities.
+- `index.html` atau entrypoint yang ditetapkan; assets dengan path relatif yang tervalidasi.
+- `qa/report.json` dan bukti tes yang relevan.
+- `lineage.json`: referensi sumber, hash raw materials/thematic concept, stage-run IDs, model/provider metadata non-secret.
+- Teacher-only answer key/rubric/instructions terpisah dan tidak dapat diakses dari student HTML atau student API.
+- Student HTML tidak memuat API secrets, privileged answer data, teacher-only content, atau akses database langsung.
+- Kontrak event HTML harus sesuai protokol aplikasi yang terversi (origin/source validation, session-scoped nonce/token, allowlisted event types, payload schema, rate limiting). Event dari iframe tidak dipercaya hanya karena dikirim via postMessage.
+
+Ingestion harus memeriksa signature/hash/size/path traversal/MIME/manifest schema, menolak file berbahaya, dan mengikat seluruh trial ke exact artifact hash. Package yang HOLD/FAIL boleh tampil di dashboard tetapi eksekusi ditentukan oleh independent runtime safety gate.
+
+#### G. QA matrix dan acceptance
+
+| Dimensi | Pemeriksaan otomatis minimum | Evidence |
+|---|---|---|
+| Curriculum | mapping, kompetensi, prasyarat, sesi dan cakupan | mapping validation report |
+| Source | source pin, provenance, freshness/access | source ledger |
+| Academic | kebenaran konsep, contoh, soal, kunci, rubrik | validator report |
+| Pedagogy | objective alignment, time budget, practice ratio, feedback | session design report |
+| Student safety | teacher-only leakage, unsafe links/scripts, PII/secrets | security scan |
+| HTML/runtime | schema, template, interaction, save/resume, events | browser test report |
+| Accessibility | keyboard, contrast, labels, semantics, mobile layout | accessibility report |
+| Media | audio/video duration, transcript, page mapping, codecs/assets | media QA |
+| Package | manifest, paths, size, MIME, SHA-256, completeness | package verification |
+| Reliability | idempotency, resume, retries, concurrency, dead-letter | orchestrator test report |
+
+Setiap finding memiliki severity (P0–P3), rule ID, lokasi, expected/actual, bukti, rekomendasi dan apakah dapat diperbaiki otomatis. PASS/HOLD/FAIL adalah status evidence. Candidate delivery bukan berarti approved/released. P0 security/integrity mencegah execution atau mengarantina; temuan akademik ditampilkan dan masuk revision queue.
+
+#### H. Dashboard operasional yang wajib dibangun
+
+1. **Curriculum coverage:** total mapped chapters/sessions vs planned/generated/handed-off per subject, grade, program.
+2. **Production queue:** queued/running/waiting/retry/revision/failed/completed; filter sampai sesi.
+3. **Batch detail:** stage progress, logs, source revisions, artifacts, QA findings, retries, timestamps.
+4. **Throughput:** sessions/hour or day, median/p95 cycle time, first-pass QA, repair rate, completion rate.
+5. **Cost & quota:** token, estimated/actual provider cost, model distribution, rate-limit, budget alerts.
+6. **Artifact registry:** versions, hashes, lineage, QA status, diff antar versi, handoff/ingestion state.
+7. **Revision workbench:** temuan yang membutuhkan keputusan manusia, konteks, evidence, tindakan dan revalidation.
+8. **Trial dashboard:** hanya tahap aplikasi, memperlihatkan guru/siswa, keputusan, event dan hash yang diuji.
+9. **Release view:** status policy/quorum, exact released hash, audit log.
+
+Dashboard harus memisahkan **produksi**, **kesiapan aplikasi**, **trial**, dan **release**. Jangan menampilkan satu status “materi selesai” yang mencampur semuanya.
+
+#### I. Strategi kapasitas dan biaya
+
+- Hitung volume dari mapping: `N = Σ(mapped online sessions across subjects/grades/programs)`; jangan mengasumsikan semua bab memiliki jumlah sesi sama.
+- Ukur baseline aktual G04: total waktu per stage, token/input-output, retry, asset generation, QA, dan jumlah sesi handoff.
+- Jalankan pilot dengan concurrency rendah, ukur quota dan error, lalu naikkan concurrency bertahap sampai batas provider/worker/database.
+- Gunakan model yang sesuai kompleksitas: model lebih kuat untuk desain/penalaran akademik sulit; model lebih hemat untuk transformasi terstruktur, metadata, dan perbaikan format. Routing harus configurable dan dievaluasi, bukan hardcoded.
+- Cache hasil yang input hash-nya identik; jangan membayar ulang generasi yang tidak berubah.
+- Tetapkan budget cap per batch dan circuit breaker ketika quota/budget melewati ambang.
+- Target kapasitas ditentukan setelah baseline terukur. Jangan menjanjikan tanggal selesai sebelum N, throughput, biaya per sesi dan kapasitas provider diketahui.
+
+#### J. Roadmap implementasi dan exit criteria
+
+| Fase | Fokus | Definition of Done |
+|---|---|---|
+| P0 — Audit & contracts | inventarisasi kode, pipeline, schemas, scripts, model adapters, validators, current G04 status; tetapkan job/package contracts | gap register berbasis file/test; tidak ada duplikasi modul; kontrak diuji fixtures |
+| P1 — G04 batch automation | orchestrator dan batch runner untuk 36 sesi online G04 | satu batch end-to-end, resume/idempotency/retry terbukti; 36 paket HTML + manifest/hash + QA evidence; expected/generated/handoff reconcile |
+| P2 — Multi-subject configuration | registry dan mapping Bahasa Indonesia, IPA, Bahasa Inggris kelas 4–9; validator dan template mapel | mapping dipin; pilot minimal satu batch representatif per mapel; tidak ada asumsi Matematika yang bocor |
+| P3 — Full curriculum scaling | enqueue seluruh mapping 4 mapel × kelas 4–9, bounded parallelism, monitoring cost/quota | seluruh sesi terpetakan masuk queue; dashboard coverage/throughput/cost; batch failures dapat dilanjutkan |
+| P4 — Application integration | artifact ingestion, registry, safe player, progress/events, Trial Dashboard | kandidat PASS/HOLD/FAIL terlihat; hanya safe artifact dieksekusi; evidence event terikat ke hash |
+| P5 — Trial, revision & release | trial guru/siswa, revision workflow, quorum dan release policy | distinct user/role evidence; revision membuat hash baru; release audit trail lengkap |
+
+**Dependency rule:** P1 produksi HTML tidak menunggu P4/P5. P2/P3 mapping mapel lain berjalan paralel dengan P1 sepanjang sumber kurikulumnya tersedia. P4 baru dapat menguji paket aktual setelah paket HTML ada. P5 baru dimulai setelah P4 siap trial.
+
+#### K. KPI program
+
+- Curriculum mapping coverage = mapped sessions / expected sessions.
+- Candidate generation coverage = sessions with candidate package / mapped online sessions.
+- Handoff coverage = candidates handed off / candidates generated.
+- First-pass QA rate = QA_PASS on first run / candidates tested.
+- Repair rate = candidates requiring revision / candidates generated.
+- Median and p95 production cycle time per session.
+- Throughput = handed-off sessions per day/week.
+- Resume success and duplicate artifact rate.
+- Cost per session and cost per QA_PASS.
+- Student/teacher leakage incidents (target zero).
+- Artifact integrity failures (target zero).
+- Trial pass rate by subject/grade/version, measured only after app trial begins.
+
+#### L. Larangan dan keputusan eksplisit
+
+- Dilarang menganggap satu bab selesai berarti generator siap skala.
+- Dilarang membuat manual approval gate di repo produksi.
+- Dilarang menghentikan seluruh batch karena satu sesi gagal; isolasi kegagalan dan lanjutkan job independen.
+- Dilarang meregenerasi seluruh bab ketika hanya satu sesi/aset berubah.
+- Dilarang menandai HTML siap trial sebelum ingestion, safe player, dan dashboard benar-benar tersedia.
+- Dilarang menandai Full Release tanpa trial evidence pada hash yang sama dan policy quorum terpenuhi.
+- Dilarang mengarang jumlah bab/sesi atau klaim kapasitas tanpa mapping dan pengukuran.
+- Dilarang melakukan deployment produksi, migrasi live DB, mengaktifkan worker berbiaya, atau menggunakan kredensial produksi tanpa otorisasi operasional yang sesuai.
+- Semua perubahan arah, temuan lintas-repo, keputusan owner, status fase, dan bukti acceptance harus dicatat di roadmap kanonis ini; jangan membuat roadmap paralel.
+
 ### 0.4 Source-of-truth hierarchy
 1. Roadmap ini: ownership, sequence, dependency, gate, dan keputusan lintas repo.
 2. Dokumen kurikulum kanonis: scope dan alokasi sesi.
