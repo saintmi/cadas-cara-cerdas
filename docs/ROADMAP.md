@@ -1546,7 +1546,7 @@ The totals are planning requirements, not completed production counts. TKA is ex
 - G04 has 9 chapters, 12 cycles, 48 total sessions, 36 online sessions, and 12 manual sessions. Existing deterministic backtests reconcile all 36 online IDs and all 12 manual rows across the nine chapters.
 - The existing builder previously emitted a chapter-level \`index.html\` containing multiple online sessions. This is retained as a review preview, but it is not sufficient as the delivery unit.
 - PR #19 in \`cadas-video-production\` adds a separate HTML file for every canonical online session under \`outputs/student-html/sessions/\`, plus \`session-index.json\`, and a deterministic 36-file inventory backtest.
-- The initial PR #21 verify job passed the 36-file backtest. The expanded Chromium test is now checking every standalone session page, including the guided-attempt feedback gate. Do not mark this work complete until the latest exact-head CI run passes all five jobs and the PR is merged.
+- The initial PR #23 verify job passed the 36-file backtest. The expanded Chromium test is now checking every standalone session page, including the guided-attempt feedback gate. Do not mark this work complete until the latest exact-head CI run passes all five jobs and the PR is merged.
 - The 36-file CI output remains a candidate build artifact. It is not yet proof of application ingestion, trial approval, or Full Release.
 
 **Application trial workflow and integration boundary**
@@ -1562,7 +1562,7 @@ The totals are planning requirements, not completed production counts. TKA is ex
 - Merged in production repo: PR #13 (G04-M01 item-level traceability ledger) and PR #17 (guided feedback requires a non-empty attempt).
 - Merged in application repo: PR #5 (app-owned HTML trial review workflow).
 - Merged in production repo: PR #20 (canonical Mathematics G04–G09 reconciliation audit).
-- Pending exact-head verification: PR #21 (one standalone HTML per G04 online session, including Chromium checks of all 36 session pages).
+- Pending exact-head verification: PR #23 (one standalone HTML per G04 online session, including Chromium checks of all 36 session pages).
 - Pending integration: production candidate/evidence ingestion contract, app-side deterministic safety assessment, artifact hash verification, and package registration into the trial workflow.
 - Not yet implemented/proven: one durable content-generation orchestrator that can produce all 240 online HTML units across G04–G09 with independent job state, bounded parallelism, idempotency, resume/retry, per-stage cost telemetry, and isolated failure recovery. The existing render queue is not by itself proof of a content-generation orchestrator.
 - G04-M01 remains academic HOLD. Technical builder/browser success does not close independent academic review, real Charon audio, final media QA, owner approval, or workload validation.
