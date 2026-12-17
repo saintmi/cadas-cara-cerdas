@@ -1515,11 +1515,13 @@ LCD must preserve academic meaning and learner outcomes. It cannot invent curric
 
 **Scope lock**
 
-- The active production scope is Mathematics Regular G04–G09 only. Do not start Bahasa Indonesia, IPA, or English production until the Mathematics G04–G09 factory has a repeatable batch path and reconciled output evidence.
-- \`docs/ROADMAP.md\` remains the single strategic roadmap for the application. \`cadas-video-production\` owns production implementation and production evidence; \`cadas-cara-cerdas\` owns identity, authorization, learner runtime, trial decisions, and Full Release.
-- Do not equate a CI-generated artifact with an ingested application package, a QA-passed artifact, or a student-releasable artifact.
+- Active production scope: Mathematics Regular G04–G09 only. Do not start Bahasa Indonesia, IPA, or English production until the Mathematics factory has a repeatable, measured batch path and reconciled output evidence.
+- \`docs/ROADMAP.md\` is the single strategic roadmap. \`cadas-video-production\` owns content production and production evidence; \`cadas-cara-cerdas\` owns identity, authorization, learner runtime, trial decisions, and Full Release.
+- Distinguish planned allocation, generated HTML, deterministic technical QA, academic QA, app ingestion, teacher/student trial, and Full Release. Passing one gate never implies the next.
 
-**Canonical Mathematics Regular baseline — verified from \`production/curriculum/mathematics/regular/grade-4-9-session-planning.md\`**
+**Canonical Mathematics Regular baseline**
+
+Source: \`production/curriculum/mathematics/regular/grade-4-9-session-planning.md\`.
 
 | Grade | Chapters | Cycles | Total sessions | Online HTML target | Manual sessions |
 |---|---:|---:|---:|---:|---:|
@@ -1531,52 +1533,67 @@ LCD must preserve academic meaning and learner outcomes. It cannot invent curric
 | G09 | 9 | 15 | 60 | 45 | 15 |
 | **Total** | **54** | **80** | **320** | **240** | **80** |
 
-The totals are planning requirements, not completed production counts. TKA is excluded from this Regular baseline. G06R and G09R are Regular identifiers and must not be conflated with TKA.
+These are canonical planning targets, not completed production totals. TKA is excluded. G06R and G09R identify Regular Mathematics, not TKA.
 
-**Reconciliation evidence**
+**Curriculum inventory and unresolved reconciliation**
 
-- A deterministic audit command has been added in \`saintmi/cadas-video-production/scripts/audit-mathematics-curriculum.mjs\`; CI retains its JSON evidence artifact.
-- Exact-head CI run \`50006438134\` passed all five checks. The audit parsed 54 canonical chapters, 80 cycles, 320 total sessions, 240 online sessions, and 80 manual sessions.
-- The corrected inventory found 54/54 Regular Mathematics dossiers and no missing required working files.
-- The audit still reports \`RECONCILIATION_REQUIRED\`: 45 dossiers have pending/missing cycle allocation metadata, and six canonical-title differences require review. These are findings, not academic PASS. Do not fill or normalize them by guessing.
-- The first audit iteration exposed two parser assumptions (G09R codes and the \`Matematika\` subject label in the G07-M04 legacy dossier); both were corrected before accepting the 54-dossier result.
+- \`scripts/audit-mathematics-curriculum.mjs\` inventories the 54 canonical dossiers and compares them to the grade-planning source.
+- Exact-head CI run \`50006438134\` passed the five technical checks and parsed 54 chapters, 80 cycles, 320 sessions, 240 online sessions, and 80 manual sessions. It found 54/54 dossiers and no missing required working files.
+- That audit remains \`RECONCILIATION_REQUIRED\`: 45 dossiers have pending/missing allocation metadata; six dossier canonical-title fields differ from the canonical planning titles. The differences are recorded findings, not evidence that the curriculum itself is wrong. Do not guess or silently rewrite learning scope.
+- The six title pairs are:
+  - G04-M04: planned “Faktor, kelipatan, pola, nilai belum diketahui”; dossier “Faktor, kelipatan, pola bilangan”.
+  - G05-M01: planned “Bilangan sampai 1.000.000 dan uang”; dossier “Bilangan cacah sampai 1.000.000 dan uang”.
+  - G06R-M01: planned “Konsolidasi bilangan, uang dan operasi”; dossier “Konsolidasi bilangan cacah, uang dan operasi”.
+  - G06R-M03: planned “Rasio satuan, proporsi dan persen”; dossier “Rasio satuan, proporsi dan persen kontekstual”.
+  - G09R-M01: planned “Bilangan real dan literasi finansial”; dossier “Konsolidasi bilangan real dan literasi finansial”.
+  - G09R-M08: planned “Bangun ruang dan pengukuran 3D”; dossier “Bangun ruang dan pengukuran tiga dimensi”.
+- Allocation metadata must be populated from the canonical planning table, with existing dossier-specific status and academic decisions preserved. This metadata repair must not change content scope or mark academic approval.
 
-**G04 standalone HTML delivery contract**
+**G04 standalone HTML delivery — verified technical slice**
 
-- G04 has 9 chapters, 12 cycles, 48 total sessions, 36 online sessions, and 12 manual sessions. Existing deterministic backtests reconcile all 36 online IDs and all 12 manual rows across the nine chapters.
-- The existing builder previously emitted a chapter-level \`index.html\` containing multiple online sessions. This is retained as a review preview, but it is not sufficient as the delivery unit.
-- PR #19 in \`cadas-video-production\` adds a separate HTML file for every canonical online session under \`outputs/student-html/sessions/\`, plus \`session-index.json\`, and a deterministic 36-file inventory backtest.
-- The initial PR #23 verify job passed the 36-file backtest. The expanded Chromium test is now checking every standalone session page, including the guided-attempt feedback gate. Do not mark this work complete until the latest exact-head CI run passes all five jobs and the PR is merged.
-- The 36-file CI output remains a candidate build artifact. It is not yet proof of application ingestion, trial approval, or Full Release.
+- G04 canonical target: 9 chapters, 12 cycles, 48 sessions, 36 online HTML, and 12 manual sessions.
+- PR #23 in \`cadas-video-production\` merged as \`d9e7a9c5817cdf85034c5d535142d8bb13966434\`. It retains a chapter preview and emits one standalone HTML per canonical online session plus \`session-index.json\`.
+- Exact-head CI run \`50008032246\` passed all five jobs. The deterministic inventory backtest found 36/36 standalone HTML files, and Chromium opened/exercised all 36 session pages, including the guided-attempt feedback gate.
+- CI artifact \`cadas-g04-student-html-188ec0fad3395140f6827072665ed50545e27719\` (artifact ID \`17094871237\`) was retained for 30 days. It is a candidate build artifact, not proof of academic PASS, app ingestion, trial approval, or Full Release.
+
+**G04 bounded-parallel HTML build orchestrator — verified**
+
+- PR #24 merged as \`2616f18989032e43b443f50c7ff01602dad5b431\`.
+- Exact-head CI run \`50009147058\` passed all five jobs. All nine G04 chapter builds completed with maximum observed concurrency 3; a CI-injected transient failure in G04-M01 recovered on retry (\`retryCount: 1\)); the second run rebuilt zero chapters and skipped all nine (\`built: 0\`, \`skipped: 9\)). The 36-session inventory backtest passed.
+- The runner records per-chapter source fingerprints, output hashes, attempts, elapsed time, and deterministic HTML-stage cost. It isolates chapter failures and resumes/idempotently skips completed work.
+- Scope boundary: this is a filesystem-state, persistent-workspace orchestrator for the deterministic HTML build stage from existing raw materials and thematic concepts. It is not the distributed PostgreSQL content-generation queue, AI raw-material authoring pipeline, multi-host scheduler, model/key router, or token/cost telemetry system.
+
+**Canonical allocation guard — verified and merged**
+
+- PR #25 in \`cadas-video-production\` merged as \`2ee14babe6412b51325500c5859cf13a497367c9\`.
+- It strengthens the G04 HTML backtest by reading the canonical Grade 4 planning table and checking each chapter's online/manual allocation against cycles (3 online + 1 manual per cycle). It also includes the canonical planning source in each chapter's source fingerprint so planning changes invalidate cached successes.
+- Exact-head PR CI run \`50010008488\` passed all five required jobs: \`verify\`, \`api-container-smoke\`, \`player-browser-smoke\`, \`database-migration-smoke\`, and \`renderer-container-smoke\`.
+- A post-merge main-branch CI run \`50010280839\` was queued at the time of this update; verify its final result before treating main-branch CI as green for this merge.
 
 **Application trial workflow and integration boundary**
 
-- The app-owned trial-review workflow PR #5 has been merged to \`main\` as commit \`6e51e06e456c7fdd60237eba89218da11160f79b\`. It provides hash-bound reviewer access/decisions, teacher/student quorum, revision handling, and an app-side trial safety gate.
-- Migration \`0022_app_trial_review_workflow.sql\` is code only at this stage. It has not been applied to the live Neon database, and no production deployment is authorized by this roadmap update.
-- The first app trial-workflow slice explicitly does not include the production-service candidate/evidence ingestion endpoint or reviewer-assignment UI. Therefore, production-to-app candidate delivery is not yet end-to-end.
-- The existing app upload endpoint requires a canonical `cadas-manifest` (schema 1.0) embedded in the HTML and rejects private answer-key fields in that manifest. The current G04 standalone HTML builder does not yet emit this app contract, and upload currently returns a blob URI/hash rather than registering a `trial_available` package version. A production-to-app adapter must map each session into the canonical manifest, preserve the student/teacher assessment boundary, verify the artifact hash, and register candidate evidence; simply POSTing the current HTML is not a valid integration.
-- The production candidate-generation change PR #22 has been merged to production `main` as commit `a0781d981a6c0a50964c9814f14b9b13e156ecbf` after exact-head CI passed all five required checks. It preserves academic P0/P1 severity and allows hash-bound PASS/REVIEW/FAIL pre-render evidence for candidate rendering. This removes human approval from production candidate generation only; it does not make candidates executable or release them to students. End-to-end delivery still requires the app ingestion contract and verified app-side execution safety boundary.
-- Candidate generation and student execution are separate permissions. A candidate with academic P0/P1 or integrity/security findings may be archived for authorized review, but must not become executable by students. The app remains the sole authority for trial decisions and Full Release.
+- App PR #5 (app-owned HTML trial-review workflow) is merged to application \`main\` as \`6e51e06e456c7fdd60237eba89218da11160f79b\`. It provides hash-bound reviewer access/decisions, teacher/student quorum, revision handling, and an app-side trial safety gate.
+- Application roadmap/evidence PR #8 merged as \`e3658337a3621892d1f45469003a8452da8f1a3f\`; exact-head CI run \`50009462346\` passed.
+- Migration \`0022_app_trial_review_workflow.sql\` is code only. It has not been applied to the live Neon database; no production deployment or migration is authorized by this roadmap update.
+- Production-to-app candidate/evidence ingestion and reviewer assignment are not yet end-to-end. The app upload endpoint requires a canonical \`cadas-manifest\` (schema 1.0) embedded in the HTML and rejects private answer-key fields in that manifest. Current G04 standalone HTML does not yet emit the complete app contract; upload returns a blob URI/hash but does not register a \`trial_available\` package version.
+- The adapter must map each standalone session into the app's canonical package and assessment contract, keep private answer keys outside student-visible content/manifest, verify artifact hash, submit QA evidence, and register a candidate version. App-side deterministic safety assessment remains the authority for student execution.
+- Candidate generation is not student release. Academic P0/P1 or integrity/security findings must fail closed for student execution even when an artifact is retained for authorized review.
 
-**Completed and pending engineering evidence**
+**Academic and production status**
 
-- Merged in production repo: PR #13 (G04-M01 item-level traceability ledger) and PR #17 (guided feedback requires a non-empty attempt).
-- Merged in application repo: PR #5 (app-owned HTML trial review workflow) and PR #7 (CI fixture cleanup for mastery-decision references); main CI passed after PR #7.
-- Merged in production repo: PR #20 (canonical Mathematics G04–G09 reconciliation audit), PR #23 (one standalone HTML per G04 online session with all-36-page Chromium evidence), and PR #24 (bounded parallel/resumable G04 HTML build orchestrator with retry/idempotency evidence).
-- Pending integration: convert the verified 36-file G04 candidate artifact into the app's canonical package/assessment contract and register hash-bound candidates for trial.
-- Pending integration: production candidate/evidence ingestion contract, app-side deterministic safety assessment, artifact hash verification, and package registration into the trial workflow.
-- PR #24 in `cadas-video-production` is merged as `2616f18989032e43b443f50c7ff01602dad5b431`. Exact-head CI run `50009147058` passed all five jobs. The G04 HTML runner built all nine chapters with maximum observed concurrency 3, recovered from one injected transient G04-M01 failure (`retryCount: 1`), and a second run rebuilt zero chapters while skipping all nine (`built: 0`, `skipped: 9`). The 36-session inventory backtest passed. This is a filesystem-backed persistent-workspace runner, not a distributed PostgreSQL content queue.
-- Not yet implemented/proven: the distributed content-generation orchestrator across all 240 online HTML units, AI raw-material authoring, model/key routing, token/cost accounting, and durable multi-host scheduling. The existing video render queue is not by itself proof of this content-generation pipeline.
-- G04-M01 remains academic HOLD. Technical builder/browser success does not close independent academic review, real Charon audio, final media QA, owner approval, or workload validation.
+- G04-M01 remains \`HOLD_ACADEMIC_BACKTEST_AND_EXTERNAL_AUDIT\`. Passing HTML generation, browser interaction, or manifest checks does not close source verification, mathematical correctness, pedagogy, workload validation, real Charon audio, final media QA, external audit, or renewed owner approval.
+- Existing video/render queue code must be reused where appropriate, but must not be misrepresented as a complete content factory. The content-generation queue, AI authoring, model/key routing, token/cost accounting, and durable multi-host scheduling remain to be implemented and tested.
+- Do not estimate completion dates for 240 online units until a representative production batch measures authoring throughput, QA pass rate, retry rate, and cost per accepted session.
 
 **Immediate execution order**
 
-1. Finish PR #19 exact-head CI and merge only if all five required checks pass; retain the 36-session browser evidence.
-2. Resolve the six title differences against canonical mapping authority; do not rename dossiers without source reconciliation.
-3. Complete the 45 pending allocation metadata records from canonical grade planning, then rerun the reconciliation audit.
-4. Finish G04 academic/source gates and create the app-compatible package manifest/HTML contract for one standalone session.
-5. Implement and test the production-service candidate/evidence ingestion path into the app trial workflow, including hash integrity and a fail-closed student execution safety gate.
-6. Build the durable Mathematics batch orchestrator on top of the verified content-generation and HTML stages; prove G04's 36 HTML units before scaling to G05–G09.
-7. Measure actual throughput and cost per session. Do not invent a completion date until a representative batch has measured production time, QA pass rate, and retry rate.
+1. Verify post-merge main CI run \`50010280839\` is green.
+2. Repair the 45 allocation metadata gaps strictly from the canonical planning table, preserving all existing academic/production status fields; resolve the six title aliases through explicit canonical-title metadata rather than silently changing dossier scope.
+3. Finish G04-M01 academic/source gates and ensure all nine G04 chapters have allocation metadata consistent with the canonical plan.
+4. Define and implement the single-session app package/assessment contract, including private answer-key separation and content-hash verification.
+5. Implement production candidate/evidence ingestion and app-side package registration; test fail-closed student execution and teacher/student trial permissions.
+6. Extend the G04 HTML-stage runner into a durable content-generation orchestrator: stage-level queue, bounded concurrency, persistent state, retry/resume, idempotency, per-stage evidence, model/key routing, and token/cost telemetry.
+7. Prove the complete G04 36-online-session pipeline end-to-end before extending the same validated pattern to G05–G09.
+8. Measure actual throughput and cost per accepted session; use those measurements to plan the 240-unit production schedule.
 
-**Status:** This section records verified mapping totals, actual repository gaps, and current PR state. It does not declare the Mathematics factory, G04 release, application ingestion, or Full Release complete.
+**Status:** G04 has a verified 36-file standalone HTML build and a CI-proven bounded-parallel/resumable HTML build stage. The complete AI content factory, G04 academic release, app ingestion, trial, and Mathematics G04–G09 production are not complete.
