@@ -150,8 +150,7 @@ CREATE POLICY p0_select_package_versions ON cadas.package_versions FOR SELECT
        WHERE a.package_version_id = package_versions.id AND cadas.can_access_class(a.class_id)
     ))
     OR (publication_status = 'trial_available'
-        AND EXISTS (SELECT 1 FROM cadas.package_trial_reviewers r
-                     WHERE r.user_id = cadas.current_actor_id() AND r.enabled))
+        AND current_setting('cadas.trial_reviewer', true) = 'true')
   );
 
 -- Keep status updates narrowly scoped. The trial API can only publish after quorum,
