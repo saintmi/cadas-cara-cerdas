@@ -25,7 +25,7 @@ Setiap pekerjaan lintas-repo yang muncul di dokumen lain harus direpresentasikan
 - Kurikulum, pembagian sesi, raw materials, thematic concepts, references, dan keputusan akademik.
 - Desain pengalaman belajar, urutan pengajaran, contoh, latihan guided/independent/transfer, checkpoint, hint, feedback.
 - Produksi video, audio, HTML materi, thumbnail, metadata publikasi, dan aset pembelajaran.
-- Manifest produksi, source revision, asset/version/hash, QA produksi, hasil audit akademik, approval materi, dan release package.
+- Manifest produksi, source revision, asset/version/hash, QA produksi, hasil audit akademik, dan HTML candidate package. Human trial decisions and Full Release authority belong exclusively to the application after HTML handoff.
 - Assessment/evaluator governance sebagai spesifikasi akademik: kompetensi yang diukur, accepted methods, rubric semantics, partial credit, dan kasus yang wajib direview.
 - Backtest akademik dan produksi termasuk pemeriksaan privasi student/teacher pada output materi.
 
@@ -60,6 +60,41 @@ Pekerjaan hanya boleh memblokir repo lain jika benar-benar membutuhkan artefak a
 | End-to-end pilot dan cutover | Joint, runtime owner application | Tidak | Package final, contract, security, DB gate |
 
 **Penting:** blocker aplikasi (RLS, schema, player, assessment, API) dicatat dan diselesaikan di backlog aplikasi. Jangan menandai task produksi sebagai BLOCKED hanya karena pekerjaan aplikasi belum selesai. Status integrasi boleh BLOCKED, sementara produksi tetap ACTIVE.
+
+### 0.3.1 — Keputusan owner yang final: urutan HTML dahulu, aplikasi dan trial sesudahnya
+
+**KEPUTUSAN DIKUNCI — tidak boleh ditafsirkan ulang, dinegosiasikan ulang, atau dijadikan blocker lintas-repo.** Urutan ini telah ditetapkan owner dan menjadi aturan eksekusi wajib untuk seluruh agent, developer, auditor, workflow CI, dan dokumen turunan.
+
+#### Urutan tahap yang wajib
+
+| Tahap | Pemilik utama | Deliverable / exit criteria | Yang TIDAK boleh menjadi blocker |
+|---|---|---|---|
+| **1. Selesaikan HTML** | `cadas-video-production` | Seluruh HTML target selesai dibuat; konten, aset, struktur package, manifest, versi/hash, metadata dan bukti QA otomatis tersedia. Kandidat dapat dihasilkan dan diserahkan secara konsisten. | Aplikasi belum selesai, dashboard belum ada, belum ada akun trial, belum ada guru/siswa yang mencoba HTML, belum ada keputusan trial. |
+| **2. Tutup kesiapan handoff HTML** | Production | HTML dan manifest siap dikonsumsi aplikasi; kontrak format dan metadata aktual dapat diperiksa. Status audit otomatis (PASS/HOLD/FAIL) ikut disertakan sebagai evidence, bukan sebagai persetujuan manusia untuk membuat HTML. | Persetujuan reviewer manusia, quorum guru/siswa, keputusan Full Release, maupun kesiapan deployment aplikasi. |
+| **3. Bangun/sesuaikan aplikasi** | `cadas-cara-cerdas` | Aplikasi menyesuaikan package adapter, player/sandbox, renderer/runtime, autentikasi, role, penyimpanan dan event berdasarkan HTML/manifest yang benar-benar sudah tersedia. | Bukti aktivitas trial yang belum mungkin ada sebelum aplikasi dan dashboard tersedia. |
+| **4. Bangun Dashboard Trial** | `cadas-cara-cerdas` | Dashboard menampilkan semua kandidat yang berhasil di-ingest, termasuk audit HOLD/FAIL; menampilkan evidence, versi/hash, status, keputusan dan antrean revisi. Eksekusi HTML hanya dibuka jika safety/integrity gate otomatis aplikasi menyatakan aman. | Keputusan trial yang belum dilakukan; dashboard bukan prasyarat tahap 1 atau 2. |
+| **5. Jalankan trial di aplikasi** | Aplikasi + trial teachers/students | Guru dan siswa membuka serta mencoba HTML melalui aplikasi. Aktivitas dan keputusan tercatat terhadap user, package version dan artifact hash yang tepat. | Tidak boleh diminta sebagai syarat produksi HTML sebelum tahap ini. |
+| **6. Revisi dan trial ulang** | Production untuk revisi HTML; aplikasi untuk pencatatan | Keputusan NEEDS REVISION mengembalikan pekerjaan ke produksi. Perubahan menghasilkan hash/versi baru; trial lama tidak diwariskan sebagai PASS untuk hash baru. Kandidat baru kembali tampil di Dashboard Trial. | Persetujuan manusia di pipeline produksi. |
+| **7. Full Release** | Aplikasi | Otomatis memenuhi final checks dan quorum minimum: 2 guru trial berbeda PASS + 2 siswa trial berbeda PASS pada artifact hash yang sama. Baru setelah itu package dapat masuk Dashboard Full Release. | Tidak boleh digantikan oleh AI audit PASS atau keputusan dari repository produksi. |
+
+#### Aturan keras tentang human approval dan audit
+
+1. **Tidak ada human approval gate di `cadas-video-production` untuk menghasilkan, memvalidasi, merender, membundel, atau menyerahkan HTML kandidat.** Tidak boleh ada reviewer assignment, manual approval, preview approval, academic sign-off, quorum, atau status release manusia yang menghentikan tahap 1–2.
+2. Validator dan AI audit produksi tetap berjalan dan menyimpan seluruh findings, severity, disposition, serta evidence. Status HOLD/FAIL tidak boleh menghilangkan kandidat HTML atau menghentikan delivery. Status tersebut adalah informasi untuk ditinjau pada tahap aplikasi; bukan persetujuan manusia yang harus diperoleh sebelum HTML dibuat.
+3. Safety/integrity check otomatis tetap wajib. Jika file berbahaya, rusak, hash tidak cocok, atau melanggar batas keamanan, aplikasi boleh menolak eksekusi HTML di Dashboard Trial. Penolakan eksekusi ini **tidak** boleh menghalangi pembuatan dan pengiriman kandidat yang aman disimpan/ditampilkan sebagai evidence.
+4. **Trial adalah kegiatan pasca-ingestion di aplikasi**, bukan aktivitas di repository produksi. Bukti bahwa guru/siswa benar-benar mencoba HTML, event session, reviewer decisions, revisi, quorum dan Full Release hanya diuji setelah player dan Dashboard Trial aplikasi tersedia.
+5. Kebutuhan trial yang belum dapat diuji karena aplikasi belum selesai harus berstatus `NOT YET APPLICABLE / WAITING FOR APPLICATION STAGE`, bukan `BLOCKED PRODUCTION`, bukan kegagalan HTML, dan bukan alasan menunda tahap 1–2.
+6. AI audit PASS bukan human approval dan bukan Full Release. AI audit HOLD/FAIL juga bukan larangan membuat kandidat. Keputusan akademik trial dan promosi final berada di aplikasi sesuai role yang ditentukan owner.
+7. Tidak boleh meminta owner mengonfirmasi ulang urutan atau kebijakan ini. Jika ada implementasi, test, CI, atau dokumen yang bertentangan, perbaikilah implementasi/dokumen tersebut agar sesuai keputusan ini; jangan mengubah keputusan owner.
+8. Jika perubahan HTML diperlukan setelah trial, produksi membuat artifact/version/hash baru. Semua bukti trial dan PASS yang terikat pada hash lama tidak boleh dipakai untuk hash baru.
+
+#### Cara menetapkan blocker dan status lintas-repo
+
+- **Production HTML READY** dinilai dari deliverable dan QA tahap 1–2. Kesiapan aplikasi, ingestion API, dashboard, autentikasi trial, event telemetry, dan quorum bukan bagian dari definisi ini.
+- **Application READY FOR TRIAL** baru dapat dinilai setelah package HTML nyata berhasil di-ingest, dibuka aman di player, dan tampil pada Dashboard Trial.
+- **TRIAL PASS / FULL RELEASE** baru dapat dinilai setelah aktivitas dan keputusan aktual tahap 5–7.
+- Setiap laporan blocker wajib menyebut: tahap yang terdampak, repo pemilik, bukti reproduksi, acceptance criterion yang gagal, dan mengapa tahap tersebut benar-benar bergantung pada tahap sebelumnya. Dilarang memindahkan blocker aplikasi ke status produksi.
+- Urutan ini adalah dependency sequence resmi. Jangan menjalankan proof-of-trial, membuat dummy human approvals, atau membangun persyaratan quorum sebagai prasyarat HTML.
 
 ### 0.4 Source-of-truth hierarchy
 1. Roadmap ini: ownership, sequence, dependency, gate, dan keputusan lintas repo.
@@ -1225,7 +1260,7 @@ LCD must preserve academic meaning and learner outcomes. It cannot invent curric
 - Use multimodal/vision models as assistants for reviewing actual images, scenes, frames, and rendered outputs; retain deterministic checks for dimensions, duration, decode, text/layout constraints, source mapping, IDs, and required metadata.
 - Evaluate visual consistency across scenes (character identity, proportions, palette, typography, diagrams, composition, and continuity) against the approved brief and references.
 - Evaluate learning effectiveness: each scene must serve a stated objective; mathematical notation/diagrams must be correct; narration must agree with the visual; examples and exercises must preserve their distinct teaching functions; checkpoints must test the intended concept.
-- Model-generated QA is advisory evidence. Acceptance requires explicit rubric thresholds, deterministic checks where possible, and qualified human/owner review at the existing approval gates.
+- Model-generated QA is advisory evidence and must be retained with deterministic checks. Any human trial decision occurs only in the application after HTML handoff; it is not a prerequisite for producing the HTML candidate.
 - Do not use image/video generation merely because a model is available. Prefer deterministic CADAS rendering for precise mathematical notation, charts, equations, diagrams, and repeatable instructional animations when it produces more accurate and accessible results.
 
 #### F. Incremental implementation and acceptance
