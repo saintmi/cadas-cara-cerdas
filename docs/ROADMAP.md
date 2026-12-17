@@ -1597,3 +1597,47 @@ These are canonical planning targets, not completed production totals. TKA is ex
 8. Measure actual throughput and cost per accepted session; use those measurements to plan the 240-unit production schedule.
 
 **Status:** G04 has a verified 36-file standalone HTML build and a CI-proven bounded-parallel/resumable HTML build stage. The complete AI content factory, G04 academic release, app ingestion, trial, and Mathematics G04–G09 production are not complete.
+
+### 10.30 — Mathematics allocation closure and AI authoring gap (2026-12-17)
+
+**Verified closure since Section 10.29**
+
+- `cadas-video-production` PR #26 is merged to production `main` as `7c249e47218ca12ba5c4c717030f0b1d1fb71c21`.
+- PR #26 reconciles the 45 chapter dossiers with missing/pending allocation metadata against the canonical Regular Mathematics planning source. It preserves academic/production statuses and records title aliases rather than silently rewriting learning scope.
+- Exact-head CI run `50012120000` passed all five jobs: `verify`, `database-migration-smoke`, `renderer-container-smoke`, `api-container-smoke`, and `player-browser-smoke`. Chromium exercised the checkpoint player and integrated G04 student HTML; visual QA was retained.
+- Curriculum audit evidence: 78 dossiers inspected across repository inventory, zero allocation gaps, zero title mismatches; the Regular Mathematics baseline remains 54 chapters, 80 cycles, 320 sessions (240 online, 80 manual). The 78 inspected dossier count includes non-Regular/other inventory and must not be mistaken for the 54 Regular chapter count.
+- Application PR #9 roadmap/evidence update is merged to application `main`; post-merge CI run `50012218198` passed all four jobs: `learning-http-api`, `learning-browser-e2e`, `learning-intelligence`, and `validate`. This includes real restricted-runtime RLS checks, login flows, generated HTML validation, and browser exercises.
+- No production deployment or live Neon migration was performed or authorized by these merges.
+
+**AI authoring inventory — confirmed implementation boundary**
+
+The production repository was inspected after the allocation merge. The following components exist:
+1. `scripts/lib/gemini-client.mjs`: structured JSON API client, timeout/transient retry behavior, and project-aware key scheduler/cooldown.
+2. `scripts/g04-gemini-source-audit.mjs`: two-cycle source-audit workflow with deterministic backtests and a separate adversarial evaluator model.
+3. `worker/queue-consumer.ts` and PostgreSQL migrations 0001–0011: durable signed-lease queue for video render jobs, private object storage, retry/dead-letter, heartbeat and artifact registration.
+4. `scripts/run-g04-html-batch.mjs`: bounded-parallel filesystem-state HTML build orchestration with retry/resume/idempotency for existing dossiers.
+5. `scripts/build-g04-student-html.mjs`: deterministic HTML builder that reads existing raw-materials, thematic-concept and delivery-map files.
+
+**Critical gap — do not report the factory as complete**
+
+- The Gemini client is infrastructure, not an academic authoring workflow. The G04 Gemini script audits existing source dossiers; it does not generate/maintain raw-materials, thematic-concept, lesson plans or session content.
+- The PostgreSQL worker queue currently claims and executes video render job types. It is not an AI content-authoring queue and must not be reused by pretending render jobs are content jobs.
+- The G04 HTML batch runner processes existing source documents and is explicitly a deterministic HTML build-stage orchestrator. It does not author missing material, and its state is local filesystem state rather than a durable multi-host content queue.
+- No production Gemini provider call or API credential availability was demonstrated by these inspections. CI mocks and key-pool preflight are not real-provider generation evidence.
+- Therefore, the 240 online-session target is a planning baseline only. Do not forecast completion dates or claim unattended production until real authoring throughput and QA acceptance are measured.
+
+**Next execution — build one vertical slice before scaling**
+
+1. Keep the active scope locked to Mathematics Regular G04–G09, with G04-M01 as the first controlled pilot; TKA and other subjects remain excluded.
+2. Implement a versioned AI authoring task contract for one canonical online session. Input must bind exact chapter/session IDs, canonical curriculum allocation, source dossier hashes, session delivery-map row, age/grade constraints, academic-content standard, and teacher-only boundary.
+3. Generate structured lesson/session JSON only. Do not allow model-generated executable HTML/JavaScript or direct writes to canonical academic source documents. Save output as a versioned draft with source hashes, model/provider, prompt/schema versions, request/usage metadata, and output hash.
+4. Validate deterministically: required teaching sequence, explicit explanation for O1, objective/prerequisite alignment, full worked examples, independent and transfer tasks, hint/feedback ladder, workload, mathematical constraints, source traceability, and no teacher-only answer-key leakage. Invalid output is rejected, not silently repaired into PASS.
+5. Add a durable content-generation job lifecycle with idempotency, bounded concurrency, per-session retry/resume, lease recovery, failure isolation, token/cost ceilings, redacted telemetry, and dead-letter review. Reuse existing database/worker patterns only after defining distinct content-job semantics; do not overload `render_jobs`.
+6. Compile accepted structured drafts through deterministic, allowlisted HTML templates; run the existing HTML inventory, privacy and Chromium tests. Keep academic approval, app ingestion, trial and release as separate gates.
+7. Prove one real-provider G04 session end-to-end with an owner-authorized key and explicit quota/budget. Until that is configured and verified, run only mocked/fixture tests and mark provider execution BLOCKED.
+8. After one session passes the full technical and academic review path, expand to the remaining G04 36 online sessions; only then enable G05–G09 batch production.
+
+**Acceptance gate:** A content-generation factory is not accepted on the strength of Gemini connectivity, successful JSON parsing, HTML build, or CI alone. It must demonstrate source-bound generation, schema and academic checks, resumable durable jobs, per-session artifact provenance, safe student/teacher separation, real-provider usage and measured cost/throughput, plus the established human approval and app-trial gates.
+
+**Status:** Allocation reconciliation is merged and both repository CI runs are green. The AI authoring queue and content-generation workflow remain unimplemented/unverified. This is the next P0 engineering task; no production deployment or live database migration is authorized.
+
