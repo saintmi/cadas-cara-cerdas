@@ -321,6 +321,7 @@ function TrialDashboard() {
   const [candidates,setCandidates]=useState<TrialCandidate[]>([]);
   const [trialRole,setTrialRole]=useState<"trial_teacher"|"trial_student"|null>(null);
   const [active,setActive]=useState<{id:string;uri:string;hash:string}|null>(null);
+  const trialFrameRef=useRef<HTMLIFrameElement>(null);
   const [comment,setComment]=useState("");
   const [notice,setNotice]=useState("");
   const [busy,setBusy]=useState("");
@@ -332,6 +333,24 @@ function TrialDashboard() {
     } catch { setAvailable(false); }
   }
   useEffect(()=>{void refresh();},[]);
+  useEffect(()=>{
+    if(!active)return;
+    async function receive(event:MessageEvent) {
+      if(event.source!==trialFrameRef.current?.contentWindow)return;
+      if(!isTrustedLearningOrigin(event.origin,active.uri,window.location.origin))return;
+      if(!event.data||typeof event.data!=="object")return;
+      const message=event.data as Record<string,unknown>;
+      const eventType=message.type==="CADAS_EVENT"&&message.eventType==="question.viewed"?"question.viewed":
+        message.type==="CADAS_SUBMISSION"?"answer.submitted":null;
+      if(!eventType)return;
+      try {
+        await api("/api/packages/trial",{method:"POST",body:JSON.stringify({action:"activity",packageVersionId:active.id,eventType})});
+        setNotice(eventType==="question.viewed"?"Aktivitas membuka soal tercatat. Kirim setidaknya satu jawaban sebelum memberi keputusan.":"Percobaan menjawab tercatat. Anda dapat melanjutkan pengujian sebelum memberi keputusan.");
+      } catch { setNotice("Aktivitas trial belum tercatat. Pastikan HTML mengirim event CADAS yang valid."); }
+    }
+    window.addEventListener("message",receive);
+    return ()=>window.removeEventListener("message",receive);
+  },[active?.id,active?.uri]);
   async function openCandidate(id:string) {
     setBusy(id);setNotice("");
     try {
@@ -360,7 +379,7 @@ function TrialDashboard() {
     {notice&&<p className="form-message success" role="status">{notice}</p>}
     {active&&<div className="trial-player">
       <h3>Uji materi · {active.hash.slice(0,12)}</h3>
-      <iframe className="learning-frame" src={active.uri} title="HTML latihan trial" sandbox="allow-scripts allow-forms allow-same-origin allow-presentation" referrerPolicy="no-referrer"/>
+      <iframe ref={trialFrameRef} className="learning-frame" src={active.uri} title="HTML latihan trial" sandbox="allow-scripts allow-forms allow-same-origin allow-presentation" referrerPolicy="no-referrer"/>
       <label htmlFor="trial-comment">Catatan pengujian</label>
       <textarea id="trial-comment" value={comment} onChange={e=>setComment(e.target.value)} rows={3} maxLength={4000}/>
       <div className="button-row">
