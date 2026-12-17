@@ -336,16 +336,18 @@ function TrialDashboard() {
   useEffect(()=>{
     const current=active;
     if(!current)return;
+    const currentUri=current.uri;
+    const currentId=current.id;
     async function receive(event:MessageEvent) {
       if(event.source!==trialFrameRef.current?.contentWindow)return;
-      if(!isTrustedLearningOrigin(event.origin,current.uri,window.location.origin))return;
+      if(!isTrustedLearningOrigin(event.origin,currentUri,window.location.origin))return;
       if(!event.data||typeof event.data!=="object")return;
       const message=event.data as Record<string,unknown>;
       const eventType=message.type==="CADAS_EVENT"&&message.eventType==="question.viewed"?"question.viewed":
         message.type==="CADAS_SUBMISSION"?"answer.submitted":null;
       if(!eventType)return;
       try {
-        await api("/api/packages/trial",{method:"POST",body:JSON.stringify({action:"activity",packageVersionId:current.id,eventType})});
+        await api("/api/packages/trial",{method:"POST",body:JSON.stringify({action:"activity",packageVersionId:currentId,eventType})});
         setNotice(eventType==="question.viewed"?"Aktivitas membuka soal tercatat. Kirim setidaknya satu jawaban sebelum memberi keputusan.":"Percobaan menjawab tercatat. Anda dapat melanjutkan pengujian sebelum memberi keputusan.");
       } catch { setNotice("Aktivitas trial belum tercatat. Pastikan HTML mengirim event CADAS yang valid."); }
     }
