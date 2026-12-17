@@ -5,6 +5,7 @@ import { getCadasActor, toRequestHeaders } from "../../src/lib/server-auth.js";
 
 const schema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("open"), packageVersionId: z.string().uuid() }),
+  z.object({ action: z.literal("activity"), packageVersionId: z.string().uuid(), eventType: z.enum(["question.viewed","answer.submitted"]) }),
   z.object({
     action: z.literal("decide"),
     packageVersionId: z.string().uuid(),
@@ -76,6 +77,20 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const hash = String(row.content_sha256 ?? "").toLowerCase();
     if (!/^[a-f0-9]{64}$/.test(hash)) return res.status(409).json({ error: "candidate_hash_invalid" });
 
+    if (parsed.data.action === "activity") {
+      const result = await client.query(
+        `UPDATE cadas.package_trial_access
+            SET question_viewed_count = question_viewed_count + CASE WHEN $4='question.viewed' THEN 1 ELSE 0 END,
+                answer_submission_count = answer_submission_count + CASE WHEN $4='answer.submitted' THEN 1 ELSE 0 END,
+                tried_at = now(), last_seen_at = now()
+          WHERE package_version_id=$1 AND reviewer_user_id=$2 AND artifact_sha256=$3
+          RETURNING question_viewed_count,answer_submission_count`,
+        [row.id, actor.appUserId, hash, parsed.data.eventType],
+      );
+      if (!result.rowCount) return res.status(409).json({ error: "must_open_candidate_before_activity" });
+      return res.status(200).json({ activity: result.rows[0] });
+    }
+
     if (parsed.data.action === "open") {
       if (row.trial_safety_status !== "safe") {
         return res.status(423).json({ error: "trial_execution_blocked_by_safety_gate" });
@@ -99,7 +114,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         WHERE package_version_id=$1 AND reviewer_user_id=$2 AND artifact_sha256=$3`,
       [row.id, actor.appUserId, hash],
     );
-    if (!access.rowCount) return res.status(409).json({ error: "must_open_candidate_before_decision" });
+    const activity = await client.query(
+      `SELECT question_viewed_count,answer_submission_count
+         FROM cadas.package_trial_access
+        WHERE package_version_id=$1 AND reviewer_user_id=$2 AND artifact_sha256=$3`,
+      [row.id, actor.appUserId, hash],
+    );
+    if (!activity.rowCount) return res.status(409).json({ error: "must_open_candidate_before_decision" });
+    if (Number(activity.rows[0].question_viewed_count) < 1 || Number(activity.rows[0].answer_submission_count) < 1) {
+      return res.status(409).json({ error: "trial_requires_question_view_and_answer_submission" });
+    }
 
     try {
       await client.query(
