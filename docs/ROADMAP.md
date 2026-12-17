@@ -1562,8 +1562,8 @@ The totals are planning requirements, not completed production counts. TKA is ex
 
 - Merged in production repo: PR #13 (G04-M01 item-level traceability ledger) and PR #17 (guided feedback requires a non-empty attempt).
 - Merged in application repo: PR #5 (app-owned HTML trial review workflow) and PR #7 (CI fixture cleanup for mastery-decision references); main CI passed after PR #7.
-- Merged in production repo: PR #20 (canonical Mathematics G04–G09 reconciliation audit).
-- Pending exact-head verification: PR #23 (one standalone HTML per G04 online session, including Chromium checks of all 36 session pages).
+- Merged in production repo: PR #20 (canonical Mathematics G04–G09 reconciliation audit) and PR #23 (one standalone HTML per G04 online session with all-36-page Chromium evidence).
+- Pending integration: convert the verified 36-file G04 candidate artifact into the app's canonical package/assessment contract and register hash-bound candidates for trial.
 - Pending integration: production candidate/evidence ingestion contract, app-side deterministic safety assessment, artifact hash verification, and package registration into the trial workflow.
 - Not yet implemented/proven: one durable content-generation orchestrator that can produce all 240 online HTML units across G04–G09 with independent job state, bounded parallelism, idempotency, resume/retry, per-stage cost telemetry, and isolated failure recovery. The existing render queue is not by itself proof of a content-generation orchestrator.
 - G04-M01 remains academic HOLD. Technical builder/browser success does not close independent academic review, real Charon audio, final media QA, owner approval, or workload validation.
