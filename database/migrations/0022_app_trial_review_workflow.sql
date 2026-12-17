@@ -187,11 +187,6 @@ CREATE POLICY p0_update_package_versions ON cadas.package_versions FOR UPDATE
   );
 
 
-DROP POLICY IF EXISTS p0_update_package_versions ON cadas.package_versions;
-CREATE POLICY p0_update_package_versions ON cadas.package_versions FOR UPDATE
-  USING (cadas.current_actor_role() IN ('super_admin','admin'))
-  WITH CHECK (cadas.current_actor_role() IN ('super_admin','admin'));
-
 INSERT INTO cadas.schema_migrations(version,description)
 VALUES ('0022_app_trial_review_workflow','App-owned automated audit evidence and hash-bound trial review quorum')
 ON CONFLICT (version) DO NOTHING;
