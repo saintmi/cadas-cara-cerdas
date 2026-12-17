@@ -95,7 +95,7 @@ try {
   );
   if (trialSecurity.rowCount !== 3 || trialSecurity.rows.some(row =>
       row.relrowsecurity !== true || row.relforcerowsecurity !== true ||
-      row.can_select !== true || row.can_insert !== true || row.can_delete !== false)) {
+      (row.relname === 'package_trial_decisions' ? row.can_select !== false : row.can_select !== true) || row.can_insert !== true || row.can_delete !== false)) {
     throw new Error("Trial review tables must enforce FORCE RLS, allow scoped select/insert, and deny delete.");
   }
   const trialDecisionColumns = await client.query(
