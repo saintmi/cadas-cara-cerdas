@@ -96,6 +96,36 @@ Pekerjaan hanya boleh memblokir repo lain jika benar-benar membutuhkan artefak a
 - Setiap laporan blocker wajib menyebut: tahap yang terdampak, repo pemilik, bukti reproduksi, acceptance criterion yang gagal, dan mengapa tahap tersebut benar-benar bergantung pada tahap sebelumnya. Dilarang memindahkan blocker aplikasi ke status produksi.
 - Urutan ini adalah dependency sequence resmi. Jangan menjalankan proof-of-trial, membuat dummy human approvals, atau membangun persyaratan quorum sebagai prasyarat HTML.
 
+### 0.3.2 — Program otomatisasi produksi materi: skala 4 mapel × kelas 4–9
+
+**Prioritas P0 lintas-program.** CADAS tidak boleh bergantung pada produksi bab satu per satu melalui percakapan/manual handoff. Sasaran cakupan adalah Matematika, Bahasa Indonesia, IPA, dan Bahasa Inggris untuk kelas 4–9. Jumlah bab/sesi per mapel wajib berasal dari mapping kanonis masing-masing; jangan mengarang total sebelum tiga mapping selain Matematika tersedia dan dipin.
+
+#### Arsitektur pipeline wajib
+`CURRICULUM/MAPPING` → `SOURCE LOCK` → `RAW MATERIALS` → `LEARNING DESIGN` → `BATCH SESSION GENERATION` → `HTML + ASSET BUILD` → `AUTOMATED QA/BACKTEST` → `CANDIDATE PACKAGE + MANIFEST + HASH` → `HANDOFF`.
+
+- Queue/orchestrator: job per chapter-session, deterministic ID, idempotency, bounded concurrency, resumable stages, capped retries/backoff, dead-letter/revision queue.
+- AI authoring: pinned source/mapping, structured schema outputs, provider/model routing, key-pool preflight, rate-limit handling, token/cost telemetry.
+- HTML builder: one integrated student HTML per online session; preserve student/teacher boundary and app player contract.
+- QA: deterministic calculations, item/answer verification, reference/ID checks, cross-session consistency, leakage tests, HTML/browser/accessibility/mobile, progress, media and manifest/hash checks.
+- Repair loop: auto-repair bounded technical/schema defects; source/conceptual conflicts go to revision queue with exact evidence. Do not regenerate unaffected sessions.
+- Observability: batch counts, per-stage duration, throughput, provider/model, token/cost, retries and artifact references.
+- Candidate-first delivery: QA PASS/HOLD/FAIL stays attached to candidate; only unsafe/corrupt/hash-mismatched artifacts are quarantined. No human approval, trial, quorum or app readiness gate in production.
+
+#### Tahap dan acceptance
+1. **P0 Inventory/contract:** audit scripts, schemas, model adapters, key-pool preflight, HTML builder and validators; define one job schema/package manifest without duplicating existing modules.
+2. **P1 G04 vertical slice:** orchestrate all 36 G04 online sessions from 9 chapters/12 cycles. A batch run must resume and create per-session evidence.
+3. **P2 Multi-subject engine:** configuration-driven subject/grade/program/chapter mapping; add Bahasa Indonesia, IPA and Bahasa Inggris source maps and subject-specific validators/templates without copying Mathematics assumptions.
+4. **P3 Scale:** bounded parallel processing within provider quotas; measure throughput/cost; prove idempotency, resume and failure recovery.
+5. **P4 Continuous production:** enqueue remaining mapped chapters in batches; reconcile expected/generated/QA/handoff counts and keep revision queues moving.
+
+Acceptance: one command/workflow enqueues a complete mapped batch; no manual per-session copy/paste; duplicate runs do not duplicate artifacts; partial failures resume; QA HOLD/FAIL still produce safe candidate packages; every HTML has hash-bound manifest/evidence; batch report reconciles expected vs generated vs handed-off sessions. Do not call automation production-scalable until all 36 G04 online sessions pass this workflow.
+
+#### Status faktual
+- Existing repo has G04-specific build/backtest scripts and a durable video render worker. This does **not** prove a generic chapter-session queue/orchestrator or multi-subject material automation is complete.
+- G04-M01 has a dossier, session scripts and student HTML builder; its source/method status remains draft/proposed and real Charon audio/final MP4 are pending. These are evidence gaps, not reasons to suppress candidate HTML.
+- Canonical Mathematics planning gives G04 9 chapters, 12 cycles, 48 total sessions and 36 online HTML sessions. Other subject totals remain unverified until their own mappings are pinned.
+- Do not let app trial or Full Release delay P0–P4.
+
 ### 0.4 Source-of-truth hierarchy
 1. Roadmap ini: ownership, sequence, dependency, gate, dan keputusan lintas repo.
 2. Dokumen kurikulum kanonis: scope dan alokasi sesi.
