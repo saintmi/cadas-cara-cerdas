@@ -45,6 +45,14 @@ export async function withActor<T>(
       "SELECT set_config('cadas.user_id', $1, true), set_config('cadas.user_role', $2, true)",
       [actor.appUserId, actor.role],
     );
+    const trialReviewer = await client.query(
+      "SELECT EXISTS (SELECT 1 FROM cadas.package_trial_reviewers WHERE user_id=$1 AND enabled=true) AS enabled",
+      [actor.appUserId],
+    );
+    await client.query(
+      "SELECT set_config('cadas.trial_reviewer', $1, true)",
+      [trialReviewer.rows[0]?.enabled ? "true" : "false"],
+    );
     const result = await fn(client);
     await client.query("COMMIT");
     return result;
