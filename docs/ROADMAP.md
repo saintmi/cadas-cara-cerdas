@@ -1698,5 +1698,44 @@ The production repository was inspected after the allocation merge. The followin
 - Real Gemini generation remains unrun. The owner must provision and verify an authorized API credential, quota/budget, and a protected private assessment path before the first real pilot.
 - No academic approval, app ingestion, student release, production deployment, or live database migration is implied.
 
-**Status:** private answer-key storage is now separated from the public repository and CI-tested. Real-provider generation, monetary cost governance, durable multi-host content queue, deterministic HTML compilation, application ingestion/trial, and academic approval remain open.
+**Status at this checkpoint:** private answer-key storage is separated from the public repository and CI-tested. The deterministic HTML candidate compiler was subsequently merged in production PR #29 (see Section 10.33). Real-provider generation, monetary cost governance, durable multi-host content queue, application ingestion/trial, and academic approval remain open.
+
+### 10.33 — G04 AI draft to deterministic HTML candidate compiler (2026-12-17)
+
+**Implementation merged**
+
+- Production PR #29 is merged to `saintmi/cadas-video-production/main` as `e95dcc27d7c3bc5221f26f42d0591009feae7c4d`.
+- Added `scripts/compile-g04-ai-session-html.mjs` and npm command `ai:g04:compile-html`.
+- Compiler accepts only a content-addressed G04-M01 O1 AI draft directory with the expected draft-only manifest status.
+- Before compilation it resolves the private assessment path, verifies it is outside the repository and mode 0700, verifies the private artifact SHA-256, verifies the combined student/private output fingerprint, and runs the full session-draft contract again.
+- HTML is rendered from a fixed allowlisted template. Model-authored text is HTML-escaped; model-generated HTML/JavaScript is never executed or inserted as markup.
+- Only the student lesson payload is rendered. Private answers, accepted alternatives, and rubrics remain external and are not embedded in the HTML. Candidate manifest explicitly records `privateAssessmentEmbedded: false`.
+- Candidate HTML is content-addressed and immutable under `outputs/student-html/ai-candidates/<sessionId>/`; runtime candidate output is Git-ignored.
+- Student candidate includes lesson segments, guided/independent/transfer items, progressive hints, feedback, local per-student progress storage, and the `CADAS_AI_DRAFT_PROGRESS` parent message. Candidate status remains `HTML_CANDIDATE_NOT_ACADEMICALLY_APPROVED`.
+
+**Verification**
+
+- Exact-head PR CI run `50023228079` passed all five jobs: `verify`, `api-container-smoke`, `database-migration-smoke`, `renderer-container-smoke`, and `player-browser-smoke`.
+- Unit tests cover complete draft contract validation, private answer/rubric exclusion, HTML escaping, progress integration markers, and chapter/session identity mismatch.
+- The first test attempt caught a missing private fixture in the identity-mismatch test; the test was corrected and the latest exact-head CI passed. No production merge was made with the failing test.
+- Post-merge main CI run `50023465923` is queued at this checkpoint; verify completion before treating the main head as green.
+
+**Scope and remaining gates**
+
+- This is a compiler for the G04-M01 O1 draft pilot only. It is not yet the integrated chapter player template, does not attach final video assets, and has not been ingested into `cadas-cara-cerdas`.
+- No real Gemini generation has been performed, so there is no AI-authored lesson to compile yet. No actual student or teacher trial has occurred.
+- Durable multi-host AI authoring queue, per-session leases/heartbeats/recovery/dead-letter, monetary cost governance, model/provider budget caps, independent academic evaluation, human approval, application package ingestion, and student release remain open.
+- No production DB migration or deployment was performed.
+
+**Next P0 sequence**
+
+1. Verify post-merge CI run `50023465923`.
+2. Build a durable AI authoring queue distinct from render jobs, with per-session idempotency/source fingerprint, lease and heartbeat, retry/backoff, restart recovery, failure isolation, dead-letter and usage/cost telemetry. Use the existing PostgreSQL infrastructure only after a reviewed migration and isolated migration smoke; do not use a local JSON queue as a production multi-host substitute.
+3. Add a reproducible provider cost policy and explicit run/session budget ceilings based on actual provider usage/pricing; stop rather than rotate credentials to bypass quota.
+4. Configure owner-authorized Gemini credential and private assessment storage in the intended secure runtime, then run one controlled G04-M01 O1 generation and inspect the full provenance and academic content.
+5. Compile that real draft to HTML candidate, backtest it in Chromium, and inspect accessibility, progress persistence, privacy, and student usability.
+6. Define the application package-ingestion contract and perform a non-production ingestion/trial before expanding to the 36 online G04 sessions.
+7. Expand G04 chapters and then G05–G09 only after the one-session end-to-end workflow is repeatable and cost/time metrics are accepted.
+
+**Status:** source-bound AI JSON draft generator and private answer-key boundary are merged; deterministic student-only HTML candidate compiler is now merged and CI-tested. The end-to-end AI content factory is not complete. Real-provider generation, cost governance, durable queue, app ingestion/trial, academic approval, and release remain open.
 
