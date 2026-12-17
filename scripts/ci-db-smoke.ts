@@ -46,8 +46,8 @@ try {
     "SELECT version FROM auth.schema_migrations ORDER BY version",
   );
 
-  if (cadasTables.rows[0].count !== 32) {
-    throw new Error(`Expected 32 CADAS tables, got ${cadasTables.rows[0].count}`);
+  if (cadasTables.rows[0].count !== 35) {
+    throw new Error(`Expected 35 CADAS tables, got ${cadasTables.rows[0].count}`);
   }
   if (authTables.rows[0].count !== 5) {
     throw new Error(`Expected 5 auth tables, got ${authTables.rows[0].count}`);
@@ -73,6 +73,7 @@ try {
     "0019_free_essay_ai_evaluator",
     "0020_teacher_adjudicated_session_completion",
     "0021_media_generation_jobs",
+    "0022_app_trial_review_workflow",
   ];
   const actualCadas = cadasVersions.rows.map((row) => row.version);
   if (JSON.stringify(actualCadas) !== JSON.stringify(expectedCadas)) {
@@ -80,6 +81,28 @@ try {
   }
   if (!authVersions.rows.some((row) => row.version === "0002_better_auth_core")) {
     throw new Error("Better Auth migration ledger is missing 0002.");
+  }
+
+  const trialSecurity = await client.query(
+    `SELECT c.relname, c.relrowsecurity, c.relforcerowsecurity,
+            has_table_privilege('cadas_app_runtime', format('cadas.%I', c.relname), 'SELECT') AS can_select,
+            has_table_privilege('cadas_app_runtime', format('cadas.%I', c.relname), 'INSERT') AS can_insert,
+            has_table_privilege('cadas_app_runtime', format('cadas.%I', c.relname), 'DELETE') AS can_delete
+       FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+      WHERE n.nspname='cadas' AND c.relname = ANY($1::text[])
+      ORDER BY c.relname`,
+    [["package_trial_reviewers","package_trial_access","package_trial_decisions"]],
+  );
+  if (trialSecurity.rowCount !== 3 || trialSecurity.rows.some(row =>
+      row.relrowsecurity !== true || row.relforcerowsecurity !== true ||
+      row.can_select !== true || row.can_insert !== true || row.can_delete !== false)) {
+    throw new Error("Trial review tables must enforce FORCE RLS, allow scoped select/insert, and deny delete.");
+  }
+  const quorumFunction = await client.query(
+    "SELECT to_regprocedure('cadas.package_trial_quorum(uuid,text)') IS NOT NULL AS exists",
+  );
+  if (quorumFunction.rows[0].exists !== true) {
+    throw new Error("Hash-bound trial quorum aggregate is missing.");
   }
 
   const unprotected = await client.query(
