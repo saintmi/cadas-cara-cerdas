@@ -139,7 +139,63 @@ CREATE POLICY p0_select_package_versions ON cadas.package_versions FOR SELECT
                      WHERE r.user_id = cadas.current_actor_id() AND r.enabled))
   );
 
--- Application transitions candidate status only after the four-person quorum and current hash match.
+-- Keep status updates narrowly scoped. The trial API can only publish after quorum,
+-- or return a candidate to draft after a NEEDS REVISION decision.
+REVOKE UPDATE ON cadas.package_versions FROM cadas_app_runtime;
+GRANT UPDATE (publication_status, published_at) ON cadas.package_versions TO cadas_app_runtime;
+DROP POLICY IF EXISTS p0_update_package_versions ON cadas.package_versions;
+CREATE POLICY p0_update_package_versions ON cadas.package_versions FOR UPDATE
+  USING (
+    cadas.current_actor_role() IN ('super_admin','admin')
+    OR (
+      publication_status = 'trial_available'
+      AND EXISTS (SELECT 1 FROM cadas.package_trial_reviewers r
+                   WHERE r.user_id = cadas.current_actor_id() AND r.enabled)
+    )
+  )
+  WITH CHECK (
+    cadas.current_actor_role() IN ('super_admin','admin')
+    OR (
+      publication_status = 'published'
+      AND EXISTS (
+        SELECT 1 FROM cadas.package_trial_decisions d
+         WHERE d.package_version_id = package_versions.id
+           AND lower(d.artifact_sha256) = lower(package_versions.content_sha256)
+           AND d.decision = 'pass' AND d.trial_role = 'trial_teacher'
+      )
+      AND EXISTS (
+        SELECT 1 FROM cadas.package_trial_decisions d
+         WHERE d.package_version_id = package_versions.id
+           AND lower(d.artifact_sha256) = lower(package_versions.content_sha256)
+           AND d.decision = 'pass' AND d.trial_role = 'trial_student'
+      )
+      AND 2 <= (
+        SELECT count(DISTINCT d.reviewer_user_id)
+          FROM cadas.package_trial_decisions d
+         WHERE d.package_version_id = package_versions.id
+           AND lower(d.artifact_sha256) = lower(package_versions.content_sha256)
+           AND d.decision = 'pass' AND d.trial_role = 'trial_teacher'
+      )
+      AND 2 <= (
+        SELECT count(DISTINCT d.reviewer_user_id)
+          FROM cadas.package_trial_decisions d
+         WHERE d.package_version_id = package_versions.id
+           AND lower(d.artifact_sha256) = lower(package_versions.content_sha256)
+           AND d.decision = 'pass' AND d.trial_role = 'trial_student'
+      )
+    )
+    OR (
+      publication_status = 'draft'
+      AND EXISTS (
+        SELECT 1 FROM cadas.package_trial_decisions d
+         WHERE d.package_version_id = package_versions.id
+           AND lower(d.artifact_sha256) = lower(package_versions.content_sha256)
+           AND d.decision = 'needs_revision'
+      )
+    )
+  );
+
+
 DROP POLICY IF EXISTS p0_update_package_versions ON cadas.package_versions;
 CREATE POLICY p0_update_package_versions ON cadas.package_versions FOR UPDATE
   USING (cadas.current_actor_role() IN ('super_admin','admin'))
