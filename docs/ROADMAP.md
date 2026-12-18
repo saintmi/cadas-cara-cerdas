@@ -1814,3 +1814,37 @@ Status: **candidate only; not released to students**.
 - **Deployment blocked:** Vercel rejected the post-merge App deployment with HTTP 402 `api-deployments-free-per-day` (24-hour retry window). Latest App Production remains the earlier `666fb4a8` deployment. Do not bypass the quota or change billing.
 - No authenticated O1 upload has yet been run against this new protocol. No package DB binding, student access change or publication has occurred.
 - The existing Blob store access class remains public; this is public media delivery, not private membership-controlled storage. Before restricted media use, provision a private store and authenticated read-delivery path.
+
+
+## 10.38 — Verifikasi maraton Matematika G04–G09 dan status operasional (18 Desember 2026)
+
+**Scope eksekusi owner:** program penyelesaian P0–P2 hanya untuk Matematika kelas 4–9. Bahasa Indonesia, IPA, dan Bahasa Inggris tidak masuk antrean, batch, maupun acceptance program ini. Prioritas tetap fondasi upload/storage → G04 vertical slice dan batch resumable → perluasan isi G05–G09. Tidak ada perubahan terhadap kewenangan akademik atau gerbang rilis.
+
+### Bukti CI terbaru pada main
+
+- `saintmi/cadas-video-production` main `1075afbbb6bf2be76994dce209c74dc33005dbe8`, CI run `50272885134` (#1998): **7/7 job PASS**.
+- `saintmi/cadas-cara-cerdas` main `dac5b0142f28481d4c8f12fa6289833276b27529`, CI run `50265203797` (#964): **4/4 job PASS**.
+- Video Production CI membuktikan pada lingkungan disposable: migration replay dan queue lifecycle, AI authoring queue/budget/private RLS, durable worker + private S3-compatible storage + expired-lease recovery, renderer/AI-worker container smoke, G04 batch HTML idempotency/resume, 36 HTML online session checks, serta Chromium player smoke.
+- Bukti ini adalah automated CI evidence. Ini **bukan** izin atau bukti bahwa queue/worker telah diaktifkan pada production.
+
+### Kondisi yang tetap terbuka
+
+1. P0 upload: App PR #17 telah merged, tetapi deployment App untuk commit tersebut belum live karena Vercel menolak deployment dengan HTTP 402 kuota harian. Deployment production App terakhir yang terverifikasi masih commit `666fb4a8edd392675835782e13856e87a66f248c`. Belum ada authenticated MP4 upload nyata yang membuktikan protokol baru.
+2. Video Production deployment: deployment terbaru yang terlihat untuk commit `1075afbbb6bf2be76994dce209c74dc33005dbe8` berstatus CANCELED. Auto-deploy/production deployment tetap tidak boleh diaktifkan tanpa instruksi owner.
+3. Media access: Blob media yang dipakai saat ini berkelas public. Jangan menggunakannya untuk media restricted/membership-only sebelum private store dan authenticated delivery tersedia.
+4. Academic status: seluruh dossier yang baru ditulis tetap candidate/draft untuk review. AI/CI PASS tidak berarti disetujui akademik, trial PASS, atau Full Release.
+5. Operational activation: jangan menjalankan migration ke database production, mengaktifkan queue/worker, melakukan real-provider AI generation yang berbiaya, atau mempublikasikan YouTube tanpa persetujuan khusus owner.
+
+### Urutan kerja lanjutan P0–P2
+
+- **P0-A — Storage proof:** selesaikan deployment path yang sah setelah kuota Vercel pulih; verifikasi authorize → direct Blob PUT → finalize/read-back SHA-256 menggunakan satu candidate MP4, tanpa mengubah billing atau melewati kuota. Catat receipt, pathname, ukuran, MIME dan hash; jangan mengikatnya ke package DB atau membuka akses siswa.
+- **P0-B — Batch engine proof:** pertahankan durable AI authoring queue terpisah dari render queue. Uji idempotency, checkpoint/resume, lease expiry, retry cap/backoff, dead-letter, source fingerprint, bounded concurrency dan usage/budget stop di disposable CI. Real provider run tetap menunggu izin biaya dan credential yang disetujui.
+- **P1 — G04 vertical slice:** lengkapi satu alur source-locked → draft → deterministic student HTML → optional video/audio assets → QA/evidence → candidate package/manifest/hash → handoff. Perluas ke 36 sesi online hanya setelah satu sesi dapat diulang dan direkonsiliasi. Candidate HOLD/FAIL tetap tersimpan sebagai evidence selama lolos safety/integrity.
+- **P2 — Mathematics G05–G09:** lanjutkan dossier per bab sesuai mapping kanonis, bukan membuat kurikulum baru. Per bab harus ada raw materials, references, thematic concept, chapter/session map, item+answer validator, miskonsepsi/hint/feedback, dan status QA. Jangan menandai bab siap review bila hanya kerangka; jangan menandai approved/released tanpa otoritasnya.
+- **Progression:** G04 → G05 → G06 → G07 → G08 → G09. Paralelkan hanya setelah validator dan source mapping untuk kelompok bab yang dikerjakan terbukti konsisten.
+
+### Catatan hitungan kurikulum
+
+Baseline Matematika reguler pada dokumen mapping saat ini menunjukkan G04 9 bab/12 siklus/48 sesi; G05 9 bab/12 siklus/48 sesi; G06 8 bab/13 siklus/52 sesi. Jalur TKA G06 merupakan jalur terpisah dan tidak boleh dicampur ke hitungan reguler. Angka G07–G09 harus diambil dari bagian mapping masing-masing dan direkonsiliasi dengan audit terbaru sebelum dipakai sebagai target batch.
+
+**Status:** CI teknis dua repo PASS; upload protocol baru belum terbukti live; batch/queue telah lulus disposable CI tetapi belum diaktifkan; G04 candidate pipeline belum menyelesaikan seluruh 36 sesi dengan media final; perluasan materi G05–G09 masih memerlukan audit isi dan QA per bab. Status candidate, QA PASS, academic approval, trial, dan release tetap merupakan status terpisah.
