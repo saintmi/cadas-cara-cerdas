@@ -107,10 +107,10 @@ describe("direct package media ingest", () => {
 
   it("rejects read-back content whose digest differs from the declared digest", async () => {
     const media = validMp4();
-    mocks.get.mockResolvedValue(blobResult(Buffer.concat([media, Buffer.from("tampered")])));
+    mocks.get.mockResolvedValue(blobResult(Buffer.from([0,0,0,24,0x66,0x74,0x79,0x70,0x69,0x73,0x6f,0x6d,0,0,0,1])));
     const res = await call({ action: "finalize", ...input(media) });
     expect(res.statusCode).toBe(422);
-    expect(res.body).toMatchObject({ error: "uploaded_media_metadata_mismatch" });
+    expect(res.body).toMatchObject({ error: "media_hash_mismatch" });
   });
 
   it("rejects an object that is not a valid MP4 container", async () => {
