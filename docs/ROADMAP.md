@@ -1790,3 +1790,14 @@ Status: **candidate only; not released to students**.
 - **Application ingestion is not yet complete.** The current `/api/packages/upload` route accepts one HTML document; it does not yet package/upload MP4 assets alongside the HTML. The production app has an existing `BLOB_READ_WRITE_TOKEN` configuration, but the media-asset ingestion path, manifest linkage and package trial ingestion still need implementation and tests. Do not use the temporary `vercel.run` URL as a permanent `contentUri`; the app's trusted content origin policy accepts Vercel Blob content.
 - The controlled release gate remains **two teacher trials and two student trials**, with package/player evidence recorded in the CADAS main app. Do not publish to YouTube or mark Full Release until the media upload, package ingestion, academic review, teacher/student trials and final QA gates pass.
 - No production app deployment, database migration, production queue activation or YouTube publication was performed for this candidate.
+
+
+## 10.36 — Authenticated package MP4 media ingest (2026-12-18)
+
+**Implementation PR:** [#16](https://github.com/saintmi/cadas-cara-cerdas/pull/16) — open, CI pending.
+
+- Dedicated `POST /api/packages/media-ingest` endpoint uses `CADAS_PACKAGE_MEDIA_INGEST_TOKEN` as a server-to-server Bearer credential; comparison is constant-time.
+- Accepts only `video/mp4`, validated package code/version and SHA-256, with a 250 MiB request cap; verified bytes are stored in the existing Vercel Blob store using a content-addressed path.
+- Existing admin-authenticated HTML upload endpoint is unchanged. The new endpoint does not write database records or publish packages; it returns a durable Blob URL and receipt for the publishing workflow to bind into HTML/package metadata.
+- Production secret is configured as encrypted/sensitive on both CADAS App and CADAS Video Production. It is not exposed to student HTML or browser code.
+- No production deployment, DB migration, package publication or YouTube publication has occurred. Enable the route only after CI and a controlled authenticated ingest test pass.
