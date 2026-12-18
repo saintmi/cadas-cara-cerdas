@@ -1776,3 +1776,17 @@ The production repository was inspected after the allocation merge. The followin
 - Production activation remains HOLD until the pilot and operational security checks pass.
 
 **Scope boundary:** this decision improves the video-production subsystem only. It does not change curriculum scope, academic source authority, the candidate-first HTML handoff sequence, application trial/quorum, or Full Release authority. The current G04-M01 academic and provider execution holds remain in force.
+
+
+## 10.35 — G04-M01 O1 v4c media and student HTML pilot candidate (18 Desember 2026)
+
+Status: **candidate only; not released to students**.
+
+- CADAS Video Production produced O1 HyperFrames candidate v4c (1920×1080, 30 FPS, 415.50 seconds). The verified Gemini/Charon WAV is 415.470 seconds. The video SHA-256 is `83aa111efb4ac86b7539a95294f46015a7284b88a5f5c39ba42f7f0d8a8d5859`; the audio SHA-256 is `0a9fbe1d82ab5a221824a0f82786f0288fa46b689d44149c95a2d45ada6fa1eb`.
+- The 36 G04 online student HTML session files were regenerated from the canonical source set. `backtest-g04-html-session-packages.mjs` returned **PASS, 36/36**. Only M01-C1-O1 currently has a verified MP4; other sessions retain their interactive-material fallback.
+- O1 HTML now has a source-bound mandatory video checkpoint at 311.603 seconds. The video pauses, requires a student response, stores the response and checkpoint completion locally, and resumes only after submission. The exact media SHA-256 is checked before the checkpoint map is applied; no answer key is embedded in student HTML. Local Chromium smoke test passed with the actual v4c media.
+- The candidate ZIP contains all 36 HTML sessions and the O1 MP4. It is available temporarily from the Vercel Sandbox artifact endpoint; the underlying snapshot `snap_285f7a36c15f9961d238c96445c4` expires 25 December 2026. This is not permanent object storage.
+- G04 preflight remains `PASS_WITH_RELEASE_GATES_OPEN`: 9 chapters / 48 sessions, 0 structural failures, 36 approval/publication warnings. Academic reviews, external audits, owner approvals and verified publication records are still incomplete.
+- **Application ingestion is not yet complete.** The current `/api/packages/upload` route accepts one HTML document; it does not yet package/upload MP4 assets alongside the HTML. The production app has an existing `BLOB_READ_WRITE_TOKEN` configuration, but the media-asset ingestion path, manifest linkage and package trial ingestion still need implementation and tests. Do not use the temporary `vercel.run` URL as a permanent `contentUri`; the app's trusted content origin policy accepts Vercel Blob content.
+- The controlled release gate remains **two teacher trials and two student trials**, with package/player evidence recorded in the CADAS main app. Do not publish to YouTube or mark Full Release until the media upload, package ingestion, academic review, teacher/student trials and final QA gates pass.
+- No production app deployment, database migration, production queue activation or YouTube publication was performed for this candidate.
