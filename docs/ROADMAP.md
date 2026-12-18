@@ -1919,3 +1919,53 @@ Preflight terbaru pada main sebelum perubahan konten G09 menyatakan PASS_WITH_RE
 5. P2: lakukan review akademik per bab dan persetujuan metode Cara Cepat. Jangan mengubah status kandidat menjadi approved otomatis.
 
 **Status ringkas:** P2 konten Reguler mencapai 54/54 siap review; P1 HTML G04 sudah terbangun tetapi release gates terbuka; P0 upload produksi dan private-media delivery belum selesai. Tidak ada status FULL_RELEASE.
+
+
+## 10.40 — P2 Matematika Reguler 54/54 dan private-media P0 hardening (18 Desember 2026)
+
+### P2 — content readiness selesai pada gerbang otomatis
+Main Video Production commit `eccbdf168f3245cfacaeed4c9e6b18f137402e8a`, CI run #2077 **7/7 PASS**. Artefak readiness terbaru (18 Desember 2026) membuktikan:
+- G04 9/9, G05 9/9, G06R 8/8, G07 9/9, G08 10/10, G09R 9/9.
+- **54/54 dossier Matematika Reguler siap untuk review akademik**, 0 content gap, 0 invalid.
+- Audit juga menghitung 70 dossier total karena TKA SD Kelas 6 dan SMP Kelas 9 berada dalam jalur terpisah; TKA 0/16 siap dan tetap di luar scope Reguler.
+- 70 approval gates masih OPEN. Status ini bukan akademik approved, owner-approved, teacher/student trial-pass, atau FULL_RELEASE.
+
+Perubahan konten Reguler yang selesai masuk main:
+- PR #77 G06R-M06/M07 merged: `eccbdf168f3245cfacaeed4c9e6b18f137402e8a`. Alokasi G06R-M06 dipulihkan sesuai mapping kanonik: 2 siklus, 6 online + 2 manual; raw materials, thematic concept dan references diselaraskan ke planning utama.
+- PR #78 G07-M01 merged: `065bf82ea834bde1e6c1e40204cc013291b35f4d`.
+- PR #79 G07-M02 merged: `6991bfc49143b212dbdfa300d25e0d3b7cb857fb`.
+- PR #92 dan #93 menutup G09R-M04–M09; hasil audit 54/54 tetap konsisten.
+- Tidak ada perubahan scope ke Bahasa Indonesia, IPA, English, atau TKA.
+
+### P1 — G04 HTML tersedia, release masih HOLD
+Preflight final dari main commit di atas:
+- 9 bab, 48 sesi (36 online + 12 manual); 36 student-session HTML dan 45 file HTML total.
+- Result: PASS_WITH_RELEASE_GATES_OPEN.
+- 9/9 bab masih HOLD_ACADEMIC_BACKTEST_AND_EXTERNAL_AUDIT; academic review 9/9 PENDING; external audit 9/9 NOT_RUN; owner review 9/9 INVALIDATED_BY_RAW_THEME_SESSION_REVISION; publication records 0.
+- Readiness artefact menunjukkan MP4 files 0. Hyperframes/renderer smoke PASS tidak sama dengan media narasi/video final.
+- Teacher/student trial belum memiliki keputusan yang tercatat untuk artefak final yang hash-matched. Teacher answer-key access masih perlu pemeriksaan terpisah.
+- Tindakan berikutnya: regenerasi/preflight ulang setelah source final, audit akademik independen, lalu jalankan trial guru dan siswa terhadap versi HTML yang sama dan hash-nya tercatat.
+
+### P0 — private MP4 storage dan authenticated delivery
+CADAS App PR #19 merged pada `9362156fb05ded8ffc84f407dc0343727eb004b9`; PR CI #970 4/4 PASS. Perubahan:
+- Media ingest sekarang fail-closed kecuali CADAS_PACKAGE_PRIVATE_BLOB_STORE_ID terkonfigurasi.
+- Signed PUT tetap dibatasi ke satu path, 10 menit, ukuran tepat dan video/mp4.
+- Finalize membaca kembali objek dari private store dan memverifikasi ukuran, content-type, SHA-256 dan kontainer MP4.
+- Receipt mengembalikan URL aplikasi /api/packages/media-access, bukan URL Blob privat.
+- Delivery mengharuskan sesi CADAS sah dan memeriksa assignment published atau trial reviewer yang telah membuka kandidat aman; signed GET 2 menit dan satu objek.
+- Test mencakup akses tanpa sesi, tanpa assignment, trial blocked, private store tidak tersedia, dan successful signed GET.
+
+**Konfigurasi eksternal yang belum dilakukan:**
+- CADAS_PACKAGE_MEDIA_INGEST_TOKEN telah terdaftar sebagai secret production env, tetapi nilainya tidak dibaca atau ditampilkan.
+- CADAS_PACKAGE_PRIVATE_BLOB_STORE_ID belum terdaftar; belum ada private Blob store baru yang dibuat/di-attach.
+- Store publik yang ada tidak dapat diubah menjadi private in-place. Private store harus terpisah. Jangan mengganti/meng-overwrite token store publik yang masih dipakai untuk HTML.
+- App production masih pada deployment commit `666fb4a8edd392675835782e13856e87a66f248c`; PR #19 belum di-deploy. Deployment sebelumnya untuk PR #17 sempat tertahan HTTP 402 daily quota. Tidak ada bypass quota, perubahan billing, atau deploy otomatis.
+- Belum ada bukti upload MP4 autentik di production. Jangan mengaktifkan queue/worker production, menjalankan migrasi production, paid AI generation, atau YouTube publish tanpa otorisasi khusus.
+
+### Urutan eksekusi tersisa
+1. Buat/attach store Blob PRIVATE khusus CADAS package media (region dekat pengguna, usulan sin1) tanpa mengganti store publik; set CADAS_PACKAGE_PRIVATE_BLOB_STORE_ID dan verifikasi OIDC scope. Belum dilakukan karena resource baru perlu konfirmasi biaya/konfigurasi.
+2. Setelah deployment quota tersedia dan deploy disetujui, jalankan authorize → direct PUT → finalize/read-back → signed GET dengan akun yang ditugaskan; uji 401/403 untuk akun tanpa assignment/trial.
+3. Regenerasi dan backtest G04 setelah revisi raw/theme; jalankan external academic audit dan trial guru/siswa nyata; ulang owner review karena approval lama invalidated.
+4. Jalankan akademik review 54 dossier Reguler dan persetujuan Cara Cepat secara terpisah. Jangan mengubah READY_FOR_ACADEMIC_REVIEW menjadi approved otomatis.
+
+**Status:** P2 content-ready 54/54; P1 G04 HTML-ready tetapi audit/trial/owner gates masih terbuka; P0 private-media code merged tetapi private store, deployment dan bukti produksi belum selesai. Tidak ada FULL_RELEASE.
