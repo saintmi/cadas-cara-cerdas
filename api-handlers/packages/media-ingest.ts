@@ -16,7 +16,7 @@ function header(req: VercelRequest, name: string): string {
 
 function authorized(req: VercelRequest): boolean {
   const expected = process.env.CADAS_PACKAGE_MEDIA_INGEST_TOKEN;
-  const supplied = header(req, "authorization").replace(/^Bearer\\s+/i, "");
+  const supplied = header(req, "authorization").replace(/^Bearer\s+/i, "");
   if (!expected || !supplied) return false;
   const expectedBytes = Buffer.from(expected, "utf8");
   const suppliedBytes = Buffer.from(supplied, "utf8");
