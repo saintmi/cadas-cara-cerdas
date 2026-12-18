@@ -83,6 +83,15 @@ describe("direct package media ingest", () => {
     }));
   });
 
+
+  it("fails closed when the private media store is not configured", async () => {
+    delete process.env.CADAS_PACKAGE_PRIVATE_BLOB_STORE_ID;
+    const res = await call({ action: "authorize", ...input(validMp4()) });
+    expect(res.statusCode).toBe(503);
+    expect(res.body).toMatchObject({ error: "private_package_storage_not_configured" });
+    expect(mocks.issueSignedToken).not.toHaveBeenCalled();
+  });
+
   it("rejects incorrect credentials before requesting a signed upload URL", async () => {
     const res = await call({ action: "authorize", ...input(validMp4()) }, "Bearer wrong");
     expect(res.statusCode).toBe(401);
