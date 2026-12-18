@@ -2,104 +2,121 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createHash } from "node:crypto";
 import type { VercelRequest, VercelResponse } from "../../src/lib/vercel-types.js";
 
-const mocks = vi.hoisted(() => ({ put: vi.fn() }));
-vi.mock("@vercel/blob", () => ({ put: mocks.put }));
+const mocks = vi.hoisted(() => ({
+  get: vi.fn(),
+  issueSignedToken: vi.fn(),
+  presignUrl: vi.fn(),
+}));
+vi.mock("@vercel/blob", () => mocks);
 import handler from "./media-ingest.js";
 
 type TestResponse = VercelResponse & { statusCode: number; body: unknown; headers: Record<string, unknown> };
 function makeResponse(): TestResponse {
-  const response = {
+  return {
     statusCode: 200,
-    body: undefined as unknown,
-    headers: {} as Record<string, unknown>,
+    body: undefined,
+    headers: {},
     setHeader(name: string, value: unknown) { this.headers[name] = value; },
     status(code: number) { this.statusCode = code; return this; },
     json(body: unknown) { this.body = body; return this; },
-  };
-  return response as unknown as TestResponse;
-}
-function makeRequest(bytes: Buffer, overrides: Record<string, string> = {}) {
-  const headers = {
-    authorization: "Bearer ci-media-ingest-token",
-    "content-type": "video/mp4",
-    "content-length": String(bytes.byteLength),
-    "x-cadas-package-code": "G04-M01-O1",
-    "x-cadas-package-version": "1.0.0",
-    "x-cadas-content-sha256": createHash("sha256").update(bytes).digest("hex"),
-    ...overrides,
-  };
-  const req = {
-    method: "POST",
-    headers,
-    async *[Symbol.asyncIterator]() { yield bytes; },
-  };
-  return req as unknown as VercelRequest;
+  } as unknown as TestResponse;
 }
 const validMp4 = () => Buffer.from([0,0,0,24,0x66,0x74,0x79,0x70,0x69,0x73,0x6f,0x6d,0,0,0,0]);
-async function call(bytes: Buffer, overrides: Record<string, string> = {}) {
+function makeRequest(body: unknown, authorization = "Bearer ci-media-ingest-token") {
+  return {
+    method: "POST",
+    headers: { authorization },
+    body,
+  } as unknown as VercelRequest;
+}
+async function call(body: unknown, authorization?: string) {
   const res = makeResponse();
-  await handler(makeRequest(bytes, overrides), res);
+  await handler(makeRequest(body, authorization), res);
   return res;
 }
+function input(bytes: Buffer) {
+  return {
+    packageCode: "G04-M01-O1",
+    version: "1.0.0",
+    sha256: createHash("sha256").update(bytes).digest("hex"),
+    sizeBytes: bytes.byteLength,
+  };
+}
+function blobResult(bytes: Buffer) {
+  return {
+    statusCode: 200,
+    stream: new ReadableStream<Uint8Array>({
+      start(controller) { controller.enqueue(bytes); controller.close(); },
+    }),
+    blob: {
+      url: "https://blob.example.test/cadas/packages/G04-M01-O1/1.0.0/media/test.mp4",
+      pathname: "cadas/packages/G04-M01-O1/1.0.0/media/test.mp4",
+      size: bytes.byteLength,
+      contentType: "video/mp4",
+    },
+  };
+}
 
-describe("authenticated package media ingest", () => {
+describe("direct package media ingest", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     process.env.CADAS_PACKAGE_MEDIA_INGEST_TOKEN = "ci-media-ingest-token";
     process.env.BLOB_READ_WRITE_TOKEN = "ci-mocked-blob-token";
-    mocks.put.mockResolvedValue({
-      url: "https://blob.example.test/cadas/packages/G04-M01-O1/1.0.0/media/test.mp4",
-      pathname: "cadas/packages/G04-M01-O1/1.0.0/media/test.mp4",
-    });
+    mocks.issueSignedToken.mockResolvedValue({ delegationToken: "delegation", clientSigningToken: "signing", validUntil: Date.now() + 600000 });
+    mocks.presignUrl.mockResolvedValue({ presignedUrl: "https://blob-upload.example.test/signed-put" });
+    mocks.get.mockResolvedValue(blobResult(validMp4()));
   });
 
-  it("stores an MP4 only after bearer and SHA-256 verification", async () => {
-    const bytes = validMp4();
-    const res = await call(bytes);
+  it("issues a ten-minute single-path MP4 upload URL with strict size and type constraints", async () => {
+    const media = validMp4();
+    const res = await call({ action: "authorize", ...input(media) });
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toMatchObject({ pathname: expect.stringContaining(input(media).sha256), uploadUrl: "https://blob-upload.example.test/signed-put" });
+    expect(mocks.issueSignedToken).toHaveBeenCalledWith(expect.objectContaining({
+      operations: ["put"], maximumSizeInBytes: media.byteLength, allowedContentTypes: ["video/mp4"],
+    }));
+    expect(mocks.presignUrl).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
+      operation: "put", access: "public", maximumSizeInBytes: media.byteLength, allowedContentTypes: ["video/mp4"],
+    }));
+  });
+
+  it("rejects incorrect credentials before requesting a signed upload URL", async () => {
+    const res = await call({ action: "authorize", ...input(validMp4()) }, "Bearer wrong");
+    expect(res.statusCode).toBe(401);
+    expect(mocks.issueSignedToken).not.toHaveBeenCalled();
+  });
+
+  it("rejects invalid package metadata and sizes", async () => {
+    const res = await call({ action: "authorize", ...input(validMp4()), sizeBytes: 0 });
+    expect(res.statusCode).toBe(400);
+    expect(mocks.issueSignedToken).not.toHaveBeenCalled();
+  });
+
+  it("finalizes only after reading back the exact object and verifying its hash", async () => {
+    const media = validMp4();
+    mocks.get.mockResolvedValue(blobResult(media));
+    const res = await call({ action: "finalize", ...input(media) });
     expect(res.statusCode).toBe(201);
     expect(res.body).toMatchObject({
       mediaUri: "https://blob.example.test/cadas/packages/G04-M01-O1/1.0.0/media/test.mp4",
-      mediaSha256: createHash("sha256").update(bytes).digest("hex"),
-      sizeBytes: bytes.byteLength,
+      mediaSha256: input(media).sha256,
+      sizeBytes: media.byteLength,
       contentType: "video/mp4",
     });
-    expect(mocks.put).toHaveBeenCalledWith(
-      expect.stringContaining("/media/"),
-      bytes,
-      expect.objectContaining({ access: "public", addRandomSuffix: false, allowOverwrite: true, contentType: "video/mp4" }),
-    );
   });
 
-  it("rejects missing or incorrect bearer credentials before reading or storing media", async () => {
-    const res = await call(validMp4(), { authorization: "Bearer wrong-token" });
-    expect(res.statusCode).toBe(401);
-    expect(mocks.put).not.toHaveBeenCalled();
-  });
-
-  it("rejects non-MP4 content types", async () => {
-    const res = await call(Buffer.from("mock mp4 bytes"), { "content-type": "application/octet-stream" });
-    expect(res.statusCode).toBe(415);
-    expect(mocks.put).not.toHaveBeenCalled();
-  });
-
-  it("rejects a body whose digest differs from the declared SHA-256", async () => {
-    const res = await call(Buffer.from("mock mp4 bytes"), { "x-cadas-content-sha256": "0".repeat(64) });
+  it("rejects read-back content whose digest differs from the declared digest", async () => {
+    const media = validMp4();
+    mocks.get.mockResolvedValue(blobResult(Buffer.concat([media, Buffer.from("tampered")])));
+    const res = await call({ action: "finalize", ...input(media) });
     expect(res.statusCode).toBe(422);
-    expect(res.body).toMatchObject({ error: "media_hash_mismatch" });
-    expect(mocks.put).not.toHaveBeenCalled();
+    expect(res.body).toMatchObject({ error: "uploaded_media_metadata_mismatch" });
   });
 
-  it("rejects a non-MP4 payload even when its content type claims video/mp4", async () => {
-    const res = await call(Buffer.from("not an mp4"));
+  it("rejects an object that is not a valid MP4 container", async () => {
+    const bytes = Buffer.from("not an mp4 container");
+    const res = await call({ action: "finalize", ...input(bytes) });
     expect(res.statusCode).toBe(415);
     expect(res.body).toMatchObject({ error: "invalid_mp4_container" });
-    expect(mocks.put).not.toHaveBeenCalled();
-  });
-
-  it("does not write when Blob storage is not configured", async () => {
-    delete process.env.BLOB_READ_WRITE_TOKEN;
-    const res = await call(Buffer.from("mock mp4 bytes"));
-    expect(res.statusCode).toBe(503);
-    expect(mocks.put).not.toHaveBeenCalled();
   });
 });
