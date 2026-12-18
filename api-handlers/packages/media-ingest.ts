@@ -7,7 +7,26 @@ const PACKAGE_CODE = /^[A-Za-z0-9_-]{3,80}$/;
 const PACKAGE_VERSION = /^[A-Za-z0-9._-]{1,32}$/;
 const SHA256 = /^[a-f0-9]{64}$/i;
 const TOKEN_TTL_MS = 10 * 60 * 1000;
-const MEDIA_ACCESS = "public" as const;
+const MEDIA_ACCESS = "private" as const;
+
+function privateStoreId(): string {
+  return process.env.CADAS_PACKAGE_PRIVATE_BLOB_STORE_ID?.trim() ?? "";
+}
+
+function mediaAccessUri(input: NonNullable<ReturnType<typeof metadata>>): string {
+  const configured = process.env.CADAS_PUBLIC_APP_URL?.trim() || process.env.BETTER_AUTH_URL?.trim();
+  if (!configured) throw Object.assign(new Error("package_media_app_origin_not_configured"), { statusCode: 503 });
+  let origin: URL;
+  try { origin = new URL(configured); } catch { throw Object.assign(new Error("package_media_app_origin_invalid"), { statusCode: 503 }); }
+  if (origin.protocol !== "https:" || origin.username || origin.password || (origin.pathname !== "/" && origin.pathname !== "")) {
+    throw Object.assign(new Error("package_media_app_origin_invalid"), { statusCode: 503 });
+  }
+  const url = new URL("/api/packages/media-access", origin.origin);
+  url.searchParams.set("packageCode", input.packageCode);
+  url.searchParams.set("version", input.version);
+  url.searchParams.set("sha256", input.sha256);
+  return url.toString();
+}
 
 function header(req: VercelRequest, name: string): string {
   const value = req.headers[name.toLowerCase()];
@@ -45,7 +64,9 @@ function pathnameFor(input: NonNullable<ReturnType<typeof metadata>>): string {
 async function authorizeUpload(input: NonNullable<ReturnType<typeof metadata>>) {
   const pathname = pathnameFor(input);
   const validUntil = Date.now() + TOKEN_TTL_MS;
+  const storeId = privateStoreId();
   const token = await issueSignedToken({
+    storeId,
     pathname,
     operations: ["put"],
     validUntil,
@@ -67,7 +88,7 @@ async function authorizeUpload(input: NonNullable<ReturnType<typeof metadata>>) 
 
 async function verifyUploadedMedia(input: NonNullable<ReturnType<typeof metadata>>) {
   const pathname = pathnameFor(input);
-  const result = await get(pathname, { access: MEDIA_ACCESS, useCache: false });
+  const result = await get(pathname, { access: MEDIA_ACCESS, storeId: privateStoreId(), useCache: false });
   if (!result || result.statusCode !== 200) {
     throw Object.assign(new Error("uploaded_media_not_found"), { statusCode: 404 });
   }
@@ -109,7 +130,7 @@ async function verifyUploadedMedia(input: NonNullable<ReturnType<typeof metadata
   }
 
   return {
-    mediaUri: result.blob.url,
+    mediaUri: mediaAccessUri(input),
     mediaSha256: actualHash,
     pathname: result.blob.pathname,
     sizeBytes: totalBytes,
@@ -132,6 +153,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!input || (action !== "authorize" && action !== "finalize")) {
     return res.status(400).json({ error: "invalid_media_metadata" });
   }
+  if (!privateStoreId()) return res.status(503).json({ error: "private_package_storage_not_configured" });
   if (!process.env.BLOB_READ_WRITE_TOKEN && !process.env.VERCEL_OIDC_TOKEN) {
     return res.status(503).json({ error: "package_storage_not_configured" });
   }
