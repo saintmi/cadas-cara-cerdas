@@ -1794,10 +1794,23 @@ Status: **candidate only; not released to students**.
 
 ## 10.36 — Authenticated package MP4 media ingest (2026-12-18)
 
-**Implementation PR:** [#16](https://github.com/saintmi/cadas-cara-cerdas/pull/16) — open, CI pending.
+**Implementation PR:** [#16](https://github.com/saintmi/cadas-cara-cerdas/pull/16) — merged; App Production deployment `dpl_AXkVeaSK7HawVrRwJW5DKHD3wyFF` READY on commit `666fb4a8`. An unauthenticated POST returned 401, proving the route/auth guard only. This original single-request proxy implementation was superseded by section 10.37.
 
 - Dedicated `POST /api/packages/media-ingest` endpoint uses `CADAS_PACKAGE_MEDIA_INGEST_TOKEN` as a server-to-server Bearer credential; comparison is constant-time.
-- Accepts only `video/mp4`, validated package code/version and SHA-256, with a 250 MiB request cap; verified bytes are stored in the existing Vercel Blob store using a content-addressed path.
+- Original implementation accepted only `video/mp4`, validated package code/version and SHA-256, with a 250 MiB request cap; this cap was incompatible with Vercel Function request-body limits for actual MP4 files and must not be used for production uploads.
 - Existing admin-authenticated HTML upload endpoint is unchanged. The new endpoint does not write database records or publish packages; it returns a durable Blob URL and receipt for the publishing workflow to bind into HTML/package metadata.
 - Production secret is configured as encrypted/sensitive on both CADAS App and CADAS Video Production. It is not exposed to student HTML or browser code.
-- No production deployment, DB migration, package publication or YouTube publication has occurred. Enable the route only after CI and a controlled authenticated ingest test pass.
+- The original route was deployed, but no authenticated media upload was verified. No DB migration, package publication or YouTube publication occurred.
+
+
+## 10.37 — Direct-to-Blob package MP4 upload and read-back finalization (2026-12-18)
+
+**Implementation PR:** [#17](https://github.com/saintmi/cadas-cara-cerdas/pull/17) — merged to `main` as `dac5b0142f28481d4c8f12fa6289833276b27529`; exact-head CI **4/4 PASS**.
+
+- `POST /api/packages/media-ingest` now accepts small JSON control messages (`authorize` and `finalize`), not MP4 request bodies.
+- Authorization creates a ten-minute, single-path presigned Blob PUT grant bound to package code/version, content-addressed SHA-256 pathname, `video/mp4` and maximum byte size.
+- Finalization reads the object back and checks byte size, content type, MP4 `ftyp` signature and actual SHA-256 before returning a receipt.
+- The long-lived `CADAS_PACKAGE_MEDIA_INGEST_TOKEN` remains server-side. The Video Production client receives only the short-lived upload URL.
+- **Deployment blocked:** Vercel rejected the post-merge App deployment with HTTP 402 `api-deployments-free-per-day` (24-hour retry window). Latest App Production remains the earlier `666fb4a8` deployment. Do not bypass the quota or change billing.
+- No authenticated O1 upload has yet been run against this new protocol. No package DB binding, student access change or publication has occurred.
+- The existing Blob store access class remains public; this is public media delivery, not private membership-controlled storage. Before restricted media use, provision a private store and authenticated read-delivery path.
