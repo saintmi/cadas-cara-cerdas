@@ -115,6 +115,7 @@ describe("direct package media ingest", () => {
 
   it("rejects an object that is not a valid MP4 container", async () => {
     const bytes = Buffer.from("not an mp4 container");
+    mocks.get.mockResolvedValue(blobResult(bytes));
     const res = await call({ action: "finalize", ...input(bytes) });
     expect(res.statusCode).toBe(415);
     expect(res.body).toMatchObject({ error: "invalid_mp4_container" });
