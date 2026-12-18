@@ -1879,3 +1879,43 @@ Baseline Matematika reguler pada dokumen mapping saat ini menunjukkan G04 9 bab/
 4. Production DB migration, production queue/worker activation, paid AI provider execution, production Vercel deployment, student access dan YouTube publication tetap tidak dijalankan tanpa persetujuan khusus per aktivitas.
 
 **Status ringkas:** App CI PASS; Video Production main CI PASS; G04 batch HTML resumable PASS di CI; G04 preflight PASS_WITH_RELEASE_GATES_OPEN; P0 authenticated upload masih blocked oleh deployment/operational proof; P2 Regular 23/54 ready review sebelum merge PR #83, 31 gaps. Candidate, QA_PASS, ACADEMIC_APPROVED, TRIAL_PASS dan FULL_RELEASE tetap status terpisah.
+
+## 10.39 — Bukti audit konten Matematika Reguler G04–G09 dan status gerbang P0–P2 (18 Desember 2026)
+
+### P2 — cakupan dossier kandidat Reguler
+Audit otomatis terbaru dari saintmi/cadas-video-production main commit 4bb64c0720d4c7d23197606d7cd2a71c80be4da5, CI run #2066 (7/7 jobs PASS), menghasilkan artefak cadas-mathematics-content-readiness pada 18 Desember 2026:
+- Total seluruh jalur dalam audit: 70 (54 Reguler + 16 TKA).
+- Matematika Reguler G04–G09: **54/54 READY_FOR_ACADEMIC_REVIEW**, 0 content gap, 0 invalid.
+- Per kelas: G04 9/9; G05 9/9; G06R 8/8; G07 9/9; G08 10/10; G09R 9/9.
+- TKA SD Kelas 6 dan SMP Kelas 9 tetap terpisah dan di luar scope maraton Reguler ini: 0/16 siap, 16 gap; jangan mencampurkan gap TKA dengan status Reguler.
+- Semua 70 approval gates masih OPEN. READY_FOR_ACADEMIC_REVIEW berarti dossier memenuhi pemeriksaan struktur/konten otomatis, bukan persetujuan akademik, external audit, owner approval, trial, atau release.
+
+PR konten yang baru masuk main:
+- PR #92 G09R-M04–M06 merged: b02d57ff23b87c6ae41f3d499b3bb0035304d16d.
+- PR #93 G09R-M07–M09 merged: 4bb64c0720d4c7d23197606d7cd2a71c80be4da5.
+- G09R-M04–M06 memuat pembahasan rinci 20 item, batas metode dan materi pengajaran; semua masih candidate untuk review.
+- G09R-M07–M09 menutup tiga content gap terakhir pada jalur Reguler; bukan klaim approved.
+- PR #77 G06R-M06/M07, #78 G07-M01, #79 G07-M02 masih dalam proses CI/rebase. G06R-M06 dikoreksi kembali menjadi alokasi kanonik 2 siklus, 6 online + 2 manual; tidak boleh memakai alokasi 1 siklus.
+
+### P1 — G04 HTML pilot
+Preflight terbaru pada main sebelum perubahan konten G09 menyatakan PASS_WITH_RELEASE_GATES_OPEN:
+- 9 bab, 48 sesi, 36 online + 12 manual; 36 HTML student-session terdeteksi (45 file HTML keseluruhan dalam audit readiness).
+- Struktur dan mapping sesi cocok, tetapi academic review seluruh bab PENDING; external audit NOT_RUN; owner review INVALIDATED_BY_RAW_THEME_SESSION_REVISION; publication records 0.
+- Tidak ada MP4 terverifikasi dalam audit readiness. Tidak boleh menyimpulkan video sudah tersedia hanya dari smoke test renderer/Hyperframes.
+- Teacher/student trial belum tercatat sebagai bukti release. Student-safe delivery map telah diperiksa, tetapi teacher answer key exposure membutuhkan pemeriksaan akses terpisah.
+
+### P0 — keamanan media dan pembuktian produksi
+- CADAS App PR #17 (direct MP4 ingest) dan Video Production PR #65 telah merged sebelumnya; CI menguji signed one-path PUT, batas ukuran/MIME, read-back, SHA-256 dan validasi kontainer MP4.
+- Handler App yang diperiksa masih memakai access: "public" untuk Blob. Karena itu URL media belum boleh dianggap aman untuk materi membership/terbatas; private object storage dan authenticated delivery masih menjadi blocker.
+- Deployment produksi App terbaru yang terverifikasi masih commit 666fb4a8edd392675835782e13856e87a66f248c; upaya deployment PR #17 sebelumnya tertahan HTTP 402 daily deployment quota. Tidak ada bypass quota, perubahan billing, atau deploy paksa.
+- Deployment produksi Video Production terbaru yang terlihat tetap CANCELED; auto-deploy/produksi tetap HOLD.
+- Belum ada bukti upload MP4 autentik di deployment produksi. Tidak ada produksi DB migration, queue/worker activation, real paid AI generation, atau YouTube publication.
+
+### Urutan penyelesaian tersisa
+1. Selesaikan CI dan merge PR #77/#78/#79 setelah rebasing ke main; rerun audit readiness dan pastikan 54/54 Reguler tetap siap.
+2. P0: implementasikan private media store + authenticated read/delivery; uji di CI/preview tanpa membuka akses publik dan tanpa migrasi produksi.
+3. P0: ulang bukti authorize → direct upload → finalize/read-back SHA-256 setelah deployment quota tersedia; tidak mengubah billing atau melewati batas kuota.
+4. P1: regenerasi dan backtest paket G04 setelah revisi raw/theme, lalu external academic audit dan teacher/student trial nyata; owner review lama tetap invalidated sampai dilakukan ulang.
+5. P2: lakukan review akademik per bab dan persetujuan metode Cara Cepat. Jangan mengubah status kandidat menjadi approved otomatis.
+
+**Status ringkas:** P2 konten Reguler mencapai 54/54 siap review; P1 HTML G04 sudah terbangun tetapi release gates terbuka; P0 upload produksi dan private-media delivery belum selesai. Tidak ada status FULL_RELEASE.
