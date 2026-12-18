@@ -11,15 +11,16 @@ vi.mock("@vercel/blob", () => mocks);
 import handler from "./media-ingest.js";
 
 type TestResponse = VercelResponse & { statusCode: number; body: unknown; headers: Record<string, unknown> };
+class ResponseMock {
+  statusCode = 200;
+  body: unknown = undefined;
+  headers: Record<string, unknown> = {};
+  setHeader(name: string, value: unknown) { this.headers[name] = value; }
+  status(code: number) { this.statusCode = code; return this as unknown as VercelResponse; }
+  json(body: unknown) { this.body = body; return this as unknown as VercelResponse; }
+}
 function makeResponse(): TestResponse {
-  return {
-    statusCode: 200,
-    body: undefined,
-    headers: {},
-    setHeader(name: string, value: unknown) { this.headers[name] = value; },
-    status(code: number) { this.statusCode = code; return this; },
-    json(body: unknown) { this.body = body; return this; },
-  } as unknown as TestResponse;
+  return new ResponseMock() as unknown as TestResponse;
 }
 const validMp4 = () => Buffer.from([0,0,0,24,0x66,0x74,0x79,0x70,0x69,0x73,0x6f,0x6d,0,0,0,0]);
 function makeRequest(body: unknown, authorization = "Bearer ci-media-ingest-token") {
