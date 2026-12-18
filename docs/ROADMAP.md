@@ -1848,3 +1848,34 @@ Status: **candidate only; not released to students**.
 Baseline Matematika reguler pada dokumen mapping saat ini menunjukkan G04 9 bab/12 siklus/48 sesi; G05 9 bab/12 siklus/48 sesi; G06 8 bab/13 siklus/52 sesi. Jalur TKA G06 merupakan jalur terpisah dan tidak boleh dicampur ke hitungan reguler. Angka G07–G09 harus diambil dari bagian mapping masing-masing dan direkonsiliasi dengan audit terbaru sebelum dipakai sebagai target batch.
 
 **Status:** CI teknis dua repo PASS; upload protocol baru belum terbukti live; batch/queue telah lulus disposable CI tetapi belum diaktifkan; G04 candidate pipeline belum menyelesaikan seluruh 36 sesi dengan media final; perluasan materi G05–G09 masih memerlukan audit isi dan QA per bab. Status candidate, QA PASS, academic approval, trial, dan release tetap merupakan status terpisah.
+
+
+## 10.39 — Status maraton P0–P2 setelah exact-head CI dan audit terbaru (18 Desember 2026)
+
+### Exact-head evidence
+- App main commit `917badcc3960e8a0cff77d91164f8a003f9b32ef`, CI run `50274344907` (#967): **4/4 job PASS**. Mencakup real HTTP learning API, browser multi-role journey, RLS dengan restricted runtime role, migrations pada disposable PostgreSQL, security audit, HTML player Chromium dan batch HTML failure-isolation.
+- Video Production main commit `93f57368073cf76c80ba903b9a13ac71be9353bb`, CI run `50275814309` (#2011): **7/7 job PASS**. Mencakup API/renderer/HyperFrames/AI worker container smoke, disposable migration+durable AI authoring queue+private RLS+S3+lease recovery, G04 batch bounded parallelism/retry/resume/idempotency, 36 canonical HTML session check, HTML player Chromium, curriculum/content audit dan preflight.
+- Video Production G04 preflight: `PASS_WITH_RELEASE_GATES_OPEN`; 9 bab, 48 sesi (36 online + 12 manual), seluruh source hashes tercatat, tetapi academic review masih pending, external audit belum dilakukan, owner review invalidated setelah revisi sumber, dan publication records = 0.
+- G04 build artifact: 36 HTML online terhasilkan. Readiness audit menyatakan 0 MP4 final pada scope materi. HyperFrames 1080p smoke adalah synthetic render proof, bukan video pelajaran G04.
+
+### Reconciliation terbaru
+- Curriculum reconciliation Regular: 54 dossier, 80 siklus, 320 sesi (240 online + 80 manual); status `RECONCILIATION_REQUIRED` karena dua title mismatch G06R-M01 dan G06R-M03 pada saat audit. Koreksi metadata title dimasukkan ke PR #83 dan menunggu CI.
+- Content readiness audit diperluas ke TKA dan sekarang menghitung 70 dossier: 23 siap review akademik, 47 gap, 70 approval gates terbuka. Regular-only breakdown: G04 9/9 siap, G05 9/9 siap, G06R 5/8 siap, G07 0/9, G08 0/10, G09R 0/9. TKA: T6M 0/6 dan T9M 0/10; tetap jalur terpisah dan tidak dimasukkan ke acceptance reguler G04–G09.
+- Semua status siap review berarti dossier memiliki bahan/struktur yang lolos automated completeness checks; bukan academic approval atau release.
+
+### Perubahan konten aktif
+- PR Video Production #83 `feat(math): complete Grade 6 regular content M06–M08` dibuat untuk mengisi G06R-M06/M07/M08 dengan konsep, contoh, 20 item kandidat per bab, validator, miskonsepsi, feedback dan session map; memperbaiki dua canonical title mismatch. Head `c53a29897830c36ad5090ab1d99f40f7fbd52c1b`; CI run #2014 masih queued/running pada saat pencatatan. Jangan merge sebelum seluruh required checks PASS dan readiness audit menunjukkan 8/8 G06R tanpa placeholder.
+
+### P0 deployment/upload — belum selesai operasional
+- App Production terakhir yang diverifikasi masih commit `666fb4a8edd392675835782e13856e87a66f248c`; endpoint direct-to-Blob dari PR #17 belum terbukti live dan belum ada authenticated MP4 upload + checksum read-back.
+- Vercel sebelumnya menolak deployment App dengan HTTP 402 kuota harian. Jangan bypass quota, ubah billing, atau mengaktifkan auto-deploy production tanpa persetujuan khusus.
+- Video Production deployment commit baru terlihat CANCELED; production deployment/auto-deploy tetap tidak diaktifkan.
+- Public Blob delivery tidak memenuhi akses membership/restricted. Private object storage + authenticated delivery harus menjadi gerbang sebelum media berbayar/restricted.
+
+### Batas dan next acceptance
+1. Fokus P2 reguler tetap 54 bab G04–G09. TKA 16 domain diaudit terpisah, tidak memperluas acceptance program reguler tanpa keputusan owner.
+2. Lanjutkan G06R lalu G07–G09 secara batch terkontrol; setiap bab harus memiliki materi rinci, metode kandidat dengan batas pemakaian, soal+validator, misconception/feedback, session map, sumber dan audit.
+3. G04 technical pipeline lulus CI, tetapi P1 content/video vertical slice belum lengkap sampai real lesson media, QA media, independent academic review, teacher/student trial dan evidence handoff tersedia.
+4. Production DB migration, production queue/worker activation, paid AI provider execution, production Vercel deployment, student access dan YouTube publication tetap tidak dijalankan tanpa persetujuan khusus per aktivitas.
+
+**Status ringkas:** App CI PASS; Video Production main CI PASS; G04 batch HTML resumable PASS di CI; G04 preflight PASS_WITH_RELEASE_GATES_OPEN; P0 authenticated upload masih blocked oleh deployment/operational proof; P2 Regular 23/54 ready review sebelum merge PR #83, 31 gaps. Candidate, QA_PASS, ACADEMIC_APPROVED, TRIAL_PASS dan FULL_RELEASE tetap status terpisah.
