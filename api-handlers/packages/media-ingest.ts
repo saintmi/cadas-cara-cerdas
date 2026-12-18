@@ -69,13 +69,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
   const actualHash = createHash("sha256").update(media).digest("hex");
   if (actualHash !== expectedHash) return res.status(422).json({ error: "media_hash_mismatch" });
+  if (media.byteLength < 12 || media.toString("ascii", 4, 8) !== "ftyp") {
+    return res.status(415).json({ error: "invalid_mp4_container" });
+  }
 
   const pathname = `cadas/packages/${packageCode}/${version}/media/${actualHash}.mp4`;
   try {
     const blob = await put(pathname, media, {
       access: "public",
       addRandomSuffix: false,
-      allowOverwrite: false,
+      allowOverwrite: true,
       contentType: "video/mp4",
       token: blobToken,
     });
