@@ -62,6 +62,8 @@ describe("direct package media ingest", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     process.env.CADAS_PACKAGE_MEDIA_INGEST_TOKEN = "ci-media-ingest-token";
+    process.env.CADAS_PACKAGE_PRIVATE_BLOB_STORE_ID = "ci-private-store";
+    process.env.CADAS_PUBLIC_APP_URL = "https://lescadas.site";
     process.env.BLOB_READ_WRITE_TOKEN = "ci-mocked-blob-token";
     mocks.issueSignedToken.mockResolvedValue({ delegationToken: "delegation", clientSigningToken: "signing", validUntil: Date.now() + 600000 });
     mocks.presignUrl.mockResolvedValue({ presignedUrl: "https://blob-upload.example.test/signed-put" });
@@ -74,10 +76,10 @@ describe("direct package media ingest", () => {
     expect(res.statusCode).toBe(200);
     expect(res.body).toMatchObject({ pathname: expect.stringContaining(input(media).sha256), uploadUrl: "https://blob-upload.example.test/signed-put" });
     expect(mocks.issueSignedToken).toHaveBeenCalledWith(expect.objectContaining({
-      operations: ["put"], maximumSizeInBytes: media.byteLength, allowedContentTypes: ["video/mp4"],
+      storeId: "ci-private-store", operations: ["put"], maximumSizeInBytes: media.byteLength, allowedContentTypes: ["video/mp4"],
     }));
     expect(mocks.presignUrl).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
-      operation: "put", access: "public", maximumSizeInBytes: media.byteLength, allowedContentTypes: ["video/mp4"],
+      operation: "put", access: "private", maximumSizeInBytes: media.byteLength, allowedContentTypes: ["video/mp4"],
     }));
   });
 
@@ -98,8 +100,9 @@ describe("direct package media ingest", () => {
     mocks.get.mockResolvedValue(blobResult(media));
     const res = await call({ action: "finalize", ...input(media) });
     expect(res.statusCode).toBe(201);
+    expect(mocks.get).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ access: "private", storeId: "ci-private-store", useCache: false }));
     expect(res.body).toMatchObject({
-      mediaUri: "https://blob.example.test/cadas/packages/G04-M01-O1/1.0.0/media/test.mp4",
+      mediaUri: "https://lescadas.site/api/packages/media-access?packageCode=G04-M01-O1&version=1.0.0&sha256=" + input(media).sha256,
       mediaSha256: input(media).sha256,
       sizeBytes: media.byteLength,
       contentType: "video/mp4",
