@@ -29,6 +29,7 @@ const routes:Record<string,Loader>={
 "/api/packages/trial":()=>import("../../api-handlers/packages/trial.js"),
 "/api/packages/trial-reviewers":()=>import("../../api-handlers/packages/trial-reviewers.js"),
 "/api/packages/upload":()=>import("../../api-handlers/packages/upload.js"),
+"/api/packages/media-ingest":()=>import("../../api-handlers/packages/media-ingest.js"),
 "/api/progress":()=>import("../../api-handlers/progress.js"),
 "/api/staff":()=>import("../../api-handlers/staff/index.js"),
 "/api/schedules":()=>import("../../api-handlers/schedules/index.js"),
