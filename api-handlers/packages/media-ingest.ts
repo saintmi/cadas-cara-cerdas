@@ -1,11 +1,13 @@
 import type { VercelRequest, VercelResponse } from "../../src/lib/vercel-types.js";
 import { createHash, timingSafeEqual } from "node:crypto";
-import { put } from "@vercel/blob";
+import { get, issueSignedToken, presignUrl } from "@vercel/blob";
 
 const MAX_MEDIA_BYTES = 250 * 1024 * 1024;
 const PACKAGE_CODE = /^[A-Za-z0-9_-]{3,80}$/;
 const PACKAGE_VERSION = /^[A-Za-z0-9._-]{1,32}$/;
 const SHA256 = /^[a-f0-9]{64}$/i;
+const TOKEN_TTL_MS = 10 * 60 * 1000;
+const MEDIA_ACCESS = "public" as const;
 
 function header(req: VercelRequest, name: string): string {
   const value = req.headers[name.toLowerCase()];
@@ -21,17 +23,98 @@ function authorized(req: VercelRequest): boolean {
   return expectedBytes.length === suppliedBytes.length && timingSafeEqual(expectedBytes, suppliedBytes);
 }
 
-async function readMedia(req: VercelRequest): Promise<Buffer> {
-  const chunks: Buffer[] = [];
-  let total = 0;
-  for await (const chunk of req) {
-    const bytes = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
-    total += bytes.length;
-    if (total > MAX_MEDIA_BYTES) throw Object.assign(new Error("media_too_large"), { statusCode: 413 });
-    chunks.push(bytes);
+function requestBody(req: VercelRequest): Record<string, unknown> | null {
+  if (typeof req.body !== "object" || req.body === null || Array.isArray(req.body)) return null;
+  return req.body as Record<string, unknown>;
+}
+
+function metadata(body: Record<string, unknown> | null) {
+  const packageCode = typeof body?.packageCode === "string" ? body.packageCode.trim() : "";
+  const version = typeof body?.version === "string" ? body.version.trim() : "";
+  const sha256 = typeof body?.sha256 === "string" ? body.sha256.trim().toLowerCase() : "";
+  const sizeBytes = Number(body?.sizeBytes);
+  if (!PACKAGE_CODE.test(packageCode) || !PACKAGE_VERSION.test(version) || !SHA256.test(sha256) ||
+      !Number.isSafeInteger(sizeBytes) || sizeBytes < 12 || sizeBytes > MAX_MEDIA_BYTES) return null;
+  return { packageCode, version, sha256, sizeBytes };
+}
+
+function pathnameFor(input: NonNullable<ReturnType<typeof metadata>>): string {
+  return `cadas/packages/${input.packageCode}/${input.version}/media/${input.sha256}.mp4`;
+}
+
+async function authorizeUpload(input: NonNullable<ReturnType<typeof metadata>>) {
+  const pathname = pathnameFor(input);
+  const validUntil = Date.now() + TOKEN_TTL_MS;
+  const token = await issueSignedToken({
+    pathname,
+    operations: ["put"],
+    validUntil,
+    maximumSizeInBytes: input.sizeBytes,
+    allowedContentTypes: ["video/mp4"],
+  });
+  const { presignedUrl } = await presignUrl(token, {
+    pathname,
+    operation: "put",
+    access: MEDIA_ACCESS,
+    validUntil,
+    maximumSizeInBytes: input.sizeBytes,
+    allowedContentTypes: ["video/mp4"],
+    allowOverwrite: true,
+    addRandomSuffix: false,
+  });
+  return { pathname, uploadUrl: presignedUrl, expiresAt: new Date(validUntil).toISOString() };
+}
+
+async function verifyUploadedMedia(input: NonNullable<ReturnType<typeof metadata>>) {
+  const pathname = pathnameFor(input);
+  const result = await get(pathname, { access: MEDIA_ACCESS, useCache: false });
+  if (!result || result.statusCode !== 200) {
+    throw Object.assign(new Error("uploaded_media_not_found"), { statusCode: 404 });
   }
-  if (total === 0) throw Object.assign(new Error("empty_media"), { statusCode: 400 });
-  return Buffer.concat(chunks, total);
+  if (result.blob.size !== input.sizeBytes || result.blob.contentType.split(";")[0]?.toLowerCase() !== "video/mp4") {
+    throw Object.assign(new Error("uploaded_media_metadata_mismatch"), { statusCode: 422 });
+  }
+
+  const hash = createHash("sha256");
+  const prefix: Buffer[] = [];
+  let prefixBytes = 0;
+  let totalBytes = 0;
+  const reader = result.stream.getReader();
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const bytes = Buffer.from(value);
+      totalBytes += bytes.byteLength;
+      if (totalBytes > MAX_MEDIA_BYTES || totalBytes > input.sizeBytes) {
+        throw Object.assign(new Error("uploaded_media_size_mismatch"), { statusCode: 422 });
+      }
+      hash.update(bytes);
+      if (prefixBytes < 12) {
+        const part = bytes.subarray(0, 12 - prefixBytes);
+        prefix.push(part);
+        prefixBytes += part.byteLength;
+      }
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const actualHash = hash.digest("hex");
+  const signature = Buffer.concat(prefix);
+  if (totalBytes !== input.sizeBytes || actualHash !== input.sha256) {
+    throw Object.assign(new Error("media_hash_mismatch"), { statusCode: 422 });
+  }
+  if (signature.byteLength < 12 || signature.toString("ascii", 4, 8) !== "ftyp") {
+    throw Object.assign(new Error("invalid_mp4_container"), { statusCode: 415 });
+  }
+
+  return {
+    mediaUri: result.blob.url,
+    mediaSha256: actualHash,
+    pathname: result.blob.pathname,
+    sizeBytes: totalBytes,
+    contentType: result.blob.contentType,
+  };
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -42,54 +125,32 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(405).json({ error: "method_not_allowed" });
   }
   if (!authorized(req)) return res.status(401).json({ error: "unauthorized" });
-  if ((header(req, "content-type").split(";")[0] ?? "").toLowerCase() !== "video/mp4") {
-    return res.status(415).json({ error: "unsupported_media_type" });
-  }
-  const packageCode = header(req, "x-cadas-package-code");
-  const version = header(req, "x-cadas-package-version");
-  const expectedHash = header(req, "x-cadas-content-sha256").toLowerCase();
-  if (!PACKAGE_CODE.test(packageCode) || !PACKAGE_VERSION.test(version) || !SHA256.test(expectedHash)) {
+
+  const body = requestBody(req);
+  const action = body?.action;
+  const input = metadata(body);
+  if (!input || (action !== "authorize" && action !== "finalize")) {
     return res.status(400).json({ error: "invalid_media_metadata" });
   }
-  const declaredLength = Number(header(req, "content-length"));
-  if (Number.isFinite(declaredLength) && declaredLength > MAX_MEDIA_BYTES) {
-    return res.status(413).json({ error: "media_too_large" });
+  if (!process.env.BLOB_READ_WRITE_TOKEN && !process.env.VERCEL_OIDC_TOKEN) {
+    return res.status(503).json({ error: "package_storage_not_configured" });
   }
-  const blobToken = process.env.BLOB_READ_WRITE_TOKEN;
-  if (!blobToken) return res.status(503).json({ error: "package_storage_not_configured" });
 
-  let media: Buffer;
   try {
-    media = await readMedia(req);
+    if (action === "authorize") {
+      const result = await authorizeUpload(input);
+      return res.status(200).json(result);
+    }
+    const receipt = await verifyUploadedMedia(input);
+    return res.status(201).json(receipt);
   } catch (error) {
     const status = typeof error === "object" && error !== null && "statusCode" in error
       ? Number((error as { statusCode: unknown }).statusCode)
-      : 400;
-    return res.status(status === 413 ? 413 : 400).json({ error: status === 413 ? "media_too_large" : "invalid_media_body" });
-  }
-  const actualHash = createHash("sha256").update(media).digest("hex");
-  if (actualHash !== expectedHash) return res.status(422).json({ error: "media_hash_mismatch" });
-  if (media.byteLength < 12 || media.toString("ascii", 4, 8) !== "ftyp") {
-    return res.status(415).json({ error: "invalid_mp4_container" });
-  }
-
-  const pathname = `cadas/packages/${packageCode}/${version}/media/${actualHash}.mp4`;
-  try {
-    const blob = await put(pathname, media, {
-      access: "public",
-      addRandomSuffix: false,
-      allowOverwrite: true,
-      contentType: "video/mp4",
-      token: blobToken,
-    });
-    return res.status(201).json({
-      mediaUri: blob.url,
-      mediaSha256: actualHash,
-      pathname: blob.pathname,
-      sizeBytes: media.byteLength,
-      contentType: "video/mp4",
-    });
-  } catch {
-    return res.status(409).json({ error: "media_path_exists_or_upload_failed" });
+      : 503;
+    const safeStatus = [404, 415, 422].includes(status) ? status : 503;
+    const code = error instanceof Error && /^[a-z0-9_]+$/.test(error.message)
+      ? error.message
+      : "media_ingest_failed";
+    return res.status(safeStatus).json({ error: code });
   }
 }
