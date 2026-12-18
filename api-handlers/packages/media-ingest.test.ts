@@ -35,6 +35,7 @@ function makeRequest(bytes: Buffer, overrides: Record<string, string> = {}) {
   };
   return req as unknown as VercelRequest;
 }
+const validMp4 = () => Buffer.from([0,0,0,24,0x66,0x74,0x79,0x70,0x69,0x73,0x6f,0x6d,0,0,0,0]);
 async function call(bytes: Buffer, overrides: Record<string, string> = {}) {
   const res = makeResponse();
   await handler(makeRequest(bytes, overrides), res);
@@ -53,7 +54,7 @@ describe("authenticated package media ingest", () => {
   });
 
   it("stores an MP4 only after bearer and SHA-256 verification", async () => {
-    const bytes = Buffer.from("mock mp4 bytes");
+    const bytes = validMp4();
     const res = await call(bytes);
     expect(res.statusCode).toBe(201);
     expect(res.body).toMatchObject({
@@ -65,12 +66,12 @@ describe("authenticated package media ingest", () => {
     expect(mocks.put).toHaveBeenCalledWith(
       expect.stringContaining("/media/"),
       bytes,
-      expect.objectContaining({ access: "public", addRandomSuffix: false, allowOverwrite: false, contentType: "video/mp4" }),
+      expect.objectContaining({ access: "public", addRandomSuffix: false, allowOverwrite: true, contentType: "video/mp4" }),
     );
   });
 
   it("rejects missing or incorrect bearer credentials before reading or storing media", async () => {
-    const res = await call(Buffer.from("mock mp4 bytes"), { authorization: "Bearer wrong-token" });
+    const res = await call(validMp4(), { authorization: "Bearer wrong-token" });
     expect(res.statusCode).toBe(401);
     expect(mocks.put).not.toHaveBeenCalled();
   });
@@ -85,6 +86,13 @@ describe("authenticated package media ingest", () => {
     const res = await call(Buffer.from("mock mp4 bytes"), { "x-cadas-content-sha256": "0".repeat(64) });
     expect(res.statusCode).toBe(422);
     expect(res.body).toMatchObject({ error: "media_hash_mismatch" });
+    expect(mocks.put).not.toHaveBeenCalled();
+  });
+
+  it("rejects a non-MP4 payload even when its content type claims video/mp4", async () => {
+    const res = await call(Buffer.from("not an mp4"));
+    expect(res.statusCode).toBe(415);
+    expect(res.body).toMatchObject({ error: "invalid_mp4_container" });
     expect(mocks.put).not.toHaveBeenCalled();
   });
 
