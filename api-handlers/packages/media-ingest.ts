@@ -79,18 +79,25 @@ async function verifyUploadedMedia(input: NonNullable<ReturnType<typeof metadata
   const prefix: Buffer[] = [];
   let prefixBytes = 0;
   let totalBytes = 0;
-  for await (const chunk of result.stream) {
-    const bytes = Buffer.from(chunk);
-    totalBytes += bytes.byteLength;
-    if (totalBytes > MAX_MEDIA_BYTES || totalBytes > input.sizeBytes) {
-      throw Object.assign(new Error("uploaded_media_size_mismatch"), { statusCode: 422 });
+  const reader = result.stream.getReader();
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const bytes = Buffer.from(value);
+      totalBytes += bytes.byteLength;
+      if (totalBytes > MAX_MEDIA_BYTES || totalBytes > input.sizeBytes) {
+        throw Object.assign(new Error("uploaded_media_size_mismatch"), { statusCode: 422 });
+      }
+      hash.update(bytes);
+      if (prefixBytes < 12) {
+        const part = bytes.subarray(0, 12 - prefixBytes);
+        prefix.push(part);
+        prefixBytes += part.byteLength;
+      }
     }
-    hash.update(bytes);
-    if (prefixBytes < 12) {
-      const part = bytes.subarray(0, 12 - prefixBytes);
-      prefix.push(part);
-      prefixBytes += part.byteLength;
-    }
+  } finally {
+    reader.releaseLock();
   }
   const actualHash = hash.digest("hex");
   const signature = Buffer.concat(prefix);
