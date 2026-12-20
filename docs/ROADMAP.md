@@ -2072,3 +2072,13 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - Existing migration 0022 remains unapplied in production and deployment remains STOP pending explicit owner approval and post-migration verification.
 
 **Status:** registration hash-continuity test added; exact-head CI pending.
+
+
+## 10.45 — Registration test typecheck correction and CI closure (20 Desember 2026)
+
+- The first CI attempt for the new registration test failed only at TypeScript fixture typing: the response object's this members inferred as {}.
+- Corrected the fixture to close over a typed response object instead of relying on contextual this.
+- Exact-head run #979 / 50624137143 for commit 03a374cd259f5e6aed8881ba5dad420cf7f4b2fb completed **4/4 PASS**: validate, learning HTTP API, browser E2E, and learning intelligence.
+- The new registration test is therefore typechecked and included in the passing validate job. It verifies hash continuity and rejects mismatched object bytes before DB writes.
+- The broader assignment → student launch → save/resume → teacher review integration journey remains open.
+- Production migration 0022 is still not applied; production deployment remains STOP and no production mutation was made.
