@@ -2056,3 +2056,19 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 4. Production remains STOP until migration 0022 is explicitly authorized, applied and post-verified on the existing Neon production database. Do not deploy current main ahead of that schema gate.
 
 **Status:** PR #20 automated CI PASS 4/4; upload and registration code paths are present, but the full same-hash HTML student/teacher journey is not yet proven. No production mutation or deployment.
+
+
+## 10.44 — HTML package registration hash-continuity test (20 Desember 2026)
+
+### Change
+- Added `api-handlers/packages/index.test.ts` to exercise the real package-registration handler with a deterministic student-safe HTML fixture and controlled object-storage response.
+- The success case computes SHA-256 from the exact returned HTML bytes, checks the canonical embedded manifest and competency mapping, and asserts that the same content URI/hash are written into `cadas.package_versions`.
+- The negative case returns different bytes from the object URI and proves that a hash mismatch is rejected with HTTP 422 before any actor-scoped database write.
+- This closes a focused test gap at the upload-to-registration boundary. It is not yet the full upload → registration → assignment → student launch → save/resume → teacher review vertical slice.
+
+### Security/release boundary
+- The fixture contains student-safe HTML only; answer keys and validators are not present.
+- The test mocks object storage and actor-scoped DB operations; it does not exercise a live Blob account or production database.
+- Existing migration 0022 remains unapplied in production and deployment remains STOP pending explicit owner approval and post-migration verification.
+
+**Status:** registration hash-continuity test added; exact-head CI pending.
