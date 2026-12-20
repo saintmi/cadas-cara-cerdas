@@ -1969,3 +1969,41 @@ CADAS App PR #19 merged pada `9362156fb05ded8ffc84f407dc0343727eb004b9`; PR CI #
 4. Jalankan akademik review 54 dossier Reguler dan persetujuan Cara Cepat secara terpisah. Jangan mengubah READY_FOR_ACADEMIC_REVIEW menjadi approved otomatis.
 
 **Status:** P2 content-ready 54/54; P1 G04 HTML-ready tetapi audit/trial/owner gates masih terbuka; P0 private-media code merged tetapi private store, deployment dan bukti produksi belum selesai. Tidak ada FULL_RELEASE.
+
+## 10.41 — Runtime schema reconciliation and minimum launch path (20 Desember 2026)
+
+### Temuan faktual dari pemeriksaan read-only production
+
+Project Neon yang terhubung sebagai `cadas-matematika` telah diperiksa pada branch default dan database `neondb`. Ledger `cadas.schema_migrations` berakhir di `0021_media_generation_jobs`; migrasi `0022_app_trial_review_workflow` tersedia di repository `main`, tetapi belum tercatat di database production.
+
+Bukti schema aktual:
+- `cadas.package_versions` belum memiliki kolom `automated_audit_status`, `automated_audit_evidence`, `trial_safety_status`, dan `trial_available_at`.
+- Tabel `cadas.package_trial_reviewers`, `cadas.package_trial_access`, dan `cadas.package_trial_decisions` belum ada.
+- Kode `src/lib/app-db.ts` pada main mengakses `cadas.package_trial_reviewers` di setiap transaksi `withActor()`, bukan hanya pada route Trial.
+- Karena itu, deploy kode main terbaru sebelum migration 0022 diterapkan akan membuat transaksi runtime gagal pada query tersebut. CI PASS hanya membuktikan migration 0022 berjalan pada PostgreSQL bersih di CI; bukan bukti schema production sudah dimigrasikan.
+
+### Deployment dan media
+
+- Main app commit `dca628157f064eae339d2e9ba09b97bc93b0f3af` memiliki CADAS CI run `50298967665` (#972), 4/4 job PASS.
+- Production Vercel masih menjalankan commit `666fb4a8edd392675835782e13856e87a66f248c`; deployment belum menyusul main.
+- Blob store yang terhubung ke aplikasi bernama `cadas-learning-packages`, region `sin1`, berstatus active, tetapi access mode-nya `public`. Jangan menganggapnya private.
+- Kode MP4 private delivery membutuhkan `CADAS_PACKAGE_PRIVATE_BLOB_STORE_ID`; env tersebut belum terdaftar. Jangan membuat store baru atau mengubah billing tanpa keputusan owner. Video bukan blocker untuk uji alur HTML pertama.
+- HTML package upload saat ini menyimpan HTML student-safe ke Blob public. Validator manifest menolak answer key privat pada student manifest. Jangan menaruh teacher key, data pribadi, atau konten rahasia dalam HTML yang diunggah melalui jalur ini.
+
+### Rencana penyelesaian minimum — tanpa memperluas scope
+
+1. **P0 — migration preflight:** verifikasi ledger 0021, pastikan tidak ada partial objects dari 0022, ambil snapshot production terbaru, lalu siapkan eksekusi migration 0022 yang additive. Jangan jalankan di production sebelum owner memberikan otorisasi migrasi.
+2. **P0 — deployment gate:** tahan deploy main sampai migration 0022 selesai dan schema post-check cocok. Jangan deploy lebih dulu karena `withActor()` sudah memanggil tabel trial.
+3. **P1 — HTML-only vertical slice:** gunakan satu HTML student-safe, tanpa MP4. Upload, register package, assign ke kelas, buka oleh siswa, simpan jawaban/progres, dan tampilkan hasil pada guru. Tidak menunggu private video storage.
+4. **P1 — Trial lifecycle:** selaraskan upload/register agar automated audit evidence dan safety state masuk ke package version; tampilkan HOLD/FAIL sebagai kandidat yang tidak dapat dieksekusi; trial hanya dapat dibuka jika audit dan safety gates memenuhi policy. Full Release hanya setelah quorum hash-bound 2 guru + 2 siswa.
+5. **P2 — media:** private Blob store dan authenticated MP4 delivery dikerjakan terpisah setelah keputusan resource owner; tidak menghalangi HTML learning.
+6. **P3 — production acceptance:** jalankan smoke test pada domain produksi setelah migration/deploy yang sah: login, package ingestion, assignment, student player, submission, resume, teacher review, RLS isolation, dan audit evidence.
+
+### Aturan stop/go
+
+- **STOP:** production schema belum di 0022; jangan deploy current main.
+- **GO untuk deployment:** migration 0022 sudah diterapkan dan diverifikasi pada production; CI exact-head tetap hijau; env prerequisites terverifikasi.
+- **GO untuk HTML pilot:** student-safe HTML dan package manifest lulus hash/contract validation, akses dan assignment benar, serta siswa/guru dapat menyelesaikan alur.
+- **Tidak termasuk critical path:** MP4, YouTube, AI essay evaluator, semua fitur Learning Intelligence lanjutan, serta seluruh batch materi sekaligus.
+
+**Status:** migration 0022 ada dan CI-tested, tetapi belum diterapkan di production. Production deployment masih tertinggal. HTML-only launch menjadi jalur tercepat; media privat dipisahkan.
