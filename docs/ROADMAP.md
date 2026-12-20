@@ -2155,3 +2155,16 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - No production mutation/deployment. Migration 0022 remains unapplied. PR #20 remains open/unmerged.
 
 **Status:** latest exact-head CI #985 pending; previous #983 4/4 PASS.
+
+
+## 10.52 — Exact-head browser regression failure and focused diagnosis (2026-12-20)
+
+- Exact-head CI run #985 / `50639142309` completed with **3/4 PASS**: `validate`, `learning-http-api`, and `learning-intelligence` passed; `learning-browser-e2e` failed.
+- The failing job's `Backtest P4 real multi-role browser journeys` step invokes `npm run test:http` and times out at `scripts/ci-http-api-smoke.ts:212` while waiting for `iframe.learning-frame` to become visible after the student clicks **Mulai / lanjutkan**.
+- Chromium installation, PostgreSQL migrations, restricted runtime setup, login and student dashboard assertions completed before the timeout. The current evidence does not yet establish whether the cause is a UI selector/markup drift, a failed launch request, or an assignment/session fixture mismatch.
+- Required next diagnostic: capture the post-click URL, iframe count/attributes, browser console/page errors, relevant network request/response status, and the launch/session API response in the disposable CI fixture. Then fix the underlying UI/API contract or update the test only if the UI contract intentionally changed. Do not weaken the assertion or replace it with a sleep.
+- The separate HTTP API job and validate job passing do not close the browser launch/resume journey.
+- The full same-artifact hash chain (upload/read-back → register → assign → student launch → progress save/resume → teacher review) remains an outstanding integration gate.
+- Production migration 0022 remains unapplied; no production database mutation or Vercel deployment was performed. PR #20 remains open/unmerged.
+
+**Status:** App exact-head CI NOT GREEN (3/4); browser launch regression is the immediate P0 fix. Production deployment remains STOP.
