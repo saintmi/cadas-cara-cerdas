@@ -2090,3 +2090,15 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - The TypeScript fixture correction and package registration hash-continuity test remain covered by the passing validation job.
 - The end-to-end journey beyond registration (assignment → student launch → answer/progress persistence → resume → teacher review) remains the next app integration milestone.
 - Production migration 0022 remains unapplied; deployment remains STOP pending owner authorization and production pre/post verification.
+
+
+## 10.47 — Exact-head PR #20 CI closure and next integration gate (20 Desember 2026)
+
+- Exact-head workflow run #981 / `50624697339` completed **4/4 PASS** for PR #20: `validate`, `learning-http-api`, `learning-browser-e2e`, and `learning-intelligence`.
+- The validation job passed TypeScript, clean-database migration smoke, restricted-role RLS proof, Better Auth login flows, generated student HTML validation, Chromium response/player checks, production build, and security/routing checks.
+- The HTTP API job passed disposable PostgreSQL migration setup and the HTTP API/assessment lifecycle backtest.
+- This closes the latest automated CI gate for the current PR head; it does not prove a live production upload or the complete same-hash student/teacher workflow.
+- Next app execution remains the end-to-end package lifecycle: deterministic student-safe HTML upload/read-back → registration/hash continuity → exact-version assignment → student launch → answer/progress save and resume → teacher review, with role-isolation assertions.
+- Migration 0022 remains unapplied in production. No production migration or deployment was performed; STOP remains until explicit owner authorization and schema pre/post verification.
+
+**Status:** PR #20 exact-head CI #981 is 4/4 PASS; full HTML vertical slice and production migration/deployment remain open.
