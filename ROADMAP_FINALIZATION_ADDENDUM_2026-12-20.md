@@ -63,3 +63,10 @@ Migration `0022_app_trial_review_workflow.sql` remains unapplied in production. 
 - The focused handler test uses a controlled student identity and mocked database reads to verify the authorized session-launch response preserves the stored `content_uri` and exact `content_sha256`, alongside the existing resume draft state.
 - This closes the launch-response identity contract at the handler unit-test level. It does **not** prove the complete upload/register/assignment/player/progress/review chain against one real disposable object-storage artifact; that remains the integration gate in Section 3.
 - The new test is committed and awaits exact-head CI. Do not claim it passed until the workflow completes.
+
+
+## 8. Latest parallel CI checkpoint
+- App run #987 / `50639681049` completed **4/4 PASS** for the prior finalization-roadmap commit.
+- The new session-launch artifact identity test is included in exact-head run #988 / `50640135785`; the run is still queued/in progress at this update. Do not claim the new test passed until all jobs complete.
+- Video run #2194 / `50639676130` completed **7/7 PASS** before the G06R-M04 source/audit additions. Video run #2199 / `50640117237` is the exact-head CI for the new G06R-M04 audit and remains queued/in progress.
+- Both PRs remain open and unmerged. No production migration or deployment.
