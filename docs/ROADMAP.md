@@ -2122,3 +2122,14 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - Therefore the lifecycle API/browser paths are proven separately, but the **single same-hash upload → registration → assignment → student/teacher lifecycle** remains an integration test gap. This is narrower than the previous blanket statement that the whole student/teacher journey was untested.
 
 **Status:** PR #20 exact-head CI #982 is 4/4 PASS. API/browser lifecycle is substantially covered by existing tests; same-artifact hash continuity across the entire journey remains open. Migration 0022 remains unapplied in production; no deployment or production mutation.
+
+
+## 10.49 — Latest paired-session CI polling (20 Desember 2026)
+
+- App PR #20 current roadmap head `77ea9f2dad8e0f89a74c07884516304e0268c14e` triggered run #983 / `50638853648`.
+- At this checkpoint: `learning-http-api`, `learning-browser-e2e`, and `learning-intelligence` passed; `validate` was still in progress. Do not mark run #983 complete until the validation job concludes.
+- Run #982 / `50633766643` remains the latest completed exact-head run: 4/4 PASS.
+- No production migration, production data mutation, or deployment was performed. Migration 0022 remains unapplied in the existing production database.
+- The same-artifact hash-chain integration gap remains the next app test target; do not duplicate the already passing API/browser lifecycle tests.
+
+**Status:** latest app CI #983 is 3 PASS / 1 IN_PROGRESS; PR #20 remains open/unmerged.
