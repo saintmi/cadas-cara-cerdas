@@ -2102,3 +2102,23 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - Migration 0022 remains unapplied in production. No production migration or deployment was performed; STOP remains until explicit owner authorization and schema pre/post verification.
 
 **Status:** PR #20 exact-head CI #981 is 4/4 PASS; full HTML vertical slice and production migration/deployment remain open.
+
+
+## 10.48 — PR #20 exact-head CI #982 and learning lifecycle evidence audit (20 Desember 2026)
+
+### Exact-head CI
+- Roadmap commit `434ee886d7d2256fbadb9610f734c5450ae78a2b` triggered run #982 / `50633766643`, completed **4/4 PASS**: `validate`, `learning-http-api`, `learning-browser-e2e`, `learning-intelligence`.
+- This supersedes the earlier pending status in Section 10.47 for the subsequent roadmap head.
+
+### Existing lifecycle test evidence inspected
+- `scripts/ci-http-api-smoke.ts` exercises real Better Auth cookies and role-scoped API handlers against disposable PostgreSQL fixtures.
+- It verifies exact assignment visibility and draft-package denial; idempotent/concurrent session creation; session resume; canonical checkpoint save/restore; question/response validation; idempotent and concurrent answer/event writes; evaluator scoring; teacher review queue; teacher follow-up and student resume; teacher correction; completion; mastery and role-scoped intelligence reports.
+- `scripts/ci-http-api-smoke.ts` browser journey opens the student HTML iframe, queues a checkpoint offline, reconnects, and proves the server-side session API reconciles the saved draft. It also checks role-specific dashboards for super admin, academic, teacher and guardian.
+- The lifecycle coverage was already present in the current branch; this session inspected the actual assertions and confirmed CI #982 passes. No duplicate test suite was added.
+
+### Remaining precise gap
+- The registration test in `api-handlers/packages/index.test.ts` proves the uploaded object read-back bytes match the registered SHA-256 and rejects mismatches before DB writes.
+- The HTTP lifecycle test currently seeds a published fixture package directly in PostgreSQL; it does not chain the exact bytes from the registration test through assignment, iframe launch, progress persistence and teacher review in one single artifact-hash-bound scenario.
+- Therefore the lifecycle API/browser paths are proven separately, but the **single same-hash upload → registration → assignment → student/teacher lifecycle** remains an integration test gap. This is narrower than the previous blanket statement that the whole student/teacher journey was untested.
+
+**Status:** PR #20 exact-head CI #982 is 4/4 PASS. API/browser lifecycle is substantially covered by existing tests; same-artifact hash continuity across the entire journey remains open. Migration 0022 remains unapplied in production; no deployment or production mutation.
