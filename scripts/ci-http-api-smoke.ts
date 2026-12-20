@@ -283,11 +283,24 @@ async function cleanup() {
     // Remove session-linked telemetry immediately before its parent rows. Keep this
     // final FK cleanup adjacent to the session delete so any events emitted by
     // preceding cleanup triggers cannot leave an orphaned reference.
+    // Browser and API journeys may create sessions through different request paths.
+    // Scope cleanup by fixture student and fixture assignments so unexpected student
+    // linkage cannot leave telemetry referencing a fixture session.
     await client.query(
-      "DELETE FROM cadas.learning_events WHERE session_id IN (SELECT id FROM cadas.learning_sessions WHERE student_user_id=$1)",
-      [ids.student],
+      "DELETE FROM cadas.learning_events WHERE session_id IN (SELECT id FROM cadas.learning_sessions WHERE student_user_id=$1 OR assignment_id=ANY($2::uuid[]))",
+      [ids.student, [ids.assignment, ids.assignmentConcurrent, ids.assignmentDraft]],
     );
-    await client.query("DELETE FROM cadas.learning_sessions WHERE student_user_id=$1", [ids.student]);
+    const remainingFixtureEvents = await client.query(
+      "SELECT count(*)::int AS count FROM cadas.learning_events WHERE session_id IN (SELECT id FROM cadas.learning_sessions WHERE student_user_id=$1 OR assignment_id=ANY($2::uuid[]))",
+      [ids.student, [ids.assignment, ids.assignmentConcurrent, ids.assignmentDraft]],
+    );
+    if (remainingFixtureEvents.rows[0]?.count !== 0) {
+      throw new Error("CI fixture cleanup left learning_events referencing fixture sessions.");
+    }
+    await client.query(
+      "DELETE FROM cadas.learning_sessions WHERE student_user_id=$1 OR assignment_id=ANY($2::uuid[])",
+      [ids.student, [ids.assignment, ids.assignmentConcurrent, ids.assignmentDraft]],
+    );
     await client.query("DELETE FROM cadas.assignments WHERE id=ANY($1::uuid[])", [[ids.assignment,ids.assignmentConcurrent,ids.assignmentDraft]]);
     await client.query("DELETE FROM cadas.class_members WHERE class_id=$1", [ids.classId]);
     await client.query("DELETE FROM cadas.class_teachers WHERE class_id=$1", [ids.classId]);
