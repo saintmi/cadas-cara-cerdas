@@ -2033,3 +2033,26 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - Teacher/student trial and release gates remain hash-bound and separate; no academic or release approval is inferred from CI.
 
 **Status:** parallel execution active; no claim of full HTML batch completion, production deployment, migration, trial quorum or FULL_RELEASE.
+
+
+## 10.43 — Parallel execution checkpoint: app CI closure and HTML-only integration gap (20 Desember 2026)
+
+### Exact-head technical evidence
+- CADAS App PR #20 head `97fa0527b9c2ff0b31c69d788f8128f517e32b37`, CI run #975 (`50617487293`): **4/4 jobs PASS** — validate, learning HTTP API, browser E2E, and learning intelligence.
+- The fixture-cleanup regression is fixed: test cleanup removes telemetry/events and sessions by fixture student and assignment references, then asserts no fixture event references remain.
+- Production schema is still at migration 0021 in the last verified read; migration 0022 remains unapplied. No production migration or deployment was performed.
+
+### HTML package path — verified code boundary
+- Upload endpoint validates the canonical student manifest, package identity/version/type, blocks detected private answer-key fields, computes SHA-256, and writes a non-overwriting HTML object.
+- Package registration reads the uploaded HTML back, verifies content type and SHA-256, re-extracts/validates the manifest, resolves competency mappings, and creates a draft package version under actor-scoped DB access.
+- Current upload test coverage is mocked at the Blob boundary. It verifies long-text composer injection, non-long-text passthrough, admin-only upload, and missing composer-origin rejection.
+- This does **not yet prove** a complete generated HTML artifact has traversed upload → registration → assignment → student launch → answer/progress persistence/resume → teacher review using the same hash. The end-to-end package handoff remains an explicit engineering gap, not a completed vertical slice.
+- Public HTML Blob delivery is acceptable only for student-safe HTML. Do not place teacher answer keys, private personal data, or restricted media in this path.
+
+### Next execution gate
+1. Add an automated integration journey around a deterministic generated student-safe HTML fixture, with Blob read-back and SHA-256 continuity asserted from upload through registration.
+2. Extend the journey through assignment and student launch, then submit/resume and teacher review with role-isolation assertions; use disposable database and mocked/local object storage in CI.
+3. Keep private MP4/media separate. Do not change public Blob settings or introduce a new store as part of the HTML-only slice.
+4. Production remains STOP until migration 0022 is explicitly authorized, applied and post-verified on the existing Neon production database. Do not deploy current main ahead of that schema gate.
+
+**Status:** PR #20 automated CI PASS 4/4; upload and registration code paths are present, but the full same-hash HTML student/teacher journey is not yet proven. No production mutation or deployment.
