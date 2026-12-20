@@ -24,14 +24,15 @@ type TestResponse = VercelResponse & {
 };
 
 function makeResponse(): TestResponse {
-  return {
+  const response = {
     statusCode: 200,
-    body: undefined,
-    headers: {},
-    setHeader(name: string, value: unknown) { this.headers[name] = value; },
-    status(code: number) { this.statusCode = code; return this; },
-    json(body: unknown) { this.body = body; return this; },
-  } as unknown as TestResponse;
+    body: undefined as unknown,
+    headers: {} as Record<string, unknown>,
+    setHeader(name: string, value: unknown) { response.headers[name] = value; },
+    status(code: number) { response.statusCode = code; return response; },
+    json(body: unknown) { response.body = body; return response; },
+  };
+  return response as unknown as TestResponse;
 }
 
 const actor = { appUserId: "admin-1", role: "super_admin" };
