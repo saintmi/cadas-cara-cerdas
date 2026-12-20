@@ -2007,3 +2007,29 @@ Bukti schema aktual:
 - **Tidak termasuk critical path:** MP4, YouTube, AI essay evaluator, semua fitur Learning Intelligence lanjutan, serta seluruh batch materi sekaligus.
 
 **Status:** migration 0022 ada dan CI-tested, tetapi belum diterapkan di production. Production deployment masih tertinggal. HTML-only launch menjadi jalur tercepat; media privat dipisahkan.
+
+
+## 10.42 — Reconciliation of production-content readiness and parallel execution (20 Desember 2026)
+
+### Status correction against the latest Video Production evidence
+
+Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready for academic review. That statement must not be interpreted as 54/54 fully authored/content-ready. The later production audit in roadmap Section 24.41 uses the expanded readiness validator and supersedes that broader interpretation:
+
+- Regular Mathematics inventory: 54 dossiers across G04–G09.
+- Current content-readiness snapshot: G04 9/9, G05 9/9, G06R 5/8, G07 0/9, G08 0/10, G09R 0/9 — 23/54 Regular dossiers meet the content-readiness criteria at that snapshot.
+- The 70-dossier combined Mathematics inventory includes 16 TKA dossiers; TKA is not part of the Regular G04–G09 acceptance target.
+- Dossier presence, session allocation, structural reconciliation, and `READY_FOR_ACADEMIC_REVIEW` are separate facts. Missing review metadata is UNRECORDED, not PASS. Content readiness is not academic approval or release.
+
+### Parallel execution contract
+
+**Track A — material production (owned by Video Production):** continue candidate-first production and QA independently of application deployment. Prioritize G04's existing 36 online HTML candidate regression, then close the missing Regular dossier content and session-level item mapping needed for G06R/G07/G08/G09. Use the canonical session-planning file as allocation authority. Do not invent session-to-question assignments where source dossiers do not define them. Extend the resumable HTML pipeline only after the source-to-session contract is testable; preserve per-session hashes and QA evidence.
+
+**Track B — application integration (owned by CADAS App):** complete the HTML-only vertical slice using student-safe package manifests: ingest, register, assign exact package version, launch student HTML, persist/resume progress and answers, and expose teacher review. Keep MP4/private media outside this first slice. Production deployment remains STOP until migration 0022 is explicitly authorized, applied and post-verified on the existing Neon production database.
+
+### Shared exit criteria
+
+- Track A hands off an actual candidate HTML package with canonical session IDs, source fingerprint, output hash and machine-readable QA.
+- Track B proves the same package hash can be ingested, assigned, opened, resumed, submitted and reviewed with role isolation.
+- Teacher/student trial and release gates remain hash-bound and separate; no academic or release approval is inferred from CI.
+
+**Status:** parallel execution active; no claim of full HTML batch completion, production deployment, migration, trial quorum or FULL_RELEASE.
