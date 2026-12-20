@@ -56,3 +56,10 @@ Migration `0022_app_trial_review_workflow.sql` remains unapplied in production. 
 - Keep PR #20 open and unmerged until the exact-artifact test and all required reviews/checks are complete. Do not merge or deploy without the owner's explicit authorization.
 
 **Status:** latest observed App CI is green (4/4); same-artifact integration, production migration compatibility, academic review, trial and release remain open.
+
+
+## 7. Session-launch artifact identity contract test
+- Added `api-handlers/learning/session.test.ts`.
+- The focused handler test uses a controlled student identity and mocked database reads to verify the authorized session-launch response preserves the stored `content_uri` and exact `content_sha256`, alongside the existing resume draft state.
+- This closes the launch-response identity contract at the handler unit-test level. It does **not** prove the complete upload/register/assignment/player/progress/review chain against one real disposable object-storage artifact; that remains the integration gate in Section 3.
+- The new test is committed and awaits exact-head CI. Do not claim it passed until the workflow completes.
