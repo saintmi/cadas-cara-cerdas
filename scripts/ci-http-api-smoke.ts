@@ -23,7 +23,7 @@ const ids = {
   subject: randomUUID(), level: "", program: randomUUID(), classId: randomUUID(), competency: randomUUID(),
   packageId: randomUUID(), versionId: randomUUID(), draftVersionId: randomUUID(), assignment: randomUUID(), assignmentConcurrent: randomUUID(), assignmentDraft: randomUUID(),
   registeredPackageId: "", registeredVersionId: "", registeredAssignment: randomUUID(), registeredCompetencyId: randomUUID(),
-  bridgePackageId: randomUUID(), bridgeVersionId: randomUUID(), bridgeAssignmentId: randomUUID(), bridgeCompetencyId: randomUUID(),
+  bridgePackageId: randomUUID(), bridgeVersionId: randomUUID(), bridgeAssignmentId: randomUUID(), bridgeCompetencyId: randomUUID(), trialVersionId: randomUUID(),
 };
 const extraFixtureAssignmentIds: string[] = [];
 const extraFixturePackageVersionIds: string[] = [];
@@ -424,6 +424,21 @@ async function runBrowserRoleJourneys() {
       assert(bridgeSessionState.rows[0]?.status === "in_progress",
         "long-text G05 responses remain in teacher-review lifecycle and are not falsely marked complete");
       await bridgePage.close();
+
+      await owner.query(
+        `INSERT INTO cadas.package_versions
+           (id,package_id,version,package_type,manifest,content_uri,content_sha256,publication_status,trial_safety_status,trial_available_at)
+         VALUES($1,$2,'1.0.0-trial',$3,$4::jsonb,$5,$6,'trial_available','safe',now())`,
+        [ids.trialVersionId, ids.bridgePackageId, registeredHtmlManifest.packageType,
+          JSON.stringify(registeredHtmlManifest), registeredContentUri, registeredHtmlSha256],
+      );
+      extraFixturePackageVersionIds.push(ids.trialVersionId);
+      await owner.query(
+        `INSERT INTO cadas.package_trial_reviewers(user_id,trial_role,enabled,assigned_by)
+         VALUES($1,'trial_teacher',true,$3),($2,'trial_student',true,$3)
+         ON CONFLICT(user_id) DO UPDATE SET trial_role=EXCLUDED.trial_role,enabled=true,assigned_by=EXCLUDED.assigned_by`,
+        [ids.teacher, ids.student, ids.admin],
+      );
     }
 
     const adultChecks = [
@@ -443,11 +458,57 @@ async function runBrowserRoleJourneys() {
       await page.getByRole("heading", { name: item.heading, exact: true }).first().waitFor();
       if (item.label === "teacher" && backtestMode === "browser") {
         await page.getByText("CI G05 Bridge Assignment", { exact: false }).waitFor();
+        await page.getByRole("heading", { name: "Dashboard Latihan Soal Trial" }).waitFor();
+        const trialCandidate = page.locator("article.trial-candidate").filter({ hasText: "CI G05 Bridge Package" });
+        await trialCandidate.getByRole("button", { name: "Buka & uji HTML" }).click();
+        await page.locator('iframe.learning-frame[src*="/ci-registered-material.html"]').waitFor();
+        const trialFrame = page.frames().find((frame: any) => frame.url().includes("/ci-registered-material.html"));
+        assert(!!trialFrame, "teacher trial dashboard opens the bridge-enabled G05 HTML");
+        await trialFrame!.waitForLoadState("domcontentloaded");
+        await trialFrame!.locator('textarea[name="guided"]').focus();
+        await trialFrame!.locator('textarea[name="guided"]').fill("Uji trial guru: jawaban terbimbing.");
+        await trialFrame!.getByRole("button", { name: "Kirim jawaban untuk review guru" }).click();
+        await page.getByText("Percobaan menjawab tercatat.", { exact: true }).waitFor();
+        const teacherTrialActivity = await owner.query(
+          "SELECT question_viewed_count,answer_submission_count FROM cadas.package_trial_access WHERE package_version_id=$1 AND reviewer_user_id=$2",
+          [ids.trialVersionId, ids.teacher],
+        );
+        assert(Number(teacherTrialActivity.rows[0]?.question_viewed_count) >= 1
+          && Number(teacherTrialActivity.rows[0]?.answer_submission_count) >= 1,
+          "teacher trial bridge records question viewed and answer submitted activity");
+        await page.getByRole("button", { name: "Tutup", exact: true }).click();
       }
       if (item.label === "guardian") {
         await page.getByText("CI Student", { exact: true }).waitFor();
       }
       await page.close();
+    }
+
+    if (backtestMode === "browser") {
+      const trialStudentPage = await newRolePage();
+      await trialStudentPage.locator("#identifier").fill(`ci-${suffix}`);
+      await trialStudentPage.locator("#password").fill(password);
+      await trialStudentPage.getByRole("button", { name: "Masuk" }).click();
+      await trialStudentPage.locator(".dashboard-title").waitFor();
+      await trialStudentPage.getByRole("heading", { name: "Dashboard Latihan Soal Trial" }).waitFor();
+      const trialCandidate = trialStudentPage.locator("article.trial-candidate").filter({ hasText: "CI G05 Bridge Package" });
+      await trialCandidate.getByRole("button", { name: "Buka & uji HTML" }).click();
+      await trialStudentPage.locator('iframe.learning-frame[src*="/ci-registered-material.html"]').waitFor();
+      const trialStudentFrame = trialStudentPage.frames().find((frame: any) => frame.url().includes("/ci-registered-material.html"));
+      assert(!!trialStudentFrame, "student trial dashboard opens the bridge-enabled G05 HTML");
+      await trialStudentFrame!.waitForLoadState("domcontentloaded");
+      await trialStudentFrame!.locator('textarea[name="guided"]').focus();
+      await trialStudentFrame!.locator('textarea[name="guided"]').fill("Uji trial siswa: jawaban terbimbing.");
+      await trialStudentFrame!.getByRole("button", { name: "Kirim jawaban untuk review guru" }).click();
+      await trialStudentPage.getByText("Percobaan menjawab tercatat.", { exact: true }).waitFor();
+      const studentTrialActivity = await owner.query(
+        "SELECT question_viewed_count,answer_submission_count FROM cadas.package_trial_access WHERE package_version_id=$1 AND reviewer_user_id=$2",
+        [ids.trialVersionId, ids.student],
+      );
+      assert(Number(studentTrialActivity.rows[0]?.question_viewed_count) >= 1
+        && Number(studentTrialActivity.rows[0]?.answer_submission_count) >= 1,
+        "student trial bridge records question viewed and answer submitted activity");
+      await trialStudentPage.close();
     }
     assert(errors.length === 0, `browser has no uncaught page errors: ${errors.join("; ")}`);
     console.log("P4 BROWSER ROLE JOURNEY PASS: student starts/resumes a learning activity; super admin, academic, teacher and guardian authenticate and render their role-specific dashboards against live API handlers and PostgreSQL.");
