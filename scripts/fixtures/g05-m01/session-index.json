@@ -4,23 +4,23 @@
   "chapterCode": "G05-M01",
   "title": "Bilangan sampai 1.000.000 dan uang",
   "sourceRevision": "raw-materials.md@DRAFT-AKADEMIK-2026-12-21",
-  "sourceSha256": "85a4f0bcb57d1554125c5b64b64b8e5392e39b7c4bb62ecf07701cdd55125c39",
+  "sourceSha256": "0111f2f46045c0c76736ec1ecaa3762fdde0ffebad27f41e37a55d81e08bed19",
   "count": 3,
   "sessions": [
     {
       "sessionId": "M01-C1-O1",
       "file": "sessions/M01-C1-O1.html",
-      "contentSha256": "83f63f09903738de46d7e7b8637b12cbd91c50e815397499840d2269a09df9cc"
+      "contentSha256": "032d770cfaf28a01b364192c3488f5f2d60bdd14c9828b7edcde92bc87e3f1da"
     },
     {
       "sessionId": "M01-C1-O2",
       "file": "sessions/M01-C1-O2.html",
-      "contentSha256": "ebb43311deee85ea26199b0e391027885ff02799f3027b981f3e8dc349bad7e0"
+      "contentSha256": "bf6740675bc2ff167b53a4fda1000f126b80f5a3025c23c0727f10fb45790402"
     },
     {
       "sessionId": "M01-C1-O3",
       "file": "sessions/M01-C1-O3.html",
-      "contentSha256": "2806e1bbec3e4e7f071913b88db52a68ca98bab702569231aaf741896fb8384e"
+      "contentSha256": "c9955117c3225edb59a6c369df0605be8f724e15d225246c8e2fb9f5b383007e"
     }
   ]
 }
