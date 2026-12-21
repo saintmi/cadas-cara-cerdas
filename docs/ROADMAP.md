@@ -2783,3 +2783,13 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - Activity-response instrumentation from Section 10.99 remains in the browser test but has not yet been exercised because the run failed earlier during O1 resume.
 
 **Status:** App HTTP API O1/O2/O3 lifecycle PASS; O1 browser resume test now follows the actual App DOM; teacher trial activity endpoint still not reached; App exact-head CI pending; Video Production PR #100 exact-head 7/7 PASS; production competency mapping, academic approval/trial quorum, migration 0022 and deployment remain OPEN/owner-gated.
+
+
+## 10.102 — Teacher activity acceptance checks authoritative API + database, not UI notice timing (2026-12-22)
+
+- App CI #1109 / run `50869087112` on head `7b220d43e3b215099a298b4c1431b92ec47420e7`: validate and learning HTTP API/intelligence were green; browser reached O1 resume and teacher trial page, then timed out waiting for the UI notice `Percobaan menjawab tercatat.`.
+- The dashboard notice is presentation feedback after the activity POST; the acceptance criterion is the persisted `package_trial_access` activity counters. Kept strict checks that the iframe sent `CADAS_SUBMISSION`, the message source is the actual iframe, origin is trusted, and the activity POST returned HTTP 200. Removed only the brittle wait for the asynchronous UI notice; database query still requires question-view and answer-submission counters >= 1.
+- This change allows the test to classify a missing/failed API write separately from a cosmetic notice render, without marking activity accepted merely from a message. Network instrumentation captures request, response status and body for diagnosis.
+- Test correction committed as `3e54926cd4105876669c24349f9d46af6f65d43f`; exact-head CI pending.
+
+**Status:** O1 resume browser synchronization now reaches trial dashboard; activity acceptance anchored to HTTP 200 and persisted DB counters; App exact-head CI pending; Video Production exact-head 7/7 PASS; production competency mapping, teacher/student trial quorum, migration 0022 and production deployment remain OPEN/owner-gated.
