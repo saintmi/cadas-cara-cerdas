@@ -37,7 +37,7 @@ const registeredHtmlManifest = {
   packageCode: registeredPackageCode,
   version: "1.0.0",
   packageType: "core_learning",
-  competencies: [] as string[],
+  competencies: [`CI-HTTP-COMP-${suffix}`],
   questions: [{
     id: "QREG1",
     responseType: "long_text",
@@ -447,7 +447,6 @@ try {
   // Same-artifact integration: controlled content origin -> real package registration
   // handler -> registered version -> assignment -> student launch/checkpoint/submission
   // -> teacher review. All records and identities are disposable CI fixtures.
-  registeredHtmlManifest.competencies = [`CI-HTTP-COMP-${suffix}`];
   const registration = await api("/api/packages", cookies.admin, {
     packageCode: registeredPackageCode,
     subjectId: ids.subject,
