@@ -2574,3 +2574,18 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - No production package registration, migration, database mutation, deployment, or release was performed.
 
 **Status:** App CI 4/4 PASS on previous fixture; bridge-enabled O1 iframe and O2/O3 lifecycle tests implemented but exact-head CI PENDING; App-local fixture hashes and source-artifact lineage recorded; production competency mapping, academic review/trials and Full Release OPEN.
+
+
+## 10.88 — Corrected SHA-256 verification confirms byte-identical App fixture transfer (2026-12-21)
+
+- Correction to the transport note in Section 10.87: the earlier local SHA helper had an incomplete SHA-256 round-constant table and produced incorrect digests. The App fixture files were not altered or normalized relative to the Video artifact.
+- Recomputed with a corrected SHA-256 implementation and verified its known `abc` test vector (`ba7816bf...`). App fixture bytes match the source artifact hashes exactly:
+  - Session index `f870eaa51df272e69d1d8d36fc44c1876de16bd0b9f0d04c05d6c622a82d264c`
+  - O1 `b5de4eefe4a0671a518f3b1edee994ea9d7d718516fe2d10274632750150d880`
+  - O2 `16fa7d601a7ff61ff649afff3b7f57cb214f6aa5838a1f2ad61ec093be50f4e0`
+  - O3 `734a3e9587f0d21e5c097c7adc524b8038602791c77aa1c84aab40eb8b6f2d58`
+- Restored App provenance and session-index primary hashes to these verified source artifact values. The `sourceArtifact` lineage metadata remains as an additional trace.
+- App CI #1057/#1058 failures involving fixture hash and TypeScript DOM globals were diagnosed: hash failure came from the incorrect intermediate provenance values; DOM type references were invalid in the Node-side smoke script and have been replaced with a `globalThis`-based frame expression. Exact-head CI after these corrections is pending.
+- G05 O1 browser bridge and O2/O3 API lifecycle coverage remain implemented but must pass CI before acceptance is closed.
+
+**Status:** byte-identical App fixture transfer verified by corrected SHA-256; provenance restored; bridge-enabled App exact-head CI PENDING; O1 iframe and O2/O3 lifecycle acceptance OPEN until CI green.
