@@ -23,6 +23,7 @@ const ids = {
   subject: randomUUID(), level: "", program: randomUUID(), classId: randomUUID(), competency: randomUUID(),
   packageId: randomUUID(), versionId: randomUUID(), draftVersionId: randomUUID(), assignment: randomUUID(), assignmentConcurrent: randomUUID(), assignmentDraft: randomUUID(),
   registeredPackageId: "", registeredVersionId: "", registeredAssignment: randomUUID(), registeredCompetencyId: randomUUID(),
+  bridgePackageId: randomUUID(), bridgeVersionId: randomUUID(), bridgeAssignmentId: randomUUID(), bridgeCompetencyId: randomUUID(),
 };
 const studentHtmlFixture = [
   "<!doctype html>",
@@ -283,6 +284,87 @@ async function runBrowserRoleJourneys() {
     await studentPage.getByRole("heading", { name: "Learning Intelligence · 6 dimensi" }).waitFor();
     await studentPage.close();
 
+    if (backtestMode === "browser") {
+      await owner.query(
+        "INSERT INTO cadas.competencies(id,code,subject_id,academic_level_id,name) VALUES($1,$2,$3,$4,'CI G05 Bridge Competency')",
+        [ids.bridgeCompetencyId, registeredHtmlManifest.competencies[0], ids.subject, ids.level],
+      );
+      await owner.query(
+        "INSERT INTO cadas.learning_packages(id,package_code,subject_id,academic_level_id,title) VALUES($1,$2,$3,$4,'CI G05 Bridge Package')",
+        [ids.bridgePackageId, registeredPackageCode, ids.subject, ids.level],
+      );
+      await owner.query(
+        `INSERT INTO cadas.package_versions
+           (id,package_id,version,package_type,manifest,content_uri,content_sha256,publication_status,published_at)
+         VALUES($1,$2,$3,$4,$5::jsonb,$6,$7,'published',now())`,
+        [ids.bridgeVersionId, ids.bridgePackageId, registeredHtmlManifest.version, registeredHtmlManifest.packageType,
+          JSON.stringify(registeredHtmlManifest), registeredContentUri, registeredHtmlSha256],
+      );
+      await owner.query(
+        "INSERT INTO cadas.package_competencies(package_version_id,competency_id) VALUES($1,$2)",
+        [ids.bridgeVersionId, ids.bridgeCompetencyId],
+      );
+      await owner.query(
+        `INSERT INTO cadas.assignments(id,class_id,package_version_id,title,status,created_by)
+         VALUES($1,$2,$3,'CI G05 Bridge Assignment','available',$4)`,
+        [ids.bridgeAssignmentId, ids.classId, ids.bridgeVersionId, ids.teacher],
+      );
+
+      const bridgePage = await newRolePage();
+      await bridgePage.locator("#identifier").fill(`ci-${suffix}`);
+      await bridgePage.locator("#password").fill(password);
+      await bridgePage.getByRole("button", { name: "Masuk" }).click();
+      await bridgePage.locator(".dashboard-title").waitFor();
+      const bridgeAssignmentRow = bridgePage.locator("article.data-row").filter({ hasText: "CI G05 Bridge Assignment" });
+      await bridgeAssignmentRow.getByRole("button", { name: "Mulai / lanjutkan" }).click();
+      await bridgePage.locator("iframe.learning-frame").waitFor();
+      let bridgeFrame = bridgePage.frames().find((frame: any) => frame.url().includes("/ci-registered-material.html"));
+      assert(!!bridgeFrame, "G05 retained O1 loads inside the real App learning iframe");
+      await bridgeFrame!.locator('textarea[name="guided"]').fill("Jawaban terbimbing tersimpan dari iframe.");
+      const bridgeSessionRow = await owner.query(
+        "SELECT id FROM cadas.learning_sessions WHERE assignment_id=$1 AND student_user_id=$2",
+        [ids.bridgeAssignmentId, ids.student],
+      );
+      assert(bridgeSessionRow.rowCount === 1, "App creates the G05 bridge learning session");
+      const bridgeSessionId = bridgeSessionRow.rows[0].id as string;
+      await bridgePage.waitForFunction(async (id: string) => {
+        const response = await fetch("/api/learning/session?sessionId=" + encodeURIComponent(id));
+        const body = await response.json() as any;
+        return response.ok && body.session?.resume_state?.drafts?.QREG1?.text === "Jawaban terbimbing tersimpan dari iframe.";
+      }, bridgeSessionId, { timeout: 10_000 });
+      await bridgePage.reload({ waitUntil: "domcontentloaded" });
+      await bridgePage.locator(".dashboard-title").waitFor();
+      const resumedRow = bridgePage.locator("article.data-row").filter({ hasText: "CI G05 Bridge Assignment" });
+      await resumedRow.getByRole("button", { name: "Mulai / lanjutkan" }).click();
+      await bridgePage.locator("iframe.learning-frame").waitFor();
+      bridgeFrame = bridgePage.frames().find((frame: any) => frame.url().includes("/ci-registered-material.html"));
+      assert(!!bridgeFrame, "G05 O1 reload resumes in the real App learning iframe");
+      await bridgeFrame!.locator('textarea[name="guided"]').waitFor();
+      const restoredGuided = await bridgeFrame!.locator('textarea[name="guided"]').inputValue();
+      assert(restoredGuided === "Jawaban terbimbing tersimpan dari iframe.", "G05 O1 restores the authoritative QREG1 draft after reload");
+      await bridgeFrame!.locator('textarea[name="independent"]').fill("Jawaban mandiri untuk review guru.");
+      await bridgeFrame!.locator('textarea[name="transfer"]').fill("Jawaban transfer untuk review guru.");
+      await bridgeFrame!.getByRole("button", { name: "Kirim jawaban untuk review guru" }).click();
+      let bridgeSubmissions = 0;
+      for (let attempt = 0; attempt < 50; attempt++) {
+        const count = await owner.query(
+          "SELECT count(*)::int AS count FROM cadas.answer_submissions WHERE session_id=$1 AND question_id IN ('QREG1','QREG2','QREG3')",
+          [bridgeSessionId],
+        );
+        bridgeSubmissions = count.rows[0].count as number;
+        if (bridgeSubmissions === 3) break;
+        await delay(100);
+      }
+      assert(bridgeSubmissions === 3, "G05 iframe finish control submits QREG1, QREG2 and QREG3 through App APIs");
+      const bridgeSessionState = await owner.query(
+        "SELECT status FROM cadas.learning_sessions WHERE id=$1",
+        [bridgeSessionId],
+      );
+      assert(bridgeSessionState.rows[0]?.status === "in_progress",
+        "long-text G05 responses remain in teacher-review lifecycle and are not falsely marked complete");
+      await bridgePage.close();
+    }
+
     const adultChecks = [
       { user: users.find(x => x.key === "admin")!, heading: "Akun staf", label: "super_admin" },
       { user: users.find(x => x.key === "academic")!, heading: "Ringkasan akademik", label: "academic" },
@@ -298,7 +380,7 @@ async function runBrowserRoleJourneys() {
       await page.locator(".dashboard-title").waitFor();
       assert((await page.locator(".dashboard-title").innerText()).includes("CI."), `${item.label} dashboard is rendered from real session`);
       await page.getByRole("heading", { name: item.heading, exact: true }).first().waitFor();
-      if (item.label === "guardian") {
+      if (item.label === "teacher" && backtestMode === "browser") {\n        await page.getByText("CI G05 Bridge Assignment", { exact: false }).waitFor();\n      }\n      if (item.label === "guardian") {
         await page.getByText("CI Student", { exact: true }).waitFor();
       }
       await page.close();
