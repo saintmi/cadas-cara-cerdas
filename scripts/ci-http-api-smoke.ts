@@ -228,11 +228,13 @@ async function runBrowserRoleJourneys() {
       await page.route("**/api/**", async (route: any) => {
         const request = route.request();
         const incoming = new URL(request.url());
-        if (bridgeSessionForTrace && incoming.pathname === "/api/learning/checkpoint" && request.method() === "POST") {
+        if (incoming.pathname === "/api/learning/checkpoint" && request.method() === "POST") {
           const checkpointBody = request.postDataJSON() as any;
-          if (checkpointBody?.sessionId === bridgeSessionForTrace) {
-            console.log("G05_IFRAME_CHECKPOINT_TRACE", JSON.stringify(checkpointBody.drafts));
-          }
+          console.log("G05_IFRAME_CHECKPOINT_TRACE", JSON.stringify({
+            sessionId: checkpointBody?.sessionId,
+            isTargetSession: checkpointBody?.sessionId === bridgeSessionForTrace,
+            drafts: checkpointBody?.drafts,
+          }));
         }
         if (simulateOffline && incoming.pathname.startsWith("/api/learning/")) { await route.abort("failed"); return; }
         const requestHeaders = request.headers();
@@ -554,7 +556,7 @@ async function cleanup() {
     }
     await client.query(
       "DELETE FROM cadas.learning_sessions WHERE student_user_id=$1 OR assignment_id=ANY($2::uuid[])",
-      [ids.student, [ids.assignment, ids.assignmentConcurrent, ids.assignmentDraft, ids.registeredAssignment, ids.bridgeAssignmentId]],
+      [ids.student, [ids.assignment, ids.assignmentConcurrent, ids.assignmentDraft, ids.registeredAssignment, ids.bridgeAssignmentId, ...extraFixtureAssignmentIds]],
     );
     await client.query("DELETE FROM cadas.assignments WHERE id=ANY($1::uuid[])", [[ids.assignment,ids.assignmentConcurrent,ids.assignmentDraft,ids.registeredAssignment,ids.bridgeAssignmentId,...extraFixtureAssignmentIds]]);
     await client.query("DELETE FROM cadas.class_members WHERE class_id=$1", [ids.classId]);
