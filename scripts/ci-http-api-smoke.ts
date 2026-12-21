@@ -338,6 +338,9 @@ async function runBrowserRoleJourneys() {
       let bridgeFrame = bridgePage.frames().find((frame: any) => frame.url().includes("/ci-registered-material.html"));
       assert(!!bridgeFrame, "G05 retained O1 loads inside the real App learning iframe");
       await bridgeFrame!.waitForLoadState("domcontentloaded");
+      await bridgeFrame!.locator("#cadas-player-status").waitFor();
+      const bridgeReadyStatus = await bridgeFrame!.locator("#cadas-player-status").innerText();
+      assert(bridgeReadyStatus.includes("Materi terhubung"), "G05 iframe receives CADAS_INIT from App before accepting student input; status=" + bridgeReadyStatus);
       await bridgeFrame!.locator('textarea[name="guided"]').fill("Jawaban terbimbing tersimpan dari iframe.");
       const bridgeSessionRow = await owner.query(
         "SELECT id FROM cadas.learning_sessions WHERE assignment_id=$1 AND student_user_id=$2",
