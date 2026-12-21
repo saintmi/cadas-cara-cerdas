@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { spawn } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
@@ -44,14 +45,22 @@ const registeredHtmlManifest = {
     prompt: "Jelaskan langkah penyelesaianmu.",
   }],
 };
-const registeredHtmlFixture = [
-  "<!doctype html>",
-  '<html lang="id"><head><meta charset="utf-8"><title>Registered immutable CI artifact</title></head><body>',
-  "<main><h1>Materi terdaftar</h1><p>Artefak HTML yang dibaca ulang oleh handler registrasi.</p></main>",
-  '<script id="cadas-manifest" type="application/cadas+json">' + JSON.stringify(registeredHtmlManifest) + "</script>",
-  "</body></html>",
-].join("\\n");
+const g05FixtureRoot = resolve("scripts/fixtures/g05-m01");
+const g05Provenance = JSON.parse(readFileSync(resolve(g05FixtureRoot, "package-provenance.json"), "utf8"));
+const g05SessionIndex = JSON.parse(readFileSync(resolve(g05FixtureRoot, "session-index.json"), "utf8"));
+const g05SessionBytes = new Map<string, Buffer>();
+for (const session of g05Provenance.sessions as Array<{ sessionId: string; file: string; contentSha256: string }>) {
+  const bytes = readFileSync(resolve(g05FixtureRoot, session.file));
+  const actualHash = createHash("sha256").update(bytes).digest("hex");
+  assert(actualHash === session.contentSha256, `G05 retained fixture hash matches provenance for ${session.sessionId}`);
+  g05SessionBytes.set(session.sessionId, bytes);
+}
+assert(g05Provenance.academicStatus === "DRAFT_AKADEMIK_REVIEW_REQUIRED", "G05 fixture remains explicitly draft-only");
+assert(g05SessionIndex.chapterCode === "G05-M01" && g05SessionIndex.count === 3, "G05 session index identifies the three-session draft");
+assert(g05SessionIndex.sessions.length === 3 && g05Provenance.sessions.length === 3, "G05 fixture inventory is exactly O1/O2/O3");
+const registeredHtmlFixture = g05SessionBytes.get("M01-C1-O1")!.toString("utf8");
 const registeredHtmlSha256 = createHash("sha256").update(registeredHtmlFixture, "utf8").digest("hex");
+const registeredContentUri = "http://127.0.0.1:3000/ci-registered-material.html";
 const registeredContentUri = "http://127.0.0.1:3000/ci-registered-material.html";
 const users = [
   { key: "admin", role: "super_admin", name: "CI Super Admin", email: `ci-admin-${suffix}@example.test` },
@@ -460,7 +469,15 @@ try {
     contentSha256: registeredHtmlSha256,
     competencyIds: [ids.registeredCompetencyId],
   });
-  assert(registration.status === 201, `real package registration handler accepts exact uploaded HTML bytes: ${registration.status} ${JSON.stringify(registration.data)}`);
+  assert(registration.status === 201, `real package registration handler accepts exact retained G05-M01 O1 bytes: ${registration.status} ${JSON.stringify(registration.data)}`);
+  const fetchedG05 = await fetch(registeredContentUri);
+  const fetchedG05Bytes = Buffer.from(await fetchedG05.arrayBuffer());
+  assert(fetchedG05.ok && createHash("sha256").update(fetchedG05Bytes).digest("hex") === registeredHtmlSha256,
+    "registered G05-M01 O1 content origin returns byte-identical HTML with the provenance SHA-256");
+  const tamperedG05 = Buffer.from(fetchedG05Bytes);
+  tamperedG05[tamperedG05.length - 1] = tamperedG05[tamperedG05.length - 1] ^ 1;
+  assert(createHash("sha256").update(tamperedG05).digest("hex") !== registeredHtmlSha256,
+    "one-byte G05 artifact tampering is detected before content can be accepted");
   ids.registeredPackageId = registration.data.package.id;
   ids.registeredVersionId = registration.data.version.id;
   assert(!!ids.registeredPackageId && !!ids.registeredVersionId, "registration returns persistent package and version identities");
