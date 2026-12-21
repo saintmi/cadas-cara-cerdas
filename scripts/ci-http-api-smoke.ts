@@ -271,7 +271,7 @@ async function runBrowserRoleJourneys() {
     await studentPage.waitForFunction((key: string) => !(globalThis as any).localStorage.getItem(key), storageKey);
     const sessionId = storageKey.slice("cadas:learning-outbox:".length);
     const reconciled = await studentPage.waitForFunction(async (id: string) => {
-      const response = await fetch("/api/learning/session?sessionId=" + encodeURIComponent(id), { cache: "no-store" });
+      const response = await fetch("/api/learning/session?sessionId=" + encodeURIComponent(id));
       const body = await response.json() as any;
       return response.ok && body.session?.resume_state?.drafts?.Q01?.selectedOption === "A"
         ? { status: response.status, draft: body.session.resume_state.drafts.Q01 }
