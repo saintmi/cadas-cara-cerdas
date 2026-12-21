@@ -2404,3 +2404,14 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - Current App exact implementation evidence remains CI #1016 / 50728046460, 4/4 PASS. This new dependency is not yet implemented in App. Production migration 0022 and deployment remain STOP.
 
 **Status:** App synthetic-fixture lifecycle PASS; actual G05 retained bundle handoff OPEN; iframe hash verification OPEN; academic/trial/Full Release gates OPEN.
+
+
+## 10.75 — Offline checkpoint assertion scope correction (2026-12-21)
+
+- Latest App CI run #1019 / 50731257650 exposed a browser-test failure in the older offline checkpoint journey: the new assertion incorrectly required that this legacy fixture's session API response expose `content_uri` and `content_sha256`.
+- The browser offline scenario is intended to prove durable outbox replay and checkpoint reconciliation. Exact immutable URI/hash continuity is independently exercised by the same-artifact registration lifecycle, which verifies the registered version and launch hash in the HTTP/API job.
+- Corrected the browser assertion to check the offline checkpoint state only, without conflating it with the separate immutable-artifact contract. This does not weaken the registered-artifact lifecycle assertion or remove its hash checks.
+- The actual G05-M01 retained bundle is still not consumed by App CI; the cross-repository exact-byte handoff remains OPEN. The browser test still needs an explicit iframe fetch/hash assertion for that real retained bundle.
+- No RLS policy/grant was broadened. No production DB mutation, migration 0022, deployment, merge, academic approval or student release occurred.
+
+**Status:** CI #1019 browser job failure diagnosed; scoped test correction committed for revalidation; exact G05 artifact handoff OPEN; academic/trial/Full Release gates OPEN.
