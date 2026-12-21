@@ -912,16 +912,18 @@ try {
     assert(launch.status === 200 && launch.data.session?.content_uri === contentUri
       && launch.data.session?.content_sha256 === sessionEntry.contentSha256,
       `${sessionEntry.sessionId} launch preserves its exact URI and SHA-256`);
+    const draftQuestionId = manifest.questions[0]?.id as string | undefined;
+    assert(typeof draftQuestionId === "string", `${sessionEntry.sessionId} manifest exposes a canonical first question ID`);
     const draftText = `${sessionEntry.sessionId} draft and response lifecycle`;
     const checkpoint = await api("/api/learning/checkpoint", cookies.student, {
-      sessionId, drafts: { QREG1: { text: draftText } },
+      sessionId, drafts: { [draftQuestionId]: { text: draftText } },
     });
     assert(checkpoint.status === 200 && checkpoint.data.saved === true, `${sessionEntry.sessionId} checkpoint saves`);
     const resume = await api(`/api/learning/session?sessionId=${sessionId}`, cookies.student);
-    assert(resume.status === 200 && resume.data.session?.resume_state?.drafts?.QREG1?.text === draftText,
-      `${sessionEntry.sessionId} resumes its exact draft`);
+    assert(resume.status === 200 && resume.data.session?.resume_state?.drafts?.[draftQuestionId]?.text === draftText,
+      `${sessionEntry.sessionId} resumes its exact draft under manifest question ${draftQuestionId}`);
     const submission = await api("/api/learning/submissions", cookies.student, {
-      sessionId, questionId: "QREG1", idempotencyKey: randomUUID(), response: { text: draftText },
+      sessionId, questionId: draftQuestionId, idempotencyKey: randomUUID(), response: { text: draftText },
     });
     assert(submission.status === 201 && submission.data.assessment?.outcome === "needs_review",
       `${sessionEntry.sessionId} answer is routed to teacher review`);
