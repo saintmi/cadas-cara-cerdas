@@ -398,7 +398,7 @@ async function runBrowserRoleJourneys() {
         "G05 checkpoint remains authoritative after returning to dashboard/reloading parent: api=" + JSON.stringify(stateAfterDashboardReload) + "; db=" + JSON.stringify(dbStateAfterDashboardReload.rows[0]?.client_resume_state));
       const resumedRow = bridgePage.locator("article.data-row").filter({ hasText: "CI G05 Bridge Assignment" });
       await resumedRow.getByRole("button", { name: "Mulai / lanjutkan" }).click();
-      await bridgePage.locator(".learning-player").waitFor();
+      await bridgePage.locator(".player-shell").waitFor();
       const resumedIframeLocator = bridgePage.locator("iframe.learning-frame");
       await resumedIframeLocator.waitFor({ state: "attached", timeout: 15_000 });
       await bridgePage.waitForFunction(() => {
