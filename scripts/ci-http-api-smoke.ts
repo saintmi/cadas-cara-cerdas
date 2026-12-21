@@ -660,7 +660,89 @@ try {
   );
   assert(studentRegisteredSession.rows[0]?.content_sha256 === registeredHtmlSha256,
     "same artifact hash remains authoritative after teacher review");
-  console.log("SAME-ARTIFACT HTML LIFECYCLE PASS: controlled read-back -> real registration -> assignment -> student launch -> checkpoint/resume -> submission -> teacher review.");
+
+  for (const sessionEntry of g05Provenance.sessions as Array<{sessionId:string;file:string;contentSha256:string}>) {
+    if (sessionEntry.sessionId === "M01-C1-O1") continue;
+    const html = g05SessionBytes.get(sessionEntry.sessionId)!.toString("utf8");
+    const manifestStart = html.indexOf(canonicalManifestMarker);
+    const manifestEnd = html.indexOf("</script>", manifestStart + canonicalManifestMarker.length);
+    assert(manifestStart >= 0 && manifestEnd > manifestStart, `${sessionEntry.sessionId} embeds its canonical manifest`);
+    const manifest = JSON.parse(html.slice(manifestStart + canonicalManifestMarker.length, manifestEnd));
+    const contentUri = `http://127.0.0.1:3000/ci-registered-material-${sessionEntry.sessionId}.html`;
+    const registrationForSession = await api("/api/packages", cookies.admin, {
+      packageCode: manifest.packageCode,
+      subjectId: ids.subject,
+      academicLevelId: ids.level,
+      title: `CI Registered ${sessionEntry.sessionId}`,
+      version: manifest.version,
+      packageType: manifest.packageType,
+      contentUri,
+      contentSha256: sessionEntry.contentSha256,
+      competencyIds: [ids.registeredCompetencyId],
+    });
+    assert(registrationForSession.status === 201,
+      `${sessionEntry.sessionId} registers its exact fixture bytes: ${registrationForSession.status} ${JSON.stringify(registrationForSession.data)}`);
+    const versionId = registrationForSession.data.version.id as string;
+    const reviewSubmit = await api("/api/packages/review", cookies.admin, { packageVersionId: versionId, action: "submit_for_review" });
+    assert(reviewSubmit.status === 200, `${sessionEntry.sessionId} enters package review`);
+    for (let attempt = 0; attempt < 30; attempt++) {
+      const state = await owner.query("SELECT publication_status FROM cadas.package_versions WHERE id=$1", [versionId]);
+      if (state.rows[0]?.publication_status === "review") break;
+      await delay(50);
+    }
+    const reviewState = await owner.query("SELECT publication_status FROM cadas.package_versions WHERE id=$1", [versionId]);
+    assert(reviewState.rows[0]?.publication_status === "review", `${sessionEntry.sessionId} review transition is durable before approval`);
+    const approve = await api("/api/packages/review", cookies.admin, { packageVersionId: versionId, action: "approve" });
+    assert(approve.status === 200, `${sessionEntry.sessionId} receives owner approval`);
+    for (let attempt = 0; attempt < 30; attempt++) {
+      const state = await owner.query("SELECT publication_status FROM cadas.package_versions WHERE id=$1", [versionId]);
+      if (state.rows[0]?.publication_status === "approved") break;
+      await delay(50);
+    }
+    const approvedState = await owner.query("SELECT publication_status FROM cadas.package_versions WHERE id=$1", [versionId]);
+    assert(approvedState.rows[0]?.publication_status === "approved", `${sessionEntry.sessionId} approval transition is durable before publication`);
+    const publish = await api("/api/packages/publish", cookies.admin, { packageVersionId: versionId });
+    assert(publish.status === 200, `${sessionEntry.sessionId} is published`);
+    const assignmentId = randomUUID();
+    await owner.query(
+      `INSERT INTO cadas.assignments(id,class_id,package_version_id,title,status,created_by)
+       VALUES($1,$2,$3,$4,'available',$5)`,
+      [assignmentId, ids.classId, versionId, `CI ${sessionEntry.sessionId} Assignment`, ids.teacher],
+    );
+    const started = await api("/api/learning/sessions", cookies.student, { assignmentId });
+    assert((started.status === 200 || started.status === 201) && !!started.data.session?.id,
+      `${sessionEntry.sessionId} creates a student session`);
+    const sessionId = started.data.session.id as string;
+    const launch = await api(`/api/learning/session?sessionId=${sessionId}`, cookies.student);
+    assert(launch.status === 200 && launch.data.session?.content_uri === contentUri
+      && launch.data.session?.content_sha256 === sessionEntry.contentSha256,
+      `${sessionEntry.sessionId} launch preserves its exact URI and SHA-256`);
+    const draftText = `${sessionEntry.sessionId} draft and response lifecycle`;
+    const checkpoint = await api("/api/learning/checkpoint", cookies.student, {
+      sessionId, drafts: { QREG1: { text: draftText } },
+    });
+    assert(checkpoint.status === 200 && checkpoint.data.saved === true, `${sessionEntry.sessionId} checkpoint saves`);
+    const resume = await api(`/api/learning/session?sessionId=${sessionId}`, cookies.student);
+    assert(resume.status === 200 && resume.data.session?.resume_state?.drafts?.QREG1?.text === draftText,
+      `${sessionEntry.sessionId} resumes its exact draft`);
+    const submission = await api("/api/learning/submissions", cookies.student, {
+      sessionId, questionId: "QREG1", idempotencyKey: randomUUID(), response: { text: draftText },
+    });
+    assert(submission.status === 201 && submission.data.assessment?.outcome === "needs_review",
+      `${sessionEntry.sessionId} answer is routed to teacher review`);
+    const teacherReview = await api("/api/teacher/reviews", cookies.teacher, {
+      submissionId: submission.data.submission.id, decision: "confirmed",
+      notes: `CI same-artifact ${sessionEntry.sessionId} lifecycle review`,
+    });
+    assert(teacherReview.status === 201, `${sessionEntry.sessionId} teacher review is persisted`);
+    const authoritative = await owner.query(
+      "SELECT pv.content_sha256 FROM cadas.learning_sessions ls JOIN cadas.package_versions pv ON pv.id=ls.package_version_id WHERE ls.id=$1",
+      [sessionId],
+    );
+    assert(authoritative.rows[0]?.content_sha256 === sessionEntry.contentSha256,
+      `${sessionEntry.sessionId} retains the provenance hash after teacher review`);
+  }
+  console.log("SAME-ARTIFACT HTML LIFECYCLE PASS: O1/O2/O3 registration -> publish -> assignment -> student launch -> checkpoint/resume -> submission -> teacher review.");
   const draftSession = await api("/api/learning/sessions", cookies.student, { assignmentId: ids.assignmentDraft });
   assert(draftSession.status === 404 && draftSession.data.error === "assignment_not_available",
     "student cannot start a learning session from an unpublished package assignment");
