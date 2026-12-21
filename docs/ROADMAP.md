@@ -2555,3 +2555,22 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - No production migration, Blob upload, deployment, or public release was performed.
 
 **Status:** App CI 4/4 PASS on current non-bridge fixture; G05 bridge-enabled artifact PENDING Video CI; fixture refresh and actual G05 iframe acceptance PENDING; O2/O3 lifecycle, production competency mapping, academic review/trials and Full Release OPEN.
+
+
+## 10.87 — G05 bridge acceptance and O2/O3 lifecycle coverage added (2026-12-21)
+
+- Video Production CI #2253 / run `50750093417` passed 7/7 and produced bridge-enabled G05 artifact `17415784838` from source commit `745be939a566d35daffdd1a1990e6d5feb0b51d7`.
+- Refreshed App fixture set to include the generated player bridge in O1/O2/O3. The artifact download was transferred through text content, and the App-side representation is recorded as a normalized fixture copy rather than claimed byte-identical. Original Video artifact hashes are preserved in `package-provenance.json.sourceArtifact`; App's primary `contentSha256` fields bind the exact bytes checked into this repository:
+  - App fixture index `7f9069ac6c140f9e4f113ee2027a64d8daa91290b8f9e3c31bab972fb66b20a6`
+  - O1 `ad9d0530f732d142fc297fceca9120a5c5365c94e9e3703bb43316decf3372c5`
+  - O2 `1ed8183b875d4263d19a8c063aa38b7278ec67379ea063f5dab6d26aaf076497`
+  - O3 `27d45e7f101159eed0d2010b3d4cee3a7e8ed6a77046f469ed612e5d267032c4`
+- Added a real browser journey in `scripts/ci-http-api-smoke.ts`: create a disposable published G05 O1 assignment, open the retained HTML in the actual App iframe, type into the guided response, wait for authoritative checkpoint state, reload the App, reopen the assignment and verify the draft is restored, then submit all three long-text answers through the generated finish control. The test asserts all three submissions exist and that the session remains in the teacher-review lifecycle rather than being falsely completed.
+- Teacher dashboard acceptance now checks that the G05 bridge assignment appears among pending reviews.
+- Added O2/O3 API lifecycle coverage: register each session's canonical manifest and content hash, approve/publish, create assignment and session, verify launch URI/hash, checkpoint/resume, submit QREG1, teacher-review, and confirm the authoritative version hash remains unchanged.
+- Added route support for controlled O2/O3 content origins and session-index/provenance inventory parity checks.
+- App CI #1044 / run `50749884663` passed 4/4 for the previous non-bridge artifact. New bridge-enabled browser/API acceptance is committed after that run and awaits exact-head CI. Intermediate runs #1054/#1055 failed on test-code formatting/regex issues that have since been corrected; do not use them as final acceptance evidence.
+- The App fixture is a normalized transport copy and is not asserted byte-identical to the retained Video artifact. The App's own local provenance/hash chain is the registration authority for these checked-in fixtures. Re-establish byte-identical cross-repo transfer in a future artifact-pull workflow before treating the two repositories as one exact-byte artifact lineage.
+- No production package registration, migration, database mutation, deployment, or release was performed.
+
+**Status:** App CI 4/4 PASS on previous fixture; bridge-enabled O1 iframe and O2/O3 lifecycle tests implemented but exact-head CI PENDING; App-local fixture hashes and source-artifact lineage recorded; production competency mapping, academic review/trials and Full Release OPEN.
