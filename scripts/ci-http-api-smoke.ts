@@ -25,6 +25,9 @@ const ids = {
   registeredPackageId: "", registeredVersionId: "", registeredAssignment: randomUUID(), registeredCompetencyId: randomUUID(),
   bridgePackageId: randomUUID(), bridgeVersionId: randomUUID(), bridgeAssignmentId: randomUUID(), bridgeCompetencyId: randomUUID(),
 };
+const extraFixtureAssignmentIds: string[] = [];
+const extraFixturePackageVersionIds: string[] = [];
+const extraFixturePackageIds: string[] = [];
 const studentHtmlFixture = [
   "<!doctype html>",
   '<html lang="id"><head><meta charset="utf-8"><title>CI Immutable Student Artifact</title></head><body>',
@@ -428,7 +431,7 @@ async function cleanup() {
     // linkage cannot leave telemetry referencing a fixture session.
     await client.query(
       "DELETE FROM cadas.learning_events WHERE session_id IN (SELECT id FROM cadas.learning_sessions WHERE student_user_id=$1 OR assignment_id=ANY($2::uuid[]))",
-      [ids.student, [ids.assignment, ids.assignmentConcurrent, ids.assignmentDraft, ids.registeredAssignment, ids.bridgeAssignmentId]],
+      [ids.student, [ids.assignment, ids.assignmentConcurrent, ids.assignmentDraft, ids.registeredAssignment, ids.bridgeAssignmentId, ...extraFixtureAssignmentIds]],
     );
     const remainingFixtureEvents = await client.query(
       "SELECT count(*)::int AS count FROM cadas.learning_events WHERE session_id IN (SELECT id FROM cadas.learning_sessions WHERE student_user_id=$1 OR assignment_id=ANY($2::uuid[]))",
@@ -441,15 +444,15 @@ async function cleanup() {
       "DELETE FROM cadas.learning_sessions WHERE student_user_id=$1 OR assignment_id=ANY($2::uuid[])",
       [ids.student, [ids.assignment, ids.assignmentConcurrent, ids.assignmentDraft, ids.registeredAssignment, ids.bridgeAssignmentId]],
     );
-    await client.query("DELETE FROM cadas.assignments WHERE id=ANY($1::uuid[])", [[ids.assignment,ids.assignmentConcurrent,ids.assignmentDraft,ids.registeredAssignment,ids.bridgeAssignmentId]]);
+    await client.query("DELETE FROM cadas.assignments WHERE id=ANY($1::uuid[])", [[ids.assignment,ids.assignmentConcurrent,ids.assignmentDraft,ids.registeredAssignment,ids.bridgeAssignmentId,...extraFixtureAssignmentIds]]);
     await client.query("DELETE FROM cadas.class_members WHERE class_id=$1", [ids.classId]);
     await client.query("DELETE FROM cadas.class_teachers WHERE class_id=$1", [ids.classId]);
     await client.query("DELETE FROM cadas.guardian_students WHERE guardian_user_id=$1 OR student_user_id=$2", [ids.guardian, ids.student]);
     await client.query("DELETE FROM cadas.classes WHERE id=$1", [ids.classId]);
     await client.query("DELETE FROM cadas.assessment_rubrics WHERE package_version_id=$1", [ids.versionId]);
-    await client.query("DELETE FROM cadas.package_competencies WHERE package_version_id=ANY($1::uuid[])", [[ids.versionId,ids.registeredVersionId,ids.bridgeVersionId].filter(Boolean)]);
-    await client.query("DELETE FROM cadas.package_versions WHERE id=ANY($1::uuid[])", [[ids.versionId,ids.draftVersionId,ids.registeredVersionId,ids.bridgeVersionId].filter(Boolean)]);
-    await client.query("DELETE FROM cadas.learning_packages WHERE id=ANY($1::uuid[])", [[ids.packageId,ids.registeredPackageId,ids.bridgePackageId].filter(Boolean)]);
+    await client.query("DELETE FROM cadas.package_competencies WHERE package_version_id=ANY($1::uuid[])", [[ids.versionId,ids.registeredVersionId,ids.bridgeVersionId,...extraFixturePackageVersionIds].filter(Boolean)]);
+    await client.query("DELETE FROM cadas.package_versions WHERE id=ANY($1::uuid[])", [[ids.versionId,ids.draftVersionId,ids.registeredVersionId,ids.bridgeVersionId,...extraFixturePackageVersionIds].filter(Boolean)]);
+    await client.query("DELETE FROM cadas.learning_packages WHERE id=ANY($1::uuid[])", [[ids.packageId,ids.registeredPackageId,ids.bridgePackageId,...extraFixturePackageIds].filter(Boolean)]);
     // The fixture competency is unique to this run. Remove every mastery decision
     // that references it, not only rows keyed by the expected student, so a
     // stale/trigger-created decision cannot leave the competency FK behind.
@@ -691,6 +694,8 @@ try {
     assert(registrationForSession.status === 201,
       `${sessionEntry.sessionId} registers its exact fixture bytes: ${registrationForSession.status} ${JSON.stringify(registrationForSession.data)}`);
     const versionId = registrationForSession.data.version.id as string;
+    extraFixturePackageVersionIds.push(versionId);
+    extraFixturePackageIds.push(registrationForSession.data.package.id as string);
     const reviewSubmit = await api("/api/packages/review", cookies.admin, { packageVersionId: versionId, action: "submit_for_review" });
     assert(reviewSubmit.status === 200, `${sessionEntry.sessionId} enters package review`);
     for (let attempt = 0; attempt < 30; attempt++) {
@@ -712,6 +717,7 @@ try {
     const publish = await api("/api/packages/publish", cookies.admin, { packageVersionId: versionId });
     assert(publish.status === 200, `${sessionEntry.sessionId} is published`);
     const assignmentId = randomUUID();
+    extraFixtureAssignmentIds.push(assignmentId);
     await owner.query(
       `INSERT INTO cadas.assignments(id,class_id,package_version_id,title,status,created_by)
        VALUES($1,$2,$3,$4,'available',$5)`,
