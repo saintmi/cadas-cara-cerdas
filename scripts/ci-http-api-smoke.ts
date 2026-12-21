@@ -488,7 +488,7 @@ try {
     });
     try {
       const requestedPath = incoming.url?.split("?")[0] ?? "";
-      const additionalSessionMatch = /^\\/ci-registered-material-(M01-C1-O[23])\\.html$/.exec(requestedPath);
+      const additionalSessionMatch = /^\/ci-registered-material-(M01-C1-O[23])\.html$/.exec(requestedPath);
       if (incoming.method === "GET" && (
         requestedPath === "/ci-registered-material.html" ||
         requestedPath === "/ci-registered-material-tampered.html" ||
