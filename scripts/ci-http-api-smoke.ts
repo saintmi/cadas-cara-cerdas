@@ -398,7 +398,15 @@ async function runBrowserRoleJourneys() {
         "G05 checkpoint remains authoritative after returning to dashboard/reloading parent: api=" + JSON.stringify(stateAfterDashboardReload) + "; db=" + JSON.stringify(dbStateAfterDashboardReload.rows[0]?.client_resume_state));
       const resumedRow = bridgePage.locator("article.data-row").filter({ hasText: "CI G05 Bridge Assignment" });
       await resumedRow.getByRole("button", { name: "Mulai / lanjutkan" }).click();
-      await bridgePage.locator('iframe.learning-frame[src*="/ci-registered-material.html"]').waitFor();
+      await bridgePage.locator(".learning-player").waitFor();
+      const resumedIframeLocator = bridgePage.locator("iframe.learning-frame");
+      await resumedIframeLocator.waitFor({ state: "attached", timeout: 15_000 });
+      await bridgePage.waitForFunction(() => {
+        const browserWindow = globalThis as any;
+        const frame = browserWindow.document?.querySelector("iframe.learning-frame");
+        return typeof frame?.src === "string"
+          && new URL(frame.src).pathname.endsWith("/ci-registered-material.html");
+      }, undefined, { timeout: 15_000 });
       bridgeFrame = bridgePage.frames().find((frame: any) => frame.url().includes("/ci-registered-material.html"));
       assert(!!bridgeFrame, "G05 O1 reload resumes in the real App learning iframe");
       await bridgeFrame!.waitForLoadState("domcontentloaded");
