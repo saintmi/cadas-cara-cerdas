@@ -462,6 +462,20 @@ try {
   ids.registeredPackageId = registration.data.package.id;
   ids.registeredVersionId = registration.data.version.id;
   assert(!!ids.registeredPackageId && !!ids.registeredVersionId, "registration returns persistent package and version identities");
+  const submittedForReview = await api("/api/packages/review", cookies.admin, {
+    packageVersionId: ids.registeredVersionId,
+    action: "submit_for_review",
+  });
+  assert(submittedForReview.status === 200, `registered package enters review: ${submittedForReview.status} ${JSON.stringify(submittedForReview.data)}`);
+  const approved = await api("/api/packages/review", cookies.admin, {
+    packageVersionId: ids.registeredVersionId,
+    action: "approve",
+  });
+  assert(approved.status === 200, `super-admin approves the disposable registered package: ${approved.status} ${JSON.stringify(approved.data)}`);
+  const published = await api("/api/packages/publish", cookies.admin, {
+    packageVersionId: ids.registeredVersionId,
+  });
+  assert(published.status === 200, `approved registered package is published through the real API: ${published.status} ${JSON.stringify(published.data)}`);
   const registeredVersion = await owner.query(
     "SELECT content_uri,content_sha256,manifest FROM cadas.package_versions WHERE id=$1",
     [ids.registeredVersionId],
@@ -478,7 +492,7 @@ try {
   );
   const registeredSession = await api("/api/learning/sessions", cookies.student, { assignmentId: ids.registeredAssignment });
   assert((registeredSession.status === 200 || registeredSession.status === 201) && !!registeredSession.data.session?.id,
-    "student starts a session from the version returned by real package registration");
+    `student starts a session from the registered and published version: ${registeredSession.status} ${JSON.stringify(registeredSession.data)}`);
   const registeredSessionId = registeredSession.data.session.id as string;
   const registeredLaunch = await api(`/api/learning/session?sessionId=${registeredSessionId}`, cookies.student);
   assert(registeredLaunch.status === 200
