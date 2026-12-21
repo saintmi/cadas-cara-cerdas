@@ -2665,3 +2665,14 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - The App browser journey remains the immediate critical path. Once validate passes, inspect the browser job's next assertion; the message trace must continue proving correct origin, source and session, and teacher trial activity must be verified rather than inferred.
 
 **Status:** App smoke source restored and selector fix committed; exact-head App CI PENDING; Video PR #100 7/7 PASS; production competency mapping, O1/O2/O3 complete browser lifecycle, academic approval, trial quorum, migration 0022 and deployment remain OPEN/owner-gated.
+
+
+## 10.91 — Trial dashboard assertion scoped to actual UI structure (2026-12-22)
+
+- App CI #1092 / run `50864350104` passed `validate`, `learning-http-api` and `learning-intelligence`; `learning-browser-e2e` advanced beyond the previous strict-mode failure and then timed out waiting for `CI G05 Bridge Assignment` as a semantic heading.
+- Inspection of `src/App.tsx` shows the actual trial dashboard renders `Dashboard Latihan Soal Trial` as its heading, the active iframe under the separate `.trial-player` panel, and candidate package titles as `strong` text inside `article.trial-candidate`. There is no assignment heading in this dashboard.
+- Updated the browser smoke to assert the actual trial dashboard heading and wait for the G05 package candidate card by its semantic container, rather than expecting an assignment heading that the UI does not render.
+- Change committed as `8d26d54d38b33bde959f887f64dc8a5e84960839`. Exact-head CI is required; the teacher-trial event/submission acknowledgement still needs to complete.
+- Video Production PR #100 remains exact-head 7/7 PASS at commit `22f9c3711ded6e8f5075b5648a42f1d8f1e60f73` (CI run `50805006728`).
+ 
+**Status:** App browser assertion now matches actual dashboard DOM; exact-head CI PENDING; Video Production CI 7/7 PASS; same-hash full O1–O3 lifecycle, production competency mapping, academic review/trials, migration 0022 and deployment remain OPEN/owner-gated.
