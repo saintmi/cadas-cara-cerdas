@@ -2322,3 +2322,13 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 **Next:** confirm exact-head CI for the corrected handler; if the lifecycle passes, inspect cleanup and negative hash-mismatch evidence, then add a browser launch for the same registered artifact. Keep RLS grants minimal.
 
 **Status:** root cause fixed in source; CI proof pending; same-artifact integration remains OPEN until a corrected run passes.
+
+
+## 10.67 — Registration-to-launch package state transitions added (2026-12-21)
+
+- CI #1008 / run `50726993098` confirmed that removing the unnecessary `FOR UPDATE` from the existing-package metadata lookup resolved the first failure: real package registration now completed and returned package/version IDs.
+- The next assertion exposed a correct lifecycle rule: registration creates a `draft` package version, and a student cannot launch an unpublished draft. The integration fixture now drives the real `/api/packages/review` transitions (`submit_for_review`, super-admin `approve`) and `/api/packages/publish` before creating the assignment.
+- Added more diagnostic status/body context to the student-session assertion. The lifecycle remains disposable-only and still checks the registered hash through launch, checkpoint/resume, submission and teacher review.
+- Implementation commit: `12d7c61635be3dd727b742eea1452b6f96bb376d`. Exact-head CI is pending. Do not mark the end-to-end integration closed until this corrected workflow passes.
+
+**Status:** real registration and package review/publish transitions are now represented in the test; complete same-artifact lifecycle CI proof pending; production migration/deployment STOP.
