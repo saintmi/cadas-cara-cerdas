@@ -2600,3 +2600,15 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - The source artifact and App fixture SHA-256 values are byte-identical as documented in Section 10.88. No production records, migration, deployment or release were touched.
 
 **Status:** O1/O2/O3 HTTP API lifecycle PASS; real G05 iframe initial checkpoint PASS; reload/resume awaits #1072; final three-question submission and teacher dashboard checks are implemented but not yet CI-confirmed; academic review/trials and Full Release OPEN.
+
+
+## 10.85 — Browser checkpoint regression isolated to G05 iframe handshake/persistence (2026-12-21)
+
+- App CI #1079 / run `50754169986` on head `0515a86ad480ea6a1f2db0ac665f0128267822ea`: `validate`, `learning-http-api`, and `learning-intelligence` PASS; `learning-browser-e2e` FAILS in P4 real multi-role browser journeys.
+- Failure occurs in the G05 O1 real iframe journey after a guided textarea edit and parent dashboard reload: `/api/learning/session` returns HTTP 200 with empty drafts and the database row's `client_resume_state` is `{}`. This is a real persistence failure, not an academic-content/hash failure.
+- The retained G05 HTML includes the compiler's parent-message bridge and finish control. The parent App accepts only messages from the exact iframe window and trusted content origin. The failing run logged a checkpoint from the earlier generic offline journey, but no trace proving that the G05 O1 iframe checkpoint reached the parent listener.
+- Added a diagnostic acceptance gate to the browser smoke: before editing G05 O1, the test now requires the iframe status to report `Materi terhubung`, proving that `CADAS_INIT` was received. If the handshake is absent, CI will fail at that boundary with the observed status instead of timing out later at persistence.
+- App CI exact-head rerun after this diagnostic commit is pending. Do not treat the prior three passing jobs as a full App green result.
+- The source compiler and G05 HTML artifact already contain the bridge, so the next debugging step is to determine whether the trusted-origin handshake is absent or whether the checkpoint event is lost after initialization. Only then change the bridge/parent lifecycle; avoid weakening origin checks.
+  
+**Status:** Video Production CI #2247 7/7 PASS; App CI #1079 3/4 PASS with G05 checkpoint persistence failure; iframe handshake diagnostic added; full O1/O2/O3 browser lifecycle and trial gates remain OPEN.
