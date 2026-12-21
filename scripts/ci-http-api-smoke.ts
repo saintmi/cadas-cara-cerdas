@@ -50,6 +50,11 @@ for (const session of g05Provenance.sessions as Array<{ sessionId: string; file:
 assert(g05Provenance.academicStatus === "DRAFT_AKADEMIK_REVIEW_REQUIRED", "G05 fixture remains explicitly draft-only");
 assert(g05SessionIndex.chapterCode === "G05-M01" && g05SessionIndex.count === 3, "G05 session index identifies the three-session draft");
 assert(g05SessionIndex.sessions.length === 3 && g05Provenance.sessions.length === 3, "G05 fixture inventory is exactly O1/O2/O3");
+assert(g05SessionIndex.sessions.every((entry: {sessionId:string;file:string;contentSha256:string}, index: number) =>
+  entry.sessionId === g05Provenance.sessions[index]?.sessionId &&
+  entry.file === g05Provenance.sessions[index]?.file &&
+  entry.contentSha256 === g05Provenance.sessions[index]?.contentSha256
+), "G05 session index entries match App fixture provenance exactly");
 const registeredHtmlFixture = g05SessionBytes.get("M01-C1-O1")!.toString("utf8");
 const canonicalManifestMarker = '<script id="cadas-manifest" type="application/cadas+json">';
 const canonicalManifestStart = registeredHtmlFixture.indexOf(canonicalManifestMarker);
