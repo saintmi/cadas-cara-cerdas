@@ -2192,3 +2192,14 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - Production migration 0022 remains unapplied; production DB mutation and deployment remain STOP pending explicit operational approval and migration readiness.
 
 **Status:** Current observed App CI #992 4/4 PASS; same-artifact integration OPEN; PR #20 open/unmerged; production migration/deployment STOP.
+
+
+## 10.55 — Parallel exact-head CI poll and integration execution gate (2026-12-21)
+
+- Exact-commit workflow lookup for roadmap commit `0bf9627b6eeb04a50afa61383bdada6ca45fdbf8` returned no `push` run. The `pull_request` lookup currently exposes CADAS CI run #993 / 50710259394.
+- At this checkpoint, #993 has **3/4 jobs PASS** (`learning-http-api`, `learning-intelligence`, `learning-browser-e2e`); `validate` remains IN_PROGRESS. Do not call this exact-head CI green until the remaining job completes.
+- PR #20 remains OPEN / UNMERGED. The latest roadmap state still lacks a single same-artifact hash-bound integration test spanning HTML upload/read-back → registration → assignment → student launch → progress save/resume/submission → teacher review. Do not substitute independent unit/browser tests for this chain.
+- Next implementation gate: add a disposable end-to-end fixture that persists one immutable HTML byte sequence and expected SHA-256, then asserts identical bytes/hash at each boundary. If current service seams cannot carry a content hash through assignment/player/teacher review, record and implement the missing contract rather than mocking away the gap.
+- Migration 0022 remains a separate production operations gate. No production DB mutation or Vercel deployment was performed; keep both STOP until explicit owner authorization, backup evidence, preflight and post-migration checks exist.
+
+**Status:** App #993 3/4 PASS with validate IN_PROGRESS; PR #20 OPEN; same-artifact integration OPEN; production migration/deployment STOP.
