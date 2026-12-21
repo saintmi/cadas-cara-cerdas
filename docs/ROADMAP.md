@@ -2676,3 +2676,14 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - Video Production PR #100 remains exact-head 7/7 PASS at commit `22f9c3711ded6e8f5075b5648a42f1d8f1e60f73` (CI run `50805006728`).
  
 **Status:** App browser assertion now matches actual dashboard DOM; exact-head CI PENDING; Video Production CI 7/7 PASS; same-hash full O1–O3 lifecycle, production competency mapping, academic review/trials, migration 0022 and deployment remain OPEN/owner-gated.
+
+
+## 10.92 — G05 trial activity event contract isolated (2026-12-22)
+
+- App CI #1094 completed **3/4 PASS**: validate, learning HTTP API and learning intelligence passed; browser E2E reached the actual G05 trial candidate, opened its HTML, and confirmed iframe submission delivery to the parent.
+- The failing assertion was the absent `Percobaan menjawab tercatat.` status. Inspection of the canonical Video Production compiler and retained G05 HTML shows that the bridge emits `CADAS_EVENT` with `eventType: "question.viewed"` on textarea focus, and emits `CADAS_SUBMISSION` when the student finishes. The App trial dashboard listener records both activity kinds and only displays the requested submission notice after the POST to `/api/packages/trial` succeeds.
+- The App browser trace previously recorded only `CADAS_EVENT` and `CADAS_SUBMISSION` message types, but the assertion checked only submission. The test now explicitly requires both the focus event and submission message before checking the persisted activity counters and notice. This does not weaken origin/source checks or make the UI claim a successful write without the API response.
+- Test update committed as `a0c7733a9f69e4f073451816e8222e4633d11760`. Exact-head CI is required before marking the trial activity path PASS.
+- Video Production PR #100 exact-head remains 7/7 PASS (run `50805006728`, head `22f9c3711ded6e8f5075b5648a42f1d8f1e60f73`).
+
+**Status:** App trial test now asserts the full event/submission contract; exact-head CI pending; teacher dashboard activity persistence remains unverified; O2/O3 full browser lifecycle, production competency mapping, academic review, trial quorum, migration 0022 and deployment remain OPEN/owner-gated.
