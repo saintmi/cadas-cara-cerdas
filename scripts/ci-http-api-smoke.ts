@@ -21,6 +21,7 @@ const ids = {
   admin: randomUUID(), teacher: randomUUID(), student: randomUUID(), guardian: randomUUID(), academic: randomUUID(),
   subject: randomUUID(), level: "", program: randomUUID(), classId: randomUUID(), competency: randomUUID(),
   packageId: randomUUID(), versionId: randomUUID(), draftVersionId: randomUUID(), assignment: randomUUID(), assignmentConcurrent: randomUUID(), assignmentDraft: randomUUID(),
+  registeredPackageId: "", registeredVersionId: "", registeredAssignment: randomUUID(),
 };
 const studentHtmlFixture = [
   "<!doctype html>",
@@ -30,6 +31,28 @@ const studentHtmlFixture = [
   "</body></html>",
 ].join("\\n");
 const studentHtmlSha256 = createHash("sha256").update(studentHtmlFixture, "utf8").digest("hex");
+const registeredPackageCode = `CI-REGISTERED-PKG-${randomUUID().replaceAll("-", "").slice(0, 10)}`;
+const registeredHtmlManifest = {
+  schemaVersion: "1.0",
+  packageCode: registeredPackageCode,
+  version: "1.0.0",
+  packageType: "core_learning",
+  competencies: [] as string[],
+  questions: [{
+    id: "QREG1",
+    responseType: "long_text",
+    prompt: "Jelaskan langkah penyelesaianmu.",
+  }],
+};
+const registeredHtmlFixture = [
+  "<!doctype html>",
+  '<html lang="id"><head><meta charset="utf-8"><title>Registered immutable CI artifact</title></head><body>',
+  "<main><h1>Materi terdaftar</h1><p>Artefak HTML yang dibaca ulang oleh handler registrasi.</p></main>",
+  '<script id="cadas-manifest" type="application/cadas+json">' + JSON.stringify(registeredHtmlManifest) + "</script>",
+  "</body></html>",
+].join("\\n");
+const registeredHtmlSha256 = createHash("sha256").update(registeredHtmlFixture, "utf8").digest("hex");
+const registeredContentUri = "http://127.0.0.1:3000/ci-registered-material.html";
 const users = [
   { key: "admin", role: "super_admin", name: "CI Super Admin", email: `ci-admin-${suffix}@example.test` },
   { key: "teacher", role: "teacher", name: "CI Teacher", email: `ci-teacher-${suffix}@example.test` },
@@ -303,28 +326,28 @@ async function cleanup() {
     // linkage cannot leave telemetry referencing a fixture session.
     await client.query(
       "DELETE FROM cadas.learning_events WHERE session_id IN (SELECT id FROM cadas.learning_sessions WHERE student_user_id=$1 OR assignment_id=ANY($2::uuid[]))",
-      [ids.student, [ids.assignment, ids.assignmentConcurrent, ids.assignmentDraft]],
+      [ids.student, [ids.assignment, ids.assignmentConcurrent, ids.assignmentDraft, ids.registeredAssignment]],
     );
     const remainingFixtureEvents = await client.query(
       "SELECT count(*)::int AS count FROM cadas.learning_events WHERE session_id IN (SELECT id FROM cadas.learning_sessions WHERE student_user_id=$1 OR assignment_id=ANY($2::uuid[]))",
-      [ids.student, [ids.assignment, ids.assignmentConcurrent, ids.assignmentDraft]],
+      [ids.student, [ids.assignment, ids.assignmentConcurrent, ids.assignmentDraft, ids.registeredAssignment]],
     );
     if (remainingFixtureEvents.rows[0]?.count !== 0) {
       throw new Error("CI fixture cleanup left learning_events referencing fixture sessions.");
     }
     await client.query(
       "DELETE FROM cadas.learning_sessions WHERE student_user_id=$1 OR assignment_id=ANY($2::uuid[])",
-      [ids.student, [ids.assignment, ids.assignmentConcurrent, ids.assignmentDraft]],
+      [ids.student, [ids.assignment, ids.assignmentConcurrent, ids.assignmentDraft, ids.registeredAssignment]],
     );
-    await client.query("DELETE FROM cadas.assignments WHERE id=ANY($1::uuid[])", [[ids.assignment,ids.assignmentConcurrent,ids.assignmentDraft]]);
+    await client.query("DELETE FROM cadas.assignments WHERE id=ANY($1::uuid[])", [[ids.assignment,ids.assignmentConcurrent,ids.assignmentDraft,ids.registeredAssignment]]);
     await client.query("DELETE FROM cadas.class_members WHERE class_id=$1", [ids.classId]);
     await client.query("DELETE FROM cadas.class_teachers WHERE class_id=$1", [ids.classId]);
     await client.query("DELETE FROM cadas.guardian_students WHERE guardian_user_id=$1 OR student_user_id=$2", [ids.guardian, ids.student]);
     await client.query("DELETE FROM cadas.classes WHERE id=$1", [ids.classId]);
     await client.query("DELETE FROM cadas.assessment_rubrics WHERE package_version_id=$1", [ids.versionId]);
-    await client.query("DELETE FROM cadas.package_competencies WHERE package_version_id=$1", [ids.versionId]);
-    await client.query("DELETE FROM cadas.package_versions WHERE id=ANY($1::uuid[])", [[ids.versionId,ids.draftVersionId]]);
-    await client.query("DELETE FROM cadas.learning_packages WHERE id=$1", [ids.packageId]);
+    await client.query("DELETE FROM cadas.package_competencies WHERE package_version_id=ANY($1::uuid[])", [[ids.versionId,ids.registeredVersionId].filter(Boolean)]);
+    await client.query("DELETE FROM cadas.package_versions WHERE id=ANY($1::uuid[])", [[ids.versionId,ids.draftVersionId,ids.registeredVersionId].filter(Boolean)]);
+    await client.query("DELETE FROM cadas.learning_packages WHERE id=ANY($1::uuid[])", [[ids.packageId,ids.registeredPackageId].filter(Boolean)]);
     // The fixture competency is unique to this run. Remove every mastery decision
     // that references it, not only rows keyed by the expected student, so a
     // stale/trigger-created decision cannot leave the competency FK behind.
@@ -369,7 +392,16 @@ try {
         return res;
       },
     });
-    try { await dispatchApiRequest(req, res); }
+    try {
+      if (incoming.method === "GET" && incoming.url?.split("?")[0] === "/ci-registered-material.html") {
+        outgoing.statusCode = 200;
+        outgoing.setHeader("content-type", "text/html; charset=utf-8");
+        outgoing.setHeader("cache-control", "no-store");
+        outgoing.end(registeredHtmlFixture);
+        return;
+      }
+      await dispatchApiRequest(req, res);
+    }
     catch (error) {
       if (!outgoing.headersSent) { outgoing.statusCode = 500; outgoing.setHeader("content-type", "application/json"); }
       if (!outgoing.writableEnded) outgoing.end(JSON.stringify({ error: "ci_dispatch_error", detail: error instanceof Error ? error.message : "unknown" }));
@@ -411,6 +443,81 @@ try {
   assert(studentAssignments.status === 200 &&
     studentAssignments.data.assignments?.every((x: any) => x.package_version_id !== ids.draftVersionId),
     "student assignment listing excludes unpublished package versions");
+
+  // Same-artifact integration: controlled content origin -> real package registration
+  // handler -> registered version -> assignment -> student launch/checkpoint/submission
+  // -> teacher review. All records and identities are disposable CI fixtures.
+  registeredHtmlManifest.competencies = [`CI-HTTP-COMP-${suffix}`];
+  const registration = await api("/api/packages", cookies.admin, {
+    packageCode: registeredPackageCode,
+    subjectId: ids.subject,
+    academicLevelId: ids.level,
+    title: "CI Registered Immutable HTML",
+    version: "1.0.0",
+    packageType: "core_learning",
+    contentUri: registeredContentUri,
+    contentSha256: registeredHtmlSha256,
+    competencyIds: [ids.competency],
+  });
+  assert(registration.status === 201, `real package registration handler accepts exact uploaded HTML bytes: ${registration.status} ${JSON.stringify(registration.data)}`);
+  ids.registeredPackageId = registration.data.package.id;
+  ids.registeredVersionId = registration.data.version.id;
+  assert(!!ids.registeredPackageId && !!ids.registeredVersionId, "registration returns persistent package and version identities");
+  const registeredVersion = await owner.query(
+    "SELECT content_uri,content_sha256,manifest FROM cadas.package_versions WHERE id=$1",
+    [ids.registeredVersionId],
+  );
+  assert(registeredVersion.rowCount === 1
+    && registeredVersion.rows[0].content_uri === registeredContentUri
+    && registeredVersion.rows[0].content_sha256 === registeredHtmlSha256
+    && registeredVersion.rows[0].manifest.packageCode === registeredPackageCode,
+    "database registration stores the exact controlled content URI, SHA-256 and canonical manifest");
+  await owner.query(
+    `INSERT INTO cadas.assignments(id,class_id,package_version_id,title,status,created_by)
+     VALUES($1,$2,$3,'CI Registered Artifact Assignment','available',$4)`,
+    [ids.registeredAssignment, ids.classId, ids.registeredVersionId, ids.teacher],
+  );
+  const registeredSession = await api("/api/learning/sessions", cookies.student, { assignmentId: ids.registeredAssignment });
+  assert((registeredSession.status === 200 || registeredSession.status === 201) && !!registeredSession.data.session?.id,
+    "student starts a session from the version returned by real package registration");
+  const registeredSessionId = registeredSession.data.session.id as string;
+  const registeredLaunch = await api(`/api/learning/session?sessionId=${registeredSessionId}`, cookies.student);
+  assert(registeredLaunch.status === 200
+    && registeredLaunch.data.session?.content_uri === registeredContentUri
+    && registeredLaunch.data.session?.content_sha256 === registeredHtmlSha256,
+    "student launch preserves exact registered HTML URI and SHA-256");
+  const registeredCheckpoint = await api("/api/learning/checkpoint", cookies.student, {
+    sessionId: registeredSessionId,
+    drafts: { QREG1: { text: "Saya memecah masalah menjadi beberapa langkah." } },
+  });
+  assert(registeredCheckpoint.status === 200 && registeredCheckpoint.data.saved === true,
+    "registered artifact checkpoint is saved");
+  const registeredResume = await api(`/api/learning/session?sessionId=${registeredSessionId}`, cookies.student);
+  assert(registeredResume.status === 200
+    && registeredResume.data.session?.resume_state?.drafts?.QREG1?.text === "Saya memecah masalah menjadi beberapa langkah."
+    && registeredResume.data.session?.content_sha256 === registeredHtmlSha256,
+    "registered artifact resumes with the same exact content hash and student draft");
+  const registeredSubmission = await api("/api/learning/submissions", cookies.student, {
+    sessionId: registeredSessionId,
+    questionId: "QREG1",
+    idempotencyKey: randomUUID(),
+    response: { text: "Saya memecah masalah menjadi beberapa langkah." },
+  });
+  assert(registeredSubmission.status === 201 && registeredSubmission.data.assessment?.outcome === "needs_review",
+    "submission from the registered artifact is routed to teacher review");
+  const registeredReview = await api("/api/teacher/reviews", cookies.teacher, {
+    submissionId: registeredSubmission.data.submission.id,
+    decision: "confirmed",
+    notes: "CI same-artifact lifecycle review",
+  });
+  assert(registeredReview.status === 201, "teacher reviews submission created from the registered HTML artifact");
+  const studentRegisteredSession = await owner.query(
+    "SELECT pv.content_sha256 FROM cadas.learning_sessions ls JOIN cadas.package_versions pv ON pv.id=ls.package_version_id WHERE ls.id=$1",
+    [registeredSessionId],
+  );
+  assert(studentRegisteredSession.rows[0]?.content_sha256 === registeredHtmlSha256,
+    "same artifact hash remains authoritative after teacher review");
+  console.log("SAME-ARTIFACT HTML LIFECYCLE PASS: controlled read-back -> real registration -> assignment -> student launch -> checkpoint/resume -> submission -> teacher review.");
   const draftSession = await api("/api/learning/sessions", cookies.student, { assignmentId: ids.assignmentDraft });
   assert(draftSession.status === 404 && draftSession.data.error === "assignment_not_available",
     "student cannot start a learning session from an unpublished package assignment");
