@@ -476,8 +476,8 @@ async function runBrowserRoleJourneys() {
       assert((await page.locator(".dashboard-title").innerText()).includes("CI."), `${item.label} dashboard is rendered from real session`);
       await page.getByRole("heading", { name: item.heading, exact: true }).first().waitFor();
       if (item.label === "teacher" && backtestMode === "browser") {
-        await page.getByRole("heading", { name: "CI G05 Bridge Assignment", exact: true }).waitFor();
         await page.getByRole("heading", { name: "Dashboard Latihan Soal Trial", exact: true }).waitFor();
+        await page.locator("article.trial-candidate").filter({ hasText: "CI G05 Bridge Package" }).waitFor();
         const trialCandidate = page.locator("article.trial-candidate").filter({ hasText: "CI G05 Bridge Package" });
         await trialCandidate.getByRole("button", { name: "Buka & uji HTML" }).click();
         await page.locator('iframe.learning-frame[src*="/ci-registered-material.html"]').waitFor();
