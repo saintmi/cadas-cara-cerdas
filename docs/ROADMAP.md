@@ -2168,3 +2168,16 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - Production migration 0022 remains unapplied; no production database mutation or Vercel deployment was performed. PR #20 remains open/unmerged.
 
 **Status:** App exact-head CI NOT GREEN (3/4); browser launch regression is the immediate P0 fix. Production deployment remains STOP.
+
+
+## 10.53 — Browser launch regression confirmed; same-hash integration remains open (2026-12-21)
+
+- Re-opened the latest available PR #20 browser CI evidence rather than carrying forward the earlier pending status.
+- Run #985 / 50639142309 completed **3/4 PASS**: `validate`, `learning-http-api`, and `learning-intelligence` passed; `learning-browser-e2e` failed.
+- The failing job's step `Backtest P4 real multi-role browser journeys` timed out at `scripts/ci-http-api-smoke.ts:212`, waiting for `iframe.learning-frame` to become visible after the student clicks `Mulai / lanjutkan`.
+- The current test does not yet capture the launch request/response, post-click URL, iframe attributes/count, browser console/page errors, or session API response. Therefore the root cause is not proven. Do not weaken the iframe assertion or replace it with a fixed sleep.
+- Next P0 diagnostic is to instrument those signals in the disposable PostgreSQL/browser fixture, then fix the underlying UI/API/fixture contract. Re-run exact-head CI and require all four jobs PASS.
+- The same-artifact upload/read-back SHA-256 → register → assign → launch → save/resume → teacher-review integration journey remains a separate unclosed gate. Existing registration-hash and lifecycle tests are not equivalent to this integrated scenario.
+- Production migration 0022 remains unapplied; no production DB mutation or Vercel deployment was performed. PR #20 remains open/unmerged.
+
+**Status:** App exact-head CI NOT GREEN (3/4). Browser launch regression is P0; same-artifact integration is still OPEN; migration 0022/deployment remain STOP.
