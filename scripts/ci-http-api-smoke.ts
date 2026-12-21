@@ -484,9 +484,23 @@ async function runBrowserRoleJourneys() {
         const trialFrame = page.frames().find((frame: any) => frame.url().includes("/ci-registered-material.html"));
         assert(!!trialFrame, "teacher trial dashboard opens the bridge-enabled G05 HTML");
         await trialFrame!.waitForLoadState("domcontentloaded");
+        await page.evaluate(() => {
+          const browserWindow = globalThis as any;
+          const browserDocument = browserWindow.document;
+          browserWindow.__trialMessageTrace = [];
+          browserWindow.addEventListener("message", (event: any) => {
+            if (event.data?.type === "CADAS_EVENT" || event.data?.type === "CADAS_SUBMISSION") {
+              const frame = browserDocument.querySelector("iframe.learning-frame");
+              browserWindow.__trialMessageTrace.push({ type: event.data.type, eventType: event.data.eventType, origin: event.origin, sourceMatches: event.source === frame?.contentWindow });
+            }
+          });
+        });
         await trialFrame!.locator('textarea[name="guided"]').focus();
         await trialFrame!.locator('textarea[name="guided"]').fill("Uji trial guru: jawaban terbimbing.");
         await trialFrame!.getByRole("button", { name: "Kirim jawaban untuk review guru" }).click();
+        await page.waitForFunction(() => ((globalThis as any).__trialMessageTrace?.some((item: any) => item.type === "CADAS_SUBMISSION")) ?? false, undefined, { timeout: 3000 }).catch(() => undefined);
+        const trialMessageTrace = await page.evaluate(() => (globalThis as any).__trialMessageTrace ?? []);
+        assert(trialMessageTrace.some((item: any) => item.type === "CADAS_SUBMISSION"), "teacher trial iframe emits a submission message to parent; trace=" + JSON.stringify(trialMessageTrace));
         await page.getByText("Percobaan menjawab tercatat.", { exact: true }).waitFor();
         const teacherTrialActivity = await owner.query(
           "SELECT question_viewed_count,answer_submission_count FROM cadas.package_trial_access WHERE package_version_id=$1 AND reviewer_user_id=$2",
