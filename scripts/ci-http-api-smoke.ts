@@ -382,7 +382,10 @@ async function runBrowserRoleJourneys() {
       await page.locator(".dashboard-title").waitFor();
       assert((await page.locator(".dashboard-title").innerText()).includes("CI."), `${item.label} dashboard is rendered from real session`);
       await page.getByRole("heading", { name: item.heading, exact: true }).first().waitFor();
-      if (item.label === "teacher" && backtestMode === "browser") {\n        await page.getByText("CI G05 Bridge Assignment", { exact: false }).waitFor();\n      }\n      if (item.label === "guardian") {
+      if (item.label === "teacher" && backtestMode === "browser") {
+        await page.getByText("CI G05 Bridge Assignment", { exact: false }).waitFor();
+      }
+      if (item.label === "guardian") {
         await page.getByText("CI Student", { exact: true }).waitFor();
       }
       await page.close();
