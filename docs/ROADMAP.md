@@ -2214,3 +2214,15 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - Production migration 0022 remains unapplied according to the recorded production schema/ledger evidence. Keep production migration and deployment STOP; no production mutation was performed.
 
 **Next implementation acceptance:** build a disposable integration scenario that uses the real package/assignment/session/review handlers and a disposable database or isolated test schema. Assert one version ID, URI and SHA-256 from registration through teacher review; assert student role isolation and that no answer key appears in student HTML/manifest. Keep test artifacts and cleanup deterministic.
+
+
+## 10.57 — Parallel finalization execution checkpoint (2026-12-21)
+
+- Rechecked exact current PR branch CI run #995 / 50711060127. At this checkpoint, `learning-http-api`, `learning-intelligence`, and `learning-browser-e2e` are SUCCESS; `validate` has completed typecheck, clean-PostgreSQL migrations, RLS, auth, dependency audits, responsive browser smoke, generated HTML player smoke and response-type matrix steps, while the production build is still IN_PROGRESS. This is 3/4 jobs complete, not a green workflow.
+- Re-read the current package registration and session-launch handlers. Registration reads back the HTML, verifies type/size, computes SHA-256, validates the canonical student manifest and stores URI/hash on the package version. Session launch selects and returns that stored URI/hash to an authorized actor.
+- These boundaries remain unit-tested with controlled mocks. The outstanding P0 integration is still one immutable HTML artifact passing through real upload/read-back, package registration, assignment, student launch, checkpoint save/resume/submission and teacher review with the same version ID/URI/SHA-256. The test must use disposable PostgreSQL and disposable S3-compatible storage; production services are prohibited.
+- Keep student HTML and teacher answer/rubric material separated. The integration test must explicitly assert student payload/manifest has no teacher key and that an altered byte stream fails closed.
+- PR #20 remains OPEN / UNMERGED at this checkpoint. No submitted review or inline review thread was present in the last review-thread inspection; do not infer approval.
+- Production migration 0022 is still a separate owner-authorized operations gate. No production DB mutation, migration, Vercel deployment or release was performed.
+
+**Next execution gate:** add the same-artifact integration harness first, wire it into CI as a dedicated job or existing disposable HTTP API fixture, retain hash/lifecycle evidence as an artifact, then require exact-head 4/4 PASS and review before merge consideration.
