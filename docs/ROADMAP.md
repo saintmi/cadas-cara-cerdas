@@ -2622,3 +2622,12 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - The trace is diagnostic only and does not relax App origin/source validation or bypass the real checkpoint API. The new exact-head workflow result is pending.
   
 **Status:** CADAS_INIT handshake PASS; G05 iframe-to-parent checkpoint delivery unproven; DB persistence FAIL in #1080; message trace added; App CI exact-head pending.
+
+
+## 10.87 — Browser message trace TypeScript correction (2026-12-21)
+
+- App CI #1084 / run `50805247579` was triggered for the G05 checkpoint trace. Its `validate` job caught a TypeScript-only issue in the test instrumentation: browser globals (`window`, `document`, `HTMLIFrameElement`) were referenced directly from a Node-side TypeScript file without DOM lib declarations.
+- Corrected the instrumentation to access browser globals through `globalThis as any` inside Playwright-serialized callbacks and typed the message event as `any`. This is confined to test diagnostics; production bridge/origin logic is unchanged.
+- #1084 is not a valid application regression result because validation failed before the browser journey could run. A new exact-head CI is required for the corrected test.
+  
+**Status:** G05 INIT handshake previously observed; checkpoint delivery still unresolved; test trace compile issue corrected; App exact-head CI pending.
