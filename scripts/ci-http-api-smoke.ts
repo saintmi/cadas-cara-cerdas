@@ -351,7 +351,7 @@ async function runBrowserRoleJourneys() {
         });
       });
       await bridgeFrame!.locator('textarea[name="guided"]').fill("Jawaban terbimbing tersimpan dari iframe.");
-      await bridgePage.waitForFunction(() => (window as any).__g05CheckpointMessages?.length > 0, { timeout: 3000 }).catch(() => undefined);
+      await bridgePage.waitForFunction(() => (window as any).__g05CheckpointMessages?.length > 0, undefined, { timeout: 3000 }).catch(() => undefined);
       const checkpointMessageTrace = await bridgePage.evaluate(() => (window as any).__g05CheckpointMessages ?? []);
       assert(checkpointMessageTrace.length > 0, "G05 textarea input emits CADAS_CHECKPOINT to the parent; trace=" + JSON.stringify(checkpointMessageTrace));
       const bridgeSessionRow = await owner.query(
