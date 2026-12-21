@@ -2612,3 +2612,13 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - The source compiler and G05 HTML artifact already contain the bridge, so the next debugging step is to determine whether the trusted-origin handshake is absent or whether the checkpoint event is lost after initialization. Only then change the bridge/parent lifecycle; avoid weakening origin checks.
   
 **Status:** Video Production CI #2247 7/7 PASS; App CI #1079 3/4 PASS with G05 checkpoint persistence failure; iframe handshake diagnostic added; full O1/O2/O3 browser lifecycle and trial gates remain OPEN.
+
+
+## 10.86 — G05 iframe message-delivery trace added (2026-12-21)
+
+- The diagnostic assertion in 10.85 passed in App CI #1080: the retained O1 iframe reported `Materi terhubung`, proving that the parent-to-iframe `CADAS_INIT` handshake was received.
+- The checkpoint still did not persist: App CI #1080 reproduced the same empty-draft state after dashboard reload. This narrows the fault beyond initial handshake but does not yet identify whether the textarea listener emits a checkpoint or the parent rejects/drops it.
+- Added a parent-window message trace to the browser smoke. It records the incoming `CADAS_CHECKPOINT` origin, whether `event.source` matches the active learning iframe, and the draft payload. The test now asserts that a G05 textarea input emits a checkpoint before waiting for DB persistence.
+- The trace is diagnostic only and does not relax App origin/source validation or bypass the real checkpoint API. The new exact-head workflow result is pending.
+  
+**Status:** CADAS_INIT handshake PASS; G05 iframe-to-parent checkpoint delivery unproven; DB persistence FAIL in #1080; message trace added; App CI exact-head pending.
