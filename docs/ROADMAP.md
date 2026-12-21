@@ -2453,3 +2453,17 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - PR #20 remains subject to separate review/merge decision. No production migration 0022, production database mutation, deployment, publication, or merge was performed as part of this CI verification.
 
 **Status:** App CI #1023 4/4 PASS; synthetic same-artifact API lifecycle PASS; real G05-M01 App handoff and iframe hash verification OPEN; academic/trial/Full Release gates OPEN; production mutation/deployment STOP.
+
+
+## 10.79 — App pins retained G05-M01 bundle and consumes O1 in registration lifecycle (2026-12-21)
+
+- Added an immutable test-fixture snapshot under `scripts/fixtures/g05-m01/`: O1/O2/O3 HTML, session index and provenance from retained Video Production CI artifact #2236 / artifact ID `17408319160`.
+- Extended `scripts/ci-http-api-smoke.ts` to load the pinned G05 provenance and session index, recompute each O1/O2/O3 HTML SHA-256 against provenance, and require the draft academic status and exact three-session inventory.
+- The real package registration lifecycle now uses the exact retained O1 HTML bytes as its content origin, rather than the former synthetic registered-artifact HTML. After registration, the test reads the content URI back and checks byte/hash identity. It also mutates one byte in memory and asserts that the digest no longer matches.
+- The existing package review/approval/publish, assignment, student launch, checkpoint/resume, submission and teacher-review journey remains connected to the registered O1 package-version ID.
+- The fixture is a pinned snapshot, not a live cross-repository artifact downloader. Updating it requires a deliberate review of new provenance and hashes. O2/O3 are hash-validated as bundle members but are not yet individually registered/launched through the App lifecycle.
+- The G05 HTML files are content pages with free-text fields and do not implement the App HTML Player `postMessage` protocol. The current addition proves controlled content read-back/hash continuity for O1; a browser iframe launch and parent-side checkpoint bridge for the actual G05 page remain OPEN. Do not claim that the generated HTML itself implements the player protocol.
+- Exact-head CI for commit `5a752d0e8b987211e2d7aec3cdda69933c01e676` is pending. Do not mark this implementation green until the HTTP API job passes.
+- G05 remains `DRAFT_AKADEMIK_REVIEW_REQUIRED`; academic review and at least two teacher plus two student trials remain required. No production migration 0022, production DB mutation, deployment, PR merge or publication was performed.
+
+**Status:** retained O1/O2/O3 fixture pinned; all three HTML hashes checked in source; O1 registration/read-back hash path implemented; one-byte tamper digest check implemented; exact-head CI pending; iframe/player bridge and O2/O3 lifecycle OPEN; academic/trial/Full Release OPEN.
