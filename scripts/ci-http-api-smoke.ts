@@ -342,6 +342,13 @@ async function runBrowserRoleJourneys() {
       }, bridgeSessionId, { timeout: 10_000 });
       await bridgePage.reload({ waitUntil: "domcontentloaded" });
       await bridgePage.locator(".dashboard-title").waitFor();
+      const stateAfterDashboardReload = await bridgePage.evaluate(async (id: string) => {
+        const response = await fetch("/api/learning/session?sessionId=" + encodeURIComponent(id));
+        const body = await response.json() as any;
+        return { status: response.status, drafts: body.session?.resume_state?.drafts ?? null };
+      }, bridgeSessionId);
+      assert(stateAfterDashboardReload.drafts?.QREG1?.text === "Jawaban terbimbing tersimpan dari iframe.",
+        "G05 checkpoint remains authoritative after returning to dashboard/reloading parent: " + JSON.stringify(stateAfterDashboardReload));
       const resumedRow = bridgePage.locator("article.data-row").filter({ hasText: "CI G05 Bridge Assignment" });
       await resumedRow.getByRole("button", { name: "Mulai / lanjutkan" }).click();
       await bridgePage.locator("iframe.learning-frame").waitFor();
