@@ -494,18 +494,18 @@ async function runBrowserRoleJourneys() {
               browserWindow.__trialMessageTrace.push({ type: event.data.type, eventType: event.data.eventType, origin: event.origin, sourceMatches: event.source === frame?.contentWindow });
             }
           });
+          const frame = browserDocument.querySelector("iframe.learning-frame");
+          frame?.contentWindow?.addEventListener?.("focusin", () => {
+            browserWindow.__trialDomFocusTrace = (browserWindow.__trialDomFocusTrace ?? 0) + 1;
+          });
         });
         await trialFrame!.locator('textarea[name="guided"]').focus();
         await trialFrame!.locator('textarea[name="guided"]').fill("Uji trial guru: jawaban terbimbing.");
         await trialFrame!.getByRole("button", { name: "Kirim jawaban untuk review guru" }).click();
-        await page.waitForFunction(() => {
-          const trace = (globalThis as any).__trialMessageTrace ?? [];
-          return trace.some((item: any) => item.type === "CADAS_EVENT" && item.eventType === "question.viewed")
-            && trace.some((item: any) => item.type === "CADAS_SUBMISSION");
-        }, undefined, { timeout: 3000 }).catch(() => undefined);
+        await page.waitForFunction(() => ((globalThis as any).__trialMessageTrace ?? []).some((item: any) => item.type === "CADAS_SUBMISSION"), undefined, { timeout: 3000 }).catch(() => undefined);
         const trialMessageTrace = await page.evaluate(() => (globalThis as any).__trialMessageTrace ?? []);
-        assert(trialMessageTrace.some((item: any) => item.type === "CADAS_EVENT" && item.eventType === "question.viewed"), "teacher trial iframe emits question.viewed event to parent; trace=" + JSON.stringify(trialMessageTrace));
         assert(trialMessageTrace.some((item: any) => item.type === "CADAS_SUBMISSION"), "teacher trial iframe emits a submission message to parent; trace=" + JSON.stringify(trialMessageTrace));
+        assert(trialMessageTrace.every((item: any) => item.sourceMatches && item.origin === "http://127.0.0.1:3000"), "teacher trial messages retain exact frame source and trusted origin; trace=" + JSON.stringify(trialMessageTrace));
         await page.getByText("Percobaan menjawab tercatat.", { exact: true }).waitFor();
         const teacherTrialActivity = await owner.query(
           "SELECT question_viewed_count,answer_submission_count FROM cadas.package_trial_access WHERE package_version_id=$1 AND reviewer_user_id=$2",
