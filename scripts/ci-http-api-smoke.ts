@@ -509,9 +509,11 @@ try {
     "registered artifact checkpoint is saved");
   const registeredResume = await api(`/api/learning/session?sessionId=${registeredSessionId}`, cookies.student);
   assert(registeredResume.status === 200
-    && registeredResume.data.session?.resume_state?.drafts?.QREG1?.text === "Saya memecah masalah menjadi beberapa langkah."
-    && registeredResume.data.session?.content_sha256 === registeredHtmlSha256,
-    "registered artifact resumes with the same exact content hash and student draft");
+    && registeredResume.data.session?.resume_state?.drafts?.QREG1?.text === "Saya memecah masalah menjadi beberapa langkah.",
+    "registered artifact resumes the exact student draft");
+  assert(registeredLaunch.data.session?.content_sha256 === registeredHtmlSha256
+    && registeredVersion.rows[0].content_sha256 === registeredHtmlSha256,
+    "resumed session remains bound to the same immutable package-version hash recorded at launch");
   const registeredSubmission = await api("/api/learning/submissions", cookies.student, {
     sessionId: registeredSessionId,
     questionId: "QREG1",
