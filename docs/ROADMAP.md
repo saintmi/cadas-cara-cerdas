@@ -2267,3 +2267,10 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - Roadmap head is `7dc1198a598b8d0ca4f4fed925593b00f5d22e92`. CI #1000 / run 50711808281 is IN_PROGRESS at the current poll: learning-intelligence is SUCCESS; validate, learning-http-api and learning-browser-e2e remain IN_PROGRESS. Do not call App CI green yet.
 - The fixture still seeds package_versions directly in disposable PostgreSQL. It proves same-byte identity through the session/browser path, but does not yet exercise the real package registration handler or teacher review/submission in the same lifecycle.
 - No production database changes or deployment were performed.
+
+
+## 10.62 — Latest verification poll (2026-12-21)
+
+- App run #1000 / 50711808281: `learning-http-api` and `learning-intelligence` SUCCESS; `validate` and `learning-browser-e2e` remain IN_PROGRESS at this poll. The run includes the immutable HTML hash-fixture code commit, but predates this final roadmap-only commit. No exact-head run for the new roadmap SHA was returned.
+- The browser assertion now checks the exact hash returned by `/api/learning/session` against the UTF-8 bytes served in the iframe. This still does not replace a real package-registration handler test.
+- PR #20 remains OPEN / UNMERGED. Keep same-artifact registration/assignment/submission/teacher-review integration as an open P0.
