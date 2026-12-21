@@ -2296,3 +2296,16 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 **Next App gate:** extend disposable integration infrastructure to run the actual registration handler against a controlled content origin and disposable PostgreSQL, then use the returned package-version ID in the existing assignment/browser/teacher-review scenario. Preserve negative hash-mismatch and student-safe payload assertions.
 
 **Status:** exact-head CI #1003 4/4 PASS; PR #20 OPEN; full registration-to-review same-artifact integration OPEN; production migration/deployment STOP.
+
+
+## 10.65 — Same-artifact lifecycle integration implementation (2026-12-21)
+
+- Extended `scripts/ci-http-api-smoke.ts` with a controlled disposable content origin at `/ci-registered-material.html`. The fixture serves the exact HTML bytes containing a canonical student manifest and computes SHA-256 from those bytes.
+- The HTTP backtest now calls the real `POST /api/packages` route with the controlled content URI and computed hash. It reads the returned package/version IDs, checks the persisted URI/hash/manifest in disposable PostgreSQL, creates an assignment referencing that returned version, and starts a student session through the real API.
+- The same scenario checks student launch URI/hash, checkpoint save/resume, long-text submission, teacher review, and that the authoritative package-version hash remains unchanged after review. Cleanup includes the new registered package/version/assignment fixture.
+- This is a source implementation committed at `ab008a74c93ad388433a42fb56aaf5c51e7aadb4`; it is **awaiting exact-head CI execution** at this roadmap checkpoint. Do not mark the integration gate closed until the HTTP API job proves it on CI.
+- The controlled object endpoint is local to the disposable CI server. No production Blob, Neon, migration 0022, deployment or production data is used or modified.
+
+**Next App gate:** inspect exact-head CI output, fix any schema/contract/cleanup failures, and retain the lifecycle trace plus content hash as CI evidence. Only after that should the test be expanded to browser iframe launch and student-safe teacher-review payload assertions.
+
+**Status:** real registration-to-review scenario implemented; CI proof pending; production migration/deployment STOP.
