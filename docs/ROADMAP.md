@@ -2698,3 +2698,15 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - Video Production latest PR #100 head `22f9c3711ded6e8f5075b5648a42f1d8f1e60f73` remains 7/7 PASS under run `50805006728`.
 
 **Status:** App submission message delivery from the exact iframe source/origin is proven in CI; teacher trial activity notice and persisted counters are still not proven; App exact-head CI pending; O2/O3 lifecycle, production competency mapping, academic review/trials, production migration 0022 and deployment remain OPEN/owner-gated.
+
+
+## 10.94 — Per-session canonical question IDs for O1/O2/O3 lifecycle (2026-12-22)
+
+- App CI #1096 / run `50865707095` completed with `validate` and `learning-intelligence` PASS; HTTP API and browser E2E failed.
+- The API failure was precise: the O2 package's canonical manifest does not use O1's assumed question ID `QREG1`. The shared test incorrectly hard-coded `QREG1` for the O2/O3 checkpoint and submission path. The O2 manifest contains its own canonical question IDs; the test must derive the question ID from that exact session's manifest.
+- Updated the same-artifact O2/O3 lifecycle loop to derive the first question ID from `manifest.questions[0].id`, then use that ID for checkpoint, resume and submission. This preserves the actual HTML manifest contract instead of forcing O1 identifiers across sessions.
+- Fix committed as `92aefa84f755b6ed45254fb3a99bfa7f24c0cc45`; exact-head CI pending.
+- The parallel browser run in #1096 still failed earlier at the O1 dashboard resume assertion; inspect and repair separately rather than treating the API O2/O3 correction as closing the browser path.
+- Video Production PR #100 stays green on head `22f9c3711ded6e8f5075b5648a42f1d8f1e60f73`, run `50805006728`, 7/7 PASS.
+
+**Status:** O2/O3 tests now bind checkpoint and submission to each session's manifest question ID; exact-head CI pending; O1 browser reload/resume, teacher trial activity persistence, production competency mapping, academic review/trial quorum, migration 0022 and production deployment remain OPEN/owner-gated.
