@@ -2489,3 +2489,15 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - Setelah CI hijau, lanjutkan browser iframe + parent bridge untuk checkpoint/resume tanpa mengubah byte HTML, lalu uji O2/O3 secara individual dalam lifecycle registration/launch. G05 tetap draft sampai review akademik dan minimal dua trial guru serta dua trial siswa.
 
 **Status:** duplicate declaration fixed; fixture byte drift identified and corrected from retained artifact; session-index hash assertion added; exact-head CI PENDING; browser bridge/O2-O3 lifecycle OPEN; academic/trial/Full Release OPEN.
+
+
+## 10.82 — App registration contract aligned to canonical manifest in retained HTML (2026-12-21)
+
+- App CI #1034 / run `50738445947` confirms `validate`, `learning-browser-e2e` and `learning-intelligence` PASS; `learning-http-api` fails only at same-artifact registration because the prior retained G05-M01 O1 HTML has no canonical manifest. Exact error: HTTP 422 `canonical_manifest_missing_or_duplicated`. The prior SHA-256 checks did pass, confirming byte integrity alone does not make an HTML file registrable.
+- The source Video Production compiler now embeds a canonical manifest with packageCode, version, packageType, competency code and QREG1–QREG3 long-text prompts mapped to guided/independent/transfer tasks. G05 contract competency code is `MAT-G05-M01-NUMBER-OPERATIONS`.
+- Updated App smoke to extract the embedded manifest from exact O1 bytes, seed the disposable competency using the manifest's competency code, and register using the embedded package identity/type/version. The App does not rewrite HTML bytes; SHA-256 remains computed from the exact retained file.
+- This new compiler output necessarily has different HTML hashes from the previous retained artifact. Do not reuse the old O1/O2/O3 fixture hashes or old bundle. Wait for a new Video CI retained artifact, then replace App fixtures from that exact bundle and verify all three hashes plus session-index hash.
+- App branch includes the updated integration smoke, but no exact-head CI result after this latest change has been observed. The earlier #1034 HTTP API failure remains the last test evidence; do not mark registration as passing yet.
+- Next required integration gate: new retained artifact -> exact fixture sync -> App CI 4/4 -> O1/O2/O3 registration/launch -> browser iframe/checkpoint bridge -> teacher review. Production migration 0022 and deployment remain owner-gated and untouched.
+
+**Status:** App consumes canonical manifest metadata without mutating source HTML; new artifact fixture sync PENDING; exact-head App CI PENDING; full browser/player bridge and O2/O3 lifecycle OPEN; academic review/trials and Full Release OPEN.
