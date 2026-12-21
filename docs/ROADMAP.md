@@ -2773,3 +2773,13 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - The current blocker is O1 browser resume DOM synchronization. Only after this stage passes can CI reach teacher trial event activity and provide the instrumented HTTP status/body.
 
 **Status:** App O1/O2/O3 HTTP API lifecycle PASS on #1104 and #1105; O1 browser resume wait repaired; trial activity endpoint instrumentation committed but not yet reached in browser CI; exact-head App CI pending; Video Production exact-head 7/7 PASS; production competency mapping, academic approval/trial quorum, migration 0022 and deployment remain OPEN/owner-gated.
+
+
+## 10.101 — O1 resume player container selector corrected to App DOM (2026-12-22)
+
+- App exact-head CI #1108 / run `50868707252` on head `ca03f519fa9325cd6c350990e7fd7068c5143a13`: `validate`, `learning-http-api`, and `learning-intelligence` passed; browser E2E failed after the resumed assignment click because the test waited for `.learning-player`, which is not the App player container.
+- Inspection of `src/App.tsx` confirms the actual learning player wrapper is `.player-shell`; the G05 trial page uses a separate `.trial-player` container. Corrected only the O1 resume wait from `.learning-player` to `.player-shell`. The iframe must still attach and resolve to the canonical registered O1 URI, and the restored QREG1 draft value is still asserted.
+- Fix committed as `7b220d43e3b215099a298b4c1431b92ec47420e7`; exact-head CI pending.
+- Activity-response instrumentation from Section 10.99 remains in the browser test but has not yet been exercised because the run failed earlier during O1 resume.
+
+**Status:** App HTTP API O1/O2/O3 lifecycle PASS; O1 browser resume test now follows the actual App DOM; teacher trial activity endpoint still not reached; App exact-head CI pending; Video Production PR #100 exact-head 7/7 PASS; production competency mapping, academic approval/trial quorum, migration 0022 and deployment remain OPEN/owner-gated.
