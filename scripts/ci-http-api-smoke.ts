@@ -270,13 +270,14 @@ async function runBrowserRoleJourneys() {
     simulateOffline = false;
     await studentPage.waitForFunction((key: string) => !(globalThis as any).localStorage.getItem(key), storageKey);
     const sessionId = storageKey.slice("cadas:learning-outbox:".length);
-    const reconciled = await studentPage.evaluate(async (id: string) => {
-      const response = await fetch("/api/learning/session?sessionId=" + encodeURIComponent(id));
+    const reconciled = await studentPage.waitForFunction(async (id: string) => {
+      const response = await fetch("/api/learning/session?sessionId=" + encodeURIComponent(id), { cache: "no-store" });
       const body = await response.json() as any;
-      return response.ok
-        && body.session?.resume_state?.drafts?.Q01?.selectedOption === "A";
-    }, sessionId);
-    assert(reconciled, "offline checkpoint reconciles while the authoritative session retains the exact immutable HTML URI/SHA-256");
+      return response.ok && body.session?.resume_state?.drafts?.Q01?.selectedOption === "A"
+        ? { status: response.status, draft: body.session.resume_state.drafts.Q01 }
+        : false;
+    }, sessionId, { timeout: 10_000 }).then((handle: any) => handle.jsonValue());
+    assert(!!reconciled, "offline checkpoint is visible in authoritative session state after outbox delivery");
     await studentPage.getByRole("button", { name: /Kembali ke dashboard/ }).waitFor();
     await studentPage.getByRole("button", { name: /Kembali ke dashboard/ }).click();
     await studentPage.getByRole("heading", { name: "Learning Intelligence · 6 dimensi" }).waitFor();
