@@ -2803,3 +2803,13 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - This is now the sole App browser blocker identified after the O1 resume selector corrections: the teacher trial parent must persist both `question.viewed` and `answer.submitted` activity on the same candidate/reviewer/hash.
 
 **Status:** App HTTP API O1/O2/O3 lifecycle PASS; O1 browser resume path passes; parent receives submission message from exact trusted iframe; teacher activity persistence counters still failing; exact-head diagnostic CI pending; Video Production 7/7 PASS; production competency mapping, trial quorum, migration 0022 and deployment remain OPEN/owner-gated.
+
+
+## 10.104 — Trial viewed-event evidence and real interaction test (2026-12-22)
+
+- App CI #1112 / run `50869885763` on test commit `c9cde28945ee495bc4a6858e7077931633fb2a9f`: validate, HTTP API and intelligence passed; browser reached teacher submission and recorded 3 successful activity POSTs (`action:"activity"`, `eventType:"answer.submitted"`, HTTP 200). The DB row has `answer_submission_count=3`, `question_viewed_count=0`, with the exact retained O1 SHA `b5de4eefe4a0671a518f3b1edee994ea9d7d718516fe2d10274632750150d880`.
+- This proves the trial activity endpoint, access row, reviewer identity, artifact hash and submission messages are working. The missing activity is specifically `question.viewed`; the production compiler source has a textarea `focus` listener that emits that event after `CADAS_INIT`, but the browser smoke used programmatic `focus()` and immediately filled/submitted, and no viewed message reached the parent.
+- Changed the smoke to use a real user-like textarea `click()`, wait for the parent trace to receive `CADAS_EVENT/question.viewed`, then fill and submit. The assertion still requires both counters >=1, and all origin/source checks remain intact.
+- Test update committed as `8fe5cfd5a023cf13a38ea4e2d5525b0711a502a2`; exact-head CI pending. No compiler source change was needed; source already contains the intended focus event handler.
+ 
+**Status:** O1/O2/O3 App HTTP lifecycle PASS; O1 browser checkpoint/resume PASS; teacher answer activity PASS (3 writes); teacher viewed activity missing under previous programmatic focus; new real-click browser test pending exact-head. Video Production CI 7/7 PASS. Academic mapping/trial quorum, production migration 0022 and deployment remain owner-gated.
