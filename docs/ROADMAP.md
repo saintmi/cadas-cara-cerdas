@@ -2235,3 +2235,15 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - PR #20 remains OPEN / UNMERGED; the latest review list is empty. The same-artifact integration gate remains OPEN and production migration 0022/deployment remain STOP.
 
 **Status:** App #995 4/4 PASS on the tested prior head; latest roadmap head exact-head CI NOT YET OBSERVED; integration and production gates remain open.
+
+
+## 10.59 — Finalization rerun and exact-head distinction (2026-12-21)
+
+- Re-polled App CI run #995 / 50711060127. All four jobs completed SUCCESS: `validate`, `learning-http-api`, `learning-intelligence`, and `learning-browser-e2e`.
+- The run validates the tested PR head at that workflow execution. Exact-commit workflow lookup for the subsequent roadmap-only head did not return a matching pull_request run at this checkpoint; do not transfer the green result to a later SHA.
+- PR #20 remains OPEN / UNMERGED. Review submission list is empty at this checkpoint.
+- The full same-artifact lifecycle integration remains open. Existing HTTP/browser fixture has a seeded published package with a placeholder content URI/hash, while registration hash verification and session-launch identity are separate focused tests. It does not yet upload a real immutable HTML artifact and carry that exact hash through assignment, launch, checkpoint, resume, submission and teacher review in one scenario.
+- Next implementation slice must extend the disposable CI fixture to create a byte-exact student HTML file, serve/upload it through a controlled disposable object store, invoke the real registration handler, assign the returned version ID, then assert URI/hash and student-safe content through session launch and teacher review. Preserve the existing multi-role/browser tests and assert no teacher answer/rubric leakage.
+- Migration 0022 remains unapplied in production; no production mutation or deployment was performed.
+
+**Status:** tested App run #995 4/4 PASS; PR #20 OPEN; same-artifact integration OPEN; exact-head CI for later roadmap SHA not observed; production migration/deployment STOP.
