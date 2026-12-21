@@ -2309,3 +2309,16 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 **Next App gate:** inspect exact-head CI output, fix any schema/contract/cleanup failures, and retain the lifecycle trace plus content hash as CI evidence. Only after that should the test be expanded to browser iframe launch and student-safe teacher-review payload assertions.
 
 **Status:** real registration-to-review scenario implemented; CI proof pending; production migration/deployment STOP.
+
+
+## 10.66 — Runtime least-privilege registration correction (2026-12-21)
+
+- First exact HTTP integration run #1006 / `50726826879` exercised the real package registration route and failed at `SELECT ... FROM cadas.learning_packages ... FOR UPDATE` with PostgreSQL `permission denied for table learning_packages`.
+- Root cause: migration 0010 intentionally grants INSERT (not UPDATE) on `learning_packages` to `cadas_app_runtime`; the registration handler's row-locking SELECT requires UPDATE privilege even though package metadata is not updated. This was an unnecessary privilege requirement in application code, not a reason to broaden runtime grants.
+- Corrected `api-handlers/packages/index.ts` to read existing package metadata without `FOR UPDATE`. Version creation remains protected by existing unique constraints and actor-scoped RLS policies; no new runtime privileges were granted.
+- Fix commit: `15f7dd2ca3550fb60785273fd81b2201ec032ce4`. Exact-head CI for this fix is not yet observed at this update. Previous #1006/#1007 runs contain the failing implementation and must not be used as evidence for the correction.
+- Production migration 0022, production database and deployment remain untouched.
+
+**Next:** confirm exact-head CI for the corrected handler; if the lifecycle passes, inspect cleanup and negative hash-mismatch evidence, then add a browser launch for the same registered artifact. Keep RLS grants minimal.
+
+**Status:** root cause fixed in source; CI proof pending; same-artifact integration remains OPEN until a corrected run passes.
