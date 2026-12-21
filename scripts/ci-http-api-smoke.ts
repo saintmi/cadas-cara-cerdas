@@ -32,19 +32,7 @@ const studentHtmlFixture = [
   "</body></html>",
 ].join("\\n");
 const studentHtmlSha256 = createHash("sha256").update(studentHtmlFixture, "utf8").digest("hex");
-const registeredPackageCode = `CI-REGISTERED-PKG-${randomUUID().replaceAll("-", "").slice(0, 10)}`;
-const registeredHtmlManifest = {
-  schemaVersion: "1.0",
-  packageCode: registeredPackageCode,
-  version: "1.0.0",
-  packageType: "core_learning",
-  competencies: [`CI-REGISTERED-COMP-${suffix}`],
-  questions: [{
-    id: "QREG1",
-    responseType: "long_text",
-    prompt: "Jelaskan langkah penyelesaianmu.",
-  }],
-};
+let registeredHtmlManifest: any;
 const g05FixtureRoot = resolve("scripts/fixtures/g05-m01");
 const g05Provenance = JSON.parse(readFileSync(resolve(g05FixtureRoot, "package-provenance.json"), "utf8"));
 const g05SessionIndex = JSON.parse(readFileSync(resolve(g05FixtureRoot, "session-index.json"), "utf8"));
@@ -62,6 +50,12 @@ assert(g05Provenance.academicStatus === "DRAFT_AKADEMIK_REVIEW_REQUIRED", "G05 f
 assert(g05SessionIndex.chapterCode === "G05-M01" && g05SessionIndex.count === 3, "G05 session index identifies the three-session draft");
 assert(g05SessionIndex.sessions.length === 3 && g05Provenance.sessions.length === 3, "G05 fixture inventory is exactly O1/O2/O3");
 const registeredHtmlFixture = g05SessionBytes.get("M01-C1-O1")!.toString("utf8");
+const canonicalManifestMatch = registeredHtmlFixture.match(/<script id="cadas-manifest" type="application\\/cadas\\+json">([\\s\\S]*?)<\\/script>/);
+assert(!!canonicalManifestMatch, "retained G05-M01 O1 embeds exactly one canonical student manifest");
+registeredHtmlManifest = JSON.parse(canonicalManifestMatch![1]);
+const registeredPackageCode = registeredHtmlManifest.packageCode as string;
+assert(registeredHtmlManifest.competencies?.length === 1, "G05 O1 canonical manifest declares one mapped competency");
+assert(registeredHtmlManifest.questions?.some((question: any) => question.id === "QREG1"), "G05 O1 canonical manifest includes guided-response question QREG1");
 const registeredHtmlSha256 = createHash("sha256").update(registeredHtmlFixture, "utf8").digest("hex");
 const registeredContentUri = "http://127.0.0.1:3000/ci-registered-material.html";
 const users = [
@@ -458,15 +452,15 @@ try {
   // -> teacher review. All records and identities are disposable CI fixtures.
   await owner.query(
     "INSERT INTO cadas.competencies(id,code,subject_id,academic_level_id,name) VALUES($1,$2,$3,$4,'CI Registered Artifact Competency')",
-    [ids.registeredCompetencyId, `CI-REGISTERED-COMP-${suffix}`, ids.subject, ids.level],
+    [ids.registeredCompetencyId, registeredHtmlManifest.competencies[0], ids.subject, ids.level],
   );
   const registration = await api("/api/packages", cookies.admin, {
     packageCode: registeredPackageCode,
     subjectId: ids.subject,
     academicLevelId: ids.level,
     title: "CI Registered Immutable HTML",
-    version: "1.0.0",
-    packageType: "core_learning",
+    version: registeredHtmlManifest.version,
+    packageType: registeredHtmlManifest.packageType,
     contentUri: registeredContentUri,
     contentSha256: registeredHtmlSha256,
     competencyIds: [ids.registeredCompetencyId],
