@@ -50,9 +50,12 @@ assert(g05Provenance.academicStatus === "DRAFT_AKADEMIK_REVIEW_REQUIRED", "G05 f
 assert(g05SessionIndex.chapterCode === "G05-M01" && g05SessionIndex.count === 3, "G05 session index identifies the three-session draft");
 assert(g05SessionIndex.sessions.length === 3 && g05Provenance.sessions.length === 3, "G05 fixture inventory is exactly O1/O2/O3");
 const registeredHtmlFixture = g05SessionBytes.get("M01-C1-O1")!.toString("utf8");
-const canonicalManifestMatch = registeredHtmlFixture.match(/<script id="cadas-manifest" type="application\\/cadas\\+json">([\\s\\S]*?)<\\/script>/);
-assert(!!canonicalManifestMatch, "retained G05-M01 O1 embeds exactly one canonical student manifest");
-registeredHtmlManifest = JSON.parse(canonicalManifestMatch![1]);
+const canonicalManifestMarker = '<script id="cadas-manifest" type="application/cadas+json">';
+const canonicalManifestStart = registeredHtmlFixture.indexOf(canonicalManifestMarker);
+const canonicalManifestEnd = registeredHtmlFixture.indexOf("</script>", canonicalManifestStart + canonicalManifestMarker.length);
+assert(canonicalManifestStart >= 0 && canonicalManifestEnd > canonicalManifestStart, "retained G05-M01 O1 embeds exactly one canonical student manifest");
+assert(registeredHtmlFixture.indexOf(canonicalManifestMarker, canonicalManifestStart + canonicalManifestMarker.length) < 0, "retained G05-M01 O1 has no duplicate canonical manifest");
+registeredHtmlManifest = JSON.parse(registeredHtmlFixture.slice(canonicalManifestStart + canonicalManifestMarker.length, canonicalManifestEnd));
 const registeredPackageCode = registeredHtmlManifest.packageCode as string;
 assert(registeredHtmlManifest.competencies?.length === 1, "G05 O1 canonical manifest declares one mapped competency");
 assert(registeredHtmlManifest.questions?.some((question: any) => question.id === "QREG1"), "G05 O1 canonical manifest includes guided-response question QREG1");
