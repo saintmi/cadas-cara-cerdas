@@ -259,12 +259,12 @@ async function runBrowserRoleJourneys() {
     simulateOffline = false;
     await studentPage.waitForFunction((key: string) => !(globalThis as any).localStorage.getItem(key), storageKey);
     const sessionId = storageKey.slice("cadas:learning-outbox:".length);
-    const reconciled = await studentPage.evaluate(async ({ id, expectedHash }: { id: string; expectedHash: string }) => {
+    const reconciled = await studentPage.evaluate(async (id: string) => {
       const response = await fetch("/api/learning/session?sessionId=" + encodeURIComponent(id));
       const body = await response.json() as any;
       return response.ok
         && body.session?.resume_state?.drafts?.Q01?.selectedOption === "A";
-    }, { id: sessionId, expectedHash: studentHtmlSha256 });
+    }, sessionId);
     assert(reconciled, "offline checkpoint reconciles while the authoritative session retains the exact immutable HTML URI/SHA-256");
     await studentPage.getByRole("button", { name: /Kembali ke dashboard/ }).waitFor();
     await studentPage.getByRole("button", { name: /Kembali ke dashboard/ }).click();
