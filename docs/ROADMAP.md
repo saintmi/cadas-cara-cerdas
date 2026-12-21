@@ -2543,3 +2543,15 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - No production migration, production data write, deployment, or publication was performed.
 
 **Status:** synthetic browser offline checkpoint journey PASS on #1042; App TypeScript correction committed and exact-head CI PENDING; G05 generated bridge implementation upstream PENDING Video CI; fresh retained artifact and App fixture sync PENDING; G05 O1 iframe journey and O2/O3 lifecycle OPEN; academic review/trials and Full Release OPEN.
+
+
+## 10.86 — App CI green after P4 reconciliation polling correction (2026-12-21)
+
+- App CI #1044 / run `50749884663` completed **4/4 PASS** on commit `67a50e405ce9e512bb632cf4f58c1ecdd797d800`: validate, learning intelligence, learning browser E2E and learning HTTP API.
+- The browser job proves the synthetic student offline checkpoint is reconciled into authoritative session state. The HTTP API job proves retained G05 O1 hash-bound registration, real endpoint rejection of a one-byte-tampered copy, launch identity, API checkpoint/resume, long-text submission and teacher review.
+- App CI #1043 had a transient `package_transition_not_allowed` during the immediate submit-for-review -> approve sequence; the subsequent #1044 run passed without a source change to that transition, so this is recorded as a non-reproduced timing/flakiness observation rather than a confirmed production defect.
+- Scope boundary: App fixture at this point is still the retained G05 artifact from Video CI #2246, which contains canonical manifest but predates the new player bridge. App 4/4 PASS therefore does not prove actual G05 iframe autosave/resume.
+- Video Production is generating a new bridge-enabled artifact. Once its exact-head CI passes, synchronize all five App fixture files from the retained artifact and add a browser test that fills O1, verifies QREG1–QREG3 checkpoint persistence, reloads/resumes, submits all three answers and confirms teacher review records.
+- No production migration, Blob upload, deployment, or public release was performed.
+
+**Status:** App CI 4/4 PASS on current non-bridge fixture; G05 bridge-enabled artifact PENDING Video CI; fixture refresh and actual G05 iframe acceptance PENDING; O2/O3 lifecycle, production competency mapping, academic review/trials and Full Release OPEN.
