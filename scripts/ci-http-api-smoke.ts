@@ -561,6 +561,9 @@ async function cleanup() {
     await client.query("DELETE FROM cadas.class_teachers WHERE class_id=$1", [ids.classId]);
     await client.query("DELETE FROM cadas.guardian_students WHERE guardian_user_id=$1 OR student_user_id=$2", [ids.guardian, ids.student]);
     await client.query("DELETE FROM cadas.classes WHERE id=$1", [ids.classId]);
+    await client.query("DELETE FROM cadas.package_trial_decisions WHERE package_version_id=$1", [ids.trialVersionId]);
+    await client.query("DELETE FROM cadas.package_trial_access WHERE package_version_id=$1", [ids.trialVersionId]);
+    await client.query("DELETE FROM cadas.package_trial_reviewers WHERE user_id=ANY($1::uuid[])", [[ids.teacher, ids.student]]);
     await client.query("DELETE FROM cadas.assessment_rubrics WHERE package_version_id=$1", [ids.versionId]);
     await client.query("DELETE FROM cadas.package_competencies WHERE package_version_id=ANY($1::uuid[])", [[ids.versionId,ids.registeredVersionId,ids.bridgeVersionId,...extraFixturePackageVersionIds].filter(Boolean)]);
     await client.query("DELETE FROM cadas.package_versions WHERE id=ANY($1::uuid[])", [[ids.versionId,ids.draftVersionId,ids.registeredVersionId,ids.bridgeVersionId,...extraFixturePackageVersionIds].filter(Boolean)]);
