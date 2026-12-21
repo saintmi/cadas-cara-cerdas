@@ -2467,3 +2467,14 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - G05 remains `DRAFT_AKADEMIK_REVIEW_REQUIRED`; academic review and at least two teacher plus two student trials remain required. No production migration 0022, production DB mutation, deployment, PR merge or publication was performed.
 
 **Status:** retained O1/O2/O3 fixture pinned; all three HTML hashes checked in source; O1 registration/read-back hash path implemented; one-byte tamper digest check implemented; exact-head CI pending; iframe/player bridge and O2/O3 lifecycle OPEN; academic/trial/Full Release OPEN.
+
+
+## 10.80 — CI #1027 menemukan duplikasi deklarasi; perbaikan dikirim untuk revalidasi (2026-12-21)
+
+- App CI #1027 / run `50735634846` gagal pada tiga job (`learning-http-api`, `validate`, dan `learning-browser-e2e`); `learning-intelligence` tetap PASS.
+- Akar kegagalan yang terkonfirmasi dari log: deklarasi `registeredContentUri` muncul dua kali di `scripts/ci-http-api-smoke.ts`, sehingga esbuild menolak transform sebelum HTTP/browser backtest berjalan. Ini adalah kesalahan source/compile, bukan bukti kegagalan hash fixture atau alur API.
+- Menghapus satu deklarasi duplikat melalui commit `381f1c933c0fd167789226d4b414ccd8de329858`. Revalidasi CI baru masih diperlukan; tidak menyatakan tes lulus sebelum hasil workflow baru selesai.
+- Karena kegagalan terjadi sebelum test body dieksekusi, validasi hash O1/O2/O3, pembacaan kembali konten, dan lifecycle G05 belum mendapat bukti runtime pada run #1027.
+- Tindak lanjut: tunggu/poll exact-head CI; bila lolos, lanjutkan browser iframe + checkpoint bridge dan coverage registration/launch O2/O3. Bila gagal, ambil log job terbaru dan perbaiki akar masalahnya.
+
+**Status:** compile blocker duplikasi deklarasi diperbaiki; CI revalidation PENDING; bukti runtime G05 App handoff PENDING; bridge iframe/player dan lifecycle O2/O3 OPEN; akademik/trial/Full Release OPEN.
