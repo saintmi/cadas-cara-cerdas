@@ -60,7 +60,10 @@ const registeredPackageCode = registeredHtmlManifest.packageCode as string;
 assert(registeredHtmlManifest.competencies?.length === 1, "G05 O1 canonical manifest declares one mapped competency");
 assert(registeredHtmlManifest.questions?.some((question: any) => question.id === "QREG1"), "G05 O1 canonical manifest includes guided-response question QREG1");
 const registeredHtmlSha256 = createHash("sha256").update(registeredHtmlFixture, "utf8").digest("hex");
+const tamperedG05Fixture = Buffer.from(registeredHtmlFixture, "utf8");
+tamperedG05Fixture[tamperedG05Fixture.length - 1] ^= 1;
 const registeredContentUri = "http://127.0.0.1:3000/ci-registered-material.html";
+const tamperedContentUri = "http://127.0.0.1:3000/ci-registered-material-tampered.html";
 const users = [
   { key: "admin", role: "super_admin", name: "CI Super Admin", email: `ci-admin-${suffix}@example.test` },
   { key: "teacher", role: "teacher", name: "CI Teacher", email: `ci-teacher-${suffix}@example.test` },
@@ -399,11 +402,11 @@ try {
       },
     });
     try {
-      if (incoming.method === "GET" && incoming.url?.split("?")[0] === "/ci-registered-material.html") {
+      if (incoming.method === "GET" && ["/ci-registered-material.html", "/ci-registered-material-tampered.html"].includes(incoming.url?.split("?")[0] ?? "")) {
         outgoing.statusCode = 200;
         outgoing.setHeader("content-type", "text/html; charset=utf-8");
         outgoing.setHeader("cache-control", "no-store");
-        outgoing.end(registeredHtmlFixture);
+        outgoing.end(incoming.url?.split("?")[0] === "/ci-registered-material-tampered.html" ? tamperedG05Fixture : registeredHtmlFixture);
         return;
       }
       await dispatchApiRequest(req, res);
@@ -457,6 +460,21 @@ try {
     "INSERT INTO cadas.competencies(id,code,subject_id,academic_level_id,name) VALUES($1,$2,$3,$4,'CI Registered Artifact Competency')",
     [ids.registeredCompetencyId, registeredHtmlManifest.competencies[0], ids.subject, ids.level],
   );
+  const tamperedRegistration = await api("/api/packages", cookies.admin, {
+    packageCode: registeredPackageCode,
+    subjectId: ids.subject,
+    academicLevelId: ids.level,
+    title: "CI Registered Immutable HTML",
+    version: registeredHtmlManifest.version,
+    packageType: registeredHtmlManifest.packageType,
+    contentUri: tamperedContentUri,
+    contentSha256: registeredHtmlSha256,
+    competencyIds: [ids.registeredCompetencyId],
+  });
+  assert(tamperedRegistration.status === 422 && tamperedRegistration.data.error === "uploaded_html_hash_mismatch",
+    "real registration endpoint rejects one-byte-tampered retained HTML before creating package rows");
+  const rejectedPackage = await owner.query("SELECT count(*)::int AS count FROM cadas.learning_packages WHERE package_code=$1", [registeredPackageCode]);
+  assert(rejectedPackage.rows[0]?.count === 0, "tampered HTML registration creates no package record");
   const registration = await api("/api/packages", cookies.admin, {
     packageCode: registeredPackageCode,
     subjectId: ids.subject,
@@ -473,10 +491,8 @@ try {
   const fetchedG05Bytes = Buffer.from(await fetchedG05.arrayBuffer());
   assert(fetchedG05.ok && createHash("sha256").update(fetchedG05Bytes).digest("hex") === registeredHtmlSha256,
     "registered G05-M01 O1 content origin returns byte-identical HTML with the provenance SHA-256");
-  const tamperedG05 = Buffer.from(fetchedG05Bytes);
-  tamperedG05[tamperedG05.length - 1] = tamperedG05[tamperedG05.length - 1] ^ 1;
-  assert(createHash("sha256").update(tamperedG05).digest("hex") !== registeredHtmlSha256,
-    "one-byte G05 artifact tampering is detected before content can be accepted");
+  assert(createHash("sha256").update(tamperedG05Fixture).digest("hex") !== registeredHtmlSha256,
+    "controlled tampered content endpoint serves bytes with a different SHA-256");
   ids.registeredPackageId = registration.data.package.id;
   ids.registeredVersionId = registration.data.version.id;
   assert(!!ids.registeredPackageId && !!ids.registeredVersionId, "registration returns persistent package and version identities");
