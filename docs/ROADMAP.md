@@ -2654,3 +2654,14 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - Video Production remains green on the bridge-enabled candidate: CI #2258 / run `50753835290`, 7/7 PASS on `c73c56c9a5c270e9845d7908f23fa32a95028a5e`. Latest retained artifact/source identities and hashes are recorded in production Section 24.97–24.98.
 
 **Status:** App selector correction committed; exact-head App CI PENDING; Video CI 7/7 PASS; production competency identity, teacher activity acknowledgement, full App O1–O3 lifecycle, academic approval, two-teacher/two-student trial, migration 0022 and production deployment remain OPEN/owner-gated.
+
+
+## 10.90 — Restore CI browser smoke and apply narrow teacher-heading selector fix (2026-12-22)
+
+- App CI #1090 / run `50864071152` was triggered on roadmap commit `2bd320f8b7956fff3e395c1a223384ad9aa24d90`. The `learning-intelligence` job passed; `validate` failed at TypeScript parsing because the prior source edit accidentally truncated `scripts/ci-http-api-smoke.ts` after the diagnostic message listener. This is an editing regression, not an application/runtime failure.
+- Restored the complete smoke script from the verified parent commit `ee7c37e543b8e4df3fcb3bafc146a5a8901329a8` and applied only two narrow Playwright selector changes: exact semantic heading for `CI G05 Bridge Assignment`, and exact semantic heading for `Dashboard Latihan Soal Trial`.
+- Repair committed as `781420952b5b7ce3d4f2ac1ce7caf61307eee5cb`. Next exact-head CI on this code commit is mandatory; no browser pass is claimed for this repair yet.
+- Video Production PR #100 latest head `22f9c3711ded6e8f5075b5648a42f1d8f1e60f73` has exact-head CI #? / run `50805006728`, all 7/7 jobs SUCCESS. The production roadmap remains unchanged because the currently verified compiler/bridge artifact and CI evidence are already recorded in Sections 24.97–24.98.
+- The App browser journey remains the immediate critical path. Once validate passes, inspect the browser job's next assertion; the message trace must continue proving correct origin, source and session, and teacher trial activity must be verified rather than inferred.
+
+**Status:** App smoke source restored and selector fix committed; exact-head App CI PENDING; Video PR #100 7/7 PASS; production competency mapping, O1/O2/O3 complete browser lifecycle, academic approval, trial quorum, migration 0022 and deployment remain OPEN/owner-gated.
