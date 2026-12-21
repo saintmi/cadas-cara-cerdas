@@ -2425,3 +2425,18 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - The real G05-M01 retained bundle handoff remains OPEN; no cross-repository download or iframe hash verification has been claimed.
 
 **Status:** test correction committed; CI revalidation pending; actual G05 artifact handoff OPEN; production/release gates unchanged.
+
+
+## 10.77 — Latest App CI failure isolated to resume-response hash assertion (2026-12-21)
+
+- App CI #1022 / run `50732122961` completed with three jobs PASS and `learning-http-api` FAIL. Browser E2E, learning intelligence and validation all passed.
+- Failure is localized to the registered-artifact resume assertion at `scripts/ci-http-api-smoke.ts`: the test expected `content_sha256` to be repeated in the resume response. The same flow had already asserted the exact hash on the authoritative student-launch response and in the stored package-version row.
+- Adjusted the assertion boundary: resume must prove the exact student draft is restored; immutable hash continuity is proven by the launch response plus the package-version record. This avoids requiring the resume projection to repeat immutable package metadata unnecessarily.
+- The G05-M01 retained draft artifact was successfully downloaded from Video Production CI #2236 (run `50732074753`), artifact `17408319160`, and inspected. It contains O1/O2/O3 HTML, `session-index.json`, and `package-provenance.json`. SHA-256 values match provenance:
+  - O1 `83f63f09903738de46d7e7b8637b12cbd91c50e815397499840d2269a09df9cc`
+  - O2 `ebb43311deee85ea26199b0e391027885ff02799f3027b981f3e8dc349bad7e0`
+  - O3 `2806e1bbec3e4e7f071913b88db52a68ca98bab702569231aaf741896fb8384e`
+- This proves the retained bundle exists and is inspectable. It has not yet been registered/launched by App; do not claim cross-repository runtime handoff complete. Its academic status remains `DRAFT_AKADEMIK_REVIEW_REQUIRED`.
+- No RLS permissions were broadened and no production database, migration, deployment, merge or publication was touched.
+
+**Status:** Video retained bundle artifact verified; App resume assertion corrected for revalidation; actual G05 App registration/iframe integration OPEN; academic/trial/Full Release gates OPEN.
