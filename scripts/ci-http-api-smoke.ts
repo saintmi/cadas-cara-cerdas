@@ -366,6 +366,14 @@ async function runBrowserRoleJourneys() {
         await delay(100);
       }
       assert(bridgeSubmissions === 3, "G05 iframe finish control submits QREG1, QREG2 and QREG3 through App APIs");
+      const bridgeDraftState = await owner.query(
+        "SELECT client_resume_state->'drafts' AS drafts FROM cadas.learning_sessions WHERE id=$1",
+        [bridgeSessionId],
+      );
+      assert(bridgeDraftState.rows[0]?.drafts?.QREG1?.text === "Jawaban terbimbing tersimpan dari iframe."
+        && bridgeDraftState.rows[0]?.drafts?.QREG2?.text === "Jawaban mandiri untuk review guru."
+        && bridgeDraftState.rows[0]?.drafts?.QREG3?.text === "Jawaban transfer untuk review guru.",
+        "G05 iframe final checkpoint persists all three task drafts under their canonical question IDs");
       const bridgeSessionState = await owner.query(
         "SELECT status FROM cadas.learning_sessions WHERE id=$1",
         [bridgeSessionId],
