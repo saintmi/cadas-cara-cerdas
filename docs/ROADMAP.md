@@ -2823,3 +2823,14 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - Do not merge either PR, migrate production DB, deploy, publish, or mark academic status approved from CI evidence alone.
 
 **Status:** Video compiler change committed; App remains blocked on missing `question.viewed` for the currently retained artifact; new artifact and App exact-head CI pending; academic approval/trials and production change gates remain OPEN.
+
+
+## 10.106 — Exact-head Video artifact inspected; App fixture still stale (2026-12-22)
+
+- Video Production exact-head PR #100 CI run `50870899281` completed successfully 7/7 on head `4600fd1cec55aac31f823903b72280c5059988c9`.
+- Downloaded and inspected retained artifact ID `17468417325` (`cadas-g05-m01-student-html-draft-73fe3dea75839f7f7a693d683f601a6477e56214`). ZIP contains exactly `package-provenance.json`, `session-index.json`, and O1/O2/O3 HTML. All three HTML SHA-256 values match both index and provenance; each contains a canonical `cadas-manifest` with three questions and the new bridge (`focusin` + `click`, per-question dedupe). The archive's provenance still correctly labels the content `DRAFT_AKADEMIK_REVIEW_REQUIRED`.
+- New O1 artifact SHA is `c64c6b59d220b33350a9901844695da63df8997cd8ea182b997e12f9d48d0ed0`; current App O1 fixture/provenance SHA remains `b5de4eefe4a0671a518f3b1edee994ea9d7d718516fe2d10274632750150d880`. The App fixture is a different byte representation (full HTML wrapper/layout); do not claim cross-repository artifact equality and do not overwrite it with a non-identical file until the canonical wrapper/compilation contract is reconciled.
+- App PR #20 exact current head `2c56803cc5e3b3f3e84295829a07bc88a6e0422a` run `50870905600`: validate, HTTP API, intelligence PASS; browser E2E fails exactly as before, with three HTTP 200 `answer.submitted` activities, `answer_submission_count=3`, `question_viewed_count=0`, and the stale O1 SHA. This confirms the new compiler artifact has not yet entered App's fixture/test path.
+- Next required action: identify and eliminate the App fixture wrapper-vs-Video compiler byte transformation, then regenerate canonical App fixture bytes/provenance from the Video source without manual hash edits; verify exact SHA equality and rerun App exact-head browser CI. No API bypass, no weakening of viewed counter assertion.
+
+**Status:** Video exact-head 7/7 PASS and retained artifact internally verified; cross-repo byte alignment OPEN; App browser trial remains BLOCKED; O1/O2/O3 lifecycle API tests and checkpoint/submission remain PASS; competency production mapping, academic trial quorum, migration 0022 and deployment remain owner-gated.
