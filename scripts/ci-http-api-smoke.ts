@@ -494,10 +494,6 @@ async function runBrowserRoleJourneys() {
               browserWindow.__trialMessageTrace.push({ type: event.data.type, eventType: event.data.eventType, origin: event.origin, sourceMatches: event.source === frame?.contentWindow });
             }
           });
-          const frame = browserDocument.querySelector("iframe.learning-frame");
-          frame?.contentWindow?.addEventListener?.("focusin", () => {
-            browserWindow.__trialDomFocusTrace = (browserWindow.__trialDomFocusTrace ?? 0) + 1;
-          });
         });
         await trialFrame!.locator('textarea[name="guided"]').focus();
         await trialFrame!.locator('textarea[name="guided"]').fill("Uji trial guru: jawaban terbimbing.");
