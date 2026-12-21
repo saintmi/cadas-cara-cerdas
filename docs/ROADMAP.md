@@ -2394,3 +2394,13 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - Production migration 0022, production DB mutation, Vercel deployment and PR merge remain outside this execution slice and require separate owner authorization.
 
 **Status:** App HTTP lifecycle CI #1016 4/4 PASS; actual G05-M01 artifact handoff and iframe hash assertion OPEN; academic/trial/release gates OPEN; production changes STOP.
+
+
+## 10.74 — G05-M01 retained artifact handoff dependency (2026-12-21)
+
+- Video Production now has an implementation for exporting the exact G05-M01 O1/O2/O3 HTML bundle with session-index and provenance hashes, with a CI artifact retention step. See Video Production roadmap Section 24.90.
+- App integration must consume the retained bundle bytes as-is; it must not regenerate the content or replace it with the existing synthetic HTML fixture. The test must assert the three per-file hashes and manifest hash before registration, then preserve package-version identity and content hash through student launch and iframe fetch.
+- Add a negative tamper case and retain the browser evidence. The App's existing same-artifact API lifecycle remains PASS on its controlled fixture, but it is not yet proof of the actual G05-M01 cross-repository handoff.
+- Current App exact implementation evidence remains CI #1016 / 50728046460, 4/4 PASS. This new dependency is not yet implemented in App. Production migration 0022 and deployment remain STOP.
+
+**Status:** App synthetic-fixture lifecycle PASS; actual G05 retained bundle handoff OPEN; iframe hash verification OPEN; academic/trial/Full Release gates OPEN.
