@@ -2710,3 +2710,13 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - Video Production PR #100 stays green on head `22f9c3711ded6e8f5075b5648a42f1d8f1e60f73`, run `50805006728`, 7/7 PASS.
 
 **Status:** O2/O3 tests now bind checkpoint and submission to each session's manifest question ID; exact-head CI pending; O1 browser reload/resume, teacher trial activity persistence, production competency mapping, academic review/trial quorum, migration 0022 and production deployment remain OPEN/owner-gated.
+
+
+## 10.95 — Browser test respects cross-origin iframe boundary (2026-12-22)
+
+- App CI #1097 / run `50866237447`: `learning-http-api` passed, including O1/O2/O3 registration, assignment, launch, checkpoint/resume using each package's canonical manifest question ID, submission and teacher review. `learning-intelligence` also passed. Browser E2E failed in the smoke harness when a parent-page diagnostic attempted `contentWindow.addEventListener("focusin")` on the cross-origin retained HTML frame; Chromium correctly raised a SecurityError.
+- Removed that invalid DOM introspection. The test continues observing messages through the legitimate parent `window.message` listener and verifies exact `event.source` and trusted origin, plus backend activity persistence where exercised. No production iframe sandbox or origin policy was weakened.
+- Fix committed as `8716f6dc0059306108120b71c56182535740f388`; exact-head CI is pending.
+- The API result now supplies positive evidence for O1/O2/O3 lifecycle at HTTP handler level. Real cross-origin iframe/dashboard browser acceptance remains pending.
+
+**Status:** App HTTP API O1/O2/O3 same-artifact lifecycle PASS on #1097; App browser test harness cross-origin diagnostic repaired and awaiting exact-head CI; Video Production 7/7 PASS; academic review, production competency resolution, human trial quorum, migration 0022 and production deployment remain OPEN/owner-gated.
