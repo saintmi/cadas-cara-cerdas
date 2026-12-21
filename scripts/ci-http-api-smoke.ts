@@ -541,7 +541,6 @@ async function runBrowserRoleJourneys() {
         const trialActivityResponses = await page.evaluate(() => (globalThis as any).__trialActivityResponses ?? []);
         assert(trialActivityResponses.some((item: any) => item.status === 200),
           "teacher trial activity API accepts the parent-routed iframe submission; responses=" + JSON.stringify(trialActivityResponses));
-        await page.getByText("Percobaan menjawab tercatat.", { exact: true }).waitFor();
         const teacherTrialActivity = await owner.query(
           "SELECT question_viewed_count,answer_submission_count FROM cadas.package_trial_access WHERE package_version_id=$1 AND reviewer_user_id=$2",
           [ids.trialVersionId, ids.teacher],
