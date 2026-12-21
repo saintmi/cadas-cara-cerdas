@@ -2274,3 +2274,12 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - App run #1000 / 50711808281: `learning-http-api` and `learning-intelligence` SUCCESS; `validate` and `learning-browser-e2e` remain IN_PROGRESS at this poll. The run includes the immutable HTML hash-fixture code commit, but predates this final roadmap-only commit. No exact-head run for the new roadmap SHA was returned.
 - The browser assertion now checks the exact hash returned by `/api/learning/session` against the UTF-8 bytes served in the iframe. This still does not replace a real package-registration handler test.
 - PR #20 remains OPEN / UNMERGED. Keep same-artifact registration/assignment/submission/teacher-review integration as an open P0.
+
+
+## 10.63 — Exact-head CI closure and next integration gate (2026-12-21)
+
+- Exact-head CI #1002 / run 50711971721 for App roadmap head `4e1db45ad11fed36d7028d09c520f7b16326ac01` completed **4/4 PASS**: validate, learning-intelligence, learning-http-api and learning-browser-e2e.
+- The browser smoke change in this tested ancestry computes SHA-256 from the exact student HTML fixture bytes, serves the same fixture to the iframe and verifies the session API retains the matching content URI/hash during checkpoint reconciliation.
+- This is not yet the complete upload/read-back → real registration handler → assignment → launch → save/resume/submission → teacher review lifecycle. Existing package/version setup remains directly seeded in disposable PostgreSQL.
+- Next implementation must call the real registration route against a controlled disposable content origin and assert that the returned package-version ID and hash are the ones used by assignment and student session. Then extend the existing teacher review fixture without exposing rubric keys in student responses.
+- PR #20 remains open/unmerged. Production migration 0022 and deployment remain STOP; no production DB mutation occurred.
