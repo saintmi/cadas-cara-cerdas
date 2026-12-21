@@ -342,17 +342,19 @@ async function runBrowserRoleJourneys() {
       const bridgeReadyStatus = await bridgeFrame!.locator("#cadas-player-status").innerText();
       assert(bridgeReadyStatus.includes("Materi terhubung"), "G05 iframe receives CADAS_INIT from App before accepting student input; status=" + bridgeReadyStatus);
       await bridgePage.evaluate(() => {
-        (window as any).__g05CheckpointMessages = [];
-        window.addEventListener("message", (event) => {
+        const browserWindow = globalThis as any;
+        const browserDocument = browserWindow.document;
+        browserWindow.__g05CheckpointMessages = [];
+        browserWindow.addEventListener("message", (event: any) => {
           if (event.data?.type === "CADAS_CHECKPOINT") {
-            const frame = document.querySelector("iframe.learning-frame") as HTMLIFrameElement | null;
-            (window as any).__g05CheckpointMessages.push({ origin: event.origin, sourceMatches: event.source === frame?.contentWindow, drafts: event.data.drafts });
+            const frame = browserDocument.querySelector("iframe.learning-frame");
+            browserWindow.__g05CheckpointMessages.push({ origin: event.origin, sourceMatches: event.source === frame?.contentWindow, drafts: event.data.drafts });
           }
         });
       });
       await bridgeFrame!.locator('textarea[name="guided"]').fill("Jawaban terbimbing tersimpan dari iframe.");
-      await bridgePage.waitForFunction(() => (window as any).__g05CheckpointMessages?.length > 0, undefined, { timeout: 3000 }).catch(() => undefined);
-      const checkpointMessageTrace = await bridgePage.evaluate(() => (window as any).__g05CheckpointMessages ?? []);
+      await bridgePage.waitForFunction(() => ((globalThis as any).__g05CheckpointMessages?.length ?? 0) > 0, undefined, { timeout: 3000 }).catch(() => undefined);
+      const checkpointMessageTrace = await bridgePage.evaluate(() => (globalThis as any).__g05CheckpointMessages ?? []);
       assert(checkpointMessageTrace.length > 0, "G05 textarea input emits CADAS_CHECKPOINT to the parent; trace=" + JSON.stringify(checkpointMessageTrace));
       const bridgeSessionRow = await owner.query(
         "SELECT id FROM cadas.learning_sessions WHERE assignment_id=$1 AND student_user_id=$2",
