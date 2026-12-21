@@ -2530,3 +2530,16 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - No production migration 0022, production Blob write, deployment, student assignment or public release was performed.
 
 **Status:** cross-repo artifact byte sync PASS; Video CI 7/7 PASS; App exact-head CI PENDING; API-level tamper rejection code implemented but unverified by CI; production competency mapping PENDING; browser iframe bridge and O2/O3 lifecycle OPEN; academic review/trials and Full Release OPEN.
+
+
+## 10.85 — P4 offline reconciliation test stabilized; generated-player bridge is being added upstream (2026-12-21)
+
+- App CI #1041 / run `50742356947`: `learning-http-api`, `learning-intelligence`, and `validate` passed. Browser journey failed at the offline checkpoint assertion: it checked the authoritative session once immediately after the local outbox disappeared.
+- Updated the browser smoke to poll the authoritative `GET /api/learning/session` until Q01's offline draft is visible, with a bounded 10-second timeout. This avoids treating one transient read as a durable reconciliation failure.
+- App CI #1042 / run `50749448750`: HTTP API, learning intelligence and browser journey all passed; validate failed on a TypeScript-only issue because `cache` is not accepted by the repository's RequestInit type. Removed that unsupported option in commit `36b766484b69e6d52538867d0c55533dc4883338`. Exact-head CI for this correction is pending.
+- Browser journey PASS on #1042 confirms offline outbox delivery and authoritative session draft reconciliation for the synthetic CI package. It does not yet prove the G05 retained HTML itself emits the bridge protocol.
+- Video Production compiler is being extended to emit a secure parent-origin-bound bridge for G05 and generic student HTML. It restores drafts, autosaves checkpoints, submits QREG1–QREG3, and signals completion. New compiler output changes HTML bytes; App must refresh fixtures only from the next retained Video CI artifact.
+- The actual G05 iframe journey remains an explicit App acceptance test: launch the new O1 artifact, type into its three textareas, assert API checkpoint state, reload/resume, submit, and verify teacher review. O2/O3 lifecycle coverage remains a separate acceptance gate.
+- No production migration, production data write, deployment, or publication was performed.
+
+**Status:** synthetic browser offline checkpoint journey PASS on #1042; App TypeScript correction committed and exact-head CI PENDING; G05 generated bridge implementation upstream PENDING Video CI; fresh retained artifact and App fixture sync PENDING; G05 O1 iframe journey and O2/O3 lifecycle OPEN; academic review/trials and Full Release OPEN.
