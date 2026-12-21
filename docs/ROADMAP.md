@@ -2731,3 +2731,13 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - Video Production PR #100 remains exact-head 7/7 PASS on run `50805006728`.
 
 **Status:** O2/O3 HTTP lifecycle had passed on run #1097; teacher dashboard iframe readiness wait corrected; App browser + activity path pending exact-head confirmation; competency mapping, academic approval/trial quorum, migration 0022 and deployment remain OPEN/owner-gated.
+
+
+## 10.97 — Playwright iframe readiness wait made TypeScript-safe (2026-12-22)
+
+- App CI #1101 / run `50866984052` on head `a4c9ba423368314e14368aacb951e4c6d089a844`: learning-intelligence passed; `validate` caught TS2584/TS2304 because the Node-only smoke script referenced browser-global `document` and `HTMLIFrameElement` types directly in a Playwright callback.
+- Reworked the readiness check to use the Playwright iframe locator for attachment, then access browser DOM only through a `globalThis as any` object inside `page.waitForFunction`. This keeps the test script compatible with the project's server-side TS lib while still checking the resolved iframe URL in Chromium.
+- Fix committed as `cc63ee938bb10f0acafa3f40c726c5db3d53eec0`; exact-head CI pending.
+- The browser job on the prior commit was still running at time of repair; it is not evidence for this new commit. API job from #1101 was also still running and does not establish exact-head green.
+
+**Status:** teacher trial iframe lifecycle wait improved; TypeScript correction committed; App exact-head CI pending; Video Production exact-head 7/7 PASS; O2/O3 API lifecycle pass was observed on #1097 but must be reconfirmed with current head; competency mapping, academic approval/trials, migration 0022 and deployment remain OPEN/owner-gated.
