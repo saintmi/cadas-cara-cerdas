@@ -435,7 +435,7 @@ async function cleanup() {
     );
     const remainingFixtureEvents = await client.query(
       "SELECT count(*)::int AS count FROM cadas.learning_events WHERE session_id IN (SELECT id FROM cadas.learning_sessions WHERE student_user_id=$1 OR assignment_id=ANY($2::uuid[]))",
-      [ids.student, [ids.assignment, ids.assignmentConcurrent, ids.assignmentDraft, ids.registeredAssignment, ids.bridgeAssignmentId]],
+      [ids.student, [ids.assignment, ids.assignmentConcurrent, ids.assignmentDraft, ids.registeredAssignment, ids.bridgeAssignmentId, ...extraFixtureAssignmentIds]],
     );
     if (remainingFixtureEvents.rows[0]?.count !== 0) {
       throw new Error("CI fixture cleanup left learning_events referencing fixture sessions.");
@@ -461,7 +461,7 @@ async function cleanup() {
     if (remainingMasteryReferences.rows[0]?.count !== 0) {
       throw new Error("CI fixture cleanup left mastery_decisions referencing its unique competency.");
     }
-    await client.query("DELETE FROM cadas.competencies WHERE id=ANY($1::uuid[])", [[ids.competency, ids.registeredCompetencyId]]);
+    await client.query("DELETE FROM cadas.competencies WHERE id=ANY($1::uuid[])", [[ids.competency, ids.registeredCompetencyId, ids.bridgeCompetencyId]]);
     await client.query("DELETE FROM cadas.subjects WHERE id=$1", [ids.subject]);
     await client.query("DELETE FROM cadas.programs WHERE id=$1", [ids.program]);
     if (createdAcademicLevel) await client.query("DELETE FROM cadas.academic_levels WHERE id=$1", [ids.level]);
