@@ -2813,3 +2813,13 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - Test update committed as `8fe5cfd5a023cf13a38ea4e2d5525b0711a502a2`; exact-head CI pending. No compiler source change was needed; source already contains the intended focus event handler.
  
 **Status:** O1/O2/O3 App HTTP lifecycle PASS; O1 browser checkpoint/resume PASS; teacher answer activity PASS (3 writes); teacher viewed activity missing under previous programmatic focus; new real-click browser test pending exact-head. Video Production CI 7/7 PASS. Academic mapping/trial quorum, production migration 0022 and deployment remain owner-gated.
+
+
+## 10.105 — Await new canonical viewed-event artifact from Video compiler (2026-12-22)
+
+- Exact App evidence from CI #1112: three teacher answer submissions were accepted and persisted against the expected O1 SHA, while the teacher `question_viewed_count` remained zero. This isolates the missing trial metric to the generated bridge event, not App authorization or artifact-hash matching.
+- Video Production compiler source now has a pending fix: emit `CADAS_EVENT/question.viewed` on `focusin` and `click` with per-question deduplication, gated on `CADAS_INIT`. The old retained HTML hashes remain unchanged and are not to be patched in App.
+- Wait for Video exact-head CI, then regenerate retained artifact from that compiler version. Import the resulting O1/O2/O3 bytes into App fixtures and update provenance only from the generated bundle's own manifest. Confirm source/target SHA equality before browser trial re-run.
+- Do not merge either PR, migrate production DB, deploy, publish, or mark academic status approved from CI evidence alone.
+
+**Status:** Video compiler change committed; App remains blocked on missing `question.viewed` for the currently retained artifact; new artifact and App exact-head CI pending; academic approval/trials and production change gates remain OPEN.
