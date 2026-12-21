@@ -539,15 +539,20 @@ async function runBrowserRoleJourneys() {
         assert(trialMessageTrace.every((item: any) => item.sourceMatches && item.origin === "http://127.0.0.1:3000"), "teacher trial messages retain exact frame source and trusted origin; trace=" + JSON.stringify(trialMessageTrace));
         await page.waitForFunction(() => ((globalThis as any).__trialActivityResponses ?? []).length > 0, undefined, { timeout: 3000 }).catch(() => undefined);
         const trialActivityResponses = await page.evaluate(() => (globalThis as any).__trialActivityResponses ?? []);
-        assert(trialActivityResponses.some((item: any) => item.status === 200),
-          "teacher trial activity API accepts the parent-routed iframe submission; responses=" + JSON.stringify(trialActivityResponses));
+        const activityResponses = trialActivityResponses.filter((item: any) => {
+          try { return JSON.parse(String(item.request ?? "{}")).action === "activity"; }
+          catch { return false; }
+        });
+        assert(activityResponses.some((item: any) => item.status === 200),
+          "teacher trial activity API accepts parent-routed iframe activity; responses=" + JSON.stringify(trialActivityResponses));
         const teacherTrialActivity = await owner.query(
-          "SELECT question_viewed_count,answer_submission_count FROM cadas.package_trial_access WHERE package_version_id=$1 AND reviewer_user_id=$2",
+          "SELECT question_viewed_count,answer_submission_count,artifact_sha256 FROM cadas.package_trial_access WHERE package_version_id=$1 AND reviewer_user_id=$2",
           [ids.trialVersionId, ids.teacher],
         );
         assert(Number(teacherTrialActivity.rows[0]?.question_viewed_count) >= 1
           && Number(teacherTrialActivity.rows[0]?.answer_submission_count) >= 1,
-          "teacher trial bridge records question viewed and answer submitted activity");
+          "teacher trial bridge records question viewed and answer submitted activity; responses=" + JSON.stringify(activityResponses)
+            + "; db=" + JSON.stringify(teacherTrialActivity.rows[0] ?? null));
         await page.getByRole("button", { name: "Tutup", exact: true }).click();
       }
       if (item.label === "guardian") {
