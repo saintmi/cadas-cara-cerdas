@@ -334,7 +334,15 @@ async function runBrowserRoleJourneys() {
       await bridgePage.locator(".dashboard-title").waitFor();
       const bridgeAssignmentRow = bridgePage.locator("article.data-row").filter({ hasText: "CI G05 Bridge Assignment" });
       await bridgeAssignmentRow.getByRole("button", { name: "Mulai / lanjutkan" }).click();
-      await bridgePage.locator('iframe.learning-frame[src*="/ci-registered-material.html"]').waitFor();
+      await bridgePage.locator(".learning-player").waitFor().catch(() => undefined);
+      const bridgeIframeLocator = bridgePage.locator("iframe.learning-frame");
+      await bridgeIframeLocator.waitFor({ state: "attached", timeout: 15_000 });
+      await bridgePage.waitForFunction(() => {
+        const browserWindow = globalThis as any;
+        const frame = browserWindow.document?.querySelector("iframe.learning-frame");
+        return typeof frame?.src === "string"
+          && new URL(frame.src).pathname.endsWith("/ci-registered-material.html");
+      }, undefined, { timeout: 15_000 });
       let bridgeFrame = bridgePage.frames().find((frame: any) => frame.url().includes("/ci-registered-material.html"));
       assert(!!bridgeFrame, "G05 retained O1 loads inside the real App learning iframe");
       await bridgeFrame!.waitForLoadState("domcontentloaded");
