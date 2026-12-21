@@ -2501,3 +2501,14 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - Next required integration gate: new retained artifact -> exact fixture sync -> App CI 4/4 -> O1/O2/O3 registration/launch -> browser iframe/checkpoint bridge -> teacher review. Production migration 0022 and deployment remain owner-gated and untouched.
 
 **Status:** App consumes canonical manifest metadata without mutating source HTML; new artifact fixture sync PENDING; exact-head App CI PENDING; full browser/player bridge and O2/O3 lifecycle OPEN; academic review/trials and Full Release OPEN.
+
+
+## 10.83 — Negative tamper test moved to the real package-registration endpoint (2026-12-21)
+
+- Extended `scripts/ci-http-api-smoke.ts` with a second controlled content URL that serves the retained O1 HTML with one byte altered while the request still declares the original provenance SHA-256.
+- The smoke now calls the real `POST /api/packages` registration endpoint against the tampered URL first and requires HTTP 422 `uploaded_html_hash_mismatch`; it then queries the disposable database to prove no package row was created.
+- Only after that negative assertion does the smoke register the original byte-identical O1 artifact. This replaces the weaker in-memory-only tamper check and tests the actual registration boundary.
+- This code change is committed on the App execution branch. It has not yet been exercised by exact-head CI. The preceding App run #1034 still failed on missing canonical manifest; the Video compiler fix and fresh artifact are required before the positive registration branch can pass.
+- No production object storage, production database, migration, or deployment was touched.
+
+**Status:** endpoint-level negative tamper scenario implemented; exact-head CI PENDING; fresh Video retained bundle and App fixture sync PENDING; positive O1 registration and complete lifecycle PENDING.
