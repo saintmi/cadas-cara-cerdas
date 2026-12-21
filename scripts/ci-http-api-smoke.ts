@@ -210,6 +210,7 @@ async function runBrowserRoleJourneys() {
   const origin = "http://127.0.0.1:4173";
   const errors: string[] = [];
   let simulateOffline = false;
+  let bridgeSessionForTrace = "";
   try {
     let ready = false;
     for (let i = 0; i < 80; i++) {
@@ -227,6 +228,12 @@ async function runBrowserRoleJourneys() {
       await page.route("**/api/**", async (route: any) => {
         const request = route.request();
         const incoming = new URL(request.url());
+        if (bridgeSessionForTrace && incoming.pathname === "/api/learning/checkpoint" && request.method() === "POST") {
+          const checkpointBody = request.postDataJSON() as any;
+          if (checkpointBody?.sessionId === bridgeSessionForTrace) {
+            console.log("G05_IFRAME_CHECKPOINT_TRACE", JSON.stringify(checkpointBody.drafts));
+          }
+        }
         if (simulateOffline && incoming.pathname.startsWith("/api/learning/")) { await route.abort("failed"); return; }
         const requestHeaders = request.headers();
         const upstream = await fetch(`${baseUrl}${incoming.pathname}${incoming.search}`, {
@@ -335,6 +342,7 @@ async function runBrowserRoleJourneys() {
       );
       assert(bridgeSessionRow.rowCount === 1, "App creates the G05 bridge learning session");
       const bridgeSessionId = bridgeSessionRow.rows[0].id as string;
+      bridgeSessionForTrace = bridgeSessionId;
       await bridgePage.waitForFunction(async (id: string) => {
         const response = await fetch("/api/learning/session?sessionId=" + encodeURIComponent(id));
         const body = await response.json() as any;
@@ -354,8 +362,12 @@ async function runBrowserRoleJourneys() {
         const body = await response.json() as any;
         return { status: response.status, drafts: body.session?.resume_state?.drafts ?? null };
       }, bridgeSessionId);
+      const dbStateAfterDashboardReload = await owner.query(
+        "SELECT client_resume_state FROM cadas.learning_sessions WHERE id=$1",
+        [bridgeSessionId],
+      );
       assert(stateAfterDashboardReload.drafts?.QREG1?.text === "Jawaban terbimbing tersimpan dari iframe.",
-        "G05 checkpoint remains authoritative after returning to dashboard/reloading parent: " + JSON.stringify(stateAfterDashboardReload));
+        "G05 checkpoint remains authoritative after returning to dashboard/reloading parent: api=" + JSON.stringify(stateAfterDashboardReload) + "; db=" + JSON.stringify(dbStateAfterDashboardReload.rows[0]?.client_resume_state));
       const resumedRow = bridgePage.locator("article.data-row").filter({ hasText: "CI G05 Bridge Assignment" });
       await resumedRow.getByRole("button", { name: "Mulai / lanjutkan" }).click();
       await bridgePage.locator("iframe.learning-frame").waitFor();
