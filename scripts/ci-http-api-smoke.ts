@@ -340,6 +340,13 @@ async function runBrowserRoleJourneys() {
         const body = await response.json() as any;
         return response.ok && body.session?.resume_state?.drafts?.QREG1?.text === "Jawaban terbimbing tersimpan dari iframe.";
       }, bridgeSessionId, { timeout: 10_000 });
+      let pendingOutbox: string | null = "pending";
+      for (let attempt = 0; attempt < 50; attempt++) {
+        pendingOutbox = await bridgePage.evaluate((id: string) => localStorage.getItem("cadas:learning-outbox:" + id), bridgeSessionId);
+        if (pendingOutbox === null) break;
+        await delay(100);
+      }
+      assert(pendingOutbox === null, "G05 checkpoint outbox is fully drained before parent reload: " + String(pendingOutbox));
       await bridgePage.reload({ waitUntil: "domcontentloaded" });
       await bridgePage.locator(".dashboard-title").waitFor();
       const stateAfterDashboardReload = await bridgePage.evaluate(async (id: string) => {
