@@ -339,7 +339,9 @@ async function runBrowserRoleJourneys() {
       await bridgePage.locator("iframe.learning-frame").waitFor();
       bridgeFrame = bridgePage.frames().find((frame: any) => frame.url().includes("/ci-registered-material.html"));
       assert(!!bridgeFrame, "G05 O1 reload resumes in the real App learning iframe");
-      await bridgeFrame!.locator('textarea[name="guided"]').waitFor();
+      await bridgeFrame!.waitForFunction(() =>
+        (document.querySelector('textarea[name="guided"]') as HTMLTextAreaElement | null)?.value === "Jawaban terbimbing tersimpan dari iframe.",
+      );
       const restoredGuided = await bridgeFrame!.locator('textarea[name="guided"]').inputValue();
       assert(restoredGuided === "Jawaban terbimbing tersimpan dari iframe.", "G05 O1 restores the authoritative QREG1 draft after reload");
       await bridgeFrame!.locator('textarea[name="independent"]').fill("Jawaban mandiri untuk review guru.");
