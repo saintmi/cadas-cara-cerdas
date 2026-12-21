@@ -530,7 +530,9 @@ async function runBrowserRoleJourneys() {
             }
           });
         });
-        await trialFrame!.locator('textarea[name="guided"]').focus();
+        await trialFrame!.locator('textarea[name="guided"]').click();
+        await page.waitForFunction(() => ((globalThis as any).__trialMessageTrace ?? []).some((item: any) => item.type === "CADAS_EVENT" && item.eventType === "question.viewed"), undefined, { timeout: 3000 })
+          .catch(() => undefined);
         await trialFrame!.locator('textarea[name="guided"]').fill("Uji trial guru: jawaban terbimbing.");
         await trialFrame!.getByRole("button", { name: "Kirim jawaban untuk review guru" }).click();
         await page.waitForFunction(() => ((globalThis as any).__trialMessageTrace ?? []).some((item: any) => item.type === "CADAS_SUBMISSION"), undefined, { timeout: 3000 }).catch(() => undefined);
