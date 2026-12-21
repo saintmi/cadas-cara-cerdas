@@ -487,11 +487,20 @@ try {
       },
     });
     try {
-      if (incoming.method === "GET" && ["/ci-registered-material.html", "/ci-registered-material-tampered.html"].includes(incoming.url?.split("?")[0] ?? "")) {
+      const requestedPath = incoming.url?.split("?")[0] ?? "";
+      const additionalSessionMatch = /^\\/ci-registered-material-(M01-C1-O[23])\\.html$/.exec(requestedPath);
+      if (incoming.method === "GET" && (
+        requestedPath === "/ci-registered-material.html" ||
+        requestedPath === "/ci-registered-material-tampered.html" ||
+        !!additionalSessionMatch
+      )) {
         outgoing.statusCode = 200;
         outgoing.setHeader("content-type", "text/html; charset=utf-8");
         outgoing.setHeader("cache-control", "no-store");
-        outgoing.end(incoming.url?.split("?")[0] === "/ci-registered-material-tampered.html" ? tamperedG05Fixture : registeredHtmlFixture);
+        const additionalBytes = additionalSessionMatch ? g05SessionBytes.get(additionalSessionMatch[1]) : undefined;
+        outgoing.end(requestedPath === "/ci-registered-material-tampered.html"
+          ? tamperedG05Fixture
+          : additionalBytes ?? registeredHtmlFixture);
         return;
       }
       await dispatchApiRequest(req, res);
