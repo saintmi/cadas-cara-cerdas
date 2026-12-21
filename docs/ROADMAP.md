@@ -2589,3 +2589,14 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - G05 O1 browser bridge and O2/O3 API lifecycle coverage remain implemented but must pass CI before acceptance is closed.
 
 **Status:** byte-identical App fixture transfer verified by corrected SHA-256; provenance restored; bridge-enabled App exact-head CI PENDING; O1 iframe and O2/O3 lifecycle acceptance OPEN until CI green.
+
+
+## 10.90 — O1/O2/O3 HTTP lifecycle green; iframe reload gate tightened (2026-12-21)
+
+- App CI #1071 / run `50752792589`: `learning-http-api`, `learning-intelligence`, and `validate` passed. The HTTP API backtest confirms O1, O2 and O3 each register from their canonical manifest, pass review/approval/publication, create assignment/session, launch with exact content URI/SHA-256, checkpoint/resume, submit an answer, and persist teacher review. It also confirms the real registration endpoint rejects one-byte-tampered O1 bytes without creating a package row.
+- The G05 browser test now creates a disposable published O1 package and assignment, opens the retained HTML in the actual App iframe, checkpoints a response, reloads the parent, reopens the assignment and tests draft restoration, then submits all three long-text answers and checks teacher review visibility.
+- Browser run #1071 reached the reload/resume assertion but the session API returned an empty draft after parent reload. The initial API checkpoint was observed before reload; the test had not yet waited for the browser's local outbox to be fully drained. Added a bounded wait that requires `cadas:learning-outbox:<sessionId>` to be removed before reloading, preventing a pending client request from racing the reload. Exact-head App CI #1072 is queued.
+- The browser journey also asserts the final checkpoint contains QREG1, QREG2 and QREG3 text under canonical question IDs, and that long-text submissions remain in teacher-review status rather than being falsely completed.
+- The source artifact and App fixture SHA-256 values are byte-identical as documented in Section 10.88. No production records, migration, deployment or release were touched.
+
+**Status:** O1/O2/O3 HTTP API lifecycle PASS; real G05 iframe initial checkpoint PASS; reload/resume awaits #1072; final three-question submission and teacher dashboard checks are implemented but not yet CI-confirmed; academic review/trials and Full Release OPEN.
