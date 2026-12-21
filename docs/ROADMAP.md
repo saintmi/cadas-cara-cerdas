@@ -2631,3 +2631,14 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - #1084 is not a valid application regression result because validation failed before the browser journey could run. A new exact-head CI is required for the corrected test.
   
 **Status:** G05 INIT handshake previously observed; checkpoint delivery still unresolved; test trace compile issue corrected; App exact-head CI pending.
+
+
+## 10.88 — G05 O1 checkpoint and submission lifecycle passes; teacher-trial activity remains failing (2026-12-21)
+
+- App CI #1085 / run `50805427916` reached the teacher-trial stage. The G05 O1 iframe sent `CADAS_CHECKPOINT` messages to the parent with QREG1/QREG2/QREG3 drafts. The trace confirmed the final message's `event.source` matched the active iframe and its session ID matched the real learning session.
+- The same browser run progressed past the previous dashboard-reload assertion. This demonstrates that O1 checkpoint persistence, parent reload, resume, and the student submission flow now pass through the point where the test starts teacher trial. The browser job then failed at the teacher trial notice: it timed out waiting for `Percobaan menjawab tercatat.`.
+- Added a second diagnostic trace to the teacher trial journey. It records `CADAS_EVENT` and `CADAS_SUBMISSION` messages, their origin, and whether the source matches the trial iframe, before asserting the expected trial activity notice.
+- This is a separate trial-dashboard message/activity issue, not the O1 learning-session checkpoint issue. The next run will distinguish whether the trial iframe emits submission messages and whether the parent accepts them. Do not weaken origin/source checks.
+- App CI #1086 was concurrently running against the preceding trace commit; its result must not be conflated with the latest test commit. A new exact-head run is pending after the teacher-trial trace addition.
+  
+**Status:** G05 O1 parent handshake, checkpoint persistence, reload/resume and student submission PASS through App CI #1085; teacher trial activity/notice OPEN; O2/O3 full lifecycle OPEN; production competency mapping and academic trials remain OPEN.
