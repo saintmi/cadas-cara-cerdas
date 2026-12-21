@@ -2642,3 +2642,15 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - App CI #1086 was concurrently running against the preceding trace commit; its result must not be conflated with the latest test commit. A new exact-head run is pending after the teacher-trial trace addition.
   
 **Status:** G05 O1 parent handshake, checkpoint persistence, reload/resume and student submission PASS through App CI #1085; teacher trial activity/notice OPEN; O2/O3 full lifecycle OPEN; production competency mapping and academic trials remain OPEN.
+
+
+## 10.89 — Teacher dashboard selector disambiguation (2026-12-22)
+
+- Exact-head App CI run #1089 / `50805846200` on head `ee7c37e543b8e4df3fcb3bafc146a5a8901329a8` completed with 3/4 PASS: `validate`, `learning-http-api` and `learning-intelligence` passed; `learning-browser-e2e` failed in the teacher trial dashboard assertion.
+- The retained G05 iframe emitted checkpoint messages for the target session with QREG1, QREG2 and QREG3; the browser log confirms `isTargetSession:true`. Earlier assertions for checkpoint persistence, reload/resume and student submission therefore passed again.
+- Failure was a Playwright strict-mode selector issue: non-exact text `CI G05 Bridge Assignment` matched the assignment heading plus three QREG review summaries (four elements). No application API, persistence, origin or source validation failure was observed at this assertion.
+- Corrected the browser smoke to select the exact semantic heading `getByRole("heading", { name: "CI G05 Bridge Assignment", exact: true })`, and made the trial dashboard heading assertion exact as well.
+- Fix committed as `db8f7fb2a2ada0905108526e57f3634977f967dc`. Exact-head CI must be observed on this commit before recording the browser path green. Do not infer teacher trial activity recording from the selector correction; the later event/submission assertion still needs to execute.
+- Video Production remains green on the bridge-enabled candidate: CI #2258 / run `50753835290`, 7/7 PASS on `c73c56c9a5c270e9845d7908f23fa32a95028a5e`. Latest retained artifact/source identities and hashes are recorded in production Section 24.97–24.98.
+
+**Status:** App selector correction committed; exact-head App CI PENDING; Video CI 7/7 PASS; production competency identity, teacher activity acknowledgement, full App O1–O3 lifecycle, academic approval, two-teacher/two-student trial, migration 0022 and production deployment remain OPEN/owner-gated.
