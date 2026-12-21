@@ -2720,3 +2720,14 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - The API result now supplies positive evidence for O1/O2/O3 lifecycle at HTTP handler level. Real cross-origin iframe/dashboard browser acceptance remains pending.
 
 **Status:** App HTTP API O1/O2/O3 same-artifact lifecycle PASS on #1097; App browser test harness cross-origin diagnostic repaired and awaiting exact-head CI; Video Production 7/7 PASS; academic review, production competency resolution, human trial quorum, migration 0022 and production deployment remain OPEN/owner-gated.
+
+
+## 10.96 — Teacher trial iframe readiness wait follows actual DOM lifecycle (2026-12-22)
+
+- App CI #1098 / run `50866519177` passed HTTP API and learning intelligence; browser E2E failed because it waited for `iframe.learning-frame[src*="/ci-registered-material.html"]` to become visible before the React candidate-open transition had attached the iframe. It timed out at the locator wait, not inside the retained HTML bridge.
+- Updated the browser test to wait for the trial-player panel, then for the iframe element to be attached, then for its resolved URL pathname to match the registered HTML. The next lookup uses the fully loaded Playwright frame. This removes a race between the click handler's asynchronous open API and the DOM render; it does not bypass the API or sandbox.
+- Fix committed as `372653d2aca57ce02dde2be6cc3b9b1171d75d08`; exact-head CI required.
+- App CI #1099 / run `50866553602` remains failed on an earlier branch head; its browser failure was at the O1 iframe-load assertion, while HTTP API needs separate log classification. Do not combine results from runs on different SHAs.
+- Video Production PR #100 remains exact-head 7/7 PASS on run `50805006728`.
+
+**Status:** O2/O3 HTTP lifecycle had passed on run #1097; teacher dashboard iframe readiness wait corrected; App browser + activity path pending exact-head confirmation; competency mapping, academic approval/trial quorum, migration 0022 and deployment remain OPEN/owner-gated.
