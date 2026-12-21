@@ -2344,3 +2344,15 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 **Next:** validate this fixture isolation on exact-head CI. If green, add the altered-hash rejection to the real HTTP flow and verify the browser iframe receives the same registered URI/hash. Then retain the lifecycle trace as CI evidence.
 
 **Status:** registration and package publication path implemented; test fixture isolation corrected; CI proof pending; full integration gate OPEN.
+
+
+## 10.69 — Same-artifact registration-to-review lifecycle CI closure (2026-12-21)
+
+- Exact implementation run #1012 / `50727341368` on commit `faf70555b64760ecd7d5651d8c7c067ebba5a70f` completed **4/4 PASS**: `learning-http-api`, `learning-browser-e2e`, `learning-intelligence`, and `validate`.
+- Exact latest-roadmap run #1013 / `50727370755` on commit `29fb4c2b766159875543ee3cb27f432bacb73c03` also completed **4/4 PASS**.
+- The HTTP API job output explicitly reports: `SAME-ARTIFACT HTML LIFECYCLE PASS` — controlled content read-back, real registration handler, review/approval/publish transitions, assignment, student launch, checkpoint/resume, submission and teacher review. The same stored SHA-256 remains authoritative after review.
+- The fixture uses a dedicated disposable competency to avoid cross-scenario student-progress state interference. No RLS grants were widened.
+- This closes the prior P0 registration-to-review integration gap at the HTTP/API layer. A further browser test that launches this newly registered artifact in the iframe and explicitly checks the iframe source/hash is still a valuable strengthening, but is not a blocker to the proven API lifecycle scenario.
+- Production migration 0022 and production deployment remain STOP pending explicit owner authorization, backup and post-migration verification. No production DB mutation or deployment occurred.
+
+**Status:** same-artifact API lifecycle PASS; latest App roadmap CI #1013 4/4 PASS; PR #20 OPEN / UNMERGED; browser same-artifact extension and production migration/deployment gates remain open.
