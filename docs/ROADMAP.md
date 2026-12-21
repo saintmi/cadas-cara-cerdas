@@ -2332,3 +2332,15 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - Implementation commit: `12d7c61635be3dd727b742eea1452b6f96bb376d`. Exact-head CI is pending. Do not mark the end-to-end integration closed until this corrected workflow passes.
 
 **Status:** real registration and package review/publish transitions are now represented in the test; complete same-artifact lifecycle CI proof pending; production migration/deployment STOP.
+
+
+## 10.68 — Disposable lifecycle fixture isolation after RLS interaction (2026-12-21)
+
+- App CI #1010 / run `50727146462` advanced past real registration, package review/approval/publish, assignment, student launch, checkpoint/resume and submission. It then exposed an interaction in the shared fixture: teacher review for the newly registered package wrote progress for the same competency used by the older follow-up-review scenario, and the later follow-up path hit the existing `student_progress` RLS check.
+- Isolated the registered-artifact scenario with its own disposable competency ID and code. Registration manifest and request now map to that dedicated competency; cleanup removes its progress/mastery references and competency. This prevents unrelated lifecycle scenarios from sharing one student/competency progress row while retaining real RLS enforcement.
+- Fix commit: `faf70555b64760ecd7d5651d8c7c067ebba5a70f`. Exact-head CI is pending. Do not infer that the lifecycle is green from #1010; it failed after the new scenario reached the pre-existing follow-up path.
+- No RLS policy or privilege was broadened. Production data/schema remains untouched.
+
+**Next:** validate this fixture isolation on exact-head CI. If green, add the altered-hash rejection to the real HTTP flow and verify the browser iframe receives the same registered URI/hash. Then retain the lifecycle trace as CI evidence.
+
+**Status:** registration and package publication path implemented; test fixture isolation corrected; CI proof pending; full integration gate OPEN.
