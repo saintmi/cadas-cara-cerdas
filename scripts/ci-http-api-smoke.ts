@@ -48,6 +48,9 @@ const registeredHtmlManifest = {
 const g05FixtureRoot = resolve("scripts/fixtures/g05-m01");
 const g05Provenance = JSON.parse(readFileSync(resolve(g05FixtureRoot, "package-provenance.json"), "utf8"));
 const g05SessionIndex = JSON.parse(readFileSync(resolve(g05FixtureRoot, "session-index.json"), "utf8"));
+const g05SessionIndexBytes = readFileSync(resolve(g05FixtureRoot, "session-index.json"));
+const g05SessionIndexSha256 = createHash("sha256").update(g05SessionIndexBytes).digest("hex");
+assert(g05SessionIndexSha256 === g05Provenance.sessionIndexSha256, "G05 session index hash matches provenance");
 const g05SessionBytes = new Map<string, Buffer>();
 for (const session of g05Provenance.sessions as Array<{ sessionId: string; file: string; contentSha256: string }>) {
   const bytes = readFileSync(resolve(g05FixtureRoot, session.file));
