@@ -480,7 +480,12 @@ async function runBrowserRoleJourneys() {
         await page.locator("article.trial-candidate").filter({ hasText: "CI G05 Bridge Package" }).waitFor();
         const trialCandidate = page.locator("article.trial-candidate").filter({ hasText: "CI G05 Bridge Package" });
         await trialCandidate.getByRole("button", { name: "Buka & uji HTML" }).click();
-        await page.locator('iframe.learning-frame[src*="/ci-registered-material.html"]').waitFor();
+        await page.locator(".trial-player").waitFor();
+        await page.locator("iframe.learning-frame").waitFor({ state: "attached" });
+        await page.waitForFunction(() => {
+          const frame = document.querySelector("iframe.learning-frame") as HTMLIFrameElement | null;
+          return !!frame?.src && new URL(frame.src).pathname.endsWith("/ci-registered-material.html");
+        }, undefined, { timeout: 10_000 });
         const trialFrame = page.frames().find((frame: any) => frame.url().includes("/ci-registered-material.html"));
         assert(!!trialFrame, "teacher trial dashboard opens the bridge-enabled G05 HTML");
         await trialFrame!.waitForLoadState("domcontentloaded");
