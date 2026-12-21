@@ -61,7 +61,6 @@ assert(g05SessionIndex.sessions.length === 3 && g05Provenance.sessions.length ==
 const registeredHtmlFixture = g05SessionBytes.get("M01-C1-O1")!.toString("utf8");
 const registeredHtmlSha256 = createHash("sha256").update(registeredHtmlFixture, "utf8").digest("hex");
 const registeredContentUri = "http://127.0.0.1:3000/ci-registered-material.html";
-const registeredContentUri = "http://127.0.0.1:3000/ci-registered-material.html";
 const users = [
   { key: "admin", role: "super_admin", name: "CI Super Admin", email: `ci-admin-${suffix}@example.test` },
   { key: "teacher", role: "teacher", name: "CI Teacher", email: `ci-teacher-${suffix}@example.test` },
