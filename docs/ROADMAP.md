@@ -2415,3 +2415,13 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - No RLS policy/grant was broadened. No production DB mutation, migration 0022, deployment, merge, academic approval or student release occurred.
 
 **Status:** CI #1019 browser job failure diagnosed; scoped test correction committed for revalidation; exact G05 artifact handoff OPEN; academic/trial/Full Release gates OPEN.
+
+
+## 10.76 — Offline checkpoint assertion cleanup committed (2026-12-21)
+
+- Follow-up cleanup commit `51a81fa5568b39eb5619531ca2d2217a31a88e01` removes the now-unused expected-hash callback argument from the offline browser fixture after Section 10.75's scope correction.
+- The separate registered-artifact lifecycle hash assertions remain intact. This cleanup only keeps the offline outbox replay test focused on its own checkpoint-reconciliation contract.
+- Exact-head CI for commits `148c7ece`, `51a81fa` and the roadmap update has not yet been returned by the workflow-run lookup. Do not claim the correction is validated until a new App CI run completes and the browser job passes.
+- The real G05-M01 retained bundle handoff remains OPEN; no cross-repository download or iframe hash verification has been claimed.
+
+**Status:** test correction committed; CI revalidation pending; actual G05 artifact handoff OPEN; production/release gates unchanged.
