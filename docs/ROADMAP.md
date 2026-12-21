@@ -2741,3 +2741,13 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - The browser job on the prior commit was still running at time of repair; it is not evidence for this new commit. API job from #1101 was also still running and does not establish exact-head green.
 
 **Status:** teacher trial iframe lifecycle wait improved; TypeScript correction committed; App exact-head CI pending; Video Production exact-head 7/7 PASS; O2/O3 API lifecycle pass was observed on #1097 but must be reconfirmed with current head; competency mapping, academic approval/trials, migration 0022 and deployment remain OPEN/owner-gated.
+
+
+## 10.98 — O1 student iframe wait aligned with actual launch DOM lifecycle (2026-12-22)
+
+- App CI #1102 / run `50867201003`: HTTP API and learning intelligence passed; browser E2E failed before the retained O1 iframe interaction. The log shows a 10-second timeout waiting for the iframe selector using Playwright's default visible state. The App's assignment launch path conditionally renders the iframe; the previous selector coupled DOM attachment and visibility.
+- Updated the O1 student smoke to wait for the player container, then wait for the iframe in `attached` state, then wait for its resolved URL pathname to match the registered O1 HTML. This mirrors the corrected teacher trial wait and retains the exact registered URI/frame assertion.
+- Change committed as `5d1c2dad9b2c6b1d8eaa9245779b85adf27f1cad`; exact-head CI pending.
+- The previous run's O1 checkpoint API test had passed up to the iframe-loading assertion; this fix targets browser harness synchronization only. Do not yet mark O1 iframe/resume or teacher activity path PASS.
+
+**Status:** O2/O3 API lifecycle PASS observed #1102; O1 student iframe launch wait repaired; App browser acceptance pending exact-head; Video Production 7/7 PASS; production competency resolution, academic review/trial quorum, migration 0022 and deployment remain OPEN/owner-gated.
