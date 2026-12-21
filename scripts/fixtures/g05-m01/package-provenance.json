@@ -7,7 +7,7 @@
   "contractPath": "production/chapters/mathematics/sd/g05-m01/student-html-contract.json",
   "contractSha256": "d8be83fcc3abee7f4b0733b8e4530e566c18e2fde35d1e38efd9197ad2d5bfde",
   "sessionIndexPath": "session-index.json",
-  "sessionIndexSha256": "7f9069ac6c140f9e4f113ee2027a64d8daa91290b8f9e3c31bab972fb66b20a6",
+  "sessionIndexSha256": "f870eaa51df272e69d1d8d36fc44c1876de16bd0b9f0d04c05d6c622a82d264c",
   "sessionCount": 3,
   "sourceArtifact": {
     "repository": "saintmi/cadas-video-production",
@@ -25,17 +25,17 @@
     {
       "sessionId": "M01-C1-O1",
       "file": "sessions/M01-C1-O1.html",
-      "contentSha256": "ad9d0530f732d142fc297fceca9120a5c5365c94e9e3703bb43316decf3372c5"
+      "contentSha256": "b5de4eefe4a0671a518f3b1edee994ea9d7d718516fe2d10274632750150d880"
     },
     {
       "sessionId": "M01-C1-O2",
       "file": "sessions/M01-C1-O2.html",
-      "contentSha256": "1ed8183b875d4263d19a8c063aa38b7278ec67379ea063f5dab6d26aaf076497"
+      "contentSha256": "16fa7d601a7ff61ff649afff3b7f57cb214f6aa5838a1f2ad61ec093be50f4e0"
     },
     {
       "sessionId": "M01-C1-O3",
       "file": "sessions/M01-C1-O3.html",
-      "contentSha256": "27d45e7f101159eed0d2010b3d4cee3a7e8ed6a77046f469ed612e5d267032c4"
+      "contentSha256": "734a3e9587f0d21e5c097c7adc524b8038602791c77aa1c84aab40eb8b6f2d58"
     }
   ]
 }
