@@ -2512,3 +2512,21 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - No production object storage, production database, migration, or deployment was touched.
 
 **Status:** endpoint-level negative tamper scenario implemented; exact-head CI PENDING; fresh Video retained bundle and App fixture sync PENDING; positive O1 registration and complete lifecycle PENDING.
+
+
+## 10.84 — Fresh G05 bundle synchronized and all artifact hashes independently verified (2026-12-21)
+
+- Video Production exact-head CI #2246 / run `50741885757` passed **7/7** on compiler changes and produced retained artifact `17413330238`.
+- App fixture files under `scripts/fixtures/g05-m01/` were replaced from that exact artifact: provenance, session index and HTML O1/O2/O3. Independently recomputed SHA-256 values from the App branch content match the artifact provenance:
+  - O1 `032d770cfaf28a01b364192c3488f5f2d60bdd14c9828b7edcde92bc87e3f1da`
+  - O2 `bf6740675bc2ff167b53a4fda1000f126b80f5a3025c23c0727f10fb45790402`
+  - O3 `c9955117c3225edb59a6c369df0605be8f724e15d225246c8e2fb9f5b383007e`
+  - session index `7d22b6df196d5e3a6512078b6169d56776ce314ef4dbfd7d201533fa27b10257`
+- App smoke extracts canonical package metadata from the exact O1 HTML bytes and registers using the embedded packageCode/version/packageType and competency code. The App does not inject or rewrite the manifest, preserving the exact HTML hash.
+- Added a true negative registration scenario: a controlled content endpoint serves a one-byte-mutated O1 while the registration request declares the original SHA-256. The real API must return HTTP 422 `uploaded_html_hash_mismatch` and leave no package row before the byte-identical original is registered.
+- These latest App source/fixture changes are committed, but exact-head App CI has not yet run/been observed. Earlier App run #1034 failed at the previous no-manifest artifact; that failure is superseded by the new artifact and code, but the new code must not be marked PASS before CI.
+- Production curriculum mapping remains a separate gate: the draft uses candidate code `MAT-G05-M01-NUMBER-OPERATIONS`; disposable CI seeds a competency with this code. Confirm the canonical production competency record/ID before any real package registration.
+- Current HTML still does not implement the iframe parent-message bridge. The API lifecycle smoke proves launch/hash identity and checkpoint/resume through API calls, not in-page textarea autosave. O2/O3 are hash-bound in the bundle but still need individual registration/assignment/launch coverage.
+- No production migration 0022, production Blob write, deployment, student assignment or public release was performed.
+
+**Status:** cross-repo artifact byte sync PASS; Video CI 7/7 PASS; App exact-head CI PENDING; API-level tamper rejection code implemented but unverified by CI; production competency mapping PENDING; browser iframe bridge and O2/O3 lifecycle OPEN; academic review/trials and Full Release OPEN.
