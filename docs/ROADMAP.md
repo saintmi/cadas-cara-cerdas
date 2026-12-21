@@ -2283,3 +2283,16 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - This is not yet the complete upload/read-back → real registration handler → assignment → launch → save/resume/submission → teacher review lifecycle. Existing package/version setup remains directly seeded in disposable PostgreSQL.
 - Next implementation must call the real registration route against a controlled disposable content origin and assert that the returned package-version ID and hash are the ones used by assignment and student session. Then extend the existing teacher review fixture without exposing rubric keys in student responses.
 - PR #20 remains open/unmerged. Production migration 0022 and deployment remain STOP; no production DB mutation occurred.
+
+
+## 10.64 — Exact-head CI rerun and registration integration boundary (2026-12-21)
+
+- Rechecked PR #20 head `850821086a547858a2f7c5228b1729eaf5b5ba2d`: PR remains OPEN / UNMERGED, base `main`, mergeable state `clean`.
+- Exact-head App CI #1003 / run `50720275753` completed **4/4 PASS**: `validate`, `learning-intelligence`, `learning-http-api`, and `learning-browser-e2e`.
+- The exact-byte browser fixture remains useful evidence: SHA-256 is derived from the student HTML bytes served to the iframe, and the session API is checked for the same URI/hash during checkpoint reconciliation.
+- The separate real package registration handler test verifies hash and canonical manifest acceptance/rejection, but uses controlled mocks for object fetch, auth and database. The HTTP/browser smoke still seeds package/version rows directly. Therefore the single end-to-end immutable artifact lifecycle (controlled upload/read-back → real registration → returned version assignment → launch → resume/submission → teacher review) is **still OPEN**; do not describe the current tests as proving that entire journey.
+- Production migration 0022 remains unapplied and production deployment remains STOP pending explicit owner authorization, verified backup and post-migration checks. No production DB mutation or deployment was performed in this session.
+
+**Next App gate:** extend disposable integration infrastructure to run the actual registration handler against a controlled content origin and disposable PostgreSQL, then use the returned package-version ID in the existing assignment/browser/teacher-review scenario. Preserve negative hash-mismatch and student-safe payload assertions.
+
+**Status:** exact-head CI #1003 4/4 PASS; PR #20 OPEN; full registration-to-review same-artifact integration OPEN; production migration/deployment STOP.
