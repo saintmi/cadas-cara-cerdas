@@ -2478,3 +2478,14 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - Tindak lanjut: tunggu/poll exact-head CI; bila lolos, lanjutkan browser iframe + checkpoint bridge dan coverage registration/launch O2/O3. Bila gagal, ambil log job terbaru dan perbaiki akar masalahnya.
 
 **Status:** compile blocker duplikasi deklarasi diperbaiki; CI revalidation PENDING; bukti runtime G05 App handoff PENDING; bridge iframe/player dan lifecycle O2/O3 OPEN; akademik/trial/Full Release OPEN.
+
+
+## 10.81 — Exact G05 artifact bytes restored; session-index provenance hash added (2026-12-21)
+
+- App CI #1028 / run `50738133119` melewati TypeScript typecheck, tetapi `learning-http-api` dan `learning-browser-e2e` gagal saat memeriksa fixture: byte O1 yang disalin ke App tidak identik dengan artefak retained Video CI; perbedaan yang ditemukan adalah newline akhir yang hilang. Kegagalan ini membuktikan pemeriksaan hash bekerja dan menolak fixture yang berubah.
+- Mengembalikan byte HTML O1/O2/O3 dan `session-index.json` dari retained artifact ZIP yang sebelumnya diunduh dari Video CI #2236 / artifact `17408319160`, menjaga byte asli termasuk newline. Perubahan fixture dikirim dalam commit terpisah pada branch PR #20.
+- Menambahkan assertion SHA-256 untuk `session-index.json` terhadap `package-provenance.json`, selain tiga hash HTML per sesi. Tujuannya agar provenance mengikat seluruh manifest dan bukan hanya file HTML.
+- CI setelah koreksi fixture/provenance belum terkonfirmasi; run #1028 adalah FAIL dan tidak boleh dihitung sebagai validasi lulus. Run terbaru perlu membuktikan seluruh empat job hijau serta hash O1/O2/O3 dan index cocok.
+- Setelah CI hijau, lanjutkan browser iframe + parent bridge untuk checkpoint/resume tanpa mengubah byte HTML, lalu uji O2/O3 secara individual dalam lifecycle registration/launch. G05 tetap draft sampai review akademik dan minimal dua trial guru serta dua trial siswa.
+
+**Status:** duplicate declaration fixed; fixture byte drift identified and corrected from retained artifact; session-index hash assertion added; exact-head CI PENDING; browser bridge/O2-O3 lifecycle OPEN; academic/trial/Full Release OPEN.
