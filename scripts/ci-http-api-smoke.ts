@@ -606,15 +606,36 @@ try {
     action: "submit_for_review",
   });
   assert(submittedForReview.status === 200, `registered package enters review: ${submittedForReview.status} ${JSON.stringify(submittedForReview.data)}`);
+  for (let attempt = 0; attempt < 30; attempt++) {
+    const state = await owner.query("SELECT publication_status FROM cadas.package_versions WHERE id=$1", [ids.registeredVersionId]);
+    if (state.rows[0]?.publication_status === "review") break;
+    await delay(50);
+  }
+  const registeredReviewState = await owner.query("SELECT publication_status FROM cadas.package_versions WHERE id=$1", [ids.registeredVersionId]);
+  assert(registeredReviewState.rows[0]?.publication_status === "review", "registered package review transition is durable before approval");
   const approved = await api("/api/packages/review", cookies.admin, {
     packageVersionId: ids.registeredVersionId,
     action: "approve",
   });
   assert(approved.status === 200, `super-admin approves the disposable registered package: ${approved.status} ${JSON.stringify(approved.data)}`);
+  for (let attempt = 0; attempt < 30; attempt++) {
+    const state = await owner.query("SELECT publication_status FROM cadas.package_versions WHERE id=$1", [ids.registeredVersionId]);
+    if (state.rows[0]?.publication_status === "approved") break;
+    await delay(50);
+  }
+  const registeredApprovedState = await owner.query("SELECT publication_status FROM cadas.package_versions WHERE id=$1", [ids.registeredVersionId]);
+  assert(registeredApprovedState.rows[0]?.publication_status === "approved", "registered package approval transition is durable before publication");
   const published = await api("/api/packages/publish", cookies.admin, {
     packageVersionId: ids.registeredVersionId,
   });
   assert(published.status === 200, `approved registered package is published through the real API: ${published.status} ${JSON.stringify(published.data)}`);
+  for (let attempt = 0; attempt < 30; attempt++) {
+    const state = await owner.query("SELECT publication_status FROM cadas.package_versions WHERE id=$1", [ids.registeredVersionId]);
+    if (state.rows[0]?.publication_status === "published") break;
+    await delay(50);
+  }
+  const registeredPublishedState = await owner.query("SELECT publication_status FROM cadas.package_versions WHERE id=$1", [ids.registeredVersionId]);
+  assert(registeredPublishedState.rows[0]?.publication_status === "published", "registered package publication transition is durable before assignment");
   const registeredVersion = await owner.query(
     "SELECT content_uri,content_sha256,manifest FROM cadas.package_versions WHERE id=$1",
     [ids.registeredVersionId],
@@ -716,6 +737,13 @@ try {
     assert(approvedState.rows[0]?.publication_status === "approved", `${sessionEntry.sessionId} approval transition is durable before publication`);
     const publish = await api("/api/packages/publish", cookies.admin, { packageVersionId: versionId });
     assert(publish.status === 200, `${sessionEntry.sessionId} is published`);
+    for (let attempt = 0; attempt < 30; attempt++) {
+      const state = await owner.query("SELECT publication_status FROM cadas.package_versions WHERE id=$1", [versionId]);
+      if (state.rows[0]?.publication_status === "published") break;
+      await delay(50);
+    }
+    const publishedState = await owner.query("SELECT publication_status FROM cadas.package_versions WHERE id=$1", [versionId]);
+    assert(publishedState.rows[0]?.publication_status === "published", `${sessionEntry.sessionId} publication is durable before assignment`);
     const assignmentId = randomUUID();
     extraFixtureAssignmentIds.push(assignmentId);
     await owner.query(
