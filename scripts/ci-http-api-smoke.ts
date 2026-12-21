@@ -332,9 +332,10 @@ async function runBrowserRoleJourneys() {
       await bridgePage.locator(".dashboard-title").waitFor();
       const bridgeAssignmentRow = bridgePage.locator("article.data-row").filter({ hasText: "CI G05 Bridge Assignment" });
       await bridgeAssignmentRow.getByRole("button", { name: "Mulai / lanjutkan" }).click();
-      await bridgePage.locator("iframe.learning-frame").waitFor();
+      await bridgePage.locator('iframe.learning-frame[src*="/ci-registered-material.html"]').waitFor();
       let bridgeFrame = bridgePage.frames().find((frame: any) => frame.url().includes("/ci-registered-material.html"));
       assert(!!bridgeFrame, "G05 retained O1 loads inside the real App learning iframe");
+      await bridgeFrame!.waitForLoadState("domcontentloaded");
       await bridgeFrame!.locator('textarea[name="guided"]').fill("Jawaban terbimbing tersimpan dari iframe.");
       const bridgeSessionRow = await owner.query(
         "SELECT id FROM cadas.learning_sessions WHERE assignment_id=$1 AND student_user_id=$2",
@@ -370,9 +371,10 @@ async function runBrowserRoleJourneys() {
         "G05 checkpoint remains authoritative after returning to dashboard/reloading parent: api=" + JSON.stringify(stateAfterDashboardReload) + "; db=" + JSON.stringify(dbStateAfterDashboardReload.rows[0]?.client_resume_state));
       const resumedRow = bridgePage.locator("article.data-row").filter({ hasText: "CI G05 Bridge Assignment" });
       await resumedRow.getByRole("button", { name: "Mulai / lanjutkan" }).click();
-      await bridgePage.locator("iframe.learning-frame").waitFor();
+      await bridgePage.locator('iframe.learning-frame[src*="/ci-registered-material.html"]').waitFor();
       bridgeFrame = bridgePage.frames().find((frame: any) => frame.url().includes("/ci-registered-material.html"));
       assert(!!bridgeFrame, "G05 O1 reload resumes in the real App learning iframe");
+      await bridgeFrame!.waitForLoadState("domcontentloaded");
       let restoredGuided = "";
       for (let attempt = 0; attempt < 50; attempt++) {
         restoredGuided = await bridgeFrame!.locator('textarea[name="guided"]').inputValue();
