@@ -21,7 +21,7 @@ const ids = {
   admin: randomUUID(), teacher: randomUUID(), student: randomUUID(), guardian: randomUUID(), academic: randomUUID(),
   subject: randomUUID(), level: "", program: randomUUID(), classId: randomUUID(), competency: randomUUID(),
   packageId: randomUUID(), versionId: randomUUID(), draftVersionId: randomUUID(), assignment: randomUUID(), assignmentConcurrent: randomUUID(), assignmentDraft: randomUUID(),
-  registeredPackageId: "", registeredVersionId: "", registeredAssignment: randomUUID(),
+  registeredPackageId: "", registeredVersionId: "", registeredAssignment: randomUUID(), registeredCompetencyId: randomUUID(),
 };
 const studentHtmlFixture = [
   "<!doctype html>",
@@ -37,7 +37,7 @@ const registeredHtmlManifest = {
   packageCode: registeredPackageCode,
   version: "1.0.0",
   packageType: "core_learning",
-  competencies: [`CI-HTTP-COMP-${suffix}`],
+  competencies: [`CI-REGISTERED-COMP-${suffix}`],
   questions: [{
     id: "QREG1",
     responseType: "long_text",
@@ -351,12 +351,12 @@ async function cleanup() {
     // The fixture competency is unique to this run. Remove every mastery decision
     // that references it, not only rows keyed by the expected student, so a
     // stale/trigger-created decision cannot leave the competency FK behind.
-    await client.query("DELETE FROM cadas.mastery_decisions WHERE competency_id=$1 OR student_user_id=$2", [ids.competency, ids.student]);
-    const remainingMasteryReferences = await client.query("SELECT count(*)::int AS count FROM cadas.mastery_decisions WHERE competency_id=$1", [ids.competency]);
+    await client.query("DELETE FROM cadas.mastery_decisions WHERE competency_id=ANY($1::uuid[]) OR student_user_id=$2", [[ids.competency, ids.registeredCompetencyId], ids.student]);
+    const remainingMasteryReferences = await client.query("SELECT count(*)::int AS count FROM cadas.mastery_decisions WHERE competency_id=ANY($1::uuid[])", [[ids.competency, ids.registeredCompetencyId]]);
     if (remainingMasteryReferences.rows[0]?.count !== 0) {
       throw new Error("CI fixture cleanup left mastery_decisions referencing its unique competency.");
     }
-    await client.query("DELETE FROM cadas.competencies WHERE id=$1", [ids.competency]);
+    await client.query("DELETE FROM cadas.competencies WHERE id=ANY($1::uuid[])", [[ids.competency, ids.registeredCompetencyId]]);
     await client.query("DELETE FROM cadas.subjects WHERE id=$1", [ids.subject]);
     await client.query("DELETE FROM cadas.programs WHERE id=$1", [ids.program]);
     if (createdAcademicLevel) await client.query("DELETE FROM cadas.academic_levels WHERE id=$1", [ids.level]);
@@ -447,6 +447,10 @@ try {
   // Same-artifact integration: controlled content origin -> real package registration
   // handler -> registered version -> assignment -> student launch/checkpoint/submission
   // -> teacher review. All records and identities are disposable CI fixtures.
+  await owner.query(
+    "INSERT INTO cadas.competencies(id,code,subject_id,academic_level_id,name) VALUES($1,$2,$3,$4,'CI Registered Artifact Competency')",
+    [ids.registeredCompetencyId, `CI-REGISTERED-COMP-${suffix}`, ids.subject, ids.level],
+  );
   const registration = await api("/api/packages", cookies.admin, {
     packageCode: registeredPackageCode,
     subjectId: ids.subject,
@@ -456,7 +460,7 @@ try {
     packageType: "core_learning",
     contentUri: registeredContentUri,
     contentSha256: registeredHtmlSha256,
-    competencyIds: [ids.competency],
+    competencyIds: [ids.registeredCompetencyId],
   });
   assert(registration.status === 201, `real package registration handler accepts exact uploaded HTML bytes: ${registration.status} ${JSON.stringify(registration.data)}`);
   ids.registeredPackageId = registration.data.package.id;
