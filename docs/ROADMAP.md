@@ -2382,3 +2382,15 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - This revalidates the same-artifact API lifecycle implementation and browser journey after the preceding roadmap update. PR #20 remains OPEN / UNMERGED; production migration/deployment remains STOP.
 
 **Status:** App CI #1016 4/4 PASS; same-artifact API lifecycle PASS; no production mutation.
+
+
+## 10.73 — Cross-repository finalization gate and exact-artifact handoff plan (2026-12-21)
+
+- Re-polled exact implementation CI evidence: App run #1016 / 50728046460 on commit 0051a82ac3e4cd797014e5f139f6dc56e16c03da is **completed / success (4/4)**. The same-artifact HTTP lifecycle test proves controlled HTML content read-back, real registration, package review/approval/publish, assignment, launch, checkpoint/resume, submission and teacher review.
+- Boundary clarification: the App lifecycle fixture is a controlled synthetic HTML artifact. It is not yet the generated G05-M01 HTML bytes. Therefore the cross-repository Video→App artifact handoff is still OPEN, even though the App lifecycle itself is green.
+- Required next implementation slice is an immutable, retained G05-M01 draft artifact bundle containing O1/O2/O3 HTML, the exact session-index manifest, source revision and SHA-256 values. The App disposable integration must consume those exact bytes, not regenerate or substitute fixture HTML, then assert byte/hash continuity through registration and launch.
+- Add a browser iframe assertion against that same registered package version: iframe source must resolve to the registered content URI; fetched bytes must hash to the package-version SHA-256. Follow with checkpoint/resume/submission/teacher review against the same package ID.
+- Keep the artifact explicitly DRAFT / academic review required. Technical CI does not authorize academic approval, student use, Full Release or publication.
+- Production migration 0022, production DB mutation, Vercel deployment and PR merge remain outside this execution slice and require separate owner authorization.
+
+**Status:** App HTTP lifecycle CI #1016 4/4 PASS; actual G05-M01 artifact handoff and iframe hash assertion OPEN; academic/trial/release gates OPEN; production changes STOP.
