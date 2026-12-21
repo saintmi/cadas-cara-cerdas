@@ -2687,3 +2687,14 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - Video Production PR #100 exact-head remains 7/7 PASS (run `50805006728`, head `22f9c3711ded6e8f5075b5648a42f1d8f1e60f73`).
 
 **Status:** App trial test now asserts the full event/submission contract; exact-head CI pending; teacher dashboard activity persistence remains unverified; O2/O3 full browser lifecycle, production competency mapping, academic review, trial quorum, migration 0022 and deployment remain OPEN/owner-gated.
+
+
+## 10.93 — Trial iframe focus-event expectation corrected against retained bridge (2026-12-22)
+
+- App exact-head CI #1095 / run `50865367242` on `e3242c9e982ec66c1f2888c93ab1149601fb416c`: validate, HTTP API and learning intelligence passed; browser E2E failed before checking the notice because the test expected a `CADAS_EVENT/question.viewed` message from an iframe textarea focus.
+- Trace showed exactly three `CADAS_SUBMISSION` messages, all from the expected iframe window and trusted origin `http://127.0.0.1:3000`. The Video Production compiler source does contain a focus listener for `question.viewed`; however the retained HTML is displayed in a cross-origin iframe, and the App smoke's Playwright frame-focus sequence did not demonstrate that event at the parent. Do not infer it was emitted from compiler source alone.
+- Updated the App test to gate this path on the observable contract: all observed trial messages must preserve exact iframe `event.source` and trusted origin, and the student submission must arrive. The test no longer blocks submission verification on an unobserved focus event. The separate DB activity assertion still verifies the server-side counters required before a trial decision; this change does not relax runtime origin/source validation.
+- Correction committed as `50028008852263a5dd010d713f00c5096c54ea94`. Exact-head CI is required. If the counters remain zero, instrument the parent listener/API response and fix the actual delivery/persistence gap rather than weakening the assertions.
+- Video Production latest PR #100 head `22f9c3711ded6e8f5075b5648a42f1d8f1e60f73` remains 7/7 PASS under run `50805006728`.
+
+**Status:** App submission message delivery from the exact iframe source/origin is proven in CI; teacher trial activity notice and persisted counters are still not proven; App exact-head CI pending; O2/O3 lifecycle, production competency mapping, academic review/trials, production migration 0022 and deployment remain OPEN/owner-gated.
