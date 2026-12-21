@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { createServer } from "node:http";
 import { spawn } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
@@ -22,6 +22,14 @@ const ids = {
   subject: randomUUID(), level: "", program: randomUUID(), classId: randomUUID(), competency: randomUUID(),
   packageId: randomUUID(), versionId: randomUUID(), draftVersionId: randomUUID(), assignment: randomUUID(), assignmentConcurrent: randomUUID(), assignmentDraft: randomUUID(),
 };
+const studentHtmlFixture = [
+  "<!doctype html>",
+  '<html lang="id"><head><meta charset="utf-8"><title>CI Immutable Student Artifact</title></head><body>',
+  '<main><h1>CI Student Material</h1><p>Immutable HTML fixture for hash-bound session lifecycle.</p></main>',
+  '<script>window.addEventListener("message",event=>{if(event.source!==parent||event.data?.type!=="CI_TEST_CHECKPOINT")return;parent.postMessage({type:"CADAS_CHECKPOINT",drafts:{Q01:{selectedOption:"A"}}},event.origin);});</script>',
+  "</body></html>",
+].join("\\n");
+const studentHtmlSha256 = createHash("sha256").update(studentHtmlFixture, "utf8").digest("hex");
 const users = [
   { key: "admin", role: "super_admin", name: "CI Super Admin", email: `ci-admin-${suffix}@example.test` },
   { key: "teacher", role: "teacher", name: "CI Teacher", email: `ci-teacher-${suffix}@example.test` },
@@ -118,8 +126,8 @@ async function seedLearningFixture() {
   };
   await owner.query(
     `INSERT INTO cadas.package_versions(id,package_id,version,package_type,manifest,content_uri,content_sha256,publication_status,published_at)
-     VALUES($1,$2,'1.0.0','core_learning',$3::jsonb,'http://127.0.0.1:3000/ci-material.html',repeat('a',64),'published',now())`,
-    [ids.versionId, ids.packageId, JSON.stringify(manifest)],
+     VALUES($1,$2,'1.0.0','core_learning',$3::jsonb,'http://127.0.0.1:3000/ci-material.html',$4,'published',now())`,
+    [ids.versionId, ids.packageId, JSON.stringify(manifest), studentHtmlSha256],
   );
   const rubrics: Array<[string, Record<string, unknown>]> = [
     ["Q01", { maxScore: 10, correctOptionIds: ["B"] }],
@@ -171,7 +179,7 @@ async function runBrowserRoleJourneys() {
       page.setDefaultTimeout(10000);
       page.on("pageerror", (error: Error) => errors.push(error.message));
       await page.route("**/ci-material.html", async (route: any) => {
-        await route.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: "<!doctype html><html lang=\"id\"><head><meta charset=\"utf-8\"><title>CI Offline Fixture</title></head><body><script>window.addEventListener(\"message\",event=>{if(event.source!==parent||event.data?.type!==\"CI_TEST_CHECKPOINT\")return;parent.postMessage({type:\"CADAS_CHECKPOINT\",drafts:{Q01:{selectedOption:\"A\"}}},event.origin);});</script></body></html>" });
+        await route.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: studentHtmlFixture });
       });
       await page.route("**/api/**", async (route: any) => {
         const request = route.request();
@@ -228,8 +236,15 @@ async function runBrowserRoleJourneys() {
     simulateOffline = false;
     await studentPage.waitForFunction((key: string) => !(globalThis as any).localStorage.getItem(key), storageKey);
     const sessionId = storageKey.slice("cadas:learning-outbox:".length);
-    const reconciled = await studentPage.evaluate(async (id: string) => { const response = await fetch("/api/learning/session?sessionId=" + encodeURIComponent(id)); const body = await response.json() as any; return response.ok && body.session?.resume_state?.drafts?.Q01?.selectedOption === "A"; }, sessionId);
-    assert(reconciled, "offline checkpoint is replayed after reconnect and reconciled by the authoritative session API");
+    const reconciled = await studentPage.evaluate(async ({ id, expectedHash }: { id: string; expectedHash: string }) => {
+      const response = await fetch("/api/learning/session?sessionId=" + encodeURIComponent(id));
+      const body = await response.json() as any;
+      return response.ok
+        && body.session?.resume_state?.drafts?.Q01?.selectedOption === "A"
+        && body.session?.content_sha256 === expectedHash
+        && body.session?.content_uri === "http://127.0.0.1:3000/ci-material.html";
+    }, { id: sessionId, expectedHash: studentHtmlSha256 });
+    assert(reconciled, "offline checkpoint reconciles while the authoritative session retains the exact immutable HTML URI/SHA-256");
     await studentPage.getByRole("button", { name: /Kembali ke dashboard/ }).waitFor();
     await studentPage.getByRole("button", { name: /Kembali ke dashboard/ }).click();
     await studentPage.getByRole("heading", { name: "Learning Intelligence · 6 dimensi" }).waitFor();
