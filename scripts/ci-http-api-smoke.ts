@@ -347,9 +347,22 @@ async function runBrowserRoleJourneys() {
       await bridgePage.locator("iframe.learning-frame").waitFor();
       bridgeFrame = bridgePage.frames().find((frame: any) => frame.url().includes("/ci-registered-material.html"));
       assert(!!bridgeFrame, "G05 O1 reload resumes in the real App learning iframe");
-      await bridgeFrame!.waitForFunction(() =>
+      const restoredInFrame = await bridgeFrame!.waitForFunction(() =>
         (globalThis as any).document?.querySelector('textarea[name="guided"]')?.value === "Jawaban terbimbing tersimpan dari iframe.",
-      );
+      , { timeout: 5_000 }).then(() => true).catch(() => false);
+      if (!restoredInFrame) {
+        const iframeSnapshot = await bridgeFrame!.evaluate(() => ({
+          guided: (globalThis as any).document?.querySelector('textarea[name="guided"]')?.value ?? null,
+          status: (globalThis as any).document?.getElementById("cadas-player-status")?.textContent ?? null,
+          origin: (globalThis as any).location?.origin ?? null,
+        }));
+        const apiSnapshot = await bridgePage.evaluate(async (id: string) => {
+          const response = await fetch("/api/learning/session?sessionId=" + encodeURIComponent(id));
+          const body = await response.json() as any;
+          return { status: response.status, drafts: body.session?.resume_state?.drafts ?? null };
+        }, bridgeSessionId);
+        assert(false, "G05 iframe draft restore timed out; iframe=" + JSON.stringify(iframeSnapshot) + "; api=" + JSON.stringify(apiSnapshot));
+      }
       const restoredGuided = await bridgeFrame!.locator('textarea[name="guided"]').inputValue();
       assert(restoredGuided === "Jawaban terbimbing tersimpan dari iframe.", "G05 O1 restores the authoritative QREG1 draft after reload");
       await bridgeFrame!.locator('textarea[name="independent"]').fill("Jawaban mandiri untuk review guru.");
