@@ -498,8 +498,13 @@ async function runBrowserRoleJourneys() {
         await trialFrame!.locator('textarea[name="guided"]').focus();
         await trialFrame!.locator('textarea[name="guided"]').fill("Uji trial guru: jawaban terbimbing.");
         await trialFrame!.getByRole("button", { name: "Kirim jawaban untuk review guru" }).click();
-        await page.waitForFunction(() => ((globalThis as any).__trialMessageTrace?.some((item: any) => item.type === "CADAS_SUBMISSION")) ?? false, undefined, { timeout: 3000 }).catch(() => undefined);
+        await page.waitForFunction(() => {
+          const trace = (globalThis as any).__trialMessageTrace ?? [];
+          return trace.some((item: any) => item.type === "CADAS_EVENT" && item.eventType === "question.viewed")
+            && trace.some((item: any) => item.type === "CADAS_SUBMISSION");
+        }, undefined, { timeout: 3000 }).catch(() => undefined);
         const trialMessageTrace = await page.evaluate(() => (globalThis as any).__trialMessageTrace ?? []);
+        assert(trialMessageTrace.some((item: any) => item.type === "CADAS_EVENT" && item.eventType === "question.viewed"), "teacher trial iframe emits question.viewed event to parent; trace=" + JSON.stringify(trialMessageTrace));
         assert(trialMessageTrace.some((item: any) => item.type === "CADAS_SUBMISSION"), "teacher trial iframe emits a submission message to parent; trace=" + JSON.stringify(trialMessageTrace));
         await page.getByText("Percobaan menjawab tercatat.", { exact: true }).waitFor();
         const teacherTrialActivity = await owner.query(
