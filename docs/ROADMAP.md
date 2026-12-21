@@ -2793,3 +2793,13 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - Test correction committed as `3e54926cd4105876669c24349f9d46af6f65d43f`; exact-head CI pending.
 
 **Status:** O1 resume browser synchronization now reaches trial dashboard; activity acceptance anchored to HTTP 200 and persisted DB counters; App exact-head CI pending; Video Production exact-head 7/7 PASS; production competency mapping, teacher/student trial quorum, migration 0022 and production deployment remain OPEN/owner-gated.
+
+
+## 10.103 — Activity POST classification and persisted counter diagnostics (2026-12-22)
+
+- App CI #1111 / run `50869518171` on source commit `3e54926cd4105876669c24349f9d46af6f65d43f`: validate, HTTP API and learning intelligence passed; the browser now clears O1 student resume and teacher trial frame launch. It reaches the real message path and passes the prior submission, frame-source and trusted-origin assertions, but the final DB counter assertion fails.
+- Current harness instrumentation captures all `/api/packages/trial` responses but its success assertion previously accepted any 200 response, including the candidate-open call. Updated it to filter the captured request body for `action:"activity"` specifically. The failing assertion now includes both the activity POST request/response body and the persisted `package_trial_access` row (both counters and artifact SHA) so the remaining runtime mismatch can be identified without weakening the DB acceptance criteria.
+- Diagnostic test fix committed as `c9cde28945ee495bc4a6858e7077931633fb2a9f`; exact-head CI pending.
+- This is now the sole App browser blocker identified after the O1 resume selector corrections: the teacher trial parent must persist both `question.viewed` and `answer.submitted` activity on the same candidate/reviewer/hash.
+
+**Status:** App HTTP API O1/O2/O3 lifecycle PASS; O1 browser resume path passes; parent receives submission message from exact trusted iframe; teacher activity persistence counters still failing; exact-head diagnostic CI pending; Video Production 7/7 PASS; production competency mapping, trial quorum, migration 0022 and deployment remain OPEN/owner-gated.
