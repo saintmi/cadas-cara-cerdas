@@ -2762,3 +2762,14 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - The App CI #1104 API lifecycle PASS is valid for its tested code head `5d1c2dad9b2c6b1d8eaa9245779b85adf27f1cad`; it confirms O1/O2/O3 registration, publish, assignment, launch, manifest-derived checkpoint/resume, submission and teacher review at HTTP-handler level. It is not the final head after this test-only instrumentation.
 
 **Status:** App O1/O2/O3 API lifecycle verified on #1104; App browser path reaches teacher event delivery and now captures activity API response; exact-head CI pending; Video Production PR #100 exact-head 7/7 PASS; production competency mapping, academic approval/trial quorum, migration 0022 and deployment remain OPEN/owner-gated.
+
+
+## 10.100 — Resume-after-dashboard O1 iframe wait completed (2026-12-22)
+
+- App CI #1106 / run `50868252300` on head `df25076f820f426cb60743100016e83bc6a7d740`: validate, HTTP API and learning intelligence passed; browser E2E failed at O1 reload/resume before teacher dashboard activity was reached. The authoritative API/DB draft remained persisted, but the test used an iframe locator's default visible state after clicking the resumed assignment.
+- Applied the same DOM lifecycle wait used for initial O1 launch and teacher trial: wait for `.learning-player`, require `iframe.learning-frame` to be attached, then verify its resolved pathname is the canonical `/ci-registered-material.html` before obtaining the Playwright frame. The following assertion still requires the QREG1 textarea value to equal the persisted draft; no resume acceptance check is removed.
+- Fix committed as `412a58010ce5642e4a73992f923f98cedc3d2dd0`; exact-head CI pending.
+- App CI #1105 / run `50868206463` passed validate, HTTP API and intelligence, but also failed before trial instrumentation due the same O1 resumed-frame lookup. The fetch instrumentation was therefore not exercised yet.
+- The current blocker is O1 browser resume DOM synchronization. Only after this stage passes can CI reach teacher trial event activity and provide the instrumented HTTP status/body.
+
+**Status:** App O1/O2/O3 HTTP API lifecycle PASS on #1104 and #1105; O1 browser resume wait repaired; trial activity endpoint instrumentation committed but not yet reached in browser CI; exact-head App CI pending; Video Production exact-head 7/7 PASS; production competency mapping, academic approval/trial quorum, migration 0022 and deployment remain OPEN/owner-gated.
