@@ -2259,3 +2259,11 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - Production migration 0022 and deployment remain STOP; no production database mutation occurred.
 
 **Next App slice:** add a controlled disposable content origin and invoke the real package registration route with a generated canonical HTML manifest and byte-derived hash, then assign the returned package-version ID and extend the same browser fixture through submission and teacher review. Keep teacher rubrics server-side and verify student response payloads never contain them.
+
+
+## 10.61 — Current CI and hash-fixture verification checkpoint (2026-12-21)
+
+- App PR #20 contains commit `ce9107622a8cbb23f04168ecb9e97ce401a8f88b` strengthening the disposable HTTP/browser learning fixture: exact UTF-8 HTML bytes are hashed with SHA-256, the same string is served to the student iframe, and the session API response is asserted to return the same content URI and hash during offline checkpoint replay.
+- Roadmap head is `7dc1198a598b8d0ca4f4fed925593b00f5d22e92`. CI #1000 / run 50711808281 is IN_PROGRESS at the current poll: learning-intelligence is SUCCESS; validate, learning-http-api and learning-browser-e2e remain IN_PROGRESS. Do not call App CI green yet.
+- The fixture still seeds package_versions directly in disposable PostgreSQL. It proves same-byte identity through the session/browser path, but does not yet exercise the real package registration handler or teacher review/submission in the same lifecycle.
+- No production database changes or deployment were performed.
