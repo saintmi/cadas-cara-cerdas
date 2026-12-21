@@ -2203,3 +2203,14 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - Migration 0022 remains a separate production operations gate. No production DB mutation or Vercel deployment was performed; keep both STOP until explicit owner authorization, backup evidence, preflight and post-migration checks exist.
 
 **Status:** App #993 3/4 PASS with validate IN_PROGRESS; PR #20 OPEN; same-artifact integration OPEN; production migration/deployment STOP.
+
+
+## 10.56 — Source-level implementation audit: hash propagation and production gate (2026-12-21)
+
+- Re-read the current PR #20 implementation rather than relying on prior roadmap summaries. `api-handlers/packages/index.ts` fetches the uploaded HTML, checks content type/size, computes SHA-256 over the fetched UTF-8 text, validates the canonical student manifest and competency mapping, then stores `content_uri` and `content_sha256` on `package_versions`. The added focused tests cover this registration boundary and a mismatch rejection before actor-scoped writes.
+- `api-handlers/learning/session.ts` selects the registered package version's `content_uri` and `content_sha256` for authorized session launch and returns both to the client. Its new test verifies the stored identity is returned. These tests use mocked DB/auth boundaries.
+- The evidence still does not show one integration fixture creating an actual package version, assigning that exact version, launching the resulting student session, saving/resuming/submitting, and retrieving teacher review while asserting one unchanged hash end-to-end. Assignment and teacher-review lifecycle tests in separate fixtures are not equivalent.
+- Current PR #20 remains OPEN. Its review API returned no submitted reviews and no inline review threads at this checkpoint; this is not approval.
+- Production migration 0022 remains unapplied according to the recorded production schema/ledger evidence. Keep production migration and deployment STOP; no production mutation was performed.
+
+**Next implementation acceptance:** build a disposable integration scenario that uses the real package/assignment/session/review handlers and a disposable database or isolated test schema. Assert one version ID, URI and SHA-256 from registration through teacher review; assert student role isolation and that no answer key appears in student HTML/manifest. Keep test artifacts and cleanup deterministic.
