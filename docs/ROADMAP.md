@@ -2181,3 +2181,14 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - Production migration 0022 remains unapplied; no production DB mutation or Vercel deployment was performed. PR #20 remains open/unmerged.
 
 **Status:** App exact-head CI NOT GREEN (3/4). Browser launch regression is P0; same-artifact integration is still OPEN; migration 0022/deployment remain STOP.
+
+
+## 10.54 — CI #992 recovery and remaining integrated-artifact gate (2026-12-21)
+
+- The follow-up exact-branch workflow run #992 / 50707038086 completed **4/4 PASS**: validate, learning-http-api, learning-intelligence and learning-browser-e2e.
+- This proves the previously failing browser journey passed on the tested commit; it does not establish the cause of the #985 timeout or prove the failure cannot recur. Keep the browser test intact and preserve its timeout diagnostics as a follow-up hardening task if the regression recurs.
+- PR #20 remains OPEN / UNMERGED. The same-artifact end-to-end integration gate is still OPEN: one real student-safe HTML byte stream and SHA-256 must be carried through upload/read-back, registration, assignment, student launch, checkpoint save/resume and teacher review. Existing registration hash tests and browser lifecycle tests remain separate evidence.
+- No evidence was added that the same-hash integration scenario is complete. Do not infer it from 4/4 CI.
+- Production migration 0022 remains unapplied; production DB mutation and deployment remain STOP pending explicit operational approval and migration readiness.
+
+**Status:** Current observed App CI #992 4/4 PASS; same-artifact integration OPEN; PR #20 open/unmerged; production migration/deployment STOP.
