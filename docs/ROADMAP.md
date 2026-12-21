@@ -2440,3 +2440,16 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - No RLS permissions were broadened and no production database, migration, deployment, merge or publication was touched.
 
 **Status:** Video retained bundle artifact verified; App resume assertion corrected for revalidation; actual G05 App registration/iframe integration OPEN; academic/trial/Full Release gates OPEN.
+
+
+## 10.78 — App CI #1023 exact-head revalidation passed (2026-12-21)
+
+- App CI #1023 / run `50732491296` completed **4/4 PASS**: `validate`, `learning-intelligence`, `learning-http-api`, and `learning-browser-e2e`.
+- This run validates the follow-up correction from Section 10.77: resume restores the exact student draft, while immutable content hash is asserted at student launch and against the persisted package-version row.
+- The earlier #1022 failure is closed as a test-contract mismatch; no weakening of the authoritative launch/version hash assertions was made.
+- This green run still exercises the controlled synthetic registered artifact. It does **not** close the separate G05-M01 actual-bundle handoff or prove iframe byte/hash continuity for O1/O2/O3.
+- Next App gate: add the retained G05-M01 bundle as an immutable integration fixture (or a deterministic CI artifact-fetch mechanism with explicitly scoped credentials), verify provenance/session-index/per-file hashes, then test actual registration and iframe fetch/hash without modifying the HTML bytes. Add a one-byte tamper rejection test.
+- Keep G05-M01 at `DRAFT_AKADEMIK_REVIEW_REQUIRED`. Academic approval and the minimum two teacher plus two student trials remain required before Full Release.
+- PR #20 remains subject to separate review/merge decision. No production migration 0022, production database mutation, deployment, publication, or merge was performed as part of this CI verification.
+
+**Status:** App CI #1023 4/4 PASS; synthetic same-artifact API lifecycle PASS; real G05-M01 App handoff and iframe hash verification OPEN; academic/trial/Full Release gates OPEN; production mutation/deployment STOP.
