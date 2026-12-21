@@ -2751,3 +2751,14 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - The previous run's O1 checkpoint API test had passed up to the iframe-loading assertion; this fix targets browser harness synchronization only. Do not yet mark O1 iframe/resume or teacher activity path PASS.
 
 **Status:** O2/O3 API lifecycle PASS observed #1102; O1 student iframe launch wait repaired; App browser acceptance pending exact-head; Video Production 7/7 PASS; production competency resolution, academic review/trial quorum, migration 0022 and deployment remain OPEN/owner-gated.
+
+
+## 10.99 — Teacher trial activity API response instrumentation (2026-12-22)
+
+- App CI #1104 / run `50867582846` on source head `af569e417c8c269c693b999cf12b2158641848f5`: validate, learning-intelligence and learning-http-api passed; browser E2E completed O1 iframe init, checkpoint, parent reload/resume, all three long-text submissions and correct iframe message-source/origin assertions, then timed out waiting for teacher dashboard notice `Percobaan menjawab tercatat.`.
+- The App listener only sets that notice after POST `/api/packages/trial` succeeds. The endpoint updates `package_trial_access` only when package version, reviewer and artifact SHA match the open-access row. The run log does not expose the POST response body, so the remaining cause cannot yet be honestly classified as access-row mismatch, request rejection or listener/notice update.
+- Added browser-harness-only fetch instrumentation scoped to the teacher trial page: capture status/body/request body for `/api/packages/trial`, require a successful activity response before waiting for the UI notice, and include response details in any failure. This preserves real fetch behavior, endpoint authorization, reviewer-role checks, exact frame source/origin checks and artifact-hash equality.
+- Instrumentation committed as `1b43903a57747ea0bf1a7270f35c78000c94b4f3`. Exact-head CI pending.
+- The App CI #1104 API lifecycle PASS is valid for its tested code head `5d1c2dad9b2c6b1d8eaa9245779b85adf27f1cad`; it confirms O1/O2/O3 registration, publish, assignment, launch, manifest-derived checkpoint/resume, submission and teacher review at HTTP-handler level. It is not the final head after this test-only instrumentation.
+
+**Status:** App O1/O2/O3 API lifecycle verified on #1104; App browser path reaches teacher event delivery and now captures activity API response; exact-head CI pending; Video Production PR #100 exact-head 7/7 PASS; production competency mapping, academic approval/trial quorum, migration 0022 and deployment remain OPEN/owner-gated.
