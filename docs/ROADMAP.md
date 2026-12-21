@@ -2247,3 +2247,15 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - Migration 0022 remains unapplied in production; no production mutation or deployment was performed.
 
 **Status:** tested App run #995 4/4 PASS; PR #20 OPEN; same-artifact integration OPEN; exact-head CI for later roadmap SHA not observed; production migration/deployment STOP.
+
+
+## 10.60 — Immutable HTML browser fixture strengthened (2026-12-21)
+
+- Updated `scripts/ci-http-api-smoke.ts` so the student browser fixture is now a concrete HTML string and its SHA-256 is computed from the exact UTF-8 bytes served to the iframe.
+- The disposable PostgreSQL package-version fixture stores that computed checksum instead of a placeholder `repeat('a',64)`. The browser journey serves the same HTML string and then checks that the authoritative session API returns the same content URI and SHA-256 while the offline checkpoint is replayed and reconciled.
+- This closes a useful gap in the existing browser smoke: it now proves byte-identity between the actual served student HTML fixture and the URI/hash propagated by session launch, alongside the existing save/reconnect/resume journey.
+- It does **not** yet exercise package registration via the real POST handler; package/version rows are still seeded directly in the disposable DB. The full upload/read-back → registration → assignment → launch → save/resume/submission → teacher-review integration remains OPEN.
+- App PR #20 head is now `ce9107622a8cbb23f04168ecb9e97ce401a8f88b`. Exact-head pull_request workflow lookup returned no run at this checkpoint; do not reuse earlier CI #995 as proof for this commit.
+- Production migration 0022 and deployment remain STOP; no production database mutation occurred.
+
+**Next App slice:** add a controlled disposable content origin and invoke the real package registration route with a generated canonical HTML manifest and byte-derived hash, then assign the returned package-version ID and extend the same browser fixture through submission and teacher review. Keep teacher rubrics server-side and verify student response payloads never contain them.
