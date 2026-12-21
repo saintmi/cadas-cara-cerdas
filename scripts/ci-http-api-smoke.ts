@@ -504,6 +504,17 @@ async function runBrowserRoleJourneys() {
           const browserWindow = globalThis as any;
           const browserDocument = browserWindow.document;
           browserWindow.__trialMessageTrace = [];
+          browserWindow.__trialActivityResponses = [];
+          const originalFetch = browserWindow.fetch.bind(browserWindow);
+          browserWindow.fetch = async (...args: any[]) => {
+            const response = await originalFetch(...args);
+            const requestUrl = typeof args[0] === "string" ? args[0] : args[0]?.url;
+            if (String(requestUrl ?? "").includes("/api/packages/trial")) {
+              const body = await response.clone().text();
+              browserWindow.__trialActivityResponses.push({ status: response.status, body, request: args[1]?.body ?? null });
+            }
+            return response;
+          };
           browserWindow.addEventListener("message", (event: any) => {
             if (event.data?.type === "CADAS_EVENT" || event.data?.type === "CADAS_SUBMISSION") {
               const frame = browserDocument.querySelector("iframe.learning-frame");
@@ -518,6 +529,10 @@ async function runBrowserRoleJourneys() {
         const trialMessageTrace = await page.evaluate(() => (globalThis as any).__trialMessageTrace ?? []);
         assert(trialMessageTrace.some((item: any) => item.type === "CADAS_SUBMISSION"), "teacher trial iframe emits a submission message to parent; trace=" + JSON.stringify(trialMessageTrace));
         assert(trialMessageTrace.every((item: any) => item.sourceMatches && item.origin === "http://127.0.0.1:3000"), "teacher trial messages retain exact frame source and trusted origin; trace=" + JSON.stringify(trialMessageTrace));
+        await page.waitForFunction(() => ((globalThis as any).__trialActivityResponses ?? []).length > 0, undefined, { timeout: 3000 }).catch(() => undefined);
+        const trialActivityResponses = await page.evaluate(() => (globalThis as any).__trialActivityResponses ?? []);
+        assert(trialActivityResponses.some((item: any) => item.status === 200),
+          "teacher trial activity API accepts the parent-routed iframe submission; responses=" + JSON.stringify(trialActivityResponses));
         await page.getByText("Percobaan menjawab tercatat.", { exact: true }).waitFor();
         const teacherTrialActivity = await owner.query(
           "SELECT question_viewed_count,answer_submission_count FROM cadas.package_trial_access WHERE package_version_id=$1 AND reviewer_user_id=$2",
