@@ -2918,3 +2918,13 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - Corrected artifact files were re-downloaded and independently SHA-256 verified (Section 10.112 / Video roadmap Section 25.04). Remaining work is a coherent byte-for-byte replacement of all three HTML files, session index and provenance, followed by exact-head CI. Never edit digest fields without matching file bytes or relax the viewed-event assertion.
 - Video Production PR #100 exact-head run #2272 / `50936418704` is **7/7 PASS**. This is upstream evidence only, not proof that App consumes the same artifact.
 - No production migration 0022, deployment, merge or publication. Human trials/approvals remain outside engineering gates per owner directive.
+
+
+## 10.115 — Current exact-head browser failure and corrected artifact handoff (2026-12-22)
+
+- Re-polled App PR #20 head `5f78dee8ddc9538a509c205d95406932e6654b80`. Exact-head run #1129 / `50937192493` completed **3/4 PASS**: `validate`, `learning-http-api`, and `learning-intelligence` passed; `learning-browser-e2e` failed.
+- Failure log gives exact persisted state: `question_viewed_count=0`, `answer_submission_count=3`, artifact SHA `b5de4eefe4a0671a518f3b1edee994ea9d7d718516fe2d10274632750150d880`. The test still verifies real browser telemetry; do not relax it, synthesize counters, or edit the digest separately from bytes.
+- In parallel, Video Production PR #100 head `3a465d42fef6f89427e8520249cebd59eb026157` completed run #2273 / `50937180683` **7/7 PASS**. Upstream draft artifact generation and all seven engineering jobs are green.
+- Corrected artifact 17495150797 has been downloaded and all five payloads independently SHA-256 verified: O1 `511de3822c00f57f3a89e9d537c4174c6d39e665f56a4a60ad832cce60f0f694`; O2 `39b1da6fb1b30d8da7c704e17c4ea959ecfc640385f23d1b2f92038142f49104`; O3 `e8a5037ad1d4337c2d87fe5ba2abdbee548fa6cd195a4091bfe792e417273822`; session-index `aab656c5127905320b0cab2d8ea67a9ce17048beb5c554c72a45565863cb68e3`; provenance `2f247cddefa2ea91331a5250cca17bc4b3ad7b7b33ad2809af79c121d1ab299e`.
+- The five-file corrected bundle has not yet been committed to the App fixture directory. Therefore the cross-repo handoff remains open. Next: replace all five files byte-for-byte, verify hashes, rerun App exact-head CI, and require persisted `question_viewed_count>0`.
+- Owner directive supersedes historic human-review language as an engineering gate: no human approval, teacher/student trial, or reviewer quorum is required during development. Any human trial is optional only after final readiness and at owner discretion. No merge, production migration 0022, deployment or publication.
