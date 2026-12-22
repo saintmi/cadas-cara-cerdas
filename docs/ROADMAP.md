@@ -3043,3 +3043,35 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - App PR #20 exact code head 1988cea2862f87131d51c0c9245e29d1f3e082c6; exact-head run #1154 / 51049964220 completed **4/4 PASS**: validate, learning-http-api, learning-intelligence, and learning-browser-e2e. The student iframe test waits for the trusted player-ready status before interaction and matches the full submission notice by its stable prefix; persisted activity assertions remain intact.
 - Video Production PR #100 remains OPEN. Latest exact-head code run #2286 / 51044803352 completed **7/7 PASS** across verify, API, renderer, HyperFrames, AI authoring worker, player browser, and database migration smoke. Video roadmap Section 25.21 records the source artifact and paired import.
 - Both PRs remain OPEN and unmerged. This closes the G05-M01 fixture-transfer and telemetry engineering blocker. No production migration, deployment, publication, or human academic approval/trial gate is required for this technical closeout.
+
+## 10.129 — Current app testability, production compatibility and remaining blockers — 22 December 2026
+
+This section is the authoritative current-state audit and supersedes older pending/failing checkpoints where later exact-head evidence is available.
+
+### Verified engineering readiness
+- App PR #20 is OPEN, mergeable, and unmerged at exact head `388a52a3793a0dbc1508f92d6e01009c51221b1f`. Exact-head CI run #1155 / `51050432573` completed **4/4 PASS**: `validate`, `learning-http-api`, `learning-intelligence`, and `learning-browser-e2e`.
+- Video Production PR #100 is OPEN, mergeable, and unmerged at exact head `7cdbe80fecc1de10c12c83a97d06d215f66bdb57`. Exact-head CI run #2288 / `51050471507` completed **7/7 PASS**.
+- The five G05-M01 fixture files are imported at the canonical paths and their remote Git blob IDs match the source blobs byte-for-byte. The five SHA-256 values and source ZIP provenance are recorded in Section 10.128.
+- The current App HTTP/API CI log explicitly reports the O1/O2/O3 same-artifact lifecycle PASS: exact retained HTML registration, publication, assignment, student launch, checkpoint/resume, submission and teacher review. It also verifies rejection of altered HTML bytes and hash continuity.
+- The current browser test asserts both teacher and student trial activity counters (`question_viewed_count >= 1` and `answer_submission_count >= 1`) from PostgreSQL. The exact-head browser job passed. Browser role journeys and the G05 iframe checkpoint/resume trace also passed.
+- Therefore the App is **ready for automated engineering testing in disposable CI**. The cross-repository fixture and telemetry engineering blocker is CLOSED.
+
+### Live/interactive test availability
+- No Vercel preview deployment exists for App PR #20 head `388a52a3793a0dbc1508f92d6e01009c51221b1f` at the time of this audit.
+- The current READY Vercel production deployment is still built from old `main` SHA `666fb4a8edd392675835782e13856e87a66f248c`, not the current PR head. Its aliases include `lescadas.site` and `cadas-cara-cerdas.vercel.app`; those URLs must not be treated as the current PR build.
+- Consequently, automated CI testing is available now, but owner-operated click-through testing of this exact PR build needs either a dedicated preview deployment with isolated test configuration or a local `vercel dev` environment. No deployment was initiated in this audit.
+
+### Confirmed production blockers (read-only inspection)
+- Production Neon project `cadas-matematika`, default branch `main`, database `neondb`: latest ledger migration is `0021_media_generation_jobs`; `cadas.package_trial_reviewers`, `cadas.package_trial_access`, and `cadas.package_trial_decisions` are absent; all four Trial columns on `cadas.package_versions` are absent. This was confirmed by a read-only SQL query on 22 December 2026.
+- Migration `0022_app_trial_review_workflow.sql` is therefore a **production deployment blocker** for this code path. The migration runbook requires a fresh recoverable snapshot, owner authorization, one controlled migration execution, post-migration/RLS checks, then deployment and production smoke tests. No migration or production mutation was performed.
+- Production competency lookup for the G05-M01 manifest code `MAT-G05-M01-NUMBER-OPERATIONS` returned no row; no `MAT-G05-%` competency exists in the inspected production database. The CI test seeds a disposable matching competency, so it does not prove production competency mapping. Add/verify the correct production subject/level competency mapping before registering or assigning this G05 package in production.
+- G05-M01 provenance remains truthfully labelled `DRAFT_AKADEMIK_REVIEW_REQUIRED`. This is not an engineering/CI blocker under the owner directive in Section 10.109. Do not describe the package as academically approved or publish it as approved until the owner makes that disposition.
+
+### Gate classification
+1. **Automated engineering test:** READY — current exact-head App CI 4/4 and Video CI 7/7 PASS.
+2. **Owner hands-on test of this PR:** NOT YET on Vercel — no preview for the PR SHA. Create an isolated preview/test environment only when explicitly authorized; alternatively run locally with the documented environment.
+3. **Production G05 registration/use:** BLOCKED by missing production competency mapping and migration 0022 compatibility.
+4. **Production deployment:** BLOCKED until migration 0022 is explicitly authorized, backed up, applied and verified; then deploy the intended exact SHA and run production smoke checks.
+5. **Human academic review/trial:** NOT an engineering gate. Owner-controlled and post-finalization only.
+
+No merge, production migration, deployment, publication, or production data mutation was authorized or performed by this audit.
