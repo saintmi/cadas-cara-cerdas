@@ -2878,3 +2878,14 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - Browser failure is concrete and unchanged: teacher trial activity API returned HTTP 200 for answer.submitted events, but persisted `question_viewed_count=0`; `answer_submission_count=3`; artifact SHA remains stale O1 `b5de4eefe4a0671a518f3b1edee994ea9d7d718516fe2d10274632750150d880`. The browser log proves the App fixture still does not contain the corrected Video bridge. This is an engineering fixture synchronization defect, not a human trial or approval issue.
 - Do not weaken the persisted viewed-event assertion, synthesize the counter, or manually patch hashes. Correct the App fixture generation/wrapper pipeline from the verified Video bundle, then rerun exact-head browser CI.
 - Production migration 0022, deployment, merge, and publication remain separate owner-controlled operational actions; none was performed here.
+
+
+## 10.111 — Exact-head CI rerun and verified upstream artifact (2026-12-22)
+
+- PR #20 exact current head `bb5ae1af81dd47db85f461e666a897b09bf6fed4` completed workflow run #1125 (`50933638851`): validate PASS, learning-http-api PASS, learning-intelligence PASS, learning-browser-e2e FAIL.
+- Failure remains the fixture/provenance mismatch, not a reason to weaken assertions: CI log reports persisted `question_viewed_count=0`, `answer_submission_count=3`, and artifact SHA `b5de4eefe4a0671a518f3b1edee994ea9d7d718516fe2d10274632750150d880`.
+- The current App fixture files still contain the old O1 artifact (fixture blob SHA `3c9dec83fb1ab62fb7e5f91bab7914c5903dcd96`; session-index and provenance still bind old content hashes). The upstream Video Production run #2269 is now verified 7/7 PASS, and its retained corrected artifact ID is `17495150797`.
+- Extracted upstream artifact independently: corrected O1/O2/O3 hashes are `511de3822c00f57f3a89e9d537c4174c6d39e665f56a4a60ad832cce60f0f694`, `39b1da6fb1b30d8da7c704e17c4ea959ecfc640385f23d1b2f92038142f49104`, and `e8a5037ad1d4337c2d87fe5ba2abdbee548fa6cd195a4091bfe792e417273822`; the corrected O1 has focusin/click viewed-event bridge. The App fixture has not yet been synchronized in this checkpoint.
+- Next required engineering change: replace all three App fixture HTML files plus session-index/provenance as one consistent generated bundle, preserving source artifact and exact hashes. Then rerun PR #20 browser E2E and verify DB counters are nonzero. Never fabricate counters or hand-edit digest fields.
+- The browser smoke currently seeds synthetic teacher/student reviewer accounts for automated technical coverage; this is not a requirement for human trials or human approvals. Owner policy supersedes any historic human trial gate.
+- No merge, production migration, deployment, or publication performed.
