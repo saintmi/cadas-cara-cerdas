@@ -578,6 +578,9 @@ async function runBrowserRoleJourneys() {
       await trialStudentFrame!.waitForLoadState("domcontentloaded");
       await trialStudentFrame!.locator("#cadas-player-status").waitFor();
       await trialStudentFrame!.getByText("Materi terhubung. Progres tersimpan otomatis.", { exact: true }).waitFor({ timeout: 5000 });
+      await trialStudentFrame!.locator('textarea[name="guided"]').focus();
+      await trialStudentFrame!.locator('textarea[name="guided"]').fill("Uji trial siswa: jawaban terbimbing.");
+      await trialStudentFrame!.getByRole("button", { name: "Kirim jawaban untuk review guru" }).click();
       await trialStudentPage.getByText("Percobaan menjawab tercatat.", { exact: false }).waitFor({ timeout: 5000 });
       const studentTrialActivity = await owner.query(
         "SELECT question_viewed_count,answer_submission_count FROM cadas.package_trial_access WHERE package_version_id=$1 AND reviewer_user_id=$2",
