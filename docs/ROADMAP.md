@@ -2889,3 +2889,13 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - Next required engineering change: replace all three App fixture HTML files plus session-index/provenance as one consistent generated bundle, preserving source artifact and exact hashes. Then rerun PR #20 browser E2E and verify DB counters are nonzero. Never fabricate counters or hand-edit digest fields.
 - The browser smoke currently seeds synthetic teacher/student reviewer accounts for automated technical coverage; this is not a requirement for human trials or human approvals. Owner policy supersedes any historic human trial gate.
 - No merge, production migration, deployment, or publication performed.
+
+
+## 10.112 — Latest exact-head CI and confirmed fixture defect (2026-12-22)
+
+- PR #20 latest head `e2aa482d7cedebd06361c81ffbdf2e85bebce6f6` triggered run #1126 (`50934572890`). At this checkpoint, `learning-http-api` and `learning-intelligence` are PASS; `learning-browser-e2e` is FAIL; `validate` is still running. Do not report the overall run as complete.
+- Browser job log confirms the failure is still the stale G05-M01 O1 fixture, not a weakened or missing backend assertion: the activity API returned HTTP 200 for three answer submissions, but persisted `question_viewed_count=0`, `answer_submission_count=3`, and artifact SHA `b5de4eefe4a0671a518f3b1edee994ea9d7d718516fe2d10274632750150d880`.
+- Current fixture O1 blob SHA is `3c9dec83fb1ab62fb7e5f91bab7914c5903dcd96`; session-index and provenance also still bind the older bundle. The corrected upstream Video artifact `17495150797` is verified, with O1/O2/O3 content hashes recorded in Sections 10.111 and Video 25.04.
+- The remaining implementation is a coherent byte-for-byte fixture import (O1/O2/O3 HTML + session-index + package-provenance) from that artifact. Verify every digest against actual bytes, then rerun App PR #20 and require persisted viewed-event count to be nonzero. Do not manually change hash strings, synthesize counters, or weaken the test.
+- The automated synthetic teacher/student accounts in CI are test fixtures only. They do not create human trial or human approval requirements. The owner's no-human-gate directive remains controlling.
+- No merge, production migration 0022, deployment, or publication performed.
