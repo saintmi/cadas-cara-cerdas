@@ -16,16 +16,25 @@
     "sourceCommit": "745be939a566d35daffdd1a1990e6d5feb0b51d7",
     "sessionIndexSha256": "f870eaa51df272e69d1d8d36fc44c1876de16bd0b9f0d04c05d6c622a82d264c",
     "sessions": [
-      { "sessionId": "M01-C1-O1", "contentSha256": "b5de4eefe4a0671a518f3b1edee994ea9d7d718516fe2d10274632750150d880" },
-      { "sessionId": "M01-C1-O2", "contentSha256": "16fa7d601a7ff61ff649afff3b7f57cb214f6aa5838a1f2ad61ec093be50f4e0" },
-      { "sessionId": "M01-C1-O3", "contentSha256": "734a3e9587f0d21e5c097c7adc524b8038602791c77aa1c84aab40eb8b6f2d58" }
+      {
+        "sessionId": "M01-C1-O1",
+        "contentSha256": "b5de4eefe4a0671a518f3b1edee994ea9d7d718516fe2d10274632750150d880"
+      },
+      {
+        "sessionId": "M01-C1-O2",
+        "contentSha256": "16fa7d601a7ff61ff649afff3b7f57cb214f6aa5838a1f2ad61ec093be50f4e0"
+      },
+      {
+        "sessionId": "M01-C1-O3",
+        "contentSha256": "734a3e9587f0d21e5c097c7adc524b8038602791c77aa1c84aab40eb8b6f2d58"
+      }
     ]
   },
   "sessions": [
     {
       "sessionId": "M01-C1-O1",
       "file": "sessions/M01-C1-O1.html",
-      "contentSha256": "b5de4eefe4a0671a518f3b1edee994ea9d7d718516fe2d10274632750150d880"
+      "contentSha256": "511de3822c00f57f3a89e9d537c4174c6d39e665f56a4a60ad832cce60f0f694"
     },
     {
       "sessionId": "M01-C1-O2",
@@ -36,6 +45,14 @@
       "sessionId": "M01-C1-O3",
       "file": "sessions/M01-C1-O3.html",
       "contentSha256": "734a3e9587f0d21e5c097c7adc524b8038602791c77aa1c84aab40eb8b6f2d58"
+    }
+  ],
+  "postImportPatches": [
+    {
+      "path": "sessions/M01-C1-O1.html",
+      "reason": "Emit CADAS_EVENT question.viewed after trusted CADAS_INIT when a student focuses or clicks a question response field.",
+      "sourceArtifactHash": "b5de4eefe4a0671a518f3b1edee994ea9d7d718516fe2d10274632750150d880",
+      "updatedSha256": "511de3822c00f57f3a89e9d537c4174c6d39e665f56a4a60ad832cce60f0f694"
     }
   ]
 }
