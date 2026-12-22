@@ -3013,3 +3013,9 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - Source ZIP `cadas-g05-m01-student-html-draft` (artifact 17516248442; run 50985275487) remains locally verified: five members, 26,025 uncompressed bytes, ZIP SHA-256 `24f1fa162096addb1721f6d662bc334f28a65cf7380d0dbacd3464775c56cc5a`. No five-file commit has been created. Two orphan Git blobs are not part of any tree and are not counted as imported fixture files. **Integration remains blocked; no claim of fixture transfer or completion.**
 - Finalization gate is objective: exact five source bytes at the five fixture paths, remote SHA-256 verification for all five, then browser evidence with `question_viewed_count > 0` and App CI 4/4 PASS. Preserve the assertion and provenance; no digest hand-editing.
 - PR #20 stays OPEN. No merge, deploy, production migration, publish, or human trial/approval engineering gate.
+
+
+## 10.126 — Post-roadmap-commit CI result — 22 December 2026
+- The roadmap-only commit `62e8a134d42c712a2df8a4b726394a859afd3f7f` triggered App run #1140 (`51042673154`) on its exact head. It completed **3/4 PASS**: validate, learning-intelligence and learning-http-api passed; learning-browser-e2e failed.
+- This confirms the fixture/telemetry blocker remains unresolved at the current head. No five-file fixture commit or verified remote content hashes exist. Continue to keep the browser assertion intact and do not claim release readiness.
+- This is the final verified checkpoint for this execution session. PR #20 remains OPEN; merge/deploy/production migration/publication remain outside scope without owner authorization.
