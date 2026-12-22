@@ -7,7 +7,7 @@
   "contractPath": "production/chapters/mathematics/sd/g05-m01/student-html-contract.json",
   "contractSha256": "d8be83fcc3abee7f4b0733b8e4530e566c18e2fde35d1e38efd9197ad2d5bfde",
   "sessionIndexPath": "session-index.json",
-  "sessionIndexSha256": "f870eaa51df272e69d1d8d36fc44c1876de16bd0b9f0d04c05d6c622a82d264c",
+  "sessionIndexSha256": "aab656c5127905320b0cab2d8ea67a9ce17048beb5c554c72a45565863cb68e3",
   "sessionCount": 3,
   "sourceArtifact": {
     "repository": "saintmi/cadas-video-production",
