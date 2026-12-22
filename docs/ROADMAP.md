@@ -3075,3 +3075,14 @@ This section is the authoritative current-state audit and supersedes older pendi
 5. **Human academic review/trial:** NOT an engineering gate. Owner-controlled and post-finalization only.
 
 No merge, production migration, deployment, publication, or production data mutation was authorized or performed by this audit.
+
+
+## 10.130 — Isolated Vercel Preview deployed for current PR head — 22 December 2026
+
+- App PR #20 remains OPEN and unmerged. Exact current head at deployment: `bd360aed526c963dc45ca28dd981c2662d9318bb`; exact-head CI #1156 / `51052601154` completed **4/4 PASS** (`validate`, `learning-http-api`, `learning-intelligence`, `learning-browser-e2e`).
+- Created Vercel Preview deployment `dpl_4v78e6Tv5u4EKu7TNBfGkfWm7nqZ`, status **READY**, from the exact PR branch and SHA. Unique deployment URL: https://cadas-cara-cerdas-j69l8mxfn-appmi.vercel.app ; stable branch alias: https://cadas-cara-cerdas-git-fix-cadas-p0-runtime-schema-30544b-appmi.vercel.app .
+- The deployment reused the already existing isolated non-production Preview configuration by inheriting the environment snapshot from the non-production deployment chain; it did not read or expose secret values. Two branch-scoped Preview variables, `BETTER_AUTH_URL` and `BETTER_AUTH_TRUSTED_ORIGINS`, were added for the PR branch alias. The database/auth secrets remain scoped to the disposable non-production environment; no production environment variables were changed.
+- Vercel build completed successfully: `npm run typecheck && vite build`; Vite transformed 197 modules and produced the client bundle. The only build warning observed was npm's unknown `cache-dir` configuration warning.
+- Vercel project SSO protection remains enabled for non-custom domains. Owner click-through requires the owner's Vercel team SSO session. External unauthenticated fetch was not available; therefore deployment READY is verified, but manual UI/login/API acceptance is not claimed. No preview runtime error logs were present in the observation window.
+- Production gates remain unchanged: production Neon has not applied migration 0022 (Trial tables/columns still missing) and does not yet contain the G05-M01 competency code mapping. No production migration, production deployment, merge, or publication was performed.
+- Keep PR #20 OPEN. Next safe step is owner click-through on the protected Preview, then address only concrete defects found. Do not treat academic review or teacher/student approval as engineering blockers.
