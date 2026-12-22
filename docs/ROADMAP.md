@@ -2965,3 +2965,10 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - The complete import has not yet been committed. Do not mark the integration complete until all five hashes match the source artifact and exact-head App CI proves persisted `question_viewed_count > 0` and the full journey remains green.
 - Owner policy supersedes all historic human trial/review gates: no teacher/student trial or external academic approval blocks engineering. Human evaluation is post-finalization and owner-discretionary. No production migration, deployment, publication or merge is authorized by this checkpoint.
 - Parallel execution order: (1) complete the five-file fixture import; (2) independently validate all SHA-256 links and embedded manifest; (3) run App exact-head CI and inspect browser logs; (4) rerun Video Production exact-head CI after any roadmap-only commit; (5) issue a combined evidence-based readiness report. Keep both PRs open until exact-head checks pass and owner authorizes merge.
+
+
+## Latest exact-head CI verification — 22 December 2026 (Section 10.120)
+- Roadmap commit `950231c24aa4bd45e8d40250009d469bb6ff94c5` triggered CI run #1134 / `50944768415` on this exact head. Completed **3/4 PASS**: validate, learning HTTP API, learning intelligence passed; learning browser E2E failed.
+- Browser failure repeats the precise telemetry symptom: three answer submissions persisted, zero question-view events; DB values `question_viewed_count=0`, `answer_submission_count=3`; artifact SHA still points to stale O1 `b5de4eefe4a0671a518f3b1edee994ea9d7d718516fe2d10274632750150d880`.
+- The full corrected five-file artifact bundle has not yet been committed to this repository. A partial replacement or weakening the browser assertion is prohibited. Import provenance, index, O1, O2 and O3 as one coherent byte-for-byte package, then rerun exact-head CI.
+- PR #20 remains OPEN and unmerged. No production migration, deployment, publication, or merge is authorized by this checkpoint. No human review/trial is an engineering gate; owner-directed academic review is post-finalization and optional.
