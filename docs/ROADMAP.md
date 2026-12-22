@@ -2869,3 +2869,12 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - Continue technical G05-M01 work without human gates: canonical artifact/fixture synchronization, browser event telemetry, checkpoint/resume, O1/O2/O3 lifecycle, and exact-head CI.
 
 **Status:** Owner directive applied. No human-review/trial gate remains in development or technical finalization. Any post-finalization evaluation is solely owner-controlled.
+
+
+## 10.110 — Owner policy and exact-head browser failure checkpoint (2026-12-22)
+
+- Reconfirmed controlling owner directive: no academic reviewer, human approval, teacher/student trial, or two-teacher/two-student quorum is required during development or technical finalization. Any post-finalization trial is optional and owner-controlled only.
+- PR #20 remains OPEN on exact head `b7884cea88a0d4a13fc3f72dc07cb829d0858006`. Exact-head workflow run `50933333936` (#1124) is still in progress at this checkpoint; `learning-http-api` and `learning-intelligence` passed, `learning-browser-e2e` failed, and `validate` was still running.
+- Browser failure is concrete and unchanged: teacher trial activity API returned HTTP 200 for answer.submitted events, but persisted `question_viewed_count=0`; `answer_submission_count=3`; artifact SHA remains stale O1 `b5de4eefe4a0671a518f3b1edee994ea9d7d718516fe2d10274632750150d880`. The browser log proves the App fixture still does not contain the corrected Video bridge. This is an engineering fixture synchronization defect, not a human trial or approval issue.
+- Do not weaken the persisted viewed-event assertion, synthesize the counter, or manually patch hashes. Correct the App fixture generation/wrapper pipeline from the verified Video bundle, then rerun exact-head browser CI.
+- Production migration 0022, deployment, merge, and publication remain separate owner-controlled operational actions; none was performed here.
