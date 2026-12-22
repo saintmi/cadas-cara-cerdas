@@ -2946,3 +2946,12 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - Parallel Video Production PR #100 run #2275 / `50941288977` on head `2d78c6a19f31c6425cd4806f5a5ed69352924977` completed **7/7 PASS**. Upstream artifact build remains green.
 - Next implementation gate remains byte-for-byte import of the five corrected files into `scripts/fixtures/g05-m01/`, followed by SHA verification and exact-head App CI with real persisted `question_viewed_count>0`. Do not weaken telemetry assertions or patch digest metadata independently.
 - No merge, production migration, deployment or publication. Human approval/trials remain optional after full readiness at the owner's discretion, not an engineering gate.
+
+
+## 10.118 — Repeated exact-head App CI #1132 (2026-12-22)
+
+- App PR #20 head `20089059eea8ba961ca09f70900c1411a1024c27` triggered run #1132 / `50941698030`: **3/4 PASS**. `validate`, `learning-http-api`, and `learning-intelligence` passed; `learning-browser-e2e` failed again.
+- This is the same unresolved integration failure recorded in Sections 10.115–10.117: App still reads the stale fixture package (O1 SHA `b5de4eefe4a0671a518f3b1edee994ea9d7d718516fe2d10274632750150d880`) and persists `question_viewed_count=0` despite answer submissions.
+- Upstream Video Production latest completed run #2276 / `50941687744` is **7/7 PASS**. The corrected current-run artifact `17496871782` was downloaded and locally validated, but its five exact files remain uncommitted in App.
+- Next gate is byte-for-byte import of O1/O2/O3 HTML, session-index and provenance; verify all five SHA-256 values; rerun App CI and require real persisted viewed-event telemetry. Do not weaken assertions or patch digests independently.
+- No merge, deployment, production migration or publication. Human trials/approval remain optional only after final readiness at the owner's discretion.
