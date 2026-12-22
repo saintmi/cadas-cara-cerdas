@@ -9,28 +9,6 @@
   "sessionIndexPath": "session-index.json",
   "sessionIndexSha256": "aab656c5127905320b0cab2d8ea67a9ce17048beb5c554c72a45565863cb68e3",
   "sessionCount": 3,
-  "sourceArtifact": {
-    "repository": "saintmi/cadas-video-production",
-    "workflowRunId": 50985275487,
-    "artifactId": 17516248442,
-    "sourceCommit": "28aae1baa4cfaf751ac9043a4d5612070d3c9fe3",
-    "artifactSha256": "24f1fa162096addb1721f6d662bc334f28a65cf7380d0dbacd3464775c56cc5a",
-    "sessionIndexSha256": "aab656c5127905320b0cab2d8ea67a9ce17048beb5c554c72a45565863cb68e3",
-    "sessions": [
-      {
-        "sessionId": "M01-C1-O1",
-        "contentSha256": "511de3822c00f57f3a89e9d537c4174c6d39e665f56a4a60ad832cce60f0f694"
-      },
-      {
-        "sessionId": "M01-C1-O2",
-        "contentSha256": "39b1da6fb1b30d8da7c704e17c4ea959ecfc640385f23d1b2f92038142f49104"
-      },
-      {
-        "sessionId": "M01-C1-O3",
-        "contentSha256": "e8a5037ad1d4337c2d87fe5ba2abdbee548fa6cd195a4091bfe792e417273822"
-      }
-    ]
-  },
   "sessions": [
     {
       "sessionId": "M01-C1-O1",
