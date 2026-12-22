@@ -2854,3 +2854,18 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - Required next action: replace all three App fixture HTML files plus `session-index.json` and `package-provenance.json` using the exact corrected retained bundle, verify the bytes against the Video artifact hashes, then rerun exact-head App browser CI. Keep the persisted viewed-counter assertion intact; do not change hashes by hand or mark academic approval.
 
 **Status:** Corrected Video export verified; App remains blocked on fixture synchronization and a fresh browser CI run. API submission/checkpoint evidence remains PASS. Academic review, two-teacher/two-student trial quorum, migration 0022, deployment, and publication remain owner-gated.
+
+
+## 10.109 — OWNER DIRECTIVE: remove human-review and trial blockers from development (2026-12-22)
+
+**Controlling policy:** This section supersedes all earlier roadmap statements that require academic approval, external/independent review, teacher/student trials, human sign-off, or a two-teacher/two-student quorum before development, technical completion, CI, integration, or continued production work.
+
+- No teacher trial, student trial, external academic reviewer, independent reviewer, reviewer UI action, human approval, or trial quorum is required during development or technical finalization.
+- All human and academic decisions/responsibility belong exclusively to the project owner. The assistant and development workflow must not request or wait for third-party human intervention.
+- Teacher/student trials can occur only after the application and materials are genuinely final, at the owner's discretion. They are post-finalization activities, never development blockers.
+- Engineering gates remain automated and evidence-based: deterministic validation, content consistency, runtime/browser tests, security tests, artifact/hash integrity, and exact-head CI.
+- Provenance/status metadata must remain truthful; do not claim academic approval that has not been granted. However, draft metadata is descriptive and must not block development. Final academic disposition is the owner's decision.
+- Earlier references to mandatory two-teacher/two-student trials, independent academic review, human approval, reviewer sign-off, or trial quorum are historical records only and are retired as active requirements.
+- Continue technical G05-M01 work without human gates: canonical artifact/fixture synchronization, browser event telemetry, checkpoint/resume, O1/O2/O3 lifecycle, and exact-head CI.
+
+**Status:** Owner directive applied. No human-review/trial gate remains in development or technical finalization. Any post-finalization evaluation is solely owner-controlled.
