@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "cadas.student-html-provenance.v1",
+  "academicStatus": "DRAFT_AKADEMIK_REVIEW_REQUIRED",
+  "chapterCode": "G05-M01",
+  "sourceRevision": "raw-materials.md@DRAFT-AKADEMIK-2026-12-21",
+  "compilerVersion": "1.0.0",
+  "contractPath": "production/chapters/mathematics/sd/g05-m01/student-html-contract.json",
+  "contractSha256": "d8be83fcc3abee7f4b0733b8e4530e566c18e2fde35d1e38efd9197ad2d5bfde",
+  "sessionIndexPath": "session-index.json",
+  "sessionIndexSha256": "aab656c5127905320b0cab2d8ea67a9ce17048beb5c554c72a45565863cb68e3",
+  "sessionCount": 3,
+  "sessions": [
+    {
+      "sessionId": "M01-C1-O1",
+      "file": "sessions/M01-C1-O1.html",
+      "contentSha256": "511de3822c00f57f3a89e9d537c4174c6d39e665f56a4a60ad832cce60f0f694"
+    },
+    {
+      "sessionId": "M01-C1-O2",
+      "file": "sessions/M01-C1-O2.html",
+      "contentSha256": "39b1da6fb1b30d8da7c704e17c4ea959ecfc640385f23d1b2f92038142f49104"
+    },
+    {
+      "sessionId": "M01-C1-O3",
+      "file": "sessions/M01-C1-O3.html",
+      "contentSha256": "e8a5037ad1d4337c2d87fe5ba2abdbee548fa6cd195a4091bfe792e417273822"
+    }
+  ]
+}

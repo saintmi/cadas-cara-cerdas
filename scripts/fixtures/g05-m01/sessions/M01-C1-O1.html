@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="cadas-chapter-code" content="G05-M01"><meta name="cadas-session-id" content="M01-C1-O1"><title>Bilangan sampai 1.000.000 dan uang — M01-C1-O1</title><style>body{font:16px/1.6 system-ui,sans-serif;max-width:860px;margin:2rem auto;padding:0 1rem;color:#18212b}section{margin:1.5rem 0;padding:1rem;border:1px solid #d8dee6;border-radius:12px}textarea{display:block;width:100%;box-sizing:border-box;margin-top:.5rem;padding:.7rem}</style></head><body><header><p>G05-M01 · Online</p><h1>Bilangan sampai 1.000.000 dan uang</h1><h2>M01-C1-O1</h2><p>Membaca dan menulis bilangan sampai 1.000.000; menentukan nilai tempat; menyusun, mengurai, membandingkan, dan mengurutkan bilangan.</p></header><section><h2>Nilai tempat dan peran nol</h2><p>Nilai digit ditentukan oleh posisinya. Dari kanan ke kiri: satuan, puluhan, ratusan, ribuan, puluh ribuan, dan ratus ribuan. Pada 427.305, nol menunjukkan tidak ada puluhan. Jangan menghapus nol karena posisi digit lain akan berubah.</p></section>
+<section><h2>Komposisi dan dekomposisi</h2><p>427.305 = 400.000 + 20.000 + 7.000 + 300 + 5. Bentuk lain yang setara antara lain 427.000 + 305 dan 400.000 + 27.305. Periksa bahwa jumlah setiap bentuk tetap sama.</p></section>
+<section><h2>Membandingkan dan mengurutkan</h2><p>Bandingkan digit dari posisi paling kiri. Jika sama, lanjutkan ke posisi berikutnya sampai ditemukan digit berbeda. Bandingkan digit pada posisi yang sama, bukan panjang tulisan atau jumlah digit.</p></section><section class="task"><h2>Latihan terbimbing</h2><p>Tuliskan 608.045 dengan kata-kata. Kemudian uraikan 735.208 berdasarkan nilai tempat dan jelaskan peran angka nol.</p><label>Jawaban dan penjelasan<textarea name="guided" rows="4" maxlength="4000"></textarea></label></section><section class="task"><h2>Latihan mandiri</h2><p>Bandingkan 509.090 dan 509.900. Urutkan 120.500; 102.500; 125.000; 120.050 dari yang terkecil.</p><label>Jawaban dan langkah<textarea name="independent" rows="4" maxlength="4000"></textarea></label></section><section class="task"><h2>Tantangan transfer</h2><p>Buat dua dekomposisi berbeda yang nilainya sama dengan 427.305. Jelaskan cara memeriksa kesetaraannya.</p><label>Dua bentuk dan alasan<textarea name="transfer" rows="4" maxlength="4000"></textarea></label></section><section class="player-controls"><p id="cadas-player-status" role="status" aria-live="polite">Menunggu koneksi ke CADAS…</p><button id="cadas-finish" type="button">Kirim jawaban untuk review guru</button></section><script id="cadas-manifest" type="application/cadas+json">{"schemaVersion":"1.0","packageCode":"CADAS-G05-M01-M01-C1-O1","version":"1.0.0","packageType":"core_learning","competencies":["MAT-G05-M01-NUMBER-OPERATIONS"],"questions":[{"id":"QREG1","responseType":"long_text","prompt":"Tuliskan 608.045 dengan kata-kata. Kemudian uraikan 735.208 berdasarkan nilai tempat dan jelaskan peran angka nol."},{"id":"QREG2","responseType":"long_text","prompt":"Bandingkan 509.090 dan 509.900. Urutkan 120.500; 102.500; 125.000; 120.050 dari yang terkecil."},{"id":"QREG3","responseType":"long_text","prompt":"Buat dua dekomposisi berbeda yang nilainya sama dengan 427.305. Jelaskan cara memeriksa kesetaraannya."}]}</script><script>(() => {
+  const taskToQuestion = { guided: "QREG1", independent: "QREG2", transfer: "QREG3" };
+  let trustedParentOrigin = null;
+  let checkpointTimer = null;
+  let initialized = false;
+  const submittedQuestionIds = new Set();
+  const status = document.getElementById("cadas-player-status");
+  const finish = document.getElementById("cadas-finish");
+  const readDrafts = () => {
+    const drafts = {};
+    for (const [task, questionId] of Object.entries(taskToQuestion)) {
+      const field = document.querySelector('textarea[name="' + task + '"]');
+      if (field) drafts[questionId] = { text: field.value };
+    }
+    return drafts;
+  };
+  const send = (message) => {
+    if (trustedParentOrigin) window.parent.postMessage(message, trustedParentOrigin);
+  };
+  const applyDrafts = (drafts) => {
+    if (!drafts || typeof drafts !== "object") return;
+    for (const [task, questionId] of Object.entries(taskToQuestion)) {
+      const field = document.querySelector('textarea[name="' + task + '"]');
+      const draft = drafts[questionId];
+      if (field && draft && typeof draft.text === "string") field.value = draft.text;
+    }
+  };
+  window.addEventListener("message", (event) => {
+    if (event.source !== window.parent || !event.origin || event.origin === "null") return;
+    const message = event.data;
+    if (!message || typeof message !== "object") return;
+    if (message.type === "CADAS_INIT") {
+      trustedParentOrigin = event.origin;
+      initialized = true;
+      applyDrafts(message.resumeState && message.resumeState.drafts);
+      const answers = message.resumeState && Array.isArray(message.resumeState.answers) ? message.resumeState.answers : [];
+      for (const answer of answers) {
+        if (answer && typeof answer.question_id === "string") {
+          submittedQuestionIds.add(answer.question_id);
+          const task = Object.keys(taskToQuestion).find(key => taskToQuestion[key] === answer.question_id);
+          const field = task ? document.querySelector('textarea[name="' + task + '"]') : null;
+          if (field && answer.response && typeof answer.response.text === "string") field.value = answer.response.text;
+        }
+      }
+      if (finish && Object.values(taskToQuestion).every(questionId => submittedQuestionIds.has(questionId))) finish.disabled = true;
+      if (status) status.textContent = "Materi terhubung. Progres tersimpan otomatis.";
+      return;
+    }
+    if (event.origin !== trustedParentOrigin) return;
+    if (message.type === "CADAS_DRAFTS_SYNC") {
+      applyDrafts(message.drafts);
+    } else if (message.type === "CADAS_ASSESSMENT_RESULT") {
+      if (typeof message.questionId === "string") submittedQuestionIds.add(message.questionId);
+      if (status) status.textContent = "Jawaban diterima. Menunggu pemeriksaan guru.";
+      if (finish && Object.values(taskToQuestion).every(questionId => submittedQuestionIds.has(questionId))) finish.disabled = true;
+    }
+  });
+  const viewedQuestions = new Set();
+  const sendQuestionViewed = (field) => {
+    if (!initialized) return;
+    const questionId = taskToQuestion[field.name];
+    if (typeof questionId !== "string" || viewedQuestions.has(questionId)) return;
+    viewedQuestions.add(questionId);
+    send({
+      type: "CADAS_EVENT",
+      eventType: "question.viewed",
+      payload: { questionId },
+    });
+  };
+  for (const field of document.querySelectorAll("textarea[name]")) {
+    field.addEventListener("focusin", () => sendQuestionViewed(field));
+    field.addEventListener("click", () => sendQuestionViewed(field));
+    field.addEventListener("input", () => {
+      if (!initialized) return;
+      if (checkpointTimer) clearTimeout(checkpointTimer);
+      checkpointTimer = setTimeout(() => {
+        send({ type: "CADAS_CHECKPOINT", drafts: readDrafts() });
+        if (status) status.textContent = "Menyimpan progres…";
+      }, 350);
+    });
+  }
+  if (finish) finish.addEventListener("click", () => {
+    if (!initialized || finish.disabled) return;
+    if (checkpointTimer) clearTimeout(checkpointTimer);
+    const drafts = readDrafts();
+    send({ type: "CADAS_CHECKPOINT", drafts });
+    for (const [task, questionId] of Object.entries(taskToQuestion)) {
+      if (!submittedQuestionIds.has(questionId)) {
+        send({ type: "CADAS_SUBMISSION", questionId, response: { text: drafts[questionId].text } });
+        submittedQuestionIds.add(questionId);
+      }
+    }
+    finish.disabled = true;
+    if (status) status.textContent = "Jawaban dikirim untuk pemeriksaan guru.";
+  });
+})();</script></body></html>

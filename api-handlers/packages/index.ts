@@ -107,7 +107,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       }
       const normalizedManifest = { ...manifest.data, competencies: resolvedSorted };
       const existingPackage = await client.query(
-        "SELECT * FROM cadas.learning_packages WHERE package_code=$1 FOR UPDATE",
+        "SELECT * FROM cadas.learning_packages WHERE package_code=$1",
         [parsed.data.packageCode],
       );
       let packageRow;

@@ -382,7 +382,22 @@ function TrialDashboard() {
     {notice&&<p className="form-message success" role="status">{notice}</p>}
     {active&&<div className="trial-player">
       <h3>Uji materi · {active.hash.slice(0,12)}</h3>
-      <iframe ref={trialFrameRef} className="learning-frame" src={active.uri} title="HTML latihan trial" sandbox="allow-scripts allow-forms allow-same-origin allow-presentation" referrerPolicy="no-referrer"/>
+      <iframe
+        ref={trialFrameRef}
+        className="learning-frame"
+        src={active.uri}
+        title="HTML latihan trial"
+        sandbox="allow-scripts allow-forms allow-same-origin allow-presentation"
+        referrerPolicy="no-referrer"
+        onLoad={() => {
+          const trustedOrigin = getTrustedLearningOrigin(active.uri, window.location.origin);
+          if (trustedOrigin) trialFrameRef.current?.contentWindow?.postMessage({
+            type: "CADAS_INIT",
+            canSubmit: true,
+            resumeState: { answers: [], events: [], drafts: {} },
+          }, trustedOrigin);
+        }}
+      />
       <label htmlFor="trial-comment">Catatan pengujian</label>
       <textarea id="trial-comment" value={comment} onChange={e=>setComment(e.target.value)} rows={3} maxLength={4000}/>
       <div className="button-row">
