@@ -15,12 +15,12 @@
     {
       "sessionId": "M01-C1-O2",
       "file": "sessions/M01-C1-O2.html",
-      "contentSha256": "16fa7d601a7ff61ff649afff3b7f57cb214f6aa5838a1f2ad61ec093be50f4e0"
+      "contentSha256": "39b1da6fb1b30d8da7c704e17c4ea959ecfc640385f23d1b2f92038142f49104"
     },
     {
       "sessionId": "M01-C1-O3",
       "file": "sessions/M01-C1-O3.html",
-      "contentSha256": "734a3e9587f0d21e5c097c7adc524b8038602791c77aa1c84aab40eb8b6f2d58"
+      "contentSha256": "e8a5037ad1d4337c2d87fe5ba2abdbee548fa6cd195a4091bfe792e417273822"
     }
   ]
 }
