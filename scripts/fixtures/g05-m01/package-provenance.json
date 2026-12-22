@@ -11,22 +11,23 @@
   "sessionCount": 3,
   "sourceArtifact": {
     "repository": "saintmi/cadas-video-production",
-    "workflowRunId": 50750093417,
-    "artifactId": 17415784838,
-    "sourceCommit": "745be939a566d35daffdd1a1990e6d5feb0b51d7",
-    "sessionIndexSha256": "f870eaa51df272e69d1d8d36fc44c1876de16bd0b9f0d04c05d6c622a82d264c",
+    "workflowRunId": 50985275487,
+    "artifactId": 17516248442,
+    "sourceCommit": "28aae1baa4cfaf751ac9043a4d5612070d3c9fe3",
+    "artifactSha256": "24f1fa162096addb1721f6d662bc334f28a65cf7380d0dbacd3464775c56cc5a",
+    "sessionIndexSha256": "aab656c5127905320b0cab2d8ea67a9ce17048beb5c554c72a45565863cb68e3",
     "sessions": [
       {
         "sessionId": "M01-C1-O1",
-        "contentSha256": "b5de4eefe4a0671a518f3b1edee994ea9d7d718516fe2d10274632750150d880"
+        "contentSha256": "511de3822c00f57f3a89e9d537c4174c6d39e665f56a4a60ad832cce60f0f694"
       },
       {
         "sessionId": "M01-C1-O2",
-        "contentSha256": "16fa7d601a7ff61ff649afff3b7f57cb214f6aa5838a1f2ad61ec093be50f4e0"
+        "contentSha256": "39b1da6fb1b30d8da7c704e17c4ea959ecfc640385f23d1b2f92038142f49104"
       },
       {
         "sessionId": "M01-C1-O3",
-        "contentSha256": "734a3e9587f0d21e5c097c7adc524b8038602791c77aa1c84aab40eb8b6f2d58"
+        "contentSha256": "e8a5037ad1d4337c2d87fe5ba2abdbee548fa6cd195a4091bfe792e417273822"
       }
     ]
   },
@@ -45,26 +46,6 @@
       "sessionId": "M01-C1-O3",
       "file": "sessions/M01-C1-O3.html",
       "contentSha256": "e8a5037ad1d4337c2d87fe5ba2abdbee548fa6cd195a4091bfe792e417273822"
-    }
-  ],
-  "postImportPatches": [
-    {
-      "path": "sessions/M01-C1-O1.html",
-      "reason": "Emit CADAS_EVENT question.viewed after trusted CADAS_INIT when a student focuses or clicks a question response field.",
-      "sourceArtifactHash": "b5de4eefe4a0671a518f3b1edee994ea9d7d718516fe2d10274632750150d880",
-      "updatedSha256": "511de3822c00f57f3a89e9d537c4174c6d39e665f56a4a60ad832cce60f0f694"
-    },
-    {
-      "path": "sessions/M01-C1-O2.html",
-      "reason": "Emit CADAS_EVENT question.viewed after trusted CADAS_INIT when a student focuses or clicks a question response field.",
-      "sourceArtifactHash": "16fa7d601a7ff61ff649afff3b7f57cb214f6aa5838a1f2ad61ec093be50f4e0",
-      "updatedSha256": "39b1da6fb1b30d8da7c704e17c4ea959ecfc640385f23d1b2f92038142f49104"
-    },
-    {
-      "path": "sessions/M01-C1-O3.html",
-      "reason": "Emit CADAS_EVENT question.viewed after trusted CADAS_INIT when a student focuses or clicks a question response field.",
-      "sourceArtifactHash": "734a3e9587f0d21e5c097c7adc524b8038602791c77aa1c84aab40eb8b6f2d58",
-      "updatedSha256": "e8a5037ad1d4337c2d87fe5ba2abdbee548fa6cd195a4091bfe792e417273822"
     }
   ]
 }
