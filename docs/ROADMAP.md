@@ -2908,3 +2908,13 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - In parallel, Video Production PR #100 exact head `5acd9df89f3ed2017616e9a54c28cbc83ee8bdfa` completed run #2271 (`50934909422`) **7/7 PASS** and retained corrected bundle artifact `17495150797`.
 - App's next implementation is still a coherent byte-for-byte import of the three HTML files, session-index and package-provenance from that artifact. Verify all five file digests against their actual bytes, then rerun exact-head CI and require persisted `question_viewed_count>0`. Do not synthesize telemetry or hand-edit hash metadata.
 - Synthetic teacher/student accounts remain automated fixtures only, not human trials or approval gates. The owner's no-human-gate directive supersedes historic wording. No merge, production migration 0022, deployment, or publication performed.
+
+
+## 10.114 — Exact-head App CI #1128 and fixture integrity checkpoint (2026-12-22)
+
+- Exact PR #20 head `ccaee2f76976dae2d1dbfb9a43066e7af24b8b9c` triggered run #1128 / `50936431339`: **3/4 PASS**. `validate`, `learning-http-api`, and `learning-intelligence` passed; `learning-browser-e2e` failed.
+- Failure is reproducible and unchanged: teacher trial bridge reports three `answer.submitted` events but no `question.viewed` events. Persisted DB state: `question_viewed_count=0`, `answer_submission_count=2`; registered artifact SHA remains stale O1 `b5de4eefe4a0671a518f3b1edee994ea9d7d718516fe2d10274632750150d880`.
+- Compared the App branch's `package-provenance.json` and `session-index.json`: both still point to old artifact `17415784838` and old three session hashes. O1 fixture blob SHA is `3c9dec83fb1ab62fb7e5f91bab7914c5903dcd96`. This confirms the fixture bundle was not imported from corrected artifact `17495150797`.
+- Corrected artifact files were re-downloaded and independently SHA-256 verified (Section 10.112 / Video roadmap Section 25.04). Remaining work is a coherent byte-for-byte replacement of all three HTML files, session index and provenance, followed by exact-head CI. Never edit digest fields without matching file bytes or relax the viewed-event assertion.
+- Video Production PR #100 exact-head run #2272 / `50936418704` is **7/7 PASS**. This is upstream evidence only, not proof that App consumes the same artifact.
+- No production migration 0022, deployment, merge or publication. Human trials/approvals remain outside engineering gates per owner directive.
