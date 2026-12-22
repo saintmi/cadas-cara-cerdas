@@ -3028,3 +3028,18 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - **Import gate remains OPEN:** no commit containing all five byte-for-byte files was created; therefore no remote five-file SHA-256 verification has occurred. The previously created unreferenced Git blobs are not a fixture import. Do not mark steps 1–4 complete.
 - Blocker is the missing safe byte-preserving handoff from the local ZIP into GitHub blob creation in this execution environment. Do not substitute reconstructed HTML, modify digest metadata independently, weaken browser assertions, or declare success from event strings alone.
 - Keep PR #20 OPEN. Next valid closeout is one exact five-file commit, remote SHA-256 verification, a browser E2E run proving persisted `question_viewed_count > 0`, then exact-head App CI **4/4 PASS**. No merge/deploy/production migration; no human trial or academic approval gate.
+
+## 10.128 — G05-M01 exact five-file import and App end-to-end closeout — 22 December 2026
+
+- **Supersedes the stale import-blocker status in Sections 10.117–10.127.** The complete five-file package from Video Production run #2280 / 50985275487 is now committed in the App fixture directory and verified against the source artifact. Source artifact ID 17516248442; source commit 28aae1baa4cfaf751ac9043a4d5612070d3c9fe3; ZIP SHA-256 24f1fa162096addb1721f6d662bc334f28a65cf7380d0dbacd3464775c56cc5a.
+- Remote App Git blob IDs were re-fetched and compared with the source package; all five match byte-for-byte:
+  - scripts/fixtures/g05-m01/package-provenance.json — SHA-256 2f247cddefa2ea91331a5250cca17bc4b3ad7b7b33ad2809af79c121d1ab299e
+  - scripts/fixtures/g05-m01/session-index.json — SHA-256 aab656c5127905320b0cab2d8ea67a9ce17048beb5c554c72a45565863cb68e3
+  - scripts/fixtures/g05-m01/sessions/M01-C1-O1.html — SHA-256 511de3822c00f57f3a89e9d537c4174c6d39e665f56a4a60ad832cce60f0f694
+  - scripts/fixtures/g05-m01/sessions/M01-C1-O2.html — SHA-256 39b1da6fb1b30d8da7c704e17c4ea959ecfc640385f23d1b2f92038142f49104
+  - scripts/fixtures/g05-m01/sessions/M01-C1-O3.html — SHA-256 e8a5037ad1d4337c2d87fe5ba2abdbee548fa6cd195a4091bfe792e417273822
+- The three HTML sessions emit CADAS_EVENT / question.viewed after trusted CADAS_INIT and a student focuses/clicks a question field. The browser journey exercises the student and teacher trial bridges without synthesizing events or weakening database assertions.
+- Browser diagnostic evidence from run #1152 showed student-originated messages from the expected iframe and trusted origin; the parent activity API returned HTTP 200 for question.viewed and answer.submitted, with persisted activity response question_viewed_count=1 and answer count increasing to 3. The final browser test asserts persisted student counters are both at least 1.
+- App PR #20 exact code head 1988cea2862f87131d51c0c9245e29d1f3e082c6; exact-head run #1154 / 51049964220 completed **4/4 PASS**: validate, learning-http-api, learning-intelligence, and learning-browser-e2e. The student iframe test waits for the trusted player-ready status before interaction and matches the full submission notice by its stable prefix; persisted activity assertions remain intact.
+- Video Production PR #100 remains OPEN. Latest exact-head code run #2286 / 51044803352 completed **7/7 PASS** across verify, API, renderer, HyperFrames, AI authoring worker, player browser, and database migration smoke. Video roadmap Section 25.21 records the source artifact and paired import.
+- Both PRs remain OPEN and unmerged. This closes the G05-M01 fixture-transfer and telemetry engineering blocker. No production migration, deployment, publication, or human academic approval/trial gate is required for this technical closeout.
