@@ -2937,3 +2937,12 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - Verified hashes: O1 `511de3822c00f57f3a89e9d537c4174c6d39e665f56a4a60ad832cce60f0f694`; O2 `39b1da6fb1b30d8da7c704e17c4ea959ecfc640385f23d1b2f92038142f49104`; O3 `e8a5037ad1d4337c2d87fe5ba2abdbee548fa6cd195a4091bfe792e417273822`; session-index `aab656c5127905320b0cab2d8ea67a9ce17048beb5c554c72a45565863cb68e3`; provenance `2f247cddefa2ea91331a5250cca17bc4b3ad7b7b33ad2809af79c121d1ab299e`.
 - This validates the current upstream artifact bytes, but the App fixture files have not yet been replaced/committed. The latest App browser E2E still fails on the stale registered O1 SHA and `question_viewed_count=0`. Keep the telemetry assertion intact.
 - Next integration gate: commit the exact five-file bundle to `scripts/fixtures/g05-m01/`, verify repository blob contents/hashes, rerun App exact-head CI and require `question_viewed_count>0`. No merge, production migration, deployment, or publication. Human review/trials remain optional only after final readiness at the owner's discretion.
+
+
+## 10.117 — Post-roadmap exact-head App CI run #1131 (2026-12-22)
+
+- Latest App PR #20 head `71a377d72dd7f4313fb00436012b80192f3083d3` triggered run #1131 / `50941299626`. Result: **3/4 PASS**. `validate`, `learning-http-api`, and `learning-intelligence` passed; `learning-browser-e2e` failed.
+- Browser failure is unchanged: persisted `question_viewed_count=0`, `answer_submission_count=3`, and artifact SHA `b5de4eefe4a0671a518f3b1edee994ea9d7d718516fe2d10274632750150d880`. The five corrected artifact files have been downloaded and validated locally (Section 10.116), but they have not been committed into App fixture paths.
+- Parallel Video Production PR #100 run #2275 / `50941288977` on head `2d78c6a19f31c6425cd4806f5a5ed69352924977` completed **7/7 PASS**. Upstream artifact build remains green.
+- Next implementation gate remains byte-for-byte import of the five corrected files into `scripts/fixtures/g05-m01/`, followed by SHA verification and exact-head App CI with real persisted `question_viewed_count>0`. Do not weaken telemetry assertions or patch digest metadata independently.
+- No merge, production migration, deployment or publication. Human approval/trials remain optional after full readiness at the owner's discretion, not an engineering gate.
