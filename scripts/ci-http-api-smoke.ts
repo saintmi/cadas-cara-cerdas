@@ -576,6 +576,8 @@ async function runBrowserRoleJourneys() {
       const trialStudentFrame = trialStudentPage.frames().find((frame: any) => frame.url().includes("/ci-registered-material.html"));
       assert(!!trialStudentFrame, "student trial dashboard opens the bridge-enabled G05 HTML");
       await trialStudentFrame!.waitForLoadState("domcontentloaded");
+      await trialStudentFrame!.locator("#cadas-player-status").waitFor();
+      await trialStudentFrame!.waitForFunction(() => document.getElementById("cadas-player-status")?.textContent?.includes("Materi terhubung"), undefined, { timeout: 5000 });
       await trialStudentFrame!.locator('textarea[name="guided"]').focus();
       await trialStudentFrame!.locator('textarea[name="guided"]').fill("Uji trial siswa: jawaban terbimbing.");
       await trialStudentFrame!.getByRole("button", { name: "Kirim jawaban untuk review guru" }).click();
