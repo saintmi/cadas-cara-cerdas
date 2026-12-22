@@ -2899,3 +2899,12 @@ Section 10.40 recorded 54/54 Regular Mathematics dossiers as structurally ready 
 - The remaining implementation is a coherent byte-for-byte fixture import (O1/O2/O3 HTML + session-index + package-provenance) from that artifact. Verify every digest against actual bytes, then rerun App PR #20 and require persisted viewed-event count to be nonzero. Do not manually change hash strings, synthesize counters, or weaken the test.
 - The automated synthetic teacher/student accounts in CI are test fixtures only. They do not create human trial or human approval requirements. The owner's no-human-gate directive remains controlling.
 - No merge, production migration 0022, deployment, or publication performed.
+
+
+## 10.113 — Re-polled exact-head CI and cross-repo blocker (2026-12-22)
+
+- Re-polled App PR #20 latest head `a89e256558c7bcc8a52d9132c1fe59584c8aaee6`. Exact-head run #1127 (`50934915535`) completed **3/4 PASS**: `validate`, `learning-http-api`, and `learning-intelligence` passed; `learning-browser-e2e` failed.
+- Browser log confirms the precise failure: teacher trial bridge recorded three answer submissions but no viewed events. Persisted DB counters were `question_viewed_count=0`, `answer_submission_count=3`; artifact SHA remains stale O1 `b5de4eefe4a0671a518f3b1edee994ea9d7d718516fe2d10274632750150d880`.
+- In parallel, Video Production PR #100 exact head `5acd9df89f3ed2017616e9a54c28cbc83ee8bdfa` completed run #2271 (`50934909422`) **7/7 PASS** and retained corrected bundle artifact `17495150797`.
+- App's next implementation is still a coherent byte-for-byte import of the three HTML files, session-index and package-provenance from that artifact. Verify all five file digests against their actual bytes, then rerun exact-head CI and require persisted `question_viewed_count>0`. Do not synthesize telemetry or hand-edit hash metadata.
+- Synthetic teacher/student accounts remain automated fixtures only, not human trials or approval gates. The owner's no-human-gate directive supersedes historic wording. No merge, production migration 0022, deployment, or publication performed.
